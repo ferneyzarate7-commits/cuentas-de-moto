@@ -6,7 +6,17 @@ function reply(data: unknown, status = 200) {
 export async function GET(request: Request) {
   const owner = request.headers.get("oai-authenticated-user-id");
   if (!owner) return reply({},401);
-  const row = await env.DB!.prepare("SELECT version,payload FROM accounts WHERE owner=?").bind(owner).first<{version:number,payload:string}>();
+  const account = env.DB!.prepare("SELECT version,payload FROM accounts WHERE owner=?").bind(owner);
+  let row = await account.first<{version:number,payload:string}>();
+  if (!row && env.ACCOUNT_IMPORT) {
+    const { email, data } = JSON.parse(env.ACCOUNT_IMPORT);
+    const signedInEmail = request.headers.get("oai-authenticated-user-email");
+    if (signedInEmail && signedInEmail.toLowerCase() === email && data?.s && Array.isArray(data.d) && Array.isArray(data.g)) {
+      await env.DB!.prepare("INSERT OR IGNORE INTO accounts(owner,version,payload) VALUES (?,1,?)")
+        .bind(owner, JSON.stringify(data)).run();
+      row = await account.first<{version:number,payload:string}>();
+    }
+  }
   return reply(row ? {version:row.version, data:JSON.parse(row.payload)} : {version:0,data:null});
 }
 export async function PUT(request: Request) {
