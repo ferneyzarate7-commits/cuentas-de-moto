@@ -81,7 +81,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <section id="t-res" class="sec-tab">
   <div class="chips" id="chips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="ant" class="sec">Mes ant.</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div></div>
   
-  <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div><div class="card nota"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div><div class="card"><h2>Rentabilidad</h2><div id="frent"></div></div><div class="card"><h2>Distribución de costos</h2><div id="fcat"></div></div>
+  <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div><div class="card nota"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div><div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>Costos de operación</h2><div id="fcat"></div></div>
   <div class="card"><h2>Últimos 14 días</h2><div id="ievo"></div></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
 </section>
 
@@ -153,6 +153,9 @@ function calc(rr){var r=rr||range(),s=S.s;
   var gs=0,ms=0,fs=0;o.cats=Object.create(null);g.forEach(function(x){const group=motoGroup(x.c);if(group==="fuel")gs+=x.v;else if(group==="maintenance")ms+=x.v;else if(group==="fixed")fs+=x.v;else{o.gas+=x.v;o.cats[x.c]=(o.cats[x.c]||0)+x.v}});o.eg=o.comb;o.em=o.mant;o.gs=gs;if(s.gmode=="real")o.comb=gs;if(s.mmode=="real")o.mant=ms;
   var dw={};d.forEach(function(x){dw[x.f]=1});o.dias=Object.keys(dw).length;o.ef=s.fijos/(s.dias||26)*o.dias;o.fijos=s.fmode=="real"?fs:o.ef;var obb=(r[0]>="2027-01-01"&&S.p27&&((S.p27.soat||0)+(S.p27.tec||0)+(S.p27.imp||0))>0)?S.p27:S.ob;o.ob=((obb?(obb.soat||0)+(obb.tec||0)+(obb.imp||0)+(obb.seg||0):0)/12)/(s.dias||26)*o.dias;
   o.neta=o.ing-o.com-o.comb-o.mant-o.gas-o.fijos;
+  o.personal=(S.b?.e || []).reduce((total,gasto) =>
+    gasto.f>=r[0] && gasto.f<=r[1] ? total+gasto.v : total, 0);
+  o.disponible=o.neta-o.personal;
   return o}
 function row(a,b,c){return'<div class="kv"><span>'+a+'</span><b'+(c?' class="'+c+'"':'')+'>'+b+'</b></div>'}
 function renderRes(){var o=calc();
@@ -190,7 +193,7 @@ function getCom(){var c={};APPS.forEach(function(a){c[a]=num($("cp_"+a).value)})
 function buildBudOld(){fix();var ks=Object.keys(S.b.cat);$("bc").innerHTML=ks.map(function(k){return"<option>"+k+"</option>"}).join("");$("bcat").innerHTML=ks.map(function(k){return'<label for="bc_'+k+'">'+k+'</label><input id="bc_'+k+'" inputmode="numeric" value="'+(S.b.cat[k]||"")+'">'}).join("")}
 function renderBud(){fix();var m=$("bm").value||iso(new Date()).slice(0,7),b=S.b,ks=Object.keys(b.cat),tot=Object.create(null),T=0;
 var es=b.e.filter(function(x){return x.f.slice(0,7)==m});es.forEach(function(x){tot[x.c]=(tot[x.c]||0)+x.v;T+=x.v});Object.keys(tot).forEach(function(k){if(!Object.hasOwn(b.cat,k))ks.push(k)});
-var mo=calc([m+"-01",m+"-31",30]),rest=mo.neta-T;
+var mo=calc([m+"-01",m+"-31",30]),rest=mo.disponible;
 $("bbal").innerHTML=row("Ganancia neta de la moto",cop(mo.neta),mo.neta>=0?"pos":"neg")+row("Gastos personales","− "+cop(T))+row("Le queda",cop(rest),rest>=0?"pos":"neg");
 var sv='<svg viewBox="0 0 42 42" width="170" height="170" role="img" aria-label="Gastos por categoría"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--line)" stroke-width="6"/>',off=25,lg="";
 ks.forEach(function(k,i){var v=tot[k]||0;if(!v)return;var p=v/T*100;sv+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+COL[i%8]+'" stroke-width="6" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+off+'"/>';off-=p;lg+='<div class="kv"><span><i class="dot" style="background:'+COL[i%8]+'"></i>'+esc(k)+'</span><b>'+cop(v)+' · '+Math.round(p)+'%</b></div>'});
@@ -259,7 +262,7 @@ var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]),p=calc([iso
 $("icmp").innerHTML=row("Mes actual",cop(c.neta),c.neta>=0?"pos":"neg")+row("Mes anterior",cop(p.neta),p.neta>=0?"pos":"neg")+row("Diferencia",cop(c.neta-p.neta),c.neta>=p.neta?"pos":"neg");
 var al=alerts();$("ialert").innerHTML=al.length?al.map(function(x){return'<div class="kv"><span class="'+(x.u?"neg":"")+'">'+esc(x.t)+'</span></div>'}).join(""):'<p class="mute">Sin alertas. Cargue sus documentos y mantenimientos en Mi moto.</p>';
 var ym=iso(t).slice(0,7),gp=0;S.b.e.forEach(function(x){if(x.f.slice(0,7)==ym)gp+=x.v});var al2=calc(["0000-01-01","9999-12-31",1]),gen=al2.km*s.mant,us=0;S.m.forEach(function(x){us+=x.v});
-$("icash").innerHTML=row("Neta del mes",cop(c.neta))+row("Gastos personales del mes","− "+cop(gp))+row("Le queda (estimado)",cop(c.neta-gp),c.neta-gp>=0?"pos":"neg")+row("Reserva generada",cop(gen))+row("Mantenimientos pagados","− "+cop(us))+row("Saldo del fondo",cop(gen-us),gen-us>=0?"pos":"neg")+'<p class="mute">La reserva es contable: no es plata guardada en una cuenta. La utilidad no es el saldo del banco.</p>'}
+$("icash").innerHTML=row("Neta del mes",cop(c.neta))+row("Gastos personales del mes","− "+cop(gp))+row("Le queda (estimado)",cop(c.disponible),c.neta-gp>=0?"pos":"neg")+row("Reserva generada",cop(gen))+row("Mantenimientos pagados","− "+cop(us))+row("Saldo del fondo",cop(gen-us),gen-us>=0?"pos":"neg")+'<p class="mute">La reserva es contable: no es plata guardada en una cuenta. La utilidad no es el saldo del banco.</p>'}
 function renderMoto(){var m=S.mo;$("mp").value=m.placa||"";$("ma").value=m.anio||"2024";$("mc").value=m.color||"Azul";$("mk").value=m.km||"";DOCS.forEach(function(d){$("d_"+d).value=S.doc[d]||""});
 var nx=nextM();$("mnext").innerHTML=nx.length?nx.map(function(x){return row(esc(x.c),"a los "+x.next+" km"+(m.km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""),m.km&&x.left<=300?"neg":"")}).join(""):'<p class="mute">Registre un mantenimiento con su intervalo en km para ver cuándo toca el siguiente.</p>';
 var l=[];S.m.forEach(function(x){l.push({k:"m",id:x.id,f:x.f,a:esc(x.c)+" · "+cop(x.v),b:x.km+" km"+(x.n?" · "+esc(x.n):"")})});l.sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.id-a.id});
@@ -282,7 +285,7 @@ function evo() {
     const date = new Date(today);
     date.setDate(today.getDate() - 13 + index);
     const day = iso(date);
-    return {day, net:calc([day, day, 1]).neta};
+    return {day, net:calc([day, day, 1]).disponible};
   });
   const largest = Math.max(1, ...days.map(({net}) => Math.abs(net)));
   const hasLosses = days.some(({net}) => net < 0);
@@ -296,8 +299,8 @@ function evo() {
       compactDate(day) + '</time><div class="daily-track" aria-hidden="true">' + bar +
       '</div><b class="daily-value' + (net < 0 ? " neg" : "") + '">' + cop(net) + '</b></li>';
   }).join("");
-  return '<div class="daily-head mute"><span>Fecha</span><span>Ganancia neta</span></div>' +
-    '<ol class="daily-chart ' + scale + '" aria-label="Ganancia neta diaria en COP">' + items + '</ol>';
+  return '<div class="daily-head mute"><span>Fecha</span><span>Saldo disponible</span></div>' +
+    '<ol class="daily-chart ' + scale + '" aria-label="Saldo diario después de gastos personales en COP">' + items + '</ol>';
 }
 function renderIni2(){$("ievo").innerHTML=evo();var o=calc(rng(IP,"i")),k=Object.keys(o.apps),T=0;k.forEach(function(n){T+=o.apps[n].ing-o.apps[n].com});$("iapp").innerHTML=k.length&&T>0?k.sort(function(a,b){return(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com)}).map(function(n,i){var v=o.apps[n].ing-o.apps[n].com,p=Math.max(0,v/T*100);return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+n+'</span><span>'+cop(v)+' · '+Math.round(p)+'%</span></div><div class="bar"><div style="width:'+p+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin ingresos en este periodo.</p>'}
 function odo(){var a=num($("oi").value),b=num($("of").value);if(a&&b&&b>a)$("km").value=String(b-a)}
@@ -469,14 +472,17 @@ function dmy(f){return fd(f)}
 function dm(f){var p=f.split("-");return p[2]+"|"+p[1]}
 function renderOb(){var b=S.ob||{};$("ob1").value=b.soat||"";$("ob2").value=b.tec||"";$("ob3").value=b.imp||"";var t=(b.soat||0)+(b.tec||0)+(b.imp||0);$("obt").innerHTML=row("Provisión mensual",cop(t/12))+'<p class="mute">Si ya incluyó estos valores en los gastos fijos mensuales de Ajustes, no los repita aquí: se contarían dos veces.</p>'}
 $("obs").onclick=function(){S.ob={soat:money($("ob1").value),tec:money($("ob2").value),imp:money($("ob3").value)};save();all();msg("Valores guardados")};
-function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date(),nh=o.h>0?o.neta/o.h:0,pk=o.km>0?o.neta/o.km:0,ym=iso(t).slice(0,7),gp=0;
+function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date(),nh=o.h>0?o.neta/o.h:0,pk=o.km>0?o.neta/o.km:0;
 $("in").textContent=cop(o.neta);$("in").className="big "+(o.neta>=0?"pos":"neg");$("inv").textContent=o.ing>0?cop(pk)+" por km · "+cop(nh)+" por hora":"Aún no hay ingresos en este periodo";
-var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]),p=calc([iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0)),1]);S.b.e.forEach(function(x){if(x.f.slice(0,7)==ym)gp+=x.v});
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),(o.km>0?cop(o.ing/o.km):"—")+" por km<br>"+(o.h>0?cop(o.ing/o.h):"—")+" por hora"],["Ingreso neto",cop(o.ing-o.com),(o.km>0?cop((o.ing-o.com)/o.km):"—")+" por km<br>"+(o.h>0?cop((o.ing-o.com)/o.h):"—")+" por hora"],["Km y horas",Math.round(o.km)+" km · "+o.h.toFixed(1).replace(".",",")+" h",""],["Dinero disponible",cop(c.neta-gp),"Neta del mes − gastos personales"]].map(function(x){return'<div class="card tile"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]),p=calc([iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0)),1]);
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),(o.km>0?cop(o.ing/o.km):"—")+" por km<br>"+(o.h>0?cop(o.ing/o.h):"—")+" por hora"],["Ingreso neto",cop(o.ing-o.com),(o.km>0?cop((o.ing-o.com)/o.km):"—")+" por km<br>"+(o.h>0?cop((o.ing-o.com)/o.h):"—")+" por hora"],["Km y horas",Math.round(o.km)+" km · "+o.h.toFixed(1).replace(".",",")+" h",""],["Dinero disponible",cop(c.disponible),"Neta del mes − gastos personales"]].map(function(x){return'<div class="card tile"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 $("icmp").innerHTML=row("Mes actual",cop(c.neta),c.neta>=0?"pos":"neg")+row("Mes anterior",cop(p.neta),p.neta>=0?"pos":"neg")+row("Diferencia",cop(c.neta-p.neta),c.neta>=p.neta?"pos":"neg");
 $("ialert").innerHTML=oblAlerts()}
 function renderRes(){updateWeekLabels();var o=calc(),s=S.s,km=o.km,h=o.h,op=o.comb+o.mant+o.gas+o.fijos,pk=function(x){return km>0?cop(x/km):"—"};
-$("kv").innerHTML=row("Ingresos brutos (con propinas)",cop(o.ing))+row("Comisiones de las apps","− "+cop(o.com))+row("Ingresos después de comisiones",cop(o.ing-o.com))+row("Gasolina"+(s.gmode=="real"?" (registrada)":" (calculada)"),"− "+cop(o.comb))+row(s.mmode=="real"?"Mantenimiento (registrado)":"Desgaste de la moto (calculado)","− "+cop(o.mant))+Object.keys(o.cats).map(function(k){return row(esc(k),"− "+cop(o.cats[k]))}).join("")+row("Gastos fijos"+(s.fmode=="real"?" (registrados)":" (prorrateados)"),"− "+cop(o.fijos))+row("Ganancia neta",cop(o.neta),o.neta>=0?"pos":"neg");
+$("kv").innerHTML=row("Ingresos brutos (con propinas)",cop(o.ing))+row("Comisiones de las apps","− "+cop(o.com))+row("Ingresos después de comisiones",cop(o.ing-o.com))+row("Gasolina"+(s.gmode=="real"?" (registrada)":" (calculada)"),"− "+cop(o.comb))+row(s.mmode=="real"?"Mantenimiento (registrado)":"Desgaste de la moto (calculado)","− "+cop(o.mant))+Object.keys(o.cats).map(function(k){return row(esc(k),"− "+cop(o.cats[k]))}).join("")+row("Gastos fijos"+(s.fmode=="real"?" (registrados)":" (prorrateados)"),"− "+cop(o.fijos))+
+  row("Ganancia neta de la moto",cop(o.neta),o.neta>=0?"pos":"neg")+
+  row("Gastos personales","− "+cop(o.personal))+
+  row("Saldo disponible",cop(o.disponible),o.disponible>=0?"pos":"neg");
 $("frent").innerHTML=row("Ingreso bruto por km",pk(o.ing))+row("Comisión por km",pk(o.com))+row("Gasolina por km",pk(o.comb))+row("Mantenimiento por km",pk(o.mant))+row("Costo operativo total por km",pk(op))+row("Ganancia neta por km",km>0?cop(o.neta/km):"—",o.neta>=0?"pos":"neg")+row("Ganancia neta por hora",h>0?cop(o.neta/h):"—",o.neta>=0?"pos":"neg")+row("Costo total por jornada",o.dias>0?cop((op+o.com)/o.dias):"—")+row("Km · horas · jornadas",Math.round(km)+" · "+h.toFixed(1).replace(".",",")+" · "+o.dias);
 var cs=[["Comisiones",o.com],["Gasolina",o.comb],[s.mmode=="real"?"Mantenimiento":"Desgaste",o.mant]].concat(Object.keys(o.cats).map(function(k){return[k,o.cats[k]]})).concat([["Gastos fijos",o.fijos]]).filter(function(x){return x[1]>0}),TC=0;cs.forEach(function(x){TC+=x[1]});cs.sort(function(a,b){return b[1]-a[1]});
 $("fcat").innerHTML=cs.length?cs.map(function(x,i){var q=x[1]/TC*100;return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+esc(x[0])+'</span><span>'+cop(x[1])+' · '+Math.round(q)+'%</span></div><div class="bar"><div style="width:'+q+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin costos en este periodo.</p>';
