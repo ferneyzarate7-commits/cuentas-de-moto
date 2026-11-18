@@ -49,7 +49,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <header class="mast"><span class="mark" aria-hidden="true">🏍️</span><span class="brand">Cuentas de moto</span><small id="today"></small></header><h1 id="ttl">INICIO</h1><p class="mute" id="cst" style="margin:0 0 4px"></p>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">7 días</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row" id="icus" hidden><input type="date" id="ic1" aria-label="Desde"><input type="date" id="ic2" aria-label="Hasta"></div><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="mute">Ganancia neta</div><div class="big" id="in">$0</div><div class="mute" id="inv"></div></div><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div id="imini"></div><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">📈</span> Este mes contra el anterior</h2><div id="icmp"></div></div><div id="iapp" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Ficha de la moto</h2><p class="mute" style="margin:0">Suzuki Gixxer 150 FI · azul 🔵</p><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></div><div id="mdocs" hidden></div><button id="mds" hidden>Guardar fechas</button><div class="card"><h2>Obligaciones vehiculares</h2><div id="obl"></div><div id="obt"></div><label for="obn">Editar obligación</label><select id="obn"></select><label for="obv">Fecha de vencimiento</label><input id="obv" type="date"><label for="obp">Próxima fecha de pago o renovación (opcional)</label><input id="obp" type="date"><label for="oba">Valor anual (COP)</label><input id="oba" inputmode="numeric"><label for="obb">Presupuesto 2027 (estimado, COP)</label><input id="obb" inputmode="numeric"><button id="obs">Guardar obligación</button></div><div class="card"><h2>Nuevo mantenimiento</h2><label for="mcmp">Componente</label><select id="mcmp"></select><label for="mf">Fecha</label><input id="mf" type="date"><div class="row"><div><label for="mkm">Km</label><input id="mkm" inputmode="numeric"></div><div><label for="mv">Valor total (COP)</label><input id="mv" inputmode="numeric"></div></div><label for="mint">Cada cuántos km toca de nuevo</label><input id="mint" inputmode="numeric" placeholder="Según su manual o su mecánico"><label for="mmes">Cada cuántos meses (opcional)</label><input id="mmes" inputmode="numeric"><label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="mpag" checked style="width:auto;margin-right:10px">Ya lo pagué: registrarlo como gasto</label><label for="mn">Nota (repuesto, mano de obra)</label><input id="mn"><button id="addM">Guardar mantenimiento</button></div><div class="card"><h2>Precios estimados</h2><p class="mute" style="margin:0">Escriba cotizaciones reales. Sin datos se muestra «Sin información de precios».</p><label for="pcc">Componente</label><select id="pcc"></select><div class="row"><div><label for="pr1">Repuesto mín.</label><input id="pr1" inputmode="numeric"></div><div><label for="pr2">Repuesto máx.</label><input id="pr2" inputmode="numeric"></div></div><div class="row"><div><label for="pl1">Mano de obra mín.</label><input id="pl1" inputmode="numeric"></div><div><label for="pl2">Mano de obra máx.</label><input id="pl2" inputmode="numeric"></div></div><button id="addP" class="sec">Guardar precios</button><div class="brow" style="grid-template-columns:1fr auto"><input id="mcn" placeholder="Nuevo componente"><button id="mca" class="x" style="color:var(--acc)">Agregar</button></div></div><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2>Tanqueada</h2><label for="tf">Fecha</label><input id="tf" type="date"><div class="row"><div><label for="tkm">Km del odómetro</label><input id="tkm" inputmode="numeric"></div><div><label for="tg">Galones</label><input id="tg" inputmode="decimal"></div></div><label for="tv">Valor pagado (COP)</label><input id="tv" inputmode="numeric"><button id="addT">Guardar tanqueada</button><div id="mfuel"></div></div><div class="card"><h2>Historial de la moto</h2><div id="mhist"></div></div></section><section id="t-reg" class="sec-tab">
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">7 días</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="mute">Ganancia neta</div><div class="big" id="in">$0</div><div class="mute" id="inv"></div></div><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div id="imini"></div><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">📈</span> Este mes contra el anterior</h2><div id="icmp"></div></div><div id="iapp" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Ficha de la moto</h2><p class="mute" style="margin:0">Suzuki Gixxer 150 FI · azul 🔵</p><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></div><div id="mdocs" hidden></div><button id="mds" hidden>Guardar fechas</button><div class="card"><h2>Obligaciones vehiculares</h2><div id="obl"></div><div id="obt"></div><label for="obn">Editar obligación</label><select id="obn"></select><label for="obv">Fecha de vencimiento</label><input id="obv" type="date"><label for="obp">Próxima fecha de pago o renovación (opcional)</label><input id="obp" type="date"><label for="oba">Valor anual (COP)</label><input id="oba" inputmode="numeric"><label for="obb">Presupuesto 2027 (estimado, COP)</label><input id="obb" inputmode="numeric"><button id="obs">Guardar obligación</button></div><div class="card"><h2>Nuevo mantenimiento</h2><label for="mcmp">Componente</label><select id="mcmp"></select><label for="mf">Fecha</label><input id="mf" type="date"><div class="row"><div><label for="mkm">Km</label><input id="mkm" inputmode="numeric"></div><div><label for="mv">Valor total (COP)</label><input id="mv" inputmode="numeric"></div></div><label for="mint">Cada cuántos km toca de nuevo</label><input id="mint" inputmode="numeric" placeholder="Según su manual o su mecánico"><label for="mmes">Cada cuántos meses (opcional)</label><input id="mmes" inputmode="numeric"><label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="mpag" checked style="width:auto;margin-right:10px">Ya lo pagué: registrarlo como gasto</label><label for="mn">Nota (repuesto, mano de obra)</label><input id="mn"><button id="addM">Guardar mantenimiento</button></div><div class="card"><h2>🧩 Repuestos y precios</h2><div id="parts-list" class="parts-list"></div><details class="part-editor"><summary>Agregar o editar cotización</summary><label for="pcc">Componente</label><select id="pcc"></select><label for="pdesc">Descripción del repuesto</label><textarea id="pdesc" rows="2" maxlength="300" placeholder="Marca, referencia o especificación"></textarea><div class="row"><div><label for="pr1">Repuesto mín.</label><input id="pr1" inputmode="numeric"></div><div><label for="pr2">Repuesto máx.</label><input id="pr2" inputmode="numeric"></div></div><div class="row"><div><label for="pl1">Mano de obra mín.</label><input id="pl1" inputmode="numeric"></div><div><label for="pl2">Mano de obra máx.</label><input id="pl2" inputmode="numeric"></div></div><button id="addP" class="sec">Guardar cotización</button><div class="brow" style="grid-template-columns:1fr auto"><input id="mcn" placeholder="Nuevo componente"><button id="mca" class="x" style="color:var(--acc)">Agregar</button></div></details></div><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2>Tanqueada</h2><label for="tf">Fecha</label><input id="tf" type="date"><div class="row"><div><label for="tkm">Km del odómetro</label><input id="tkm" inputmode="numeric"></div><div><label for="tg">Galones</label><input id="tg" inputmode="decimal"></div></div><label for="tv">Valor pagado (COP)</label><input id="tv" inputmode="numeric"><button id="addT">Guardar tanqueada</button><div id="mfuel"></div></div><div class="card"><h2>Historial de la moto</h2><div id="mhist"></div></div></section><section id="t-reg" class="sec-tab">
   <div class="card">
     <h2>Cierre del día</h2>
     <label for="f">Fecha</label><input id="f" type="date">
@@ -74,7 +74,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </section>
 
 <section id="t-res" class="sec-tab">
-  <div class="chips" id="chips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">7 días</button><button data-p="cal" class="sec">Este mes</button><button data-p="ant" class="sec">Mes ant.</button><button data-p="cus" class="sec">Rango</button></div><div class="row" id="fcus" hidden><input type="date" id="fc1" aria-label="Desde"><input type="date" id="fc2" aria-label="Hasta"></div>
+  <div class="chips" id="chips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">7 días</button><button data-p="cal" class="sec">Este mes</button><button data-p="ant" class="sec">Mes ant.</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div></div>
   
   <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div><div class="card nota"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div><div class="card"><h2>Rentabilidad</h2><div id="frent"></div></div><div class="card"><h2>Distribución de costos</h2><div id="fcat"></div></div><div class="card"><h2>Fondo de mantenimiento</h2><div id="ifund"></div></div>
   <div class="card"><h2>Últimos 14 días</h2><div id="ievo"></div></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
@@ -194,7 +194,7 @@ $("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=renderBud;$("be-f").va
 $("addB").onclick=function(){var v=money($("bv").value);if(!v){msg("Escriba el valor");return}var f=$("be-f").value||iso(new Date());S.b.e.push({id:uid(),f:f,c:$("bc").value,v:v,n:$("bn").value});save();$("bv").value="";$("bn").value="";$("bm").value=f.slice(0,7);all();msg("Gasto guardado")};
 $("saveB").onclick=function(){Object.keys(S.b.cat).forEach(function(k){S.b.cat[k]=money($("bc_"+k).value)});save();renderBud();msg("Presupuesto guardado")};
 var BK=[];
-function buildBud(){fix();BK=Object.keys(S.b.cat);var sel=$("bc").value;$("bc").innerHTML=BK.map(function(k){return"<option>"+esc(k)+"</option>"}).join("");if(BK.indexOf(sel)>-1)$("bc").value=sel;$("bcat").innerHTML='<div class="brow mute"><span>Nombre</span><span>Presupuesto</span><span></span></div>'+BK.map(function(k,i){return'<div class="brow"><input id="bn_'+i+'" value="'+esc(k)+'" aria-label="Nombre"><input id="ba_'+i+'" inputmode="numeric" value="'+(S.b.cat[k]||"")+'" aria-label="Presupuesto de '+esc(k)+'"><button class="x" data-i="'+i+'" aria-label="Borrar '+esc(k)+'">Borrar</button></div>'}).join("")}
+function buildBud(){fix();BK=Object.keys(S.b.cat);var sel=$("bc").value;$("bc").innerHTML=BK.map(function(k){return"<option>"+esc(k)+"</option>"}).join("");if(BK.indexOf(sel)>-1)$("bc").value=sel;$("bcat").innerHTML='<div class="brow mute"><span>Nombre</span><span>Presupuesto</span><button type="button" class="x" aria-hidden="true" disabled>Borrar</button></div>'+BK.map(function(k,i){return'<div class="brow"><input id="bn_'+i+'" value="'+esc(k)+'" aria-label="Nombre"><input id="ba_'+i+'" inputmode="numeric" value="'+(S.b.cat[k]||"")+'" aria-label="Presupuesto de '+esc(k)+'"><button class="x" data-i="'+i+'" aria-label="Borrar '+esc(k)+'">Borrar</button></div>'}).join("")}
 function applyBud(){var nc={};BK.forEach(function(k,i){var n=$("bn_"+i);if(!n)return;var nm=n.value.trim()||k;if(nm!=k)S.b.e.forEach(function(x){if(x.c==k)x.c=nm});nc[nm]=(nc[nm]||0)+money($("ba_"+i).value)});S.b.cat=nc}
 $("saveB").onclick=function(){applyBud();save();buildBud();renderBud();msg("Cambios guardados")};
 $("badd").onclick=function(){var n=$("bnew").value.trim();if(!n){msg("Escriba el nombre");return}applyBud();if(S.b.cat[n]!=null){msg("Esa categoría ya existe");return}S.b.cat[n]=0;$("bnew").value="";save();buildBud();renderBud();msg("Categoría agregada")};
@@ -235,7 +235,18 @@ function alerts(){var a=[],km=S.mo.km||0,t0=new Date(iso(new Date())).getTime(),
 function evo(){var t=new Date(),v=[],mx=1;for(var i=13;i>=0;i--){var d=new Date(t);d.setDate(t.getDate()-i);var s=iso(d),n=S.d.some(function(x){return x.f==s})?calc([s,s,1]).neta:0;v.push({s:s,n:n});mx=Math.max(mx,Math.abs(n))}var h=80,w=300,bw=w/14,g='<svg viewBox="0 0 '+w+' '+(h+18)+'" width="100%" role="img" aria-label="Ganancia neta de los últimos 14 días"><line x1="0" x2="'+w+'" y1="'+h/2+'" y2="'+h/2+'" style="stroke:var(--line)"/>';v.forEach(function(x,i){var bh=Math.abs(x.n)/mx*(h/2-2);g+='<rect x="'+(i*bw+3)+'" width="'+(bw-6)+'" y="'+(x.n>=0?h/2-bh:h/2)+'" height="'+bh+'" rx="2" style="fill:'+(x.n>=0?"var(--pos)":"var(--neg)")+'"/>'});return g+'<text x="0" y="'+(h+14)+'" font-size="10" style="fill:var(--mute)">'+dm(v[0].s)+'</text><text x="'+w+'" y="'+(h+14)+'" font-size="10" text-anchor="end" style="fill:var(--mute)">'+dm(v[13].s)+'</text></svg>'}
 function renderIni2(){$("ievo").innerHTML=evo();var o=calc(rng(IP,"i")),k=Object.keys(o.apps),T=0;k.forEach(function(n){T+=o.apps[n].ing-o.apps[n].com});$("iapp").innerHTML=k.length&&T>0?k.sort(function(a,b){return(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com)}).map(function(n,i){var v=o.apps[n].ing-o.apps[n].com,p=Math.max(0,v/T*100);return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+n+'</span><span>'+cop(v)+' · '+Math.round(p)+'%</span></div><div class="bar"><div style="width:'+p+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin ingresos en este periodo.</p>'}
 function odo(){var a=num($("oi").value),b=num($("of").value);if(a&&b&&b>a)$("km").value=String(b-a)}
-$("oi").oninput=$("of").oninput=odo;$("ic1").value=$("ic2").value=$("fc1").value=$("fc2").value=iso(new Date());$("ic1").onchange=$("ic2").onchange=function(){renderIni();renderIni2()};$("fc1").onchange=$("fc2").onchange=renderRes;
+$("oi").oninput=$("of").oninput=odo;$("ic1").value=$("ic2").value=$("fc1").value=$("fc2").value=iso(new Date());bindDateRange("i", function(){renderIni();renderIni2()});
+bindDateRange("f", renderRes);
+function bindDateRange(prefix, render) {
+  const start = $(prefix + "c1");
+  const end = $(prefix + "c2");
+  function update(changed, other) {
+    if (start.value && end.value && start.value > end.value) other.value = changed.value;
+    render();
+  }
+  start.onchange = () => update(start, end);
+  end.onchange = () => update(end, start);
+}
 var _cf={},_cm={};
 function getCom(){var c={},s=S.s;_cf={};_cm={};APPS.forEach(function(a){var m=$("cm_"+a).value,v=num($("cp_"+a).value);_cm[a]=m;if(m=="fix"){_cf[a]=v;c[a]=(s.com&&s.com[a])||0}else{c[a]=v;_cf[a]=(s.cf&&s.cf[a])||0}});return c}
 function renderCom(){var s=S.s;$("comis").innerHTML=APPS.map(function(a){var m=(s.cm&&s.cm[a])=="fix";return'<div><label for="cm_'+a+'">'+a+'</label><select id="cm_'+a+'" data-a="'+a+'"><option value="pct"'+(m?'':' selected')+'>Porcentaje (%)</option><option value="fix"'+(m?' selected':'')+'>Fijo por día (COP)</option></select><input id="cp_'+a+'" inputmode="decimal" aria-label="Valor de la comisión de '+a+'" style="margin-top:6px" value="'+String(m?((s.cf&&s.cf[a])||0):((s.com&&s.com[a])||0)).replace('.',',')+'"></div>'}).join("")}
@@ -244,7 +255,7 @@ var MC=["Mantenimiento","Repuestos","Aceite","Llantas","Kit de arrastre","Frenos
 var IV0={"Aceite de motor":{km:2000},"Filtro de aceite":{km:2000},"Filtro de aire":{km:6000},"Bujía":{km:8000},"Lubricación de cadena":{km:500},"Kit de arrastre":{km:20000},"Aceite de suspensión":{km:15000},"Líquido de frenos":{mes:12}};
 var BASEC=["Aceite de motor","Filtro de aceite","Filtro de aire","Bujía","Lubricación de cadena","Kit de arrastre","Pastillas de freno","Disco de freno","Líquido de frenos","Llantas","Batería","Sistema eléctrico","Suspensión delantera","Aceite de suspensión","Luces","Revisión general","Limpieza y lubricación"],EG=0;
 function cnt(o){return(o.d||[]).length+(o.g||[]).length+(o.m||[]).length+(o.t||[]).length+((o.b&&o.b.e)||[]).length}
-function comps(){var a=BASEC.concat(S.cx||[]);S.m.forEach(function(x){if(a.indexOf(x.c)<0)a.push(x.c)});return a}
+function comps(){var a=Array.from(new Set(BASEC.concat(S.cx||[],Object.keys(S.pc||{}))));S.m.forEach(function(x){if(a.indexOf(x.c)<0)a.push(x.c)});return a}
 function ivOf(c){var v=S.iv[c]||IV0[c]||{};return{km:v.km||0,mes:v.mes||0}}
 function copyT(t){try{navigator.clipboard.writeText(t).then(function(){msg("Copiado")},function(){$("imp").value=t;msg("Copie el texto del cuadro")})}catch(e){$("imp").value=t;msg("Copie el texto del cuadro")}}
 function cdel(b,fn){if(b.dataset.c){b.dataset.c="";fn();return}b.dataset.c="1";var o=b.textContent;b.textContent="¿Seguro?";setTimeout(function(){b.dataset.c="";b.textContent=o},3000)}
@@ -256,6 +267,7 @@ var nx=nextM();nx.forEach(function(x){if(x.urg){var m=[];if(x.next!=null&&km&&x.
 var ym=iso(new Date()).slice(0,7),sp={};S.b.e.forEach(function(x){if(x.f.slice(0,7)==ym)sp[x.c]=(sp[x.c]||0)+x.v});Object.keys(S.b.cat).forEach(function(k){var b=S.b.cat[k];if(b>0&&(sp[k]||0)>=b*.9)a.push({t:"💰 "+k+": "+Math.round((sp[k]||0)/b*100)+"% del presupuesto",u:1})});
 if(a.length)return a;up.sort(function(p,q){return p.n-q.n});if(up[0])a.push({t:up[0].t});if(nx[0])a.push({t:"🔧 Próximo: "+nx[0].c+(nx[0].next!=null?" a los "+nx[0].next+" km"+(km?" (faltan "+nx[0].left+")":""):" el "+dmy(nx[0].nd))});return a}
 function renderMoto2(){var cs=comps(),o="";cs.forEach(function(c){o+="<option>"+esc(c)+"</option>"});["mcmp","pcc"].forEach(function(id){var v=$(id).value;$(id).innerHTML=o;if(cs.indexOf(v)>-1)$(id).value=v});
+renderParts();
 var nx=nextM(),km=S.mo.km||0,mn=0,mx=0,ok=0;
 $("mnext").innerHTML=nx.length?nx.map(function(x){var p=S.pc[x.c],pr="Sin información de precios";if(p&&(p.rmin||p.rmax||p.lmin||p.lmax)){var a=(p.rmin||0)+(p.lmin||0),b=(p.rmax||0)+(p.lmax||0);pr=cop(a)+" – "+cop(b);mn+=a;mx+=b;ok=1}var w=[];if(x.next!=null)w.push("a los "+x.next+" km"+(km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""));if(x.nd)w.push(dmy(x.nd)+" ("+(x.dleft>=0?"en "+x.dleft+" días":"vencido")+")");return'<div class="kv"><span>'+esc(x.c)+'<div class="mute">Último: '+dmy(x.last)+' · '+x.lastKm+' km<br>Estimado: '+pr+'</div></span><b class="'+(x.urg?"neg":"")+'">'+w.join("<br>")+'</b></div>'}).join("")+(ok?'<p class="mute">Estimado de los listados: '+cop(mn)+' – '+cop(mx)+'. No afecta la ganancia hasta que lo registre como pagado.</p>':""):'<p class="mute">Registre un mantenimiento para ver cuándo toca el siguiente.</p>'}
 function renderHist(){var sel=$("gfc").value;$("gfc").innerHTML='<option value="">Todas las categorías</option>'+S.gc.map(function(c){return"<option>"+esc(c)+"</option>"}).join("");$("gfc").value=sel;
@@ -276,9 +288,73 @@ $("hist").onclick=function(e){var b=e.target.closest("button");if(!b)return;var 
 $("addM").onclick=function(){var v=money($("mv").value),k=num($("mkm").value);if(!v||!k){msg("Escriba el km y el valor");return}var id=uid(),f=$("mf").value||iso(new Date()),c=$("mcmp").value,ik=num($("mint").value),im=num($("mmes").value),pg=$("mpag").checked;S.m.push({id:id,c:c,f:f,km:k,v:v,int:ik,mes:im,n:$("mn").value,g:pg?1:0});if(pg)S.g.push({id:id,f:f,c:"Mantenimiento",v:v,km:k,d:c,m:1});S.iv[c]={km:ik||ivOf(c).km,mes:im||ivOf(c).mes};bump(k);save();["mv","mkm","mint","mmes","mn"].forEach(function(i){$(i).value=""});all();msg("Mantenimiento guardado")};
 $("mcmp").onchange=function(){var v=ivOf($("mcmp").value);$("mint").value=v.km||"";$("mmes").value=v.mes||""};
 $("mhist").onclick=function(e){var x=e.target.closest("button");if(!x)return;var id=+x.dataset.id,k=x.dataset.k;cdel(x,function(){if(k=="m"){S.m=S.m.filter(function(y){return y.id!=id});S.g=S.g.filter(function(y){return!(y.id==id&&y.m)})}else{S.t=S.t.filter(function(y){return y.id!=id});S.g=S.g.filter(function(y){return!(y.id==id&&y.t)})}save();all();msg("Registro y gasto relacionado borrados")})};
-$("addP").onclick=function(){S.pc[$("pcc").value]={rmin:money($("pr1").value),rmax:money($("pr2").value),lmin:money($("pl1").value),lmax:money($("pl2").value)};save();all();msg("Precios guardados")};
-$("pcc").onchange=function(){var p=S.pc[$("pcc").value]||{};$("pr1").value=p.rmin||"";$("pr2").value=p.rmax||"";$("pl1").value=p.lmin||"";$("pl2").value=p.lmax||""};
-$("mca").onclick=function(){var n=$("mcn").value.trim();if(!n||comps().indexOf(n)>-1){msg("Escriba un nombre nuevo");return}S.cx.push(n);$("mcn").value="";save();all();msg("Componente agregado")};
+function partDescription(name, quote) {
+  return quote.desc ?? (name === "Aceite de motor" ? "Suzuki Ecstar 9000 10W-40" : "");
+}
+
+function quoteRange(min, max) {
+  if (min && max) return min === max ? cop(min) : cop(min) + " – " + cop(max);
+  if (min) return "Desde " + cop(min);
+  if (max) return "Hasta " + cop(max);
+  return "Sin cotización";
+}
+
+function renderParts() {
+  const names = Object.keys(S.pc);
+  $("parts-list").innerHTML = names.length ? names.map(name => {
+    const quote = S.pc[name] || {};
+    const description = partDescription(name, quote);
+    const labor = quote.lmin || quote.lmax
+      ? '<div class="kv mute"><span>Mano de obra</span><b>' + quoteRange(quote.lmin, quote.lmax) + '</b></div>'
+      : "";
+    return '<article class="part-quote"><h3>' + esc(name) + '</h3>' +
+      (description ? '<p class="mute">' + esc(description) + '</p>' : "") +
+      '<div class="kv"><span>Repuesto</span><b>' + quoteRange(quote.rmin, quote.rmax) + '</b></div>' + labor +
+      '<button type="button" class="sec part-edit" data-part="' + esc(name) + '">Editar</button></article>';
+  }).join("") : '<p class="mute">Agrega una cotización para ver aquí el repuesto y su rango de precio.</p>';
+}
+
+function loadPartQuote() {
+  const name = $("pcc").value;
+  const quote = S.pc[name] || {};
+  $("pdesc").value = partDescription(name, quote);
+  $("pr1").value = quote.rmin || "";
+  $("pr2").value = quote.rmax || "";
+  $("pl1").value = quote.lmin || "";
+  $("pl2").value = quote.lmax || "";
+}
+
+$("parts-list").onclick = function(event) {
+  const button = event.target.closest("button[data-part]");
+  if (!button) return;
+  const editor = document.querySelector(".part-editor");
+  editor.open = true;
+  $("pcc").value = button.dataset.part;
+  loadPartQuote();
+  $("pdesc").focus();
+};
+$("pcc").onchange = loadPartQuote;
+$("addP").onclick = function() {
+  const quote = {
+    desc: $("pdesc").value.trim(),
+    rmin: money($("pr1").value),
+    rmax: money($("pr2").value),
+    lmin: money($("pl1").value),
+    lmax: money($("pl2").value),
+  };
+  if ((quote.rmax && quote.rmin > quote.rmax) || (quote.lmax && quote.lmin > quote.lmax)) {
+    msg("El precio mínimo debe ser menor o igual al máximo");
+    return;
+  }
+  const name = $("pcc").value;
+  if (!name) return;
+  S.pc = {...S.pc, [name]:quote};
+  save();
+  all();
+  document.querySelector(".part-editor").open = false;
+  msg("Cotización guardada");
+};
+$("mca").onclick=function(){var n=$("mcn").value.trim();if(!n||comps().indexOf(n)>-1){msg("Escriba un nombre nuevo");return}S.cx.push(n);$("mcn").value="";save();all();$("pcc").value=n;loadPartQuote();msg("Componente agregado")};
 $("csv").onclick=function(){var r=["tipo,fecha,categoria_o_app,valor,comision_o_km,descripcion"];S.d.forEach(function(x){r.push(["ingreso",x.f,x.app,x.ing,x.com==null?"":x.com,""].join(","))});S.g.forEach(function(x){r.push(["gasto",x.f,x.c,x.v,x.km||"",String(x.d||"").replace(/,/g," ")].join(","))});Object.keys(S.k).sort().forEach(function(f){r.push(["jornada",f,"km_horas",S.k[f].km,S.k[f].h,""].join(","))});Object.keys(S.x).sort().forEach(function(f){r.push(["extras",f,"bonos_propinas_otros",S.x[f].bon+S.x[f].prop+S.x[f].otr,"",""].join(","))});copyT(r.join("\n"))};
 $("bk").onclick=function(){var t="";try{t=localStorage.getItem(K+"_bak")||""}catch(e){}if(!t){msg("No hay respaldo inicial");return}copyT(t)};
 var TT={ini:"Inicio",reg:"Ingresos",gas:"Gastos",res:"Finanzas",mot:"Mi moto",mas:"Más",bud:"Presupuesto",set:"Ajustes"};
@@ -343,8 +419,9 @@ document.querySelector("nav").onclick=function(e){var b=e.target.closest("button
   window.scrollTo(0,0)};
 $("exp").onclick=function(){var t=JSON.stringify(S);
   try{navigator.clipboard.writeText(t).then(function(){msg("Datos copiados")},function(){$("imp").value=t;msg("Copie el texto del cuadro")})}catch(e){$("imp").value=t;msg("Copie el texto del cuadro")}};
-$("impb").onclick=function(){try{var n=JSON.parse($("imp").value);if(n&&n.s&&n.d&&n.g){if(!window._rc){window._rc=1;msg("Toque Restaurar otra vez para reemplazar sus datos actuales");setTimeout(function(){window._rc=0},6000);return}window._rc=0;S=n;fix();syncApps();save();buildBud();buildDay();loadDay();all();msg("Datos restaurados")}else msg("La copia no es válida")}catch(e){msg("La copia no es válida")}};
+$("impb").onclick=function(){try{var n=JSON.parse($("imp").value);if(n&&n.s&&n.d&&n.g){if(!window._rc){window._rc=1;msg("Toque Restaurar otra vez para reemplazar sus datos actuales");setTimeout(function(){window._rc=0},6000);return}window._rc=0;S=n;fix();syncApps();save();buildBud();buildDay();loadDay();all();loadPartQuote();msg("Datos restaurados")}else msg("La copia no es válida")}catch(e){msg("La copia no es válida")}};
 all();
+loadPartQuote();
 </script>
 <script src="/sync.js"></script></body>
 </html>

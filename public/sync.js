@@ -8,7 +8,7 @@ function persist() {
   } catch { return false; }
 }
 function displayData(data) {
-  S = data; fix(); syncApps(); buildBud(); buildDay(); loadDay(); all();
+  S = data; fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
 }
 try {
   const cached = JSON.parse(localStorage.getItem(cacheKey));
