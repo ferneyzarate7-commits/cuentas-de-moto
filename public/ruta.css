@@ -273,3 +273,10 @@ nav button.on { background: var(--bg); color: var(--acc); }
   font-size: 16px;
   resize: vertical;
 }
+
+.category-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+.expense-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+#gas-details:has(#gallons-field[hidden]) { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 370px) {
+  #chips button[data-p="semana"] { font-size: 9px; letter-spacing: 0; }
+}
