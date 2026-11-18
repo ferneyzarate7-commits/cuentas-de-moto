@@ -72,21 +72,29 @@ window.addEventListener("online",synchronize);
 window.addEventListener("focus",synchronize);
 setInterval(()=>{if(dirty && !document.hidden) synchronize()},15000);
 synchronize();
-// Measure complete amounts against each card, including the currency symbol.
-if (window.ResizeObserver) {
-  const canvas = document.createElement("canvas").getContext("2d");
-  function fitAmounts() {
-    document.querySelectorAll(".tile .num").forEach(el => {
-      if (!el.clientWidth || !canvas) return;
-      const style = getComputedStyle(el);
-      canvas.font = style.fontWeight + " 30px " + style.fontFamily;
-      const width = canvas.measureText(el.textContent).width;
-      const px = Math.min(30, Math.floor(29 * el.clientWidth / Math.max(1,width)));
-      el.style.setProperty("--fit", Math.max(12,px) + "px");
-      el.dataset.fit = "";
-    });
-  }
-  new ResizeObserver(fitAmounts).observe(document.body);
-  new MutationObserver(fitAmounts).observe(document.body,{childList:true,subtree:true});
-  fitAmounts();
+// Measure the rendered glyphs so the fit also respects the active system font.
+function fitAmounts() {
+  document.querySelectorAll(".sec-tab.on .tile .num, .sec-tab.on .big").forEach(el => {
+    if (!el.clientWidth) return;
+    el.style.removeProperty("--fit");
+    el.removeAttribute("data-fit");
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const width = range.getBoundingClientRect().width;
+    if (width <= el.clientWidth) return;
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    el.style.setProperty("--fit", Math.floor(size * (el.clientWidth - 1) / width) + "px");
+    el.dataset.fit = "";
+  });
 }
+let fitFrame;
+function scheduleFit() {
+  cancelAnimationFrame(fitFrame);
+  fitFrame = requestAnimationFrame(fitAmounts);
+}
+new ResizeObserver(scheduleFit).observe(document.body);
+new MutationObserver(scheduleFit).observe(document.body, {
+  childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"]
+});
+document.fonts.ready.then(scheduleFit);
+scheduleFit();

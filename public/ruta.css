@@ -14,7 +14,7 @@ body {
   max-width: 1080px;
   padding: 28px 24px calc(100px + env(safe-area-inset-bottom, 0px));
   font: 400 15px/1.5 system-ui, sans-serif;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 button { cursor: pointer; font: 600 14px/1.25 system-ui, sans-serif; }
 button:hover { filter: brightness(.95); }
@@ -134,8 +134,7 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
   font-size: clamp(13px, 9cqw, 30px) !important;
   line-height: 1.35;
   margin: 6px 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .tile .num[data-fit] { font-size: var(--fit) !important; }
@@ -340,3 +339,44 @@ nav button.on { background: var(--bg); color: var(--acc); }
 .daily-bar.loss { right: calc(100% - var(--zero)); background: var(--neg); }
 
 .date-weekday { display: block; margin: 3px 0 0; font-size: 12px; }
+
+/* Give financial summaries as many equal columns as their container can hold. */
+#imini, #mini, #fmini {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.75rem), 1fr));
+}
+.hero { container-type: inline-size; }
+.big {
+  font-size: clamp(24px, 11cqw, 60px);
+  white-space: nowrap;
+}
+.kv:not(.reserve-line) {
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.kv > :nth-child(2) {
+  max-width: 100%;
+  margin-inline-start: auto;
+  overflow-wrap: normal;
+}
+.tile .sub, .item, .al > div, .reserve-line { overflow-wrap: normal; }
+.item { flex-wrap: wrap; }
+.item > :first-child { flex: 1 1 12rem; min-width: 0; overflow-wrap: break-word; }
+.item > :last-child:not(:first-child) { margin-inline-start: auto; }
+.row > * { min-width: 0; }
+#bcat .brow { grid-template-columns: minmax(0, 1fr) minmax(12ch, .8fr) auto; }
+@media (max-width: 420px) {
+  #bcat .brow:not(.mute) { grid-template-columns: minmax(0,1fr) auto; }
+  #bcat .brow:not(.mute) > :first-child { grid-column: 1 / -1; }
+  #bcat .brow.mute { display: none; }
+}
+.big[data-fit] { font-size: var(--fit); }
+.tile .num { font-size: clamp(18px, 13cqw, 30px) !important; }
+@media (max-width: 420px) {
+  #bcat .brow:not(.mute)::before {
+    content: "Presupuesto mensual";
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: var(--mute);
+    font-size: 13px;
+  }
+}
