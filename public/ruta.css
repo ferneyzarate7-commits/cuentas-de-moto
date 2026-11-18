@@ -280,3 +280,61 @@ nav button.on { background: var(--bg); color: var(--acc); }
 @media (max-width: 370px) {
   #chips button[data-p="semana"] { font-size: 9px; letter-spacing: 0; }
 }
+
+#fnota > p { margin: 0 0 6px; }
+.reserve-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 2px 10px;
+}
+.reserve-amount, .daily-value {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#fnota .reserve-line > small { grid-column: 1 / -1; text-align: start; }
+
+.daily-head {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 6px;
+}
+.daily-chart {
+  --zero: 0%;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(85px, max-content);
+  column-gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.daily-chart.mixed { --zero: 50%; }
+.daily-chart.losses { --zero: 100%; }
+.daily-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.daily-row time { color: var(--mute); font-variant-numeric: tabular-nums; }
+.daily-value { text-align: right; min-width: 85px; }
+.daily-track { position: relative; height: 12px; }
+.daily-track::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 var(--zero);
+  border-left: 1px solid var(--line);
+}
+.daily-bar {
+  position: absolute;
+  inset-block: 2px;
+  width: var(--bar-width);
+  min-width: 2px;
+  border-radius: 3px;
+}
+.mixed .daily-bar { width: calc(var(--bar-width) / 2); }
+.daily-bar.gain { left: var(--zero); background: var(--pos); }
+.daily-bar.loss { right: calc(100% - var(--zero)); background: var(--neg); }

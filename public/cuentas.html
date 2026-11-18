@@ -272,7 +272,33 @@ $("addM").onclick=function(){var v=money($("mv").value),k=num($("mkm").value);if
 $("mhist").onclick=function(e){var x=e.target.closest("button");if(!x)return;var id=+x.dataset.id;if(x.dataset.k=="m")S.m=S.m.filter(function(y){return y.id!=id});else{S.t=S.t.filter(function(y){return y.id!=id});S.g=S.g.filter(function(y){return y.id!=id})}save();all();msg("Registro borrado")};
 $("csv").onclick=function(){var r=["fecha,app,ingreso,comision"];S.d.slice().sort(function(a,b){return a.f<b.f?-1:1}).forEach(function(x){r.push([x.f,x.app,x.ing,x.com==null?"":x.com].join(","))});r.push("","fecha,km,horas");Object.keys(S.k).sort().forEach(function(f){r.push([f,S.k[f].km,S.k[f].h].join(","))});var t=r.join("\n");try{navigator.clipboard.writeText(t).then(function(){msg("CSV copiado")},function(){$("imp").value=t;msg("Copie el texto del cuadro")})}catch(e){$("imp").value=t;msg("Copie el texto del cuadro")}};
 function alerts(){var a=[],km=S.mo.km||0,t0=new Date(iso(new Date())).getTime(),up=[];DOCS.forEach(function(d){var f=S.doc[d];if(!f)return;var n=Math.round((new Date(f).getTime()-t0)/864e5);if(n<0)a.push({t:"📄 "+d+" vencido hace "+(-n)+" días",u:1});else if(n<=30)a.push({t:"📄 "+d+" vence en "+n+" días ("+dmy(f)+")",u:1});else up.push({n:n,t:"📄 Próximo: "+d+" vence el "+dmy(f)+" (en "+n+" días)"})});var nx=nextM();nx.forEach(function(x){if(km&&x.left<=300)a.push({t:"🔧 "+x.c+(x.left<0?": pasado por "+(-x.left)+" km":": toca en "+x.left+" km"),u:1})});if(a.length)return a;up.sort(function(p,q){return p.n-q.n});if(up[0])a.push({t:up[0].t});if(nx[0])a.push({t:"🔧 Próximo: "+nx[0].c+" a los "+nx[0].next+" km"+(km?" (faltan "+nx[0].left+")":"")});return a}
-function evo(){var t=new Date(),v=[],mx=1;for(var i=13;i>=0;i--){var d=new Date(t);d.setDate(t.getDate()-i);var s=iso(d),n=S.d.some(function(x){return x.f==s})?calc([s,s,1]).neta:0;v.push({s:s,n:n});mx=Math.max(mx,Math.abs(n))}var h=80,w=300,bw=w/14,g='<svg viewBox="0 0 '+w+' '+(h+18)+'" width="100%" role="img" aria-label="Ganancia neta de los últimos 14 días"><line x1="0" x2="'+w+'" y1="'+h/2+'" y2="'+h/2+'" style="stroke:var(--line)"/>';v.forEach(function(x,i){var bh=Math.abs(x.n)/mx*(h/2-2);g+='<rect x="'+(i*bw+3)+'" width="'+(bw-6)+'" y="'+(x.n>=0?h/2-bh:h/2)+'" height="'+bh+'" rx="2" style="fill:'+(x.n>=0?"var(--pos)":"var(--neg)")+'"/>'});return g+'<text x="0" y="'+(h+14)+'" font-size="10" style="fill:var(--mute)">'+dm(v[0].s)+'</text><text x="'+w+'" y="'+(h+14)+'" font-size="10" text-anchor="end" style="fill:var(--mute)">'+dm(v[13].s)+'</text></svg>'}
+function reserveLine(label, amount, detail) {
+  return '<div class="kv reserve-line"><span>' + label + '</span><b class="reserve-amount">' +
+    cop(amount) + '</b>' + (detail ? '<small class="mute">' + detail + '</small>' : "") + '</div>';
+}
+function evo() {
+  const today = new Date();
+  const days = Array.from({length:14}, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - 13 + index);
+    const day = iso(date);
+    return {day, net:calc([day, day, 1]).neta};
+  });
+  const largest = Math.max(1, ...days.map(({net}) => Math.abs(net)));
+  const hasLosses = days.some(({net}) => net < 0);
+  const hasGains = days.some(({net}) => net > 0);
+  const scale = hasLosses && hasGains ? "mixed" : hasLosses ? "losses" : "gains";
+  const items = days.map(({day, net}) => {
+    const fraction = Math.abs(net) / largest * 100;
+    const bar = net === 0 ? "" : '<span class="daily-bar ' + (net < 0 ? "loss" : "gain") +
+      '" style="--bar-width:' + fraction.toFixed(2) + '%"></span>';
+    return '<li class="daily-row"><time datetime="' + day + '" aria-label="' + dmy(day) + '">' +
+      day.slice(8) + '/' + day.slice(5,7) + '</time><div class="daily-track" aria-hidden="true">' + bar +
+      '</div><b class="daily-value' + (net < 0 ? " neg" : "") + '">' + cop(net) + '</b></li>';
+  }).join("");
+  return '<div class="daily-head mute"><span>Fecha</span><span>Ganancia neta</span></div>' +
+    '<ol class="daily-chart ' + scale + '" aria-label="Ganancia neta diaria en COP">' + items + '</ol>';
+}
 function renderIni2(){$("ievo").innerHTML=evo();var o=calc(rng(IP,"i")),k=Object.keys(o.apps),T=0;k.forEach(function(n){T+=o.apps[n].ing-o.apps[n].com});$("iapp").innerHTML=k.length&&T>0?k.sort(function(a,b){return(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com)}).map(function(n,i){var v=o.apps[n].ing-o.apps[n].com,p=Math.max(0,v/T*100);return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+n+'</span><span>'+cop(v)+' · '+Math.round(p)+'%</span></div><div class="bar"><div style="width:'+p+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin ingresos en este periodo.</p>'}
 function odo(){var a=num($("oi").value),b=num($("of").value);if(a&&b&&b>a)$("km").value=String(b-a)}
 $("oi").oninput=$("of").oninput=odo;$("ic1").value=$("ic2").value=$("fc1").value=$("fc2").value=iso(new Date());bindDateRange("i", function(){renderIni();renderIni2()});
@@ -419,7 +445,13 @@ $("kv").innerHTML=row("Ingresos brutos (con propinas)",cop(o.ing))+row("Comision
 $("frent").innerHTML=row("Ingreso bruto por km",pk(o.ing))+row("Comisión por km",pk(o.com))+row("Gasolina por km",pk(o.comb))+row("Mantenimiento por km",pk(o.mant))+row("Costo operativo total por km",pk(op))+row("Ganancia neta por km",km>0?cop(o.neta/km):"—",o.neta>=0?"pos":"neg")+row("Ganancia neta por hora",h>0?cop(o.neta/h):"—",o.neta>=0?"pos":"neg")+row("Costo total por jornada",o.dias>0?cop((op+o.com)/o.dias):"—")+row("Km · horas · jornadas",Math.round(km)+" · "+h.toFixed(1).replace(".",",")+" · "+o.dias);
 var cs=[["Comisiones",o.com],["Gasolina",o.comb],[s.mmode=="real"?"Mantenimiento":"Desgaste",o.mant]].concat(Object.keys(o.cats).map(function(k){return[k,o.cats[k]]})).concat([["Gastos fijos",o.fijos]]).filter(function(x){return x[1]>0}),TC=0;cs.forEach(function(x){TC+=x[1]});cs.sort(function(a,b){return b[1]-a[1]});
 $("fcat").innerHTML=cs.length?cs.map(function(x,i){var q=x[1]/TC*100;return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+esc(x[0])+'</span><span>'+cop(x[1])+' · '+Math.round(q)+'%</span></div><div class="bar"><div style="width:'+q+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin costos en este periodo.</p>';
-var mo=o.em+o.ob,tot=o.eg+mo;$("fnota").innerHTML='<p class="mute" style="margin:0 0 6px">Los valores son sugerencias de cuánto reservar en este periodo. La reserva de mantenimiento se calcula multiplicando los km recorridos por el desgaste por km de Ajustes.</p><div class="kv"><span>⛽ Para gasolina<div class="mute">Ya registrada: '+cop(o.gs)+'</div></span><b>'+cop(o.eg)+'</b></div><div class="kv"><span>🏍️ Para guardar de la moto<div class="mute">Reserva de mant. '+cop(o.em)+' + obligaciones '+cop(o.ob)+'</div></span><b>'+cop(mo)+'</b></div><div class="kv"><span><b>Total para separar</b>'+(km>0?'<div class="mute">'+cop(tot/km)+' por km</div>':'')+'</span><b>'+cop(tot)+'</b></div>';
+const motoReserve = o.em + o.ob;
+const totalReserve = o.eg + motoReserve;
+$("fnota").innerHTML =
+  '<p class="mute">Los valores son sugerencias de cuánto reservar en este periodo. La reserva de mantenimiento se calcula multiplicando los km recorridos por el desgaste por km de Ajustes.</p>' +
+  reserveLine("⛽ Para gasolina", o.eg, "Ya registrada: " + cop(o.gs)) +
+  reserveLine("🏍️ Para guardar de la moto", motoReserve, "Reserva de mant. " + cop(o.em) + " + obligaciones " + cop(o.ob)) +
+  reserveLine("Total para separar", totalReserve, km > 0 ? cop(totalReserve / km) + " por km" : "");
 var ks=Object.keys(o.apps).sort(function(a,b){return(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com)});
 $("apps").innerHTML=ks.length?'<table><tr><th>App</th><th>Ingreso</th><th>Comisión</th><th>Neto</th></tr>'+ks.map(function(n){var a=o.apps[n];return'<tr><td>'+esc(n)+'</td><td>'+cop(a.ing)+'</td><td>'+cop(a.com)+'</td><td>'+cop(a.ing-a.com)+'</td></tr>'}).join("")+'</table><p class="mute">Neto = ingreso menos comisión, antes de costos. Los km y horas son de toda la jornada y no se asignan a una app.</p>':'<p class="mute">Registre un ingreso para ver cuál app le rinde más.</p>'}
 function renderJ(){var fs=[];S.d.forEach(function(x){if(fs.indexOf(x.f)<0)fs.push(x.f)});fs.sort().reverse();if(!fs.length){$("histI").innerHTML='<p class="mute">Sin jornadas registradas.</p>';return}
