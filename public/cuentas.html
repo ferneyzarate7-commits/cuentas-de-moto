@@ -175,7 +175,7 @@ function renderHistOld(){var l=[];
   $("hist").innerHTML=l.slice(0,10).map(function(x){return'<div class="item"><div><div>'+x.a+'</div><div class="mute">'+dmy(x.f)+(x.b?" · "+x.b:"")+'</div></div><button class="x" data-t="'+x.t+'" data-id="'+x.id+'" aria-label="Borrar registro">Borrar</button></div>'}).join("")}
 function renderSet(){var s=S.s;$("sg").value=s.galon;$("sk").value=String(s.kmgal).replace(".",",");$("sm").value=s.mant;$("sf").value=s.fijos;$("sd").value=s.dias||26;$("smeta").value=s.meta||1000;$("sfm").value=s.fmode||"real";$("sgm").value=s.gmode||"calc";$("smm").value=s.mmode||"calc";$("comis").innerHTML=APPS.map(function(a){return'<div><label for="cp_'+a+'">'+a+'</label><input id="cp_'+a+'" inputmode="decimal" value="'+String((s.com&&s.com[a])||0).replace('.',',')+'"></div>'}).join("");
   $("cpk").textContent="Costo variable actual: "+cop(s.kmgal>0?s.galon/s.kmgal+s.mant:0)+" por km. Su tarifa por km debe quedar por encima de esto."}
-function all(){fix();updateWeekLabels();renderHist();renderRes();renderSet();renderBud();renderGC();renderIni();renderIni2();renderMoto();renderMoto2();renderCom();renderJ();renderAx();renderOb()}
+function all(){fix();updateWeekLabels();renderHist();renderRes();renderSet();renderBud();renderGC();renderIni();renderIni2();renderMoto();renderMoto2();renderCom();renderJ();renderAx();renderOb();refreshDateWeekdays()}
 $("f").value=iso(new Date());
 $("addD").onclick=function(){var v=money($("ing").value);if(!v){msg("Escriba el ingreso");return}
   S.d.push({id:uid(),f:$("f").value||iso(new Date()),app:$("app").value,ing:v,com:($("cm").value.trim()===""?null:money($("cm").value)),km:num($("km").value),h:num($("h").value)});
@@ -293,7 +293,7 @@ function evo() {
     const bar = net === 0 ? "" : '<span class="daily-bar ' + (net < 0 ? "loss" : "gain") +
       '" style="--bar-width:' + fraction.toFixed(2) + '%"></span>';
     return '<li class="daily-row"><time datetime="' + day + '" aria-label="' + dmy(day) + '">' +
-      day.slice(8) + '/' + day.slice(5,7) + '</time><div class="daily-track" aria-hidden="true">' + bar +
+      compactDate(day) + '</time><div class="daily-track" aria-hidden="true">' + bar +
       '</div><b class="daily-value' + (net < 0 ? " neg" : "") + '">' + cop(net) + '</b></li>';
   }).join("");
   return '<div class="daily-head mute"><span>Fecha</span><span>Ganancia neta</span></div>' +
@@ -309,6 +309,8 @@ function bindDateRange(prefix, render) {
   function update(changed, other) {
     if (start.value && end.value && start.value > end.value) other.value = changed.value;
     render();
+    updateDateWeekday(start);
+    updateDateWeekday(end);
   }
   start.onchange = () => update(start, end);
   end.onchange = () => update(end, start);
@@ -413,7 +415,7 @@ $("csv").onclick=function(){var r=["tipo,fecha,categoria_o_app,valor,comision_o_
 $("bk").onclick=function(){var t="";try{t=localStorage.getItem(K+"_bak")||""}catch(e){}if(!t){msg("No hay respaldo inicial");return}copyT(t)};
 var TT={ini:"Inicio",reg:"Ingresos",gas:"Gastos",res:"Finanzas",mot:"Mi moto",mas:"Más",bud:"Presupuesto",set:"Ajustes"};
 function setTtl(t){$("ttl").textContent=(TT[t]||"Cuentas de moto").toLocaleUpperCase("es-CO")}
-function showTab(t){[].forEach.call(document.querySelectorAll(".sec-tab"),function(c){c.className="sec-tab"+(c.id=="t-"+t?" on":"")});var h=(t=="bud"||t=="set")?"mas":t;[].forEach.call(document.querySelectorAll("nav button"),function(c){c.className=c.dataset.t==h?"on":""});setTtl(t);window.scrollTo(0,0)}
+function showTab(t){[].forEach.call(document.querySelectorAll(".sec-tab"),function(c){c.className="sec-tab"+(c.id=="t-"+t?" on":"")});var h=(t=="bud"||t=="set")?"mas":t;[].forEach.call(document.querySelectorAll("nav button"),function(c){c.className=c.dataset.t==h?"on":""});setTtl(t);refreshDateWeekdays();window.scrollTo(0,0)}
 document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setTtl(b.dataset.t)});
 function syncApps(){APPS=["Didi","Picap","Uber","Yango","inDrive"].concat(S.ax||[])}
 function cn(n){return new Intl.NumberFormat("es-CO",{maximumFractionDigits:0}).format(Math.round(n||0))}
@@ -429,7 +431,40 @@ function renderAx(){$("apl").innerHTML=(S.ax||[]).map(function(a){var u=S.d.some
 $("apa").onclick=function(){var n=$("apn").value.replace(/["'<>&]/g,"").trim();if(!n||APPS.indexOf(n)>-1){msg("Escriba un nombre nuevo");return}if(!S.ax)S.ax=[];S.ax.push(n);if(S.s.com)S.s.com[n]=S.s.com[n]||0;$("apn").value="";save();syncApps();buildDay();loadDay();all();msg("Aplicación agregada")};
 $("apl").onclick=function(e){var b=e.target.closest("button");if(!b)return;var n=b.dataset.a;cdel(b,function(){S.ax=S.ax.filter(function(x){return x!=n});save();syncApps();buildDay();loadDay();all();msg("Aplicación borrada")})};
 var DS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-function fd(f){if(!f)return"";var p=f.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);return DS[d.getDay()]+" "+p[2]+"|"+p[1]+"|"+p[0].slice(2)}
+function weekdayIndex(date) {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(year, month - 1, day).getDay();
+}
+function fd(f) {
+  if (!f) return "";
+  const [year, month, day] = f.split("-");
+  return DS[weekdayIndex(f)] + " " + day + "|" + month + "|" + year.slice(2);
+}
+function compactDate(date) {
+  const [, month, day] = date.split("-");
+  const weekday = DS[weekdayIndex(date)].slice(0,3);
+  return weekday + " " + day + "/" + month;
+}
+function updateDateWeekday(input) {
+  const hint = $(input.id + "-weekday");
+  if (!hint) return;
+  hint.textContent = input.value ? DS[weekdayIndex(input.value)] : "";
+  hint.hidden = !input.value;
+}
+function setupDateWeekdays() {
+  document.querySelectorAll('input[type="date"]').forEach(input => {
+    const hint = document.createElement("small");
+    hint.className = "mute date-weekday";
+    hint.id = input.id + "-weekday";
+    input.after(hint);
+    input.setAttribute("aria-describedby", hint.id);
+    input.addEventListener("input", () => updateDateWeekday(input));
+    input.addEventListener("change", () => updateDateWeekday(input));
+  });
+}
+function refreshDateWeekdays() {
+  document.querySelectorAll('input[type="date"]').forEach(updateDateWeekday);
+}
 function dmy(f){return fd(f)}
 function dm(f){var p=f.split("-");return p[2]+"|"+p[1]}
 function renderOb(){var b=S.ob||{};$("ob1").value=b.soat||"";$("ob2").value=b.tec||"";$("ob3").value=b.imp||"";var t=(b.soat||0)+(b.tec||0)+(b.imp||0);$("obt").innerHTML=row("Provisión mensual",cop(t/12))+'<p class="mute">Si ya incluyó estos valores en los gastos fijos mensuales de Ajustes, no los repita aquí: se contarían dos veces.</p>'}
@@ -463,7 +498,7 @@ function dd(d){return Math.round((new Date(d).getTime()-new Date(iso(new Date())
 function oblList(){var r=[];OBL.forEach(function(n){var d=S.doc[n];if(!d)return;var k=OK[n],a=(S.ob&&S.ob[k])||0,b=(S.p27&&S.p27[k])||0;r.push({n:n,d:d,days:dd(d),v:a>0?a:b,est:!(a>0)&&b>0})});return r.sort(function(x,y){return x.days-y.days})}
 function oblAlerts(){var l=oblList().slice(0,3);if(!l.length)return'<p class="mute">Registre las fechas de vencimiento en Mi moto para ver sus próximas obligaciones.</p>';var T=0,h=l.map(function(x){T+=x.v;return'<div class="al"><div class="alh"><b>'+esc(obligationLabel(x.n))+'</b><span class="'+(x.days<=30?"neg":"")+'">'+(x.days<0?"Vencida hace "+(-x.days)+(x.days==-1?" día":" días"):x.days==0?"Vence hoy":x.days==1?"Falta 1 día":"Faltan "+x.days+" días")+'</span></div><div class="mute">Vence: '+fd(x.d)+'</div><div>A pagar: <b>'+(x.v>0?cop(x.v)+(x.est?" (estimado 2027)":""):"sin valor")+'</b></div></div>'}).join("");return h+'<div class="kv"><span>Para tener disponible</span><b>'+cop(T)+'</b></div>'}
 function obligationLabel(name){return name==="Tecnomecánica"?"Tecno":name}
-function loadOb(){var n=$("obn").value,k=OK[n];$("obv").value=S.doc[n]||"";$("obp").value=(S.dp&&S.dp[n])||"";$("oba").value=(S.ob&&S.ob[k])||"";$("obb").value=(S.p27&&S.p27[k])||""}
+function loadOb(){var n=$("obn").value,k=OK[n];$("obv").value=S.doc[n]||"";$("obp").value=(S.dp&&S.dp[n])||"";$("oba").value=(S.ob&&S.ob[k])||"";$("obb").value=(S.p27&&S.p27[k])||"";updateDateWeekday($("obv"));updateDateWeekday($("obp"))}
 function renderOb(){var sel=$("obn").value||OBL[0];$("obn").innerHTML=OBL.map(function(n){return'<option value="'+n+'">'+obligationLabel(n)+'</option>'}).join("");$("obn").value=sel;loadOb();var A=0,B=0;
 $("obl").innerHTML=OBL.map(function(n){var k=OK[n],d=S.doc[n],p=(S.dp&&S.dp[n])||"",a=(S.ob&&S.ob[k])||0,b=(S.p27&&S.p27[k])||0,dy=d?dd(d):null,st="Sin fecha",c="";A+=a;B+=b;if(dy!=null){if(dy<0){st="Vencida";c="neg"}else if(dy<=30){st="Próxima a vencer";c="neg"}else{st="Vigente";c="pos"}}
 return'<div class="al"><div class="alh"><b>'+obligationLabel(n)+'</b><span class="'+c+'">'+st+'</span></div><div class="mute">Vence: '+(d?fd(d)+" · "+(dy<0?"hace "+(-dy)+" días":dy==0?"hoy":"en "+dy+" días"):"—")+'</div><div class="mute">Próximo pago: '+((p||d)?fd(p||d):"—")+'</div><div>Valor anual: <b>'+cop(a)+'</b></div><div class="mute">Presupuesto 2027 (estimado): '+cop(b)+'</div></div>'}).join("");
@@ -481,6 +516,7 @@ $("impb").onclick=function(){try{var n=JSON.parse($("imp").value);if(n&&n.s&&n.d
 </script>
 <script src="/expenses.js"></script>
 <script>
+setupDateWeekdays();
 all();
 loadPartQuote();
 </script>

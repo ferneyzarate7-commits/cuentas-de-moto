@@ -41,7 +41,7 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
   border: 1px solid var(--line);
 }
 .brand { font-weight: 750; letter-spacing: -.04em; font-size: 19px; }
-.mast small { color: var(--mute); font-size: 12px; }
+.mast small { color: var(--mute); font-size: 12px; max-width: 130px; text-align: right; }
 #cst { min-height: 20px; font-size: 12px; margin: 5px 0 18px !important; }
 
 .chips {
@@ -301,7 +301,7 @@ nav button.on { background: var(--bg); color: var(--acc); }
 .daily-chart {
   --zero: 0%;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) minmax(85px, max-content);
+  grid-template-columns: 76px minmax(0, 1fr) minmax(85px, max-content);
   column-gap: 8px;
   margin: 0;
   padding: 0;
@@ -319,7 +319,7 @@ nav button.on { background: var(--bg); color: var(--acc); }
   border-top: 1px solid var(--line);
   font-size: 13px;
 }
-.daily-row time { color: var(--mute); font-variant-numeric: tabular-nums; }
+.daily-row time { color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .daily-value { text-align: right; min-width: 85px; }
 .daily-track { position: relative; height: 12px; }
 .daily-track::after {
@@ -338,3 +338,5 @@ nav button.on { background: var(--bg); color: var(--acc); }
 .mixed .daily-bar { width: calc(var(--bar-width) / 2); }
 .daily-bar.gain { left: var(--zero); background: var(--pos); }
 .daily-bar.loss { right: calc(100% - var(--zero)); background: var(--neg); }
+
+.date-weekday { display: block; margin: 3px 0 0; font-size: 12px; }
