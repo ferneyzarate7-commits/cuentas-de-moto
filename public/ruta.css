@@ -380,3 +380,11 @@ nav button.on { background: var(--bg); color: var(--acc); }
     font-size: 13px;
   }
 }
+
+#wallet-summary { margin: 12px 0; }
+.wallet-status { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-weight: 700; }
+.wallet-account { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.wallet-account strong { flex: 1 1 8rem; min-width: 0; }
+.wallet-account b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wallet-account > div { margin-left: auto; }
+.wallet-account [data-edit] { color: var(--acc); }

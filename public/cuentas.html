@@ -81,7 +81,15 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <section id="t-res" class="sec-tab">
   <div class="chips" id="chips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="ant" class="sec">Mes ant.</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div></div>
   
-  <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div><div class="card nota"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div><div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>Costos de operación</h2><div id="fcat"></div></div>
+  <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div><div class="card nota"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div>
+<div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
+<p class="mute">Compara lo que tienes ahora con el dinero disponible de Inicio, desde el primer día de este mes hasta hoy.</p>
+<div id="wallet-summary" aria-live="polite"></div><div id="wallet-list"></div>
+<form id="wallet-form">
+<label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
+<div id="wallet-custom" hidden><label for="wallet-name">Nombre de la cuenta</label><input id="wallet-name" maxlength="60" placeholder="Nombre del banco, billetera o app"></div>
+<label for="wallet-amount">Saldo actual en pesos</label><input id="wallet-amount" inputmode="numeric" required placeholder="Ej. 12.000.000">
+<button>Guardar saldo</button></form></div><div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>Costos de operación</h2><div id="fcat"></div></div>
   <div class="card"><h2>Últimos 14 días</h2><div id="ievo"></div></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
 </section>
 
@@ -475,6 +483,7 @@ $("obs").onclick=function(){S.ob={soat:money($("ob1").value),tec:money($("ob2").
 function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date(),nh=o.h>0?o.neta/o.h:0,pk=o.km>0?o.neta/o.km:0;
 $("in").textContent=cop(o.neta);$("in").className="big "+(o.neta>=0?"pos":"neg");$("inv").textContent=o.ing>0?cop(pk)+" por km · "+cop(nh)+" por hora":"Aún no hay ingresos en este periodo";
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]),p=calc([iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0)),1]);
+renderWallet(c.disponible);
 $("imini").innerHTML=[["Ingreso bruto",cop(o.ing),(o.km>0?cop(o.ing/o.km):"—")+" por km<br>"+(o.h>0?cop(o.ing/o.h):"—")+" por hora"],["Ingreso neto",cop(o.ing-o.com),(o.km>0?cop((o.ing-o.com)/o.km):"—")+" por km<br>"+(o.h>0?cop((o.ing-o.com)/o.h):"—")+" por hora"],["Km y horas",Math.round(o.km)+" km · "+o.h.toFixed(1).replace(".",",")+" h",""],["Dinero disponible",cop(c.disponible),"Neta del mes − gastos personales"]].map(function(x){return'<div class="card tile"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 $("icmp").innerHTML=row("Mes actual",cop(c.neta),c.neta>=0?"pos":"neg")+row("Mes anterior",cop(p.neta),p.neta>=0?"pos":"neg")+row("Diferencia",cop(c.neta-p.neta),c.neta>=p.neta?"pos":"neg");
 $("ialert").innerHTML=oblAlerts()}
@@ -520,6 +529,7 @@ $("exp").onclick=function(){var t=JSON.stringify(S);
   try{navigator.clipboard.writeText(t).then(function(){msg("Datos copiados")},function(){$("imp").value=t;msg("Copie el texto del cuadro")})}catch(e){$("imp").value=t;msg("Copie el texto del cuadro")}};
 $("impb").onclick=function(){try{var n=JSON.parse($("imp").value);if(n&&n.s&&n.d&&n.g){if(!window._rc){window._rc=1;msg("Toque Restaurar otra vez para reemplazar sus datos actuales");setTimeout(function(){window._rc=0},6000);return}window._rc=0;S=n;fix();syncApps();save();buildBud();buildDay();loadDay();all();loadPartQuote();msg("Datos restaurados")}else msg("La copia no es válida")}catch(e){msg("La copia no es válida")}};
 </script>
+<script src="/wallet.js"></script>
 <script src="/expenses.js"></script>
 <script>
 setupDateWeekdays();
