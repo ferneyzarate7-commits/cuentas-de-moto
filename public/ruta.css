@@ -388,3 +388,19 @@ nav button.on { background: var(--bg); color: var(--acc); }
 .wallet-account b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wallet-account > div { margin-left: auto; }
 .wallet-account [data-edit] { color: var(--acc); }
+
+#ttl { text-align: center; }
+nav button { justify-content: center; }
+@media (min-width: 780px) {
+  nav button { display: flex; align-items: center; justify-content: center; }
+  #t-ini.on > #wallet-card { grid-column: 1 / -1; }
+}
+.wallet-short { color: #b42d33; }
+.wallet-over { color: #137140; }
+:root[data-theme="dark"] .wallet-short { color: #ffabb0; }
+:root[data-theme="dark"] .wallet-over { color: #7be0a2; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wallet-short { color: #ffabb0; }
+  :root:not([data-theme="light"]) .wallet-over { color: #7be0a2; }
+}
+.gross-share { display: inline-block; min-width: 5ch; text-align: right; font-weight: 600; color: var(--mute); }
