@@ -16,7 +16,7 @@ try {
     revision = cached.revision; dirty = cached.dirty; displayData(cached.data);
   } else dirty = Boolean(_raw);
 } catch {}
-$("today").textContent = new Intl.DateTimeFormat("es-CO",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+$("today").textContent = fd(iso(new Date()));
 const resolveButton = document.createElement("button");
 resolveButton.className = "sec"; resolveButton.hidden = true;
 resolveButton.textContent = "Revisar versiones";

@@ -107,7 +107,7 @@ function openExpense(type, record = null) {
     $("gf").value = record.f;
     $("gfm").value = record.f.slice(0,7);
     $("gfc").value = "";
-    $("gv").value = record.v;
+    $("gv").value = cop(record.v);
     const tank = record.t ? S.t.find(entry => entry.id === record.id) : null;
     $("gk").value = record.km || tank?.km || "";
     $("gg").value = tank?.gal || "";

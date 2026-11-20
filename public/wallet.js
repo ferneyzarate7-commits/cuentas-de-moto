@@ -14,7 +14,7 @@ function selectWallet() {
   walletName.required = custom;
   walletName.value = "";
   const account = walletAccounts().find(a => walletKey(a.name) === walletKey(option?.value || ""));
-  walletAmount.value = account ? String(account.balance) : "";
+  walletAmount.value = account ? cop(account.balance) : "";
   walletAmount.setCustomValidity("");
   walletName.setCustomValidity("");
 }
@@ -55,7 +55,7 @@ walletName.oninput = () => { walletDraft = true; walletName.setCustomValidity(""
 walletForm.onsubmit = event => {
   event.preventDefault();
   const name = walletSource.value || walletName.value.trim();
-  const raw = walletAmount.value.trim();
+  const raw = walletAmount.value.trim().replace(/^\$/, "");
   const balance = Number(raw.replaceAll(".", ""));
   if (!name) {
     walletName.setCustomValidity("Escribe el nombre de la cuenta.");
