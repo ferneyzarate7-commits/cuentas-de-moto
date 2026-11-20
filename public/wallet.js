@@ -25,16 +25,11 @@ function renderWallet(available) {
   const expected = Math.round(available);
   const difference = total - expected;
   const gap = Math.abs(difference);
-  const state = !accounts.length ? "⚪ Pendiente de registrar saldos"
-    : gap === 0 ? "✅ Coincide exactamente"
-    : gap <= 5000 ? "🔵 Coincide dentro del margen de $5.000"
-    : "⚠️ No coincide";
-  const detail = difference < 0 ? "Faltan en el saldo real" : difference > 0 ? "Sobran en el saldo real" : "Diferencia";
+  const label = difference < 0 ? "Falta dinero" : difference > 0 ? "Sobra dinero" : "Diferencia";
   const direction = difference < 0 ? "wallet-short" : difference > 0 ? "wallet-over" : "";
-  $("wallet-summary").innerHTML = row("Dinero disponible del mes", cop(expected)) +
-    row("Total real registrado", accounts.length ? cop(total) : "—") +
-    (accounts.length ? row(detail, cop(difference), direction) : "") +
-    '<p class="wallet-status ' + (accounts.length ? direction : '') + '">' + state + '</p>';
+  $("wallet-summary").innerHTML = row("Total real registrado", accounts.length ? cop(total) : "—") +
+    (accounts.length ? '<div class="wallet-difference ' + direction + (gap > 5000 ? ' outside-margin' : '') +
+      '"><strong>' + label + '</strong><b>' + cop(gap) + '</b></div>' : "");
 
   $("wallet-list").innerHTML = accounts.map((a, i) =>
     '<div class="wallet-account"><strong>' + esc(a.name) + '</strong><b>' + cop(a.balance) +

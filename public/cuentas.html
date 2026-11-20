@@ -46,11 +46,11 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </style>
 <link rel="stylesheet" href="/ruta.css"></head>
 <body>
-<header class="mast"><span class="mark" aria-hidden="true">🏍️</span><span class="brand">Cuentas de moto</span><small id="today"></small></header><h1 id="ttl">INICIO</h1><p class="mute" id="cst" style="margin:0 0 4px"></p>
+<header class="mast"><span class="mark" aria-hidden="true">🏍️</span><div class="mast-title"><span class="brand">CUENTAS</span><p class="mute" id="cst" role="status"></p></div><small id="today"></small></header><h1 id="ttl">INICIO</h1>
 
 
 <section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="mute">Ganancia neta</div><div class="big" id="in">$0</div><div class="mute" id="inv"></div></div><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div id="imini"></div><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
-<p class="mute">Compara lo que tienes ahora con el dinero disponible de Inicio, desde el primer día de este mes hasta hoy.</p>
+
 <div id="wallet-summary" aria-live="polite"></div><div id="wallet-list"></div>
 <form id="wallet-form">
 <label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
@@ -60,7 +60,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card">
     <h2>Cierre del día</h2>
     <label for="f">Fecha</label><input id="f" type="date">
-    <p class="mute" style="margin:14px 0 0">Valor ganado por aplicación, antes de comisión. La comisión se calcula sola con lo configurado en Ajustes.</p>
+    <p class="mute" style="margin:14px 0 0">Ingreso por app antes de comisión</p>
     <div id="approws"></div>
     
     <div class="row journey-totals">
@@ -72,7 +72,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <div hidden><input id="oi"><input id="of"></div><label for="xp">Propinas</label><input id="xp" inputmode="numeric" placeholder="Todo lo recibido extra"><button id="addD">Guardar cierre del día</button>
   </div><div class="card"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div id="histI"></div></div></section><section id="t-gas" class="sec-tab">
   <div class="card">
-    <h2>🧾 GASTOS</h2>
+    <h2>Registrar gasto</h2>
     <label for="gt">Tipo de gasto</label><select id="gt"><option value="moto">Moto</option><option value="personal">Personal</option></select>
     <label for="gf">Fecha del gasto</label><input id="gf" type="date"><label for="gc">Categoría</label>
     <select id="gc"></select><button id="manage-categories" type="button" class="sec">Administrar categorías</button>
@@ -93,7 +93,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card"><h2>Últimos 14 días</h2><div id="ievo"></div></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
 </section>
 
-<section id="t-mas" class="sec-tab"><div class="card"><h2>Más</h2><button class="go" data-go="bud">💰 Presupuesto personal</button><button class="go sec" data-go="set">⚙️ Ajustes y copias de seguridad</button></div></section><section id="t-bud" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button><div class="card"><h2>Mes</h2><input id="bm" type="month"></div><div class="card"><h2>Resultado del mes</h2><div id="bbal"></div><p class="mute">Ganancia neta de la moto del mes menos sus gastos personales.</p></div><button class="go sec" data-go="gas" id="personal-expense">🧾 Registrar gasto personal</button><div class="card"><h2>En qué se va la plata</h2><div id="bdon"></div></div><div class="card"><h2>Presupuesto vs gastado</h2><div id="bbars"></div></div><div class="card"><h2>Gastos del mes</h2><div id="bhist"></div></div><div class="card" id="personal-categories"><h2>Categorías y presupuesto mensual</h2><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></div></section><section id="t-set" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button>
+<section id="t-mas" class="sec-tab"><div class="card"><button class="go" data-go="bud">💰 Presupuesto personal</button><button class="go sec" data-go="set">⚙️ Ajustes y copias de seguridad</button></div></section><section id="t-bud" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button><div class="card"><h2>Mes</h2><input id="bm" type="month"></div><div class="card"><h2>Resultado del mes</h2><div id="bbal"></div></div><button class="go sec" data-go="gas" id="personal-expense">🧾 Registrar gasto personal</button><div class="card"><h2>En qué se va la plata</h2><div id="bdon"></div></div><div class="card"><h2>Presupuesto vs gastado</h2><div id="bbars"></div></div><div class="card"><h2>Gastos del mes</h2><div id="bhist"></div></div><div class="card" id="personal-categories"><h2>Categorías y presupuesto mensual</h2><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></div></section><section id="t-set" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button>
   <div class="card">
     <h2>Sus datos</h2>
     <label for="sg">Precio del galón (COP)</label><input id="sg" inputmode="numeric">
@@ -105,7 +105,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   </div>
   <div class="card" id="moto-categories"><h2>Categorías de moto</h2><div id="gcl"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="gcn" placeholder="Nueva categoría"><button id="gca" class="x" style="color:var(--acc)">Agregar</button></div></div><div class="card">
     <h2>Copia de seguridad</h2>
-    <p class="mute">Las cuentas se sincronizan con tu cuenta. Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p>
+    <p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p>
     <button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV (ingresos y gastos)</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
     <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
     <button id="impb" class="sec">Restaurar</button>
@@ -173,7 +173,7 @@ function renderRes(){var o=calc();
   var gt=o.com+o.comb+o.mant+o.gas+o.fijos;$("mini").innerHTML='<div class="card tile"><div class="mute">Ingresos</div><div class="num">'+cop(o.ing)+'</div></div><div class="card tile"><div class="mute">Gastos totales</div><div class="num neg">'+cop(gt)+'</div></div>';var pk=o.km>0?o.neta/o.km:0;$("fmini").innerHTML=[["Bruto por km",o.km>0?cop(o.ing/o.km):"—"],["Tras comisión por km",o.km>0?cop((o.ing-o.com)/o.km):"—"],["Gastos por km",o.km>0?cop((o.com+o.comb+o.mant+o.gas+o.fijos)/o.km):"—"],["Neto por km",o.km>0?cop(pk):"—"]].map(function(x){return'<div class="card tile"><div class="mute">'+x[0]+'</div><div class="num" style="font-size:22px">'+x[1]+'</div></div>'}).join("");
   $("kv").innerHTML=row("Ingreso bruto",cop(o.ing))+row("Comisión de las apps","− "+cop(o.com))+row("Gasolina"+(S.s.gmode=="real"?" (registrada)":" (calculada)"),"− "+cop(o.comb))+row(S.s.mmode=="real"?"Mantenimiento (registrado)":"Desgaste de la moto (calculado)","− "+cop(o.mant))+Object.keys(o.cats).map(function(k){return row(esc(k),"− "+cop(o.cats[k]))}).join("")+row("Gastos fijos"+(S.s.fmode=="real"?" (los que usted registra)":" ("+o.dias+" días trabajados)"),"− "+cop(o.fijos))+row("Ganancia neta",cop(o.neta),o.neta>=0?"pos":"neg")+row("Neta por hora",cop(nh),nh>=0?"pos":"neg")+row("Neta por km",cop(pk),pk>=0?"pos":"neg")+row("Kilómetros",o.km.toFixed(1).replace(".",","))+'<p class="mute">Referencia calculada, solo informativa: gasolina '+cop(o.eg)+' · desgaste '+cop(o.em)+' · fijos '+cop(o.ef)+'. Lo que cuenta es lo que usted registra como gasto.</p>';
   var k=Object.keys(o.apps);
-  if(!k.length){$("apps").innerHTML='<p class="mute">Registre un ingreso para ver cuál app le rinde más.</p>';return}
+  if(!k.length){$("apps").innerHTML='<p class="mute">Sin ingresos en este período.</p>';return}
   k.sort(function(a,b){var x=o.apps[a],y=o.apps[b];return(y.ing-y.com)-(x.ing-x.com)});
   var h="<table><tr><th>App</th><th>Ingreso</th><th>Comisión</th><th>Neto</th></tr>";
   k.forEach(function(n){var a=o.apps[n];h+="<tr><td>"+n+"</td><td>"+cop(a.ing)+"</td><td>"+cop(a.com)+"</td><td>"+cop(a.ing-a.com)+"</td></tr>"});
@@ -484,7 +484,7 @@ function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date(),nh=
 $("in").textContent=cop(o.neta);$("in").className="big "+(o.neta>=0?"pos":"neg");$("inv").textContent=o.ing>0?cop(pk)+" por km · "+cop(nh)+" por hora":"Aún no hay ingresos en este periodo";
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]),p=calc([iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0)),1]);
 renderWallet(c.disponible);
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),(o.km>0?cop(o.ing/o.km):"—")+" por km<br>"+(o.h>0?cop(o.ing/o.h):"—")+" por hora"],["Ingreso neto",cop(o.ing-o.com),(o.km>0?cop((o.ing-o.com)/o.km):"—")+" por km<br>"+(o.h>0?cop((o.ing-o.com)/o.h):"—")+" por hora"],["Km y horas",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""],["Dinero disponible",cop(c.disponible),"Neta del mes − gastos personales"]].map(function(x){return'<div class="card tile"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),(o.km>0?cop(o.ing/o.km):"—")+" por km<br>"+(o.h>0?cop(o.ing/o.h):"—")+" por hora"],["Ingreso neto",cop(o.ing-o.com),(o.km>0?cop((o.ing-o.com)/o.km):"—")+" por km<br>"+(o.h>0?cop((o.ing-o.com)/o.h):"—")+" por hora"],["Km y horas",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""],["Disponible del mes",cop(c.disponible),"Después de gastos personales"]].map(function(x){return'<div class="card tile"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 $("icmp").innerHTML=row("Mes actual",cop(c.neta),c.neta>=0?"pos":"neg")+row("Mes anterior",cop(p.neta),p.neta>=0?"pos":"neg")+row("Diferencia",cop(c.neta-p.neta),c.neta>=p.neta?"pos":"neg");
 $("ialert").innerHTML=oblAlerts()}
 function renderRes(){updateWeekLabels();var o=calc(),s=S.s,km=o.km,h=o.h,op=o.comb+o.mant+o.gas+o.fijos,pk=function(x){return km>0?cop(x/km):"—"};
@@ -510,12 +510,12 @@ $("fcat").innerHTML=cs.length?cs.map(function(x,i){var q=x[1]/TC*100;return'<div
 const motoReserve = o.em + o.ob;
 const totalReserve = o.eg + motoReserve;
 $("fnota").innerHTML =
-  '<p class="mute">Los valores son sugerencias de cuánto reservar en este periodo. La reserva de mantenimiento se calcula multiplicando los km recorridos por el desgaste por km de Ajustes.</p>' +
+
   reserveLine("⛽ Para gasolina", o.eg, "Ya registrada: " + cop(o.gs)) +
   reserveLine("🏍️ Para guardar de la moto", motoReserve, "Reserva de mant. " + cop(o.em) + " + obligaciones " + cop(o.ob)) +
   reserveLine("Total para separar", totalReserve, km > 0 ? cop(totalReserve / km) + " por km" : "");
 var ks=Object.keys(o.apps).sort(function(a,b){return(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com)});
-$("apps").innerHTML=ks.length?'<table><tr><th>App</th><th>Ingreso</th><th>Comisión</th><th>Neto</th></tr>'+ks.map(function(n){var a=o.apps[n];return'<tr><td>'+esc(n)+'</td><td>'+cop(a.ing)+'</td><td>'+cop(a.com)+'</td><td>'+cop(a.ing-a.com)+'</td></tr>'}).join("")+'</table><p class="mute">Neto = ingreso menos comisión, antes de costos. Los km y horas son de toda la jornada y no se asignan a una app.</p>':'<p class="mute">Registre un ingreso para ver cuál app le rinde más.</p>'}
+$("apps").innerHTML=ks.length?'<table><tr><th>App</th><th>Ingreso</th><th>Comisión</th><th>Neto</th></tr>'+ks.map(function(n){var a=o.apps[n];return'<tr><td>'+esc(n)+'</td><td>'+cop(a.ing)+'</td><td>'+cop(a.com)+'</td><td>'+cop(a.ing-a.com)+'</td></tr>'}).join("")+'</table>':'<p class="mute">Sin ingresos en este período.</p>'}
 function renderJ(){var fs=[];S.d.forEach(function(x){if(fs.indexOf(x.f)<0)fs.push(x.f)});fs.sort().reverse();if(!fs.length){$("histI").innerHTML='<p class="mute">Sin jornadas registradas.</p>';return}
 var T={n:0,k:0,h:0},h='<div class="tbl"><table class="jt"><tr><th>Fecha</th><th>Ingreso neto</th><th>Km</th><th>Horas</th><th></th></tr>';
 fs.slice(0,31).forEach(function(f){var o=calc([f,f,1]),n=o.ing-o.com;T.n+=n;T.k+=o.km;T.h+=o.h;h+='<tr><td>'+fd(f)+'</td><td>'+cop(n)+'</td><td>'+Math.round(o.km)+'</td><td>'+Math.round(o.h)+'</td><td><button class="x ic" data-a="e" data-f="'+f+'" aria-label="Editar jornada">✏️</button><button class="x ic" data-f="'+f+'" aria-label="Borrar jornada">🗑️</button></td></tr>'});
