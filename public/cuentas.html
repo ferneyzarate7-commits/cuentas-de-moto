@@ -91,7 +91,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="chips" id="chips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="ant" class="sec">Mes ant.</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div></div>
   
   <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div><div class="card nota"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div>
-<div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>Costos de operación</h2><div id="fcat"></div></div>
+<div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>📅 Rentabilidad por día de la semana</h2><div id="weekday-profit"></div></div><div class="card"><h2>Costos de operación</h2><div id="fcat"></div></div>
   <div class="card"><h2>Últimos 14 días</h2><div id="ievo"></div></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
 </section>
 
@@ -173,19 +173,20 @@ function updateWeekLabels() {
     button.title = dmy(week.start) + " a " + dmy(week.end);
   });
 }
-function calc(rr){var r=rr||range(),s=S.s;
-  var d=S.d.filter(function(x){return x.f>=r[0]&&x.f<=r[1]});
-  var g=S.g.filter(function(x){return x.f>=r[0]&&x.f<=r[1]});
+function calc(rr, dates){var r=rr||range(),s=S.s;
+  const included = f => f>=r[0] && f<=r[1] && (!dates || dates.has(f));
+  var d=S.d.filter(function(x){return included(x.f)});
+  var g=S.g.filter(function(x){return included(x.f)});
   var sn={},o={ing:0,com:0,km:0,h:0,gas:0,apps:{}};
   d.forEach(function(x){var kk=x.f+x.app,c;if(x.com!=null)c=x.com;else if(s.cm&&s.cm[x.app]=="fix"){c=sn[kk]?0:((s.cf&&s.cf[x.app])||0);sn[kk]=1}else c=x.ing*((s.com&&s.com[x.app])||0)/100;o.ing+=x.ing;o.com+=c;o.km+=x.km;o.h+=x.h;
     var a=o.apps[x.app]||(o.apps[x.app]={ing:0,com:0,km:0,h:0});a.ing+=x.ing;a.com+=c;a.km+=x.km;a.h+=x.h});
-  Object.keys(S.k||{}).forEach(function(f){if(f>=r[0]&&f<=r[1]){o.km+=S.k[f].km;o.h+=S.k[f].h}});Object.keys(S.x||{}).forEach(function(f){if(f>=r[0]&&f<=r[1])o.ing+=S.x[f].bon+S.x[f].prop+S.x[f].otr});o.comb=s.kmgal>0?o.km/s.kmgal*s.galon:0;
+  Object.keys(S.k||{}).forEach(function(f){if(included(f)){o.km+=S.k[f].km;o.h+=S.k[f].h}});Object.keys(S.x||{}).forEach(function(f){if(included(f))o.ing+=S.x[f].bon+S.x[f].prop+S.x[f].otr});o.comb=s.kmgal>0?o.km/s.kmgal*s.galon:0;
   o.mant=o.km*s.mant;
   var gs=0,ms=0,fs=0;o.cats=Object.create(null);g.forEach(function(x){const group=motoGroup(x.c);if(group==="fuel")gs+=x.v;else if(group==="maintenance")ms+=x.v;else if(group==="fixed")fs+=x.v;else{o.gas+=x.v;o.cats[x.c]=(o.cats[x.c]||0)+x.v}});o.eg=o.comb;o.em=o.mant;o.gs=gs;if(s.gmode=="real")o.comb=gs;if(s.mmode=="real")o.mant=ms;
   var dw={};d.forEach(function(x){dw[x.f]=1});o.dias=Object.keys(dw).length;o.ef=s.fijos/(s.dias||26)*o.dias;o.fijos=s.fmode=="real"?fs:o.ef;o.ob=((["soat","tec","imp","seg"].reduce((sum,key)=>sum+projectedValue(key),0))/12)/(s.dias||26)*o.dias;
   o.neta=o.ing-o.com-o.comb-o.mant-o.gas-o.fijos;
   o.personal=(S.b?.e || []).reduce((total,gasto) =>
-    gasto.f>=r[0] && gasto.f<=r[1] ? total+gasto.v : total, 0);
+    included(gasto.f) ? total+gasto.v : total, 0);
   o.disponible=o.neta-o.personal;
   o.cashMovement=o.ing-o.com-g.reduce((sum,expense)=>sum+expense.v,0)-o.personal;
   return o}
@@ -524,7 +525,29 @@ if (!$("opening-editor").open) refreshOpening();
 $("imini").innerHTML=[["Ingreso bruto",cop(o.ing),(o.km>0?cop(o.ing/o.km):"—")+" por km<br>"+(o.h>0?cop(o.ing/o.h):"—")+" por hora"],["Ingreso neto",cop(o.ing-o.com),(o.km>0?cop((o.ing-o.com)/o.km):"—")+" por km<br>"+(o.h>0?cop((o.ing-o.com)/o.h):"—")+" por hora"],["Km y horas",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""]].map(function(x){return'<div class="card tile"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 $("icmp").innerHTML=row("Mes actual",cop(c.neta),c.neta>=0?"pos":"neg")+row("Mes anterior",cop(p.neta),p.neta>=0?"pos":"neg")+row("Diferencia",cop(c.neta-p.neta),c.neta>=p.neta?"pos":"neg");
 $("ialert").innerHTML=oblAlerts()}
-function renderRes(){updateWeekLabels();var o=calc(),s=S.s,km=o.km,h=o.h,op=o.comb+o.mant+o.gas+o.fijos,pk=function(x){return km>0?cop(x/km):"—"};
+function renderWeekdayProfit(period) {
+  const hoursByDate = new Map();
+  for (const entry of S.d) {
+    if (entry.f < period[0] || entry.f > period[1]) continue;
+    const hours = hoursByDate.get(entry.f) ?? Number(S.k?.[entry.f]?.h || 0);
+    hoursByDate.set(entry.f, hours + Number(entry.h || 0));
+  }
+  const groups = Array.from({length:7}, () => new Set());
+  for (const [date, hours] of hoursByDate) {
+    if (hours > 0) groups[(weekdayIndex(date) + 6) % 7].add(date);
+  }
+  const rows = groups.map((dates, index) => {
+    const net = dates.size ? calc(period, dates) : null;
+    const rate = net ? cop(net.neta / net.h) : "—";
+    return '<tr><th scope="row">' + DS[(index+1)%7] + '</th><td>' + dates.size +
+      '</td><td>' + rate + '</td></tr>';
+  });
+  $("weekday-profit").innerHTML = hoursByDate.size && groups.some(group=>group.size)
+    ? '<div class="tbl"><table><thead><tr><th>Día</th><th>Jornadas</th><th>Utilidad/h</th></tr></thead><tbody>' +
+      rows.join("") + '</tbody></table></div><p class="mute">Utilidad de las jornadas con horas registradas ÷ horas trabajadas.</p>'
+    : '<p class="mute">Sin jornadas con horas registradas en este período.</p>';
+}
+function renderRes(){updateWeekLabels();const period=range();renderWeekdayProfit(period);var o=calc(period),s=S.s,km=o.km,h=o.h,op=o.comb+o.mant+o.gas+o.fijos,pk=function(x){return km>0?cop(x/km):"—"};
 const share = new Intl.NumberFormat("es-CO", {style:"percent", maximumFractionDigits:1});
 function amountShare(amount, cost = false) {
   const value = (cost ? "− " : "") + cop(amount);
