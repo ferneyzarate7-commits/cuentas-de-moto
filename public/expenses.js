@@ -34,15 +34,6 @@ function refreshExpenseFields(preferred = $("gc").value) {
   }
   $("gc").innerHTML = categories.map(expenseOption).join("");
   if (categories.includes(preferred)) $("gc").value = preferred;
-  updateExpenseDetails();
-}
-
-function updateExpenseDetails() {
-  const isMoto = $("gt").value === "moto";
-  $("expense-km").hidden = !isMoto;
-  $("gallons-field").hidden = !isMoto || motoGroup($("gc").value) !== "fuel";
-  $("gnote").hidden = !isMoto;
-  $("gnote").textContent = "Gasolina y mant. pueden descontarse según lo registrado o calcularse por km. Cambia ese criterio en Ajustes.";
 }
 
 function renderGC() {
@@ -91,7 +82,7 @@ $("gcl").onclick = function(event) {
 function clearExpenseForm() {
   editingExpense = null;
   $("gt").disabled = false;
-  ["gv", "gk", "gg"].forEach(id => { $(id).value = ""; });
+  ["gv", "expense-note"].forEach(id => { $(id).value = ""; });
   $("addG").textContent = "Guardar gasto";
   $("cancel-expense").hidden = true;
   refreshExpenseFields();
@@ -108,9 +99,7 @@ function openExpense(type, record = null) {
     $("gfm").value = record.f.slice(0,7);
     $("gfc").value = "";
     $("gv").value = cop(record.v);
-    const tank = record.t ? S.t.find(entry => entry.id === record.id) : null;
-    $("gk").value = record.km || tank?.km || "";
-    $("gg").value = tank?.gal || "";
+    $("expense-note").value = record.d || record.n || "";
     $("addG").textContent = "Guardar cambios";
     $("cancel-expense").hidden = false;
   }
@@ -138,10 +127,7 @@ function renderHist() {
     row("Semana " + week.number, cop(sum(records.filter(record => record.f >= week.start && record.f <= week.end)))) +
     row("Total del filtro", cop(sum(filtered)));
   $("hist").innerHTML = filtered.length ? filtered.map(record => {
-    const tank = record.t ? S.t.find(entry => entry.id === record.id) : null;
-    const km = record.km || tank?.km;
-    const detail = [dmy(record.f), esc(record.d || record.n || ""), km ? km + " km" : "", tank?.gal ? tank.gal + " gal" : ""]
-      .filter(Boolean).join(" · ");
+    const detail = [dmy(record.f), esc(record.d || record.n || "")].filter(Boolean).join(" · ");
     return '<div class="item"><div><div>' + esc(record.c || "Sin categoría") + ' · ' + cop(record.v) +
       '</div><div class="mute">' + detail + '</div></div><span class="expense-actions"><button class="x" data-a="e" data-id="' + record.id +
       '">Editar</button><button class="x" data-a="d" data-id="' + record.id + '">Borrar</button></span></div>';
@@ -159,25 +145,18 @@ $("addG").onclick = function() {
   const previous = editingExpense && expenseRecords(editingExpense.type).find(record => record.id === id);
   if (editingExpense && !previous) return msg("El gasto ya no está disponible. Cancela la edición.");
   const record = {id, f:day, c:category, v:value};
+  const note = $("expense-note").value.trim();
   if (type === "personal") {
-    if (previous?.n || previous?.d) record.n = previous.n || previous.d;
+    record.n = note;
     $("bm").value = day.slice(0,7);
   } else {
-    if (previous?.d || previous?.n) record.d = previous.d || previous.n;
-    record.km = num($("gk").value) || null;
-    const gallons = $("gallons-field").hidden ? 0 : num($("gg").value);
-    if (previous?.m) {
-      record.m = 1;
-      S.m = S.m.map(entry => entry.id === id ? {...entry, f:day, v:value, km:record.km || entry.km} : entry);
+    record.d = note;
+    if (previous?.km != null) record.km = previous.km;
+    if (previous?.m || previous?.t) {
+      const flag = previous.m ? "m" : "t";
+      record[flag] = 1;
+      S[flag] = S[flag].map(entry => entry.id === id ? {...entry, f:day, v:value} : entry);
     }
-    if (gallons > 0) {
-      record.t = 1;
-      S.t = S.t.filter(entry => entry.id !== id);
-      S.t.push({id, f:day, km:record.km || 0, gal:gallons, v:value});
-    } else if (previous?.t) {
-      S.t = S.t.filter(entry => entry.id !== id);
-    }
-    if (record.km) bump(record.km);
   }
   if (previous) {
     const collection = expenseRecords(editingExpense.type);
@@ -231,7 +210,7 @@ $("gt").onchange = function() {
   $("gft").value = $("gt").value;
   renderHist();
 };
-$("gc").onchange = updateExpenseDetails;
+
 $("gf").value = iso(new Date());
 $("gfm").value = $("gf").value.slice(0,7);
 $("gft").onchange = $("gfm").onchange = $("gfc").onchange = renderHist;
