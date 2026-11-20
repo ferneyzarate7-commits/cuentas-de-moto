@@ -463,3 +463,16 @@ label { margin: 7px 0 3px; }
 .home-summary #imini { display: contents; }
 .home-summary .tile { margin: 0; padding: 12px 5px; }
 .home-summary .tile .sub { font-size: clamp(10px, 2.9vw, 12px); }
+
+.card :where(details, form, input, select, textarea, button) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+#wallet-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: 100%;
+  margin: 0;
+}
+#wallet-form > * { min-inline-size: 0; }
+#wallet-form button, .card label { overflow-wrap: anywhere; }
