@@ -27,7 +27,7 @@ function renderWallet(available) {
   const gap = Math.abs(difference);
   const label = difference < 0 ? "Falta dinero" : difference > 0 ? "Sobra dinero" : "Diferencia";
   const direction = difference < 0 ? "wallet-short" : difference > 0 ? "wallet-over" : "";
-  $("wallet-summary").innerHTML = row("Total real registrado", accounts.length ? cop(total) : "—") +
+  $("wallet-summary").innerHTML = '<div class="wallet-total"><strong>Total real</strong><b>' + (accounts.length ? cop(total) : "—") + '</b></div>' +
     (accounts.length ? '<div class="wallet-difference ' + direction + (gap > 5000 ? ' outside-margin' : '') +
       '"><strong>' + label + '</strong><b>' + cop(gap) + '</b></div>' : "");
 
@@ -73,6 +73,7 @@ walletForm.onsubmit = event => {
   save(); renderIni();
   walletSource.value = existing?.name || name;
   selectWallet();
+  $("wallet-editor").open = false;
   msg("Saldo guardado");
 };
 
@@ -86,6 +87,7 @@ $("wallet-list").onclick = event => {
   if (editing) {
     walletSource.value = account.name;
     selectWallet();
+    $("wallet-editor").open = true;
     walletAmount.focus();
     walletAmount.select();
   } else if (confirm("¿Eliminar el saldo de " + account.name + " del cuadre?")) {
