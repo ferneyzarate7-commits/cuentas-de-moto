@@ -52,6 +52,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="mute">Disponible del mes</div><div class="big" id="in">$0</div></div><div id="imini"></div></div><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
 
 <div id="wallet-summary" aria-live="polite"></div><div id="wallet-list"></div>
+<details id="opening-editor"><summary>Saldo inicial del mes</summary>
+<form id="opening-form"><label for="opening-month">Mes de apertura</label><input type="month" id="opening-month" required>
+<label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="text" required placeholder="$0">
+<small class="mute" id="opening-origin"></small><button>Confirmar saldo inicial</button><button type="button" class="sec" id="opening-auto" hidden>Usar cierre anterior</button></form></details>
 <details id="wallet-editor"><summary>Registrar saldo</summary><form id="wallet-form">
 <label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
 <div id="wallet-custom" hidden><label for="wallet-name">Nombre de la cuenta</label><input id="wallet-name" maxlength="60" placeholder="Nombre del banco, billetera o app"></div>
@@ -133,12 +137,13 @@ function moneyField(value) { return value === "" || value == null ? "" : cop(val
 document.addEventListener("input", event => {
   const field = event.target;
   if (!field.matches("input[data-pesos]") || event.isComposing) return;
-  const raw = field.value;
+  const signed = field.id === "opening-amount" && field.value.startsWith("-");
+  const raw = signed ? field.value.slice(1) : field.value;
   if (!/^[$\s.\d]*$/.test(raw)) return;
-  const digitsAfter = raw.slice(field.selectionStart).replace(/\D/g, "").length;
+  const digitsAfter = field.value.slice(field.selectionStart).replace(/\D/g, "").length;
   const digits = raw.replace(/\D/g, "");
   if (digits && !Number.isSafeInteger(Number(digits))) return;
-  field.value = moneyField(digits);
+  field.value = (signed ? "-" : "") + moneyField(digits);
   let cursor = field.value.length;
   for (let left = digitsAfter; left && cursor; ) {
     if (/\d/.test(field.value[--cursor])) left--;
@@ -182,7 +187,17 @@ function calc(rr){var r=rr||range(),s=S.s;
   o.personal=(S.b?.e || []).reduce((total,gasto) =>
     gasto.f>=r[0] && gasto.f<=r[1] ? total+gasto.v : total, 0);
   o.disponible=o.neta-o.personal;
+  o.cashMovement=o.ing-o.com-g.reduce((sum,expense)=>sum+expense.v,0)-o.personal;
   return o}
+function openingBalance(month) {
+  const balances = S.openingBalances || {};
+  const anchor = Object.keys(balances).filter(key => key <= month).sort().pop();
+  if (anchor === month) return balances[anchor];
+  const [year, number] = month.split("-").map(Number);
+  const previousEnd = iso(new Date(year, number - 1, 0));
+  const movement = calc([anchor ? anchor + "-01" : "0000-01-01", previousEnd, 1]).cashMovement;
+  return (anchor ? balances[anchor] : 0) + movement;
+}
 function row(a,b,c){return'<div class="kv"><span>'+a+'</span><b'+(c?' class="'+c+'"':'')+'>'+b+'</b></div>'}
 function renderRes(){var o=calc();
   var nh=o.h>0?o.neta/o.h:0;
@@ -216,8 +231,8 @@ function getCom(){var c={};APPS.forEach(function(a){c[a]=num($("cp_"+a).value)})
 function buildBudOld(){fix();var ks=Object.keys(S.b.cat);$("bc").innerHTML=ks.map(function(k){return"<option>"+k+"</option>"}).join("");$("bcat").innerHTML=ks.map(function(k){return'<label for="bc_'+k+'">'+k+'</label><input id="bc_'+k+'" inputmode="numeric" value="'+moneyField(S.b.cat[k]||"")+'">'}).join("")}
 function renderBud(){fix();var m=$("bm").value||iso(new Date()).slice(0,7),b=S.b,ks=Object.keys(b.cat),tot=Object.create(null),T=0;
 var es=b.e.filter(function(x){return x.f.slice(0,7)==m});es.forEach(function(x){tot[x.c]=(tot[x.c]||0)+x.v;T+=x.v});Object.keys(tot).forEach(function(k){if(!Object.hasOwn(b.cat,k))ks.push(k)});
-var mo=calc([m+"-01",m+"-31",30]),rest=mo.disponible;
-$("bbal").innerHTML=row("Ganancia neta de la moto",cop(mo.neta),mo.neta>=0?"pos":"neg")+row("Gastos personales","− "+cop(T))+row("Le queda",cop(rest),rest>=0?"pos":"neg");
+var mo=calc([m+"-01",m+"-31",30]),opening=openingBalance(m),rest=opening+mo.cashMovement;
+$("bbal").innerHTML=row("Saldo inicial",cop(opening))+row("Ingresos de moto menos comisiones y gastos pagados",cop(mo.cashMovement+T))+row("Gastos personales","− "+cop(T))+row("Le queda",cop(rest),rest>=0?"pos":"neg");
 var sv='<svg viewBox="0 0 42 42" width="170" height="170" role="img" aria-label="Gastos por categoría"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--line)" stroke-width="6"/>',off=25,lg="";
 ks.forEach(function(k,i){var v=tot[k]||0;if(!v)return;var p=v/T*100;sv+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+COL[i%8]+'" stroke-width="6" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+off+'"/>';off-=p;lg+='<div class="kv"><span><i class="dot" style="background:'+COL[i%8]+'"></i>'+esc(k)+'</span><b>'+cop(v)+' · '+Math.round(p)+'%</b></div>'});
 $("bdon").innerHTML=T?'<div style="text-align:center">'+sv+'</svg></div>'+lg:'<p class="mute">Registre un gasto personal para ver el gráfico.</p>';
@@ -501,9 +516,11 @@ function renderOb(){var b=S.ob||{};$("ob1").value=b.soat||"";$("ob2").value=b.te
 $("obs").onclick=function(){S.ob={soat:money($("ob1").value),tec:money($("ob2").value),imp:money($("ob3").value)};save();all();msg("Valores guardados")};
 function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date();
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]),p=calc([iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0)),1]);
-$("in").textContent=cop(c.disponible);
-$("in").className="big "+(c.disponible>=0?"pos":"neg");
-renderWallet(c.disponible);
+const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
+$("in").textContent=cop(available);
+$("in").className="big "+(available>=0?"pos":"neg");
+renderWallet(available);
+if (!$("opening-editor").open) refreshOpening();
 $("imini").innerHTML=[["Ingreso bruto",cop(o.ing),(o.km>0?cop(o.ing/o.km):"—")+" por km<br>"+(o.h>0?cop(o.ing/o.h):"—")+" por hora"],["Ingreso neto",cop(o.ing-o.com),(o.km>0?cop((o.ing-o.com)/o.km):"—")+" por km<br>"+(o.h>0?cop((o.ing-o.com)/o.h):"—")+" por hora"],["Km y horas",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""]].map(function(x){return'<div class="card tile"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 $("icmp").innerHTML=row("Mes actual",cop(c.neta),c.neta>=0?"pos":"neg")+row("Mes anterior",cop(p.neta),p.neta>=0?"pos":"neg")+row("Diferencia",cop(c.neta-p.neta),c.neta>=p.neta?"pos":"neg");
 $("ialert").innerHTML=oblAlerts()}
@@ -523,7 +540,7 @@ $("kv").innerHTML = '<p class="mute">' + (o.ing > 0 ? 'Porcentaje del ingreso br
   row("Gastos fijos" + (s.fmode === "real" ? " (registrados)" : " (prorrateados)"), amountShare(o.fijos, true)) +
   row("Utilidad neta de la moto", amountShare(o.neta), o.neta >= 0 ? "pos" : "neg") +
   row("Gastos personales", "− " + cop(o.personal)) +
-  row("Saldo disponible", cop(o.disponible), o.disponible >= 0 ? "pos" : "neg");
+  row("Resultado del período", cop(o.disponible), o.disponible >= 0 ? "pos" : "neg");
 $("frent").innerHTML=row("Ingreso bruto por km",pk(o.ing))+row("Comisión por km",pk(o.com))+row("Gasolina por km",pk(o.comb))+row("Mantenimiento por km",pk(o.mant))+row("Costo operativo total por km",pk(op))+row("Ganancia neta por km",km>0?cop(o.neta/km):"—",o.neta>=0?"pos":"neg")+row("Ganancia neta por hora",h>0?cop(o.neta/h):"—",o.neta>=0?"pos":"neg")+row("Costo total por jornada",o.dias>0?cop((op+o.com)/o.dias):"—")+row("Km · horas · jornadas",Math.round(km)+" · "+h.toFixed(1).replace(".",",")+" · "+o.dias);
 var cs=[["Comisiones",o.com],["Gasolina",o.comb],[s.mmode=="real"?"Mantenimiento":"Desgaste",o.mant]].concat(Object.keys(o.cats).map(function(k){return[k,o.cats[k]]})).concat([["Gastos fijos",o.fijos]]).filter(function(x){return x[1]>0}),TC=0;cs.forEach(function(x){TC+=x[1]});cs.sort(function(a,b){return b[1]-a[1]});
 $("fcat").innerHTML=cs.length?cs.map(function(x,i){var q=x[1]/TC*100;return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+esc(x[0])+'</span><span>'+cop(x[1])+' · '+Math.round(q)+'%</span></div><div class="bar"><div style="width:'+q+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin costos en este periodo.</p>';

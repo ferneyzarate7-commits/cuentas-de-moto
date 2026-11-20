@@ -401,8 +401,8 @@ nav button.on { background: var(--bg); color: var(--acc); }
 .wallet-account b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wallet-account > div { display: flex; gap: 4px; margin-left: auto; }
 #wallet-card .wallet-account button { border: 0; font-size: 13px; padding: 6px; }
-#wallet-editor { margin-top: 10px; }
-#wallet-editor summary { cursor: pointer; color: var(--acc); font-weight: 650; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+#wallet-editor, #opening-editor { margin-top: 10px; }
+#wallet-editor summary, #opening-editor summary { cursor: pointer; color: var(--acc); font-weight: 650; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
 .wallet-account [data-edit] { color: var(--acc); }
 
 #ttl { text-align: center; }
@@ -468,7 +468,7 @@ label { margin: 7px 0 3px; }
   min-inline-size: 0;
   max-inline-size: 100%;
 }
-#wallet-form {
+#wallet-form, #opening-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   inline-size: 100%;

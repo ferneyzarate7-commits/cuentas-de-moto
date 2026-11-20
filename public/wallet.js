@@ -95,3 +95,27 @@ $("wallet-list").onclick = event => {
     save(); renderIni(); selectWallet();
   }
 };
+
+function refreshOpening() {
+  const month = $("opening-month").value || iso(new Date()).slice(0,7);
+  $("opening-month").value = month;
+  const manual = Object.hasOwn(S.openingBalances || {}, month);
+  $("opening-amount").value = cop(openingBalance(month));
+  $("opening-origin").textContent = manual ? "Saldo confirmado para este mes." : "Calculado con el cierre anterior.";
+  $("opening-auto").hidden = !manual;
+}
+$("opening-editor").ontoggle = () => { if ($("opening-editor").open) refreshOpening(); };
+$("opening-month").onchange = refreshOpening;
+$("opening-form").onsubmit = event => {
+  event.preventDefault();
+  const month = $("opening-month").value;
+  const raw = $("opening-amount").value.trim();
+  const amount = Number(raw.replace(/[$.]/g,""));
+  if (!/^-?\$?(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(raw) || !Number.isSafeInteger(amount)) return msg("Escribe un saldo en pesos enteros");
+  S.openingBalances = {...S.openingBalances, [month]:amount};
+  save(); all(); refreshOpening(); msg("Saldo inicial confirmado");
+};
+$("opening-auto").onclick = () => {
+  delete S.openingBalances[$("opening-month").value];
+  save(); all(); refreshOpening(); msg("Saldo inicial recalculado");
+};
