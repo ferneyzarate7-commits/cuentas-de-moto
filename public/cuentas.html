@@ -40,7 +40,7 @@ th,td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);white
 th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:500}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border:0}
-.brow{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin:8px 0;align-items:center}.brow input{min-width:0;padding:9px 10px;font-size:16px}#mini,#imini,#fmini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.tile{margin:0;text-align:center;padding:10px}.tile .num{font:700 28px/1.1 "Barlow Condensed",system-ui,sans-serif}.arow{display:grid;grid-template-columns:72px 1fr 1fr;gap:8px;align-items:center;margin:8px 0}.arow input{padding:9px 10px;font-size:16px;min-width:0}input[type=date],input[type=month]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;height:48px;line-height:1.2;text-align:left}input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0}[hidden]{display:none!important}.nota{border-left:4px solid var(--acc)}.al{padding:10px 0;border-bottom:1px solid var(--line)}.al:last-child{border:0}.al>div{margin-top:2px;overflow-wrap:anywhere}.alh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.alh span{font-weight:600}.fil{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}.fil input,.fil select{width:100%;max-width:100%;min-width:0;font-size:15px;padding:9px 10px;height:46px;overflow:hidden;text-overflow:ellipsis;-webkit-appearance:none;appearance:none}.tile{min-width:0}.tile .mute{font-size:13px;line-height:1.2}.tile .sub{font-size:12px;margin-top:4px}.tile .num{font-size:clamp(15px,5vw,22px)!important;line-height:1.15;overflow-wrap:anywhere}.kv{gap:10px}.kv span{min-width:0;overflow-wrap:anywhere}.kv b{text-align:right;overflow-wrap:anywhere}.item>div{min-width:0;overflow-wrap:anywhere}.row>*{min-width:0}.chips{flex-wrap:wrap}.chips button{flex:1 1 0;min-width:0;white-space:nowrap;font-size:13px;padding:8px 4px}.arow{grid-template-columns:96px 1fr}.jt{font-size:12px}.jt th,.jt td{padding:6px 3px}.jt .ic{padding:2px 5px;margin-left:2px;font-size:14px}.jt tr.tot td{font-weight:700}nav button span{display:block;font-size:19px;line-height:1.25}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.bar>div{height:100%}.sec-tab{display:none}.sec-tab.on{display:block}
+.brow{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin:8px 0;align-items:center}.brow input{min-width:0;padding:9px 10px;font-size:16px}#mini,#imini,#fmini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.tile{margin:0;text-align:center;padding:10px}.tile .num{font:700 28px/1.1 "Barlow Condensed",system-ui,sans-serif}input[type=date],input[type=month]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;height:48px;line-height:1.2;text-align:left}input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0}[hidden]{display:none!important}.nota{border-left:4px solid var(--acc)}.al{padding:10px 0;border-bottom:1px solid var(--line)}.al:last-child{border:0}.al>div{margin-top:2px;overflow-wrap:anywhere}.alh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.alh span{font-weight:600}.fil{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}.fil input,.fil select{width:100%;max-width:100%;min-width:0;font-size:15px;padding:9px 10px;height:46px;overflow:hidden;text-overflow:ellipsis;-webkit-appearance:none;appearance:none}.tile{min-width:0}.tile .mute{font-size:13px;line-height:1.2}.tile .sub{font-size:12px;margin-top:4px}.tile .num{font-size:clamp(15px,5vw,22px)!important;line-height:1.15;overflow-wrap:anywhere}.kv{gap:10px}.kv span{min-width:0;overflow-wrap:anywhere}.kv b{text-align:right;overflow-wrap:anywhere}.item>div{min-width:0;overflow-wrap:anywhere}.row>*{min-width:0}.chips{flex-wrap:wrap}.chips button{flex:1 1 0;min-width:0;white-space:nowrap;font-size:13px;padding:8px 4px}.jt{font-size:12px}.jt th,.jt td{padding:6px 3px}.jt .ic{padding:2px 5px;margin-left:2px;font-size:14px}.jt tr.tot td{font-weight:700}nav button span{display:block;font-size:19px;line-height:1.25}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.bar>div{height:100%}.sec-tab{display:none}.sec-tab.on{display:block}
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
 </style>
@@ -61,24 +61,27 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <h2>Cierre del día</h2>
     <label for="f">Fecha</label><input id="f" type="date">
     <p class="mute" style="margin:14px 0 0">Ingreso por app antes de comisión</p>
-    <div id="approws"></div>
-    
-    <div class="row journey-totals">
-      <label for="km">Km totales</label>
-      <label for="h">Horas totales</label>
-      <input id="km" inputmode="decimal" placeholder="45">
-      <input id="h" inputmode="decimal" placeholder="4,5">
+    <div id="approws" class="row income-grid"></div>
+    <div class="row field-pair">
+      <div><label for="km">Km totales</label><input id="km" inputmode="decimal" placeholder="45"></div>
+      <div><label for="day-value">Valor total</label><output id="day-value" class="field-output"></output></div>
     </div>
-    <div hidden><input id="oi"><input id="of"></div><label for="xp">Propinas</label><input id="xp" inputmode="numeric" placeholder="Todo lo recibido extra"><button id="addD">Guardar cierre del día</button>
+    <label for="h">Horas totales</label><input id="h" inputmode="decimal" placeholder="4,5">
+    <button id="addD">Guardar cierre del día</button>
   </div><div class="card"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div id="histI"></div></div></section><section id="t-gas" class="sec-tab">
   <div class="card">
     <h2>Registrar gasto</h2>
-    <label for="gt">Tipo de gasto</label><select id="gt"><option value="moto">Moto</option><option value="personal">Personal</option></select>
-    <label for="gf">Fecha del gasto</label><input id="gf" type="date"><label for="gc">Categoría</label>
-    <select id="gc"></select><button id="manage-categories" type="button" class="sec">Administrar categorías</button>
-    <label for="gd">Descripción (opcional)</label><input id="gd">
-    <div class="row" id="gas-details"><div><label for="gk">Km (opcional)</label><input id="gk" inputmode="numeric"></div><div id="gallons-field" hidden><label for="gg">Galones (opcional)</label><input id="gg" inputmode="decimal"></div></div>
-    <label for="gv">Valor (COP)</label><input id="gv" inputmode="numeric" placeholder="25000">
+    <div class="row field-pair">
+      <div><label for="gt">Tipo de gasto</label><select id="gt"><option value="moto">Moto</option><option value="personal">Personal</option></select></div>
+      <div><label for="gf">Fecha</label><input id="gf" type="date"></div>
+    </div>
+    <label for="gc">Categoría</label>
+    <div class="category-picker"><select id="gc"></select><button id="edit-categories" type="button" class="sec" aria-label="Editar categorías">✏️</button></div>
+    <div class="row field-pair expense-values">
+      <div id="expense-km"><label for="gk">Km (opcional)</label><input id="gk" inputmode="numeric"></div>
+      <div><label for="gv">Valor (COP)</label><input id="gv" inputmode="numeric" placeholder="25000"></div>
+    </div>
+    <div id="gallons-field" hidden><label for="gg">Galones (opcional)</label><input id="gg" inputmode="decimal"></div>
     <button id="addG">Guardar gasto</button><button id="cancel-expense" class="sec" hidden>Cancelar edición</button>
     <p class="mute" id="gnote"></p>
   </div>
@@ -188,9 +191,6 @@ function renderSet(){var s=S.s;$("sg").value=s.galon;$("sk").value=String(s.kmga
   $("cpk").textContent="Costo variable actual: "+cop(s.kmgal>0?s.galon/s.kmgal+s.mant:0)+" por km. Su tarifa por km debe quedar por encima de esto."}
 function all(){fix();updateWeekLabels();renderHist();renderRes();renderSet();renderBud();renderGC();renderIni();renderIni2();renderMoto();renderMoto2();renderCom();renderJ();renderAx();renderOb();refreshDateWeekdays()}
 $("f").value=iso(new Date());
-$("addD").onclick=function(){var v=money($("ing").value);if(!v){msg("Escriba el ingreso");return}
-  S.d.push({id:uid(),f:$("f").value||iso(new Date()),app:$("app").value,ing:v,com:($("cm").value.trim()===""?null:money($("cm").value)),km:num($("km").value),h:num($("h").value)});
-  save();["ing","cm","km","h"].forEach(function(i){$(i).value=""});all();msg("Ingreso guardado")};
 $("saveS").onclick=function(){S.s={galon:money($("sg").value),kmgal:num($("sk").value),mant:money($("sm").value),fijos:money($("sf").value),dias:money($("sd").value)||26,meta:money($("smeta").value)||1000,fmode:$("sfm").value,com:getCom(),cf:_cf,cm:_cm,gmode:$("sgm").value,mmode:$("smm").value};save();all();msg("Ajustes guardados")};
 $("chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;P=b.dataset.p;$("fcus").hidden=P!="cus";
   [].forEach.call($("chips").children,function(c){c.className=c==b?"":"sec"});renderRes()};
@@ -210,9 +210,6 @@ var h="";ks.forEach(function(k,i){var bud=Object.hasOwn(b.cat,k)?b.cat[k]:0,sp=t
 $("bbars").innerHTML=h||'<p class="mute">Ponga un presupuesto por categoría abajo para ver el avance.</p>';
 var bl=es.slice().sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.id-a.id});
 $("bhist").innerHTML=bl.length?bl.slice(0,15).map(function(x){return'<div class="item"><div><div>'+esc(x.c)+' · '+cop(x.v)+'</div><div class="mute">'+dmy(x.f)+(x.n?' · '+esc(x.n):'')+'</div></div><button class="x" data-id="'+x.id+'" aria-label="Editar gasto personal">Editar</button></div>'}).join(""):'<p class="mute">Sin gastos personales en este mes.</p>'}
-function buildDay(){$("approws").innerHTML='<div class="arow mute"><span></span><span>Ingreso</span><span>Comisión</span></div>'+APPS.map(function(a){return'<div class="arow"><b>'+a+'</b><input id="i_'+a+'" inputmode="numeric" placeholder="0" aria-label="Ingreso '+a+'"><input id="c_'+a+'" inputmode="numeric" placeholder="auto" aria-label="Comisión '+a+'"></div>'}).join("")}
-function loadDay(){var f=$("f").value,k=S.k[f]||{};APPS.forEach(function(a){var r=S.d.filter(function(x){return x.f==f&&x.day&&x.app==a})[0];$("i_"+a).value=r?r.ing:"";$("c_"+a).value=r&&r.com!=null?r.com:""});$("km").value=k.km||"";$("oi").value=k.oi||"";$("of").value=k.of||"";var xx=S.x[f]||{};$("xb").value=xx.bon||"";$("xp").value=xx.prop||"";$("xo").value=xx.otr||"";$("h").value=k.h?String(k.h).replace(".",","):""}
-$("addD").onclick=function(){var f=$("f").value||iso(new Date()),rows=[];APPS.forEach(function(a){var v=money($("i_"+a).value);if(v)rows.push({id:uid(),f:f,app:a,ing:v,com:($("c_"+a).value.trim()===""?null:money($("c_"+a).value)),km:0,h:0,day:1})});if(!rows.length){msg("Escriba el ingreso de al menos una app");return}S.d=S.d.filter(function(x){return!(x.f==f&&x.day)}).concat(rows);S.k[f]={km:num($("km").value),h:num($("h").value),oi:num($("oi").value),of:num($("of").value)};S.x[f]={bon:money($("xb").value),prop:money($("xp").value),otr:money($("xo").value)};bump(num($("of").value));save();all();msg("Día guardado")};
 $("f").onchange=loadDay;fix();buildDay();loadDay();
 $("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=renderBud;
 $("saveB").onclick=function(){Object.keys(S.b.cat).forEach(function(k){S.b.cat[k]=money($("bc_"+k).value)});save();renderBud();msg("Presupuesto guardado")};
@@ -311,8 +308,7 @@ function evo() {
     '<ol class="daily-chart ' + scale + '" aria-label="Saldo diario después de gastos personales en COP">' + items + '</ol>';
 }
 function renderIni2(){$("ievo").innerHTML=evo();var o=calc(rng(IP,"i")),k=Object.keys(o.apps),T=0;k.forEach(function(n){T+=o.apps[n].ing-o.apps[n].com});$("iapp").innerHTML=k.length&&T>0?k.sort(function(a,b){return(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com)}).map(function(n,i){var v=o.apps[n].ing-o.apps[n].com,p=Math.max(0,v/T*100);return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+n+'</span><span>'+cop(v)+' · '+Math.round(p)+'%</span></div><div class="bar"><div style="width:'+p+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin ingresos en este periodo.</p>'}
-function odo(){var a=num($("oi").value),b=num($("of").value);if(a&&b&&b>a)$("km").value=String(b-a)}
-$("oi").oninput=$("of").oninput=odo;$("ic1").value=$("ic2").value=$("fc1").value=$("fc2").value=iso(new Date());bindDateRange("i", function(){renderIni();renderIni2()});
+$("ic1").value=$("ic2").value=$("fc1").value=$("fc2").value=iso(new Date());bindDateRange("i", function(){renderIni();renderIni2()});
 bindDateRange("f", renderRes);
 function bindDateRange(prefix, render) {
   const start = $(prefix + "c1");
@@ -349,8 +345,6 @@ function renderMoto2(){var cs=comps(),o="";cs.forEach(function(c){o+="<option>"+
 renderParts();
 var nx=nextM(),km=S.mo.km||0,mn=0,mx=0,ok=0;
 $("mnext").innerHTML=nx.length?nx.map(function(x){var p=S.pc[x.c],pr="Sin información de precios";if(p&&(p.rmin||p.rmax||p.lmin||p.lmax)){var a=(p.rmin||0)+(p.lmin||0),b=(p.rmax||0)+(p.lmax||0);pr=cop(a)+" – "+cop(b);mn+=a;mx+=b;ok=1}var w=[];if(x.next!=null)w.push("a los "+x.next+" km"+(km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""));if(x.nd)w.push(dmy(x.nd)+" ("+(x.dleft>=0?"en "+x.dleft+" días":"vencido")+")");return'<div class="kv"><span>'+esc(x.c)+'<div class="mute">Último: '+dmy(x.last)+' · '+x.lastKm+' km<br>Estimado: '+pr+'</div></span><b class="'+(x.urg?"neg":"")+'">'+w.join("<br>")+'</b></div>'}).join("")+(ok?'<p class="mute">Estimado de los listados: '+cop(mn)+' – '+cop(mx)+'. No afecta la ganancia hasta que lo registre como pagado.</p>':""):'<p class="mute">Registre un mantenimiento para ver cuándo toca el siguiente.</p>'}
-function loadDay(){var f=$("f").value,k=S.k[f]||{},lk=0,lh=0,xx=S.x[f]||{};S.d.forEach(function(x){if(x.f==f&&!x.day){lk+=x.km;lh+=x.h}});APPS.forEach(function(a){var t=0,cm=null;S.d.forEach(function(x){if(x.f==f&&x.app==a){t+=x.ing;if(x.day&&x.com!=null)cm=x.com}});$("i_"+a).value=t||"";$("c_"+a).value=cm==null?"":cm});$("km").value=k.km||lk||"";$("h").value=(k.h||lh)?String(k.h||lh).replace(".",","):"";$("oi").value="";$("of").value="";$("xb").value=xx.bon||"";$("xp").value=xx.prop||"";$("xo").value=xx.otr||""}
-$("addD").onclick=function(){var f=$("f").value||iso(new Date()),rows=[];APPS.forEach(function(a){var v=money($("i_"+a).value);if(v)rows.push({id:uid(),f:f,app:a,ing:v,com:($("c_"+a).value.trim()===""?null:money($("c_"+a).value)),km:0,h:0,day:1})});if(!rows.length){msg("Escriba el ingreso de al menos una app");return}S.d=S.d.filter(function(x){return x.f!=f}).concat(rows);S.k[f]={km:num($("km").value),h:num($("h").value)};S.x[f]={bon:money($("xb").value),prop:money($("xp").value),otr:money($("xo").value)};save();all();msg("Jornada guardada")};
 $("histI").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.a=="e"){$("f").value=b.dataset.f;loadDay();window.scrollTo(0,0);msg("Jornada cargada: edite y guarde");return}var id=+b.dataset.id;cdel(b,function(){S.d=S.d.filter(function(y){return y.id!=id});save();all();msg("Registro borrado")})};
 $("addM").onclick=function(){var v=money($("mv").value),k=num($("mkm").value);if(!v||!k){msg("Escriba el km y el valor");return}var id=uid(),f=$("mf").value||iso(new Date()),c=$("mcmp").value,ik=num($("mint").value),im=num($("mmes").value),pg=$("mpag").checked;S.m.push({id:id,c:c,f:f,km:k,v:v,int:ik,mes:im,n:$("mn").value,g:pg?1:0});if(pg)S.g.push({id:id,f:f,c:maintenanceExpenseCategory(),v:v,km:k,d:c,m:1});S.iv[c]={km:ik||ivOf(c).km,mes:im||ivOf(c).mes};bump(k);save();["mv","mkm","mint","mmes","mn"].forEach(function(i){$(i).value=""});all();msg("Mantenimiento guardado")};
 $("mcmp").onchange=function(){var v=ivOf($("mcmp").value);$("mint").value=v.km||"";$("mmes").value=v.mes||""};
@@ -430,8 +424,18 @@ function showTab(t){[].forEach.call(document.querySelectorAll(".sec-tab"),functi
 document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setTtl(b.dataset.t)});
 function syncApps(){APPS=["Didi","Picap","Uber","Yango","inDrive"].concat(S.ax||[])}
 function cn(n){return new Intl.NumberFormat("es-CO",{maximumFractionDigits:0}).format(Math.round(n||0))}
-function buildDay(){$("approws").innerHTML=APPS.map(function(a){return'<div class="arow"><b>'+esc(a)+'</b><input id="i_'+a+'" inputmode="numeric" placeholder="0" aria-label="Ganado en '+esc(a)+'"></div>'}).join("")}
-function loadDay(){var f=$("f").value,k=S.k[f]||{},lk=0,lh=0,xx=S.x[f]||{};S.d.forEach(function(x){if(x.f==f&&!x.day){lk+=x.km;lh+=x.h}});APPS.forEach(function(a){var t=0;S.d.forEach(function(x){if(x.f==f&&x.app==a)t+=x.ing});$("i_"+a).value=t||""});$("km").value=k.km||lk||"";$("h").value=(k.h||lh)?String(k.h||lh).replace(".",","):"";$("oi").value="";$("of").value="";$("xp").value=(xx.bon||0)+(xx.prop||0)+(xx.otr||0)||""}
+function buildDay() {
+  const fields = APPS.map(name => ({id:"i_" + name, name})).concat({id:"xp", name:"Propinas"});
+  $("approws").innerHTML = fields.map(({id, name}) =>
+    '<label class="income-field"><span>' + esc(name) + '</span><input id="' + esc(id) +
+    '" inputmode="numeric" placeholder="0"></label>').join("");
+}
+function updateDayValue() {
+  const total = Array.from($("approws").querySelectorAll("input")).reduce((sum, input) => sum + money(input.value), 0);
+  $("day-value").textContent = cop(total);
+}
+$("approws").oninput = updateDayValue;
+function loadDay(){var f=$("f").value,k=S.k[f]||{},lk=0,lh=0,xx=S.x[f]||{};S.d.forEach(function(x){if(x.f==f&&!x.day){lk+=x.km;lh+=x.h}});APPS.forEach(function(a){var t=0;S.d.forEach(function(x){if(x.f==f&&x.app==a)t+=x.ing});$("i_"+a).value=t||""});$("km").value=k.km||lk||"";$("h").value=(k.h||lh)?String(k.h||lh).replace(".",","):"";$("xp").value=(xx.bon||0)+(xx.prop||0)+(xx.otr||0)||"";updateDayValue()}
 $("addD").onclick=function(){var f=$("f").value||iso(new Date()),rows=[];APPS.forEach(function(a){var v=money($("i_"+a).value);if(!v)return;var old=S.d.filter(function(x){return x.f==f&&x.app==a}),si=0,sc=0,ac=old.length>0;old.forEach(function(x){si+=x.ing;if(x.com==null)ac=false;else sc+=x.com});rows.push({id:uid(),f:f,app:a,ing:v,com:(ac&&si==v)?sc:null,km:0,h:0,day:1})});if(!rows.length){msg("Escriba lo ganado en al menos una app");return}S.d=S.d.filter(function(x){return x.f!=f}).concat(rows);S.k[f]={km:num($("km").value),h:num($("h").value)};S.x[f]={bon:0,prop:money($("xp").value),otr:0};save();all();msg("Jornada guardada")};
 function renderJ(){var fs=[];S.d.forEach(function(x){if(fs.indexOf(x.f)<0)fs.push(x.f)});fs.sort().reverse();if(!fs.length){$("histI").innerHTML='<p class="mute">Sin jornadas registradas.</p>';return}
 var T={b:0,p:0,c:0,n:0,k:0,h:0},h='<div class="tbl"><table class="jt"><tr><th>Fecha</th><th>Bruto</th><th>Prop.</th><th>Com.</th><th>Neto</th><th>Km</th><th>H</th><th></th></tr>';
@@ -459,15 +463,21 @@ function compactDate(date) {
 function updateDateWeekday(input) {
   const hint = $(input.id + "-weekday");
   if (!hint) return;
-  hint.textContent = input.value ? DS[weekdayIndex(input.value)] : "";
-  hint.hidden = !input.value;
+  hint.textContent = input.value ? fd(input.value) : "Elegir fecha";
 }
 function setupDateWeekdays() {
   document.querySelectorAll('input[type="date"]').forEach(input => {
     const hint = document.createElement("small");
     hint.className = "mute date-weekday";
     hint.id = input.id + "-weekday";
-    input.after(hint);
+    const box = document.createElement("span");
+    box.className = "date-box";
+    input.before(box);
+    box.append(input, hint);
+    updateDateWeekday(input);
+    input.addEventListener("click", () => {
+      try { input.showPicker?.(); } catch { /* The native control handles the tap. */ }
+    });
     input.setAttribute("aria-describedby", hint.id);
     input.addEventListener("input", () => updateDateWeekday(input));
     input.addEventListener("change", () => updateDateWeekday(input));

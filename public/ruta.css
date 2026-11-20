@@ -126,8 +126,6 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 }
 .actions button { margin: 0; min-width: 0; padding: 12px 6px; }
 #mini, #imini, #fmini, .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.journey-totals { margin-top: 10px; row-gap: 4px; }
-.journey-totals label { align-self: end; margin: 0; }
 .tile { container-type: inline-size; padding: 18px 10px; }
 .tile .num {
   font-weight: 700;
@@ -143,7 +141,6 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 .kv > :last-child { text-align: right; min-width: 0; }
 .kv > :last-child { font-variant-numeric: tabular-nums; }
 .item > span, .alh > * { min-width: 0; }
-.arow { grid-template-columns: minmax(0, 96px) minmax(0, 1fr); }
 .fil select { text-overflow: clip; padding-right: 10px; }
 .tbl { max-width: 100%; }
 .card.nota { background: var(--bg); border-left: 3px solid var(--acc); }
@@ -275,7 +272,6 @@ nav button.on { background: var(--bg); color: var(--acc); }
 
 .category-row { grid-template-columns: minmax(0, 1fr) auto auto; }
 .expense-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
-#gas-details:has(#gallons-field[hidden]) { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 370px) {
   #chips button[data-p="semana"] { font-size: 9px; letter-spacing: 0; }
 }
@@ -338,7 +334,6 @@ nav button.on { background: var(--bg); color: var(--acc); }
 .daily-bar.gain { left: var(--zero); background: var(--pos); }
 .daily-bar.loss { right: calc(100% - var(--zero)); background: var(--neg); }
 
-.date-weekday { display: block; margin: 3px 0 0; font-size: 12px; }
 
 /* Give financial summaries as many equal columns as their container can hold. */
 #imini, #mini, #fmini {
@@ -406,3 +401,16 @@ nav button { justify-content: center; }
   :root:not([data-theme="light"]) .wallet-over { color: #7be0a2; }
 }
 .gross-share { display: inline-block; min-width: 5ch; text-align: right; font-weight: 600; color: var(--mute); }
+
+.income-grid { gap: 10px; margin-block: 10px; }
+.income-field { display: grid; grid-template-rows: 1fr auto; gap: 5px; align-items: end; margin: 0; }
+.income-field span { overflow-wrap: anywhere; }
+.field-pair { align-items: end; }
+.field-output { display: block; padding: 11px 10px; border: 1px solid var(--line); border-radius: 10px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.category-picker { display: grid; grid-template-columns: minmax(0,1fr) 46px; gap: 8px; }
+.category-picker button { margin: 0; padding: 0; }
+.expense-values:has(#expense-km[hidden]) { grid-template-columns: 1fr; }
+.date-box { display: grid; position: relative; align-items: center; min-height: 48px; padding: 5px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.date-box input[type=date] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.date-box:focus-within { outline: 3px solid var(--acc); }
+.date-weekday { pointer-events: none; font-size: 14px; line-height: 1.3; overflow-wrap: normal; color: var(--ink); font-variant-numeric: tabular-nums; }

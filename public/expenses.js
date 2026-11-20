@@ -39,7 +39,7 @@ function refreshExpenseFields(preferred = $("gc").value) {
 
 function updateExpenseDetails() {
   const isMoto = $("gt").value === "moto";
-  $("gas-details").hidden = !isMoto;
+  $("expense-km").hidden = !isMoto;
   $("gallons-field").hidden = !isMoto || motoGroup($("gc").value) !== "fuel";
   $("gnote").hidden = !isMoto;
   $("gnote").textContent = "Gasolina y mant. pueden descontarse según lo registrado o calcularse por km. Cambia ese criterio en Ajustes.";
@@ -91,7 +91,7 @@ $("gcl").onclick = function(event) {
 function clearExpenseForm() {
   editingExpense = null;
   $("gt").disabled = false;
-  ["gv", "gd", "gk", "gg"].forEach(id => { $(id).value = ""; });
+  ["gv", "gk", "gg"].forEach(id => { $(id).value = ""; });
   $("addG").textContent = "Guardar gasto";
   $("cancel-expense").hidden = true;
   refreshExpenseFields();
@@ -108,7 +108,6 @@ function openExpense(type, record = null) {
     $("gfm").value = record.f.slice(0,7);
     $("gfc").value = "";
     $("gv").value = record.v;
-    $("gd").value = record.d || record.n || "";
     const tank = record.t ? S.t.find(entry => entry.id === record.id) : null;
     $("gk").value = record.km || tank?.km || "";
     $("gg").value = tank?.gal || "";
@@ -156,16 +155,15 @@ $("addG").onclick = function() {
   if (!category) return msg("Agrega o selecciona una categoría");
   if (!value) return msg("Escribe el valor");
   const day = $("gf").value || iso(new Date());
-  const note = $("gd").value.trim();
   const id = editingExpense?.id ?? uid();
   const previous = editingExpense && expenseRecords(editingExpense.type).find(record => record.id === id);
   if (editingExpense && !previous) return msg("El gasto ya no está disponible. Cancela la edición.");
   const record = {id, f:day, c:category, v:value};
   if (type === "personal") {
-    record.n = note;
+    if (previous?.n || previous?.d) record.n = previous.n || previous.d;
     $("bm").value = day.slice(0,7);
   } else {
-    record.d = note;
+    if (previous?.d || previous?.n) record.d = previous.d || previous.n;
     record.km = num($("gk").value) || null;
     const gallons = $("gallons-field").hidden ? 0 : num($("gg").value);
     if (previous?.m) {
@@ -222,7 +220,7 @@ $("bhist").onclick = function(event) {
   const record = button && S.b.e.find(item => item.id === Number(button.dataset.id));
   if (record) openExpense("personal", record);
 };
-$("manage-categories").onclick = function() {
+$("edit-categories").onclick = function() {
   const personal = $("gt").value === "personal";
   showTab(personal ? "bud" : "set");
   $(personal ? "personal-categories" : "moto-categories").scrollIntoView({block:"start"});
