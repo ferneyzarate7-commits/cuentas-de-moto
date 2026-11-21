@@ -476,3 +476,7 @@ label { margin: 7px 0 3px; }
 }
 #wallet-form > * { min-inline-size: 0; }
 #wallet-form button, .card label { overflow-wrap: anywhere; }
+
+.html-download {display:block; text-align:center; padding:.7rem; border:1px solid var(--line); border-radius:10px; color:var(--acc); font-weight:700}
+#reset-data {color:var(--neg)}
+[data-portable] :is(.html-download,.portable-info) {display:none}

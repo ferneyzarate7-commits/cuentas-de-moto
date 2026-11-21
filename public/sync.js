@@ -8,6 +8,7 @@ function persist() {
   } catch { return false; }
 }
 function displayData(data) {
+  if (data.clearedAt) clearLegacyCopies();
   S = data; fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
 }
 try {
@@ -41,10 +42,12 @@ async function readAccount() {
 }
 function queueSave() {
   dirty = true; const cached = persist();
+  if (portable) { statusText(cached ? "Guardado en este dispositivo" : "No se pudo guardar en este dispositivo"); return; }
   statusText(cached ? "Cambios pendientes de sincronizar…" : "Guardando en la nube…");
   if(conflict) markConflict(); else synchronize();
 }
 async function synchronize() {
+  if (portable) { statusText("Archivo local · sin sincronización"); return; }
   if (busy || conflict) return;
   busy = true;
   try {
@@ -98,3 +101,39 @@ new MutationObserver(scheduleFit).observe(document.body, {
 });
 document.fonts.ready.then(scheduleFit);
 scheduleFit();
+
+function clearLegacyCopies() {
+  localStorage.removeItem(K);
+  localStorage.removeItem(K + "_bak");
+}
+$("reset-data").onclick = async () => {
+  const result = $("reset-result");
+  if (busy || conflict) {
+    result.textContent = conflict ? "Revisa las versiones antes de limpiar los datos." : "Espera a que termine la sincronización.";
+    return;
+  }
+  const scope = portable ? "este archivo en este dispositivo" : "tu cuenta y sus dispositivos sincronizados";
+  if (prompt("Se borrarán los movimientos, saldos, datos de la moto y ajustes de " + scope + ". Para confirmar, escribe BORRAR.") !== "BORRAR") return;
+  const empty = {s:{}, d:[], g:[], p27:{soat:0,tec:0,imp:0,seg:0}, clearedAt:Date.now()};
+  busy = true;
+  document.body.inert = true;
+  try {
+    if (!portable) {
+      const response = await fetch("/api/cuentas", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({version:revision,data:empty})});
+      if (response.status === 409) { markConflict(); result.textContent = "Revisa las versiones antes de limpiar los datos."; return; }
+      if (!response.ok) throw Error("reset");
+      revision = (await response.json()).version;
+    }
+    S = empty;
+    dirty = false;
+    localStorage.removeItem(cacheKey);
+    clearLegacyCopies();
+    if (!persist()) throw Error("storage");
+    location.reload();
+  } catch {
+    result.textContent = "No se pudo confirmar la limpieza. Revisa la conexión y el almacenamiento del navegador.";
+  } finally {
+    busy = false;
+    document.body.inert = false;
+  }
+};

@@ -108,9 +108,13 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card" id="moto-categories"><h2>Categorías de moto</h2><div id="gcl"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="gcn" placeholder="Nueva categoría"><button id="gca" class="x" style="color:var(--acc)">Agregar</button></div></div><div class="card">
     <h2>Copia de seguridad</h2>
     <p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p>
+    <a class="html-download" href="/cuentas-portatil.html" download="Cuentas-de-moto.html">⬇ Descargar HTML</a>
+    <p class="mute portable-info">El HTML funciona sin conexión. Para llevar tus registros, usa «Copiar mis datos» y restáuralos en el archivo.</p>
     <button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV (ingresos y gastos)</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
     <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
     <button id="impb" class="sec">Restaurar</button>
+  </div>
+  <div class="card"><h2>Limpiar datos</h2><button id="reset-data" class="sec">Limpiar todos los datos</button><p id="reset-result" role="status" class="mute"></p>
   </div>
 </section>
 
@@ -122,7 +126,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <div id="msg" role="status"></div>
 
 <script>
-var K="cuentasmoto1",S=null;
+const portable = document.documentElement.hasAttribute("data-portable");
+var K=portable ? "cuentasmoto-portatil" : "cuentasmoto1",S=null;
 try{var _raw=localStorage.getItem(K);if(_raw&&!localStorage.getItem(K+"_bak"))localStorage.setItem(K+"_bak",_raw);S=JSON.parse(_raw)}catch(e){}
 if(!S||!S.s){S={s:{galon:15500,kmgal:110,mant:120,fijos:0,dias:26},d:[],g:[]}}
 var P="hoy";
@@ -298,7 +303,7 @@ $("icmp").innerHTML=row("Mes actual",cop(c.neta),c.neta>=0?"pos":"neg")+row("Mes
 var al=alerts();$("ialert").innerHTML=al.length?al.map(function(x){return'<div class="kv"><span class="'+(x.u?"neg":"")+'">'+esc(x.t)+'</span></div>'}).join(""):'<p class="mute">Sin alertas. Cargue sus documentos y mantenimientos en Mi moto.</p>';
 var ym=iso(t).slice(0,7),gp=0;S.b.e.forEach(function(x){if(x.f.slice(0,7)==ym)gp+=x.v});var al2=calc(["0000-01-01","9999-12-31",1]),gen=al2.km*s.mant,us=0;S.m.forEach(function(x){us+=x.v});
 $("icash").innerHTML=row("Neta del mes",cop(c.neta))+row("Gastos personales del mes","− "+cop(gp))+row("Le queda (estimado)",cop(c.disponible),c.neta-gp>=0?"pos":"neg")+row("Reserva generada",cop(gen))+row("Mantenimientos pagados","− "+cop(us))+row("Saldo del fondo",cop(gen-us),gen-us>=0?"pos":"neg")+'<p class="mute">La reserva es contable: no es plata guardada en una cuenta. La utilidad no es el saldo del banco.</p>'}
-function renderMoto(){var m=S.mo;$("mp").value=m.placa||"";$("ma").value=m.anio||"2024";$("mc").value=m.color||"Azul";$("mk").value=m.km||"";DOCS.forEach(function(d){$("d_"+d).value=S.doc[d]||""});
+function renderMoto(){var m=S.mo;$("mp").value=m.placa||"";$("ma").value=m.anio||"";$("mc").value=m.color||"";$("mk").value=m.km||"";DOCS.forEach(function(d){$("d_"+d).value=S.doc[d]||""});
 var nx=nextM();$("mnext").innerHTML=nx.length?nx.map(function(x){return row(esc(x.c),"a los "+x.next+" km"+(m.km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""),m.km&&x.left<=300?"neg":"")}).join(""):'<p class="mute">Registre un mantenimiento con su intervalo en km para ver cuándo toca el siguiente.</p>';
 var l=[];S.m.forEach(function(x){l.push({k:"m",id:x.id,f:x.f,a:esc(x.c)+" · "+cop(x.v),b:x.km+" km"+(x.n?" · "+esc(x.n):"")})});l.sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.id-a.id});
 $("mhist").innerHTML=l.length?l.slice(0,15).map(function(x){return'<div class="item"><div><div>'+x.a+'</div><div class="mute">'+dmy(x.f)+" · "+x.b+'</div></div><button class="x" data-k="'+x.k+'" data-id="'+x.id+'" aria-label="Borrar registro">Borrar</button></div>'}).join(""):'<p class="mute">Sin registros de la moto todavía.</p>'}
