@@ -108,8 +108,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card" id="moto-categories"><h2>Categorías de moto</h2><div id="gcl"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="gcn" placeholder="Nueva categoría"><button id="gca" class="x" style="color:var(--acc)">Agregar</button></div></div><div class="card">
     <h2>Copia de seguridad</h2>
     <p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p>
-    <a class="html-download" href="/cuentas-portatil.html" download="Cuentas-de-moto.html">⬇ Descargar HTML</a>
-    <p class="mute portable-info">El HTML funciona sin conexión. Para llevar tus registros, usa «Copiar mis datos» y restáuralos en el archivo.</p>
+    <div class="html-exports"><button id="export-full" disabled>⬇ Descargar HTML con mis datos</button>
+    <button id="export-empty" class="sec">⬇ Descargar HTML sin datos</button>
+    <p class="mute">Cada archivo funciona sin conexión. La copia con datos incluye tus registros y ajustes actuales.</p></div>
     <button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV (ingresos y gastos)</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
     <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
     <button id="impb" class="sec">Restaurar</button>
@@ -125,10 +126,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </nav>
 <div id="msg" role="status"></div>
 
+<script id="portable-data" type="application/json">null</script>
 <script>
 const portable = document.documentElement.hasAttribute("data-portable");
-var K=portable ? "cuentasmoto-portatil" : "cuentasmoto1",S=null;
+var K=portable ? "cuentasmoto-portatil-" + document.documentElement.dataset.portable : "cuentasmoto1",S=null;
 try{var _raw=localStorage.getItem(K);if(_raw&&!localStorage.getItem(K+"_bak"))localStorage.setItem(K+"_bak",_raw);S=JSON.parse(_raw)}catch(e){}
+if(portable && !S) S=JSON.parse(document.getElementById("portable-data").textContent);
 if(!S||!S.s){S={s:{galon:15500,kmgal:110,mant:120,fijos:0,dias:26},d:[],g:[]}}
 var P="hoy";
 function save(){S.ts=Date.now();queueSave()}

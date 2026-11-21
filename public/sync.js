@@ -14,6 +14,7 @@ function displayData(data) {
 try {
   const cached = JSON.parse(localStorage.getItem(cacheKey));
   if (cached) {
+    $("export-full").disabled = false;
     revision = cached.revision; dirty = cached.dirty; displayData(cached.data);
   } else dirty = Boolean(_raw);
 } catch {}
@@ -66,6 +67,7 @@ async function synchronize() {
       dirty = JSON.stringify(S) !== snapshot;
       persist();
     }
+    $("export-full").disabled = false;
     statusText("✓ Sincronizado con tu cuenta");
   } catch {
     statusText(dirty ? (persist() ? "Guardado en este dispositivo · nube pendiente" : "Pendiente de guardar · mantén esta página abierta") : "Sin conexión con la nube");
@@ -137,3 +139,26 @@ $("reset-data").onclick = async () => {
     document.body.inert = false;
   }
 };
+
+async function downloadPortable(includeData) {
+  const json = includeData ? JSON.stringify(S).replace(/</g, "\\u003c") : "null";
+  try {
+    const response = await fetch("/cuentas-portatil.html", {cache:"no-store"});
+    if (!response.ok) throw Error("template");
+    const template = await response.text();
+    const placeholder = '<script id="portable-data" type="application/json">null</script>';
+    if (!template.includes(placeholder) || !template.includes('<html lang="es" data-portable>')) throw Error("template");
+    const html = template.replace('<html lang="es" data-portable>', () => '<html lang="es" data-portable="' + crypto.randomUUID() + '">')
+      .replace(placeholder, () => '<script id="portable-data" type="application/json">' + json + '</script>');
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([html], {type:"text/html;charset=utf-8"}));
+    link.href = url;
+    link.download = "Cuentas-de-moto-" + (includeData ? "con-datos-" + iso(new Date()) : "sin-datos") + ".html";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch { msg("No se pudo descargar el HTML. Revisa la conexión e inténtalo de nuevo."); }
+}
+$("export-full").onclick = () => downloadPortable(true);
+$("export-empty").onclick = () => downloadPortable(false);
