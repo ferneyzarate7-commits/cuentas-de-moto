@@ -25,6 +25,22 @@ function expenseOption(category) {
   return '<option value="' + esc(category) + '">' + esc(category) + '</option>';
 }
 
+function showCategoryBalance() {
+  const output = $("category-balance");
+  const month = $("gf").value.slice(0,7), category = $("gc").value;
+  output.hidden = $("gt").value !== "personal" || !month || !category;
+  if (output.hidden) return;
+  const budget = S.b.cat[category];
+  if (!(budget > 0)) { output.textContent = "Sin presupuesto mensual"; return; }
+  const spent = S.b.e.reduce((sum, record) =>
+    record.c === category && record.f.startsWith(month) ? sum + record.v : sum, 0);
+  const remaining = budget - spent;
+  output.textContent = remaining < 0 ? "Excedido por " + cop(-remaining) : "Quedan " + cop(remaining);
+}
+$("gc").addEventListener("change", showCategoryBalance);
+$("gf").addEventListener("input", showCategoryBalance);
+$("gf").addEventListener("change", showCategoryBalance);
+
 function refreshExpenseFields(preferred = $("gc").value) {
   const type = $("gt").value;
   const categories = [...expenseCategories(type)];
@@ -34,6 +50,7 @@ function refreshExpenseFields(preferred = $("gc").value) {
   }
   $("gc").innerHTML = categories.map(expenseOption).join("");
   if (categories.includes(preferred)) $("gc").value = preferred;
+  showCategoryBalance();
 }
 
 function renderGC() {

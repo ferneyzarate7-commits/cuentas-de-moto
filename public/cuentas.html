@@ -78,7 +78,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <div><label for="gf">Fecha</label><input id="gf" type="date"></div>
     </div>
     <label for="gc">Categoría</label>
-    <div class="category-picker"><select id="gc"></select><button id="edit-categories" type="button" class="sec" aria-label="Editar categorías">✏️</button></div>
+    <div class="category-picker"><select id="gc"></select><button id="edit-categories" type="button" class="sec" aria-label="Editar categorías">✏️</button></div><p class="mute" id="category-balance" aria-live="polite" hidden></p>
     <label for="gv">Valor (COP)</label><input data-pesos id="gv" inputmode="numeric" placeholder="$25.000">
     <label for="expense-note">Observación (opcional)</label><input id="expense-note">
     <button id="addG">Guardar gasto</button><button id="cancel-expense" class="sec" hidden>Cancelar edición</button>
@@ -93,7 +93,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div><div class="card nota"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div>
 <div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>📅 Rentabilidad por día de la semana</h2><div id="weekday-profit"></div></div><div class="card"><h2>Costos de operación</h2><div id="fcat"></div></div>
   <div class="card"><h2>📈 Utilidad de la moto por mes</h2><div id="month-comparison"></div></div>
-  <div class="card"><h2>Últimos 14 días</h2><div id="ievo"></div></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
+  <div class="card"><h2 id="chart-title">Saldo diario</h2><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
 </section>
 
 <section id="t-mas" class="sec-tab"><div class="card"><button class="go" data-go="bud">💰 Presupuesto personal</button><button class="go sec" data-go="set">⚙️ Ajustes y copias de seguridad</button></div></section><section id="t-bud" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button><div class="card"><h2>Mes</h2><input id="bm" type="month"></div><div class="card"><h2>Resultado del mes</h2><div id="bbal"></div></div><button class="go sec" data-go="gas" id="personal-expense">🧾 Registrar gasto personal</button><div class="card"><h2>En qué se va la plata</h2><div id="bdon"></div></div><div class="card"><h2>Presupuesto vs gastado</h2><div id="bbars"></div></div><div class="card"><h2>Gastos del mes</h2><div id="bhist"></div></div><div class="card" id="personal-categories"><h2>Categorías y presupuesto mensual</h2><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></div></section><section id="t-set" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button>
@@ -315,11 +315,12 @@ function reserveLine(label, amount, detail) {
   return '<div class="kv reserve-line"><span>' + label + '</span><b class="reserve-amount">' +
     cop(amount) + '</b>' + (detail ? '<small class="mute">' + detail + '</small>' : "") + '</div>';
 }
-function evo() {
+let chartDays = matchMedia("(max-width: 779px)").matches ? 7 : 14;
+function evo(count) {
   const today = new Date();
-  const days = Array.from({length:14}, (_, index) => {
+  const days = Array.from({length:count}, (_, index) => {
     const date = new Date(today);
-    date.setDate(today.getDate() - 13 + index);
+    date.setDate(today.getDate() - count + 1 + index);
     const day = iso(date);
     return {day, net:calc([day, day, 1]).disponible};
   });
@@ -338,7 +339,12 @@ function evo() {
   return '<div class="daily-head mute"><span>Fecha</span><span>Saldo disponible</span></div>' +
     '<ol class="daily-chart ' + scale + '" aria-label="Saldo diario después de gastos personales en COP">' + items + '</ol>';
 }
-function renderIni2(){$("ievo").innerHTML=evo()}
+function renderIni2(){
+  $("chart-title").textContent="Últimos "+chartDays+" días";
+  $("ievo").innerHTML=evo(chartDays);
+  $("chart-days").textContent=chartDays===7?"Ver 14 días":"Ver 7 días";
+}
+$("chart-days").onclick=()=>{chartDays=chartDays===7?14:7;renderIni2()};
 $("ic1").value=$("ic2").value=$("fc1").value=$("fc2").value=iso(new Date());bindDateRange("i", function(){renderIni();renderIni2()});
 bindDateRange("f", renderRes);
 function bindDateRange(prefix, render) {
