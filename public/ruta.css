@@ -494,3 +494,22 @@ label { margin: 7px 0 3px; }
 }
 
 #imini .expense-tile :is(.mute,.num) { color:var(--neg); }
+
+/* Shared reading scale, with compact labels for the navigation and filters. */
+:root { --reading-size: .9375rem; --compact-size: .8125rem; }
+body, .sec-tab :is(label, p, summary, button, th, td, .kv, .mute, .item, small),
+#cst, #wallet-card .wallet-account button { font-size:var(--reading-size); line-height:1.35; }
+.sec-tab :is(input, select, textarea) { font-size:1rem; }
+.home-summary .tile .sub, .gross-rate, .date-weekday, .close-totals label,
+#wallet-summary strong, .mast small, .tile > .mute:first-child, .hero > .map + .mute {
+  font-size:var(--compact-size); line-height:1.3;
+}
+nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
+  font-size:clamp(.6875rem, 3vw, .8125rem); letter-spacing:0; line-height:1.2;
+}
+.sec-tab .chips button { white-space:normal; padding-inline:2px; }
+.gross-rate > * {white-space:normal}
+.home-summary .tile {min-width:0}
+@media(max-width:370px) {
+  .home-summary .tile .sub {font-size:.75rem}
+}
