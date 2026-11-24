@@ -490,3 +490,5 @@ label { margin: 7px 0 3px; }
   #home-goals .goal-met {color:#77e5aa}
   #home-goals .goal-missed {color:#ff9b9e}
 }
+
+#imini .expense-tile :is(.mute,.num) { color:var(--neg); }
