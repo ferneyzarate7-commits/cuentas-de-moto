@@ -455,7 +455,7 @@ label { margin: 7px 0 3px; }
 #t-ini .hero .big { font-size: var(--fit, clamp(26px, 7.5cqw, 40px)); margin: 3px 0 0; }
 #t-ini .home-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.35fr) minmax(0, .8fr);
   grid-auto-rows: auto;
   gap: 8px;
   margin-block: 10px;
@@ -482,7 +482,10 @@ label { margin: 7px 0 3px; }
 [data-portable] .html-exports {display:none}
 
 .gross-rate {display:flex; justify-content:center; flex-wrap:wrap; gap:0 .4em; margin-block:2px}
-.gross-rate > * {overflow-wrap:anywhere}
+.gross-rate > * {white-space:nowrap}
+#imini .expense-tile .sub span {display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 .25em; margin-block:2px}
+#imini .expense-tile .sub b {white-space:nowrap; margin-inline-start:auto}
+@media(max-width:420px){#t-ini .home-summary {gap:4px} .home-summary .tile {padding-inline:3px}}
 #imini .goal-met {color:#167044}
 #imini .goal-missed {color:#b52c35}
 @media (prefers-color-scheme:dark) {
