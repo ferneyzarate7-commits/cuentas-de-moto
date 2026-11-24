@@ -523,3 +523,9 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .sec-tab select[data-fit] {font-size:var(--fit);}
 
 #imini .jornada-tile > .mute {font-size:var(--compact-size); letter-spacing:0; white-space:nowrap; text-align:center}
+#home-detail {border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(92vw,480px);max-height:80vh;overflow:auto}
+#home-detail::backdrop {background:#081627aa}
+#detail-body small {display:block;color:var(--mute)}
+#imini .tile-trigger {margin:4px 0 0;padding:3px;border:0;background:transparent;color:var(--acc);font-size:.76rem;text-decoration:underline;white-space:normal}
+#imini .expense-tile {position:relative}
+.expense-tile .tile-trigger::after {content:"";position:absolute;inset:0}

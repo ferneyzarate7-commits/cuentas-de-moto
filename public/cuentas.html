@@ -49,7 +49,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <header class="mast"><span class="mark" aria-hidden="true">🏍️</span><div class="mast-title"><span class="brand">CUENTAS</span><p class="mute" id="cst" role="status"></p></div><small id="today"></small></header><h1 id="ttl">INICIO</h1>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="mute">Disponible del mes</div><div class="big" id="in">$0</div></div><div id="imini"></div></div><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="mute">Disponible del mes</div><div class="big" id="in">$0</div></div><div id="imini"></div></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
 
 <div id="wallet-summary" aria-live="polite"></div><details id="wallet-detail"><summary>Ver cuentas y saldos</summary><div id="wallet-list"></div>
 <details id="opening-editor"><summary>Saldo inicial del mes</summary>
@@ -108,13 +108,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   </div>
   <div class="card" id="moto-categories"><h2>Categorías de moto</h2><div id="gcl"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="gcn" placeholder="Nueva categoría"><button id="gca" class="x" style="color:var(--acc)">Agregar</button></div></div><div class="card">
     <h2>Copia de seguridad</h2>
-    <p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p>
     <div class="html-exports"><button id="export-full" disabled>⬇ Descargar HTML con mis datos</button>
     <button id="export-empty" class="sec">⬇ Descargar HTML sin datos</button>
     <p class="mute">Cada archivo funciona sin conexión. La copia con datos incluye tus registros y ajustes actuales.</p></div>
-    <button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV (ingresos y gastos)</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
+    <details><summary>Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV (ingresos y gastos)</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
     <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
-    <button id="impb" class="sec">Restaurar</button>
+    <button id="impb" class="sec">Restaurar</button></details>
   </div>
   <div class="card"><h2>Limpiar datos</h2><button id="reset-data" class="sec">Limpiar todos los datos</button><p id="reset-result" role="status" class="mute"></p>
   </div>
@@ -182,12 +181,12 @@ function updateWeekLabels() {
     button.title = dmy(week.start) + " a " + dmy(week.end);
   });
 }
-function calc(rr, dates){var r=rr||range(),s=S.s;
+function calc(rr, dates, movements){var r=rr||range(),s=S.s;
   const included = f => f>=r[0] && f<=r[1] && (!dates || dates.has(f));
   var d=S.d.filter(function(x){return included(x.f)});
   var g=S.g.filter(function(x){return included(x.f)});
   var sn={},o={ing:0,com:0,km:0,h:0,gas:0,apps:{}};
-  d.forEach(function(x){var kk=x.f+x.app,c;if(x.com!=null)c=x.com;else if(s.cm&&s.cm[x.app]=="fix"){c=sn[kk]?0:((s.cf&&s.cf[x.app])||0);sn[kk]=1}else c=x.ing*((s.com&&s.com[x.app])||0)/100;o.ing+=x.ing;o.com+=c;o.km+=x.km;o.h+=x.h;
+  d.forEach(function(x){var kk=x.f+x.app,c;if(x.com!=null)c=x.com;else if(s.cm&&s.cm[x.app]=="fix"){c=sn[kk]?0:((s.cf&&s.cf[x.app])||0);sn[kk]=1}else c=x.ing*((s.com&&s.com[x.app])||0)/100;if(movements && c) movements.push({f:x.f,label:"Comisión · "+x.app,v:c});o.ing+=x.ing;o.com+=c;o.km+=x.km;o.h+=x.h;
     var a=o.apps[x.app]||(o.apps[x.app]={ing:0,com:0,km:0,h:0});a.ing+=x.ing;a.com+=c;a.km+=x.km;a.h+=x.h});
   Object.keys(S.k||{}).forEach(function(f){if(included(f)){o.km+=S.k[f].km;o.h+=S.k[f].h}});Object.keys(S.x||{}).forEach(function(f){if(included(f))o.ing+=S.x[f].bon+S.x[f].prop+S.x[f].otr});o.comb=s.kmgal>0?o.km/s.kmgal*s.galon:0;
   o.mant=o.km*s.mant;
@@ -532,6 +531,41 @@ function dailyProgress(period, income, target) {
   return income >= target ? '<b class="goal-met">✓ Meta diaria cumplida</b>' :
     '<b>Faltan '+cop(target-income)+' hoy</b>';
 }
+function missingDays(period) {
+  const days = new Map();
+  for (const entry of S.d) {
+    if (entry.f < period[0] || entry.f > period[1]) continue;
+    const day = days.get(entry.f) || {km:S.k[entry.f]?.km || 0,h:S.k[entry.f]?.h || 0,income:0};
+    day.km += entry.km || 0; day.h += entry.h || 0;
+    day.income += entry.ing || 0;
+    days.set(entry.f, day);
+  }
+  return [...days].filter(([f,d]) => (d.income || Object.values(S.x[f] || {}).some(Number)) && (!d.km || !d.h))
+    .sort(([a],[b]) => b.localeCompare(a)).map(([f,d]) => ({f,label:!d.km && !d.h ? "Faltan km y horas" : !d.km ? "Faltan km" : "Faltan horas"}));
+}
+function editMissingDay(f) {
+  $("home-detail").close(); $("f").value=f; loadDay(); showTab("reg");
+  ($("km").value ? $("h") : $("km")).focus();
+}
+function openHomeDetail(expenses) {
+  const period=rng(IP,"i"), body=$("detail-body");
+  if (expenses) {
+    const items=[], totals=calc(period,undefined,items);
+    for (const [type,records] of [["Moto",S.g],["Personal",S.b.e]]) {
+      for (const e of records) if(e.f>=period[0] && e.f<=period[1]) items.push({f:e.f,label:type+" · "+e.c,v:e.v});
+    }
+    items.sort((a,b)=>b.f.localeCompare(a.f));
+    body.innerHTML=row("Total del período",cop(totals.totalGastos))+items.map(e=>row(esc(e.label)+"<small>"+esc(fd(e.f))+"</small>",cop(e.v))).join("")+
+      (items.length?"":"<p>Sin movimientos en este período.</p>");
+  } else {
+    const days=missingDays(period);
+    if(days.length===1) return editMissingDay(days[0].f);
+    body.innerHTML=days.map(d=>'<button class="sec" data-day="'+esc(d.f)+'">'+esc(fd(d.f))+' · '+d.label+'</button>').join("");
+  }
+  $("detail-title").textContent=expenses?"Movimientos de gastos":"Jornadas incompletas";
+  $("home-detail").showModal();
+}
+$("detail-body").onclick=e=>{if(e.target.dataset.day) editMissingDay(e.target.dataset.day)};
 function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date();
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
@@ -540,6 +574,16 @@ $("in").className="big "+(available>=0?"pos":"neg");
 renderWallet(available);
 if (!$("opening-editor").open) refreshOpening();
 $("imini").innerHTML=[["Ing. bruto",cop(o.ing),goalRow("/h",o.ing,o.h,S.s.metaHora)+goalRow("/km",o.ing,o.km,S.s.meta ?? 1000)+dailyProgress(IP,o.ing,S.s.metaDia)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+const gaps=missingDays(rng(IP,"i"));
+const expenses=$("imini").querySelector(".expense-tile");
+const trigger=document.createElement("button");
+trigger.className="tile-trigger"; trigger.textContent="Ver movimientos";
+expenses.append(trigger); trigger.onclick=()=>openHomeDetail(true);
+if(gaps.length){
+  const warning=document.createElement("button");
+  warning.className="tile-trigger"; warning.textContent=gaps.length===1?gaps[0].label:gaps.length+" pendientes";
+  $("imini").querySelector(".jornada-tile").append(warning); warning.onclick=()=>openHomeDetail(false);
+}
 $("ialert").innerHTML=oblAlerts()}
 function renderWeekdayProfit(period) {
   const hoursByDate = new Map();
