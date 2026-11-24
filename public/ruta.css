@@ -455,7 +455,7 @@ label { margin: 7px 0 3px; }
 #t-ini .hero .big { font-size: var(--fit, clamp(26px, 7.5cqw, 40px)); margin: 3px 0 0; }
 #t-ini .home-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.35fr) minmax(0, .8fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.35fr) minmax(5.1rem, .8fr);
   grid-auto-rows: auto;
   gap: 8px;
   margin-block: 10px;
@@ -521,3 +521,5 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .date-box { grid-template-columns: minmax(0,1fr); height:auto; }
 .date-weekday { white-space:normal; }
 .sec-tab select[data-fit] {font-size:var(--fit);}
+
+#imini .jornada-tile > .mute {font-size:var(--compact-size); letter-spacing:0; white-space:nowrap; text-align:center}
