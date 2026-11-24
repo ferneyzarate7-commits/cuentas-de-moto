@@ -513,3 +513,11 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 @media(max-width:370px) {
   .home-summary .tile .sub {font-size:.75rem}
 }
+
+@media (max-width: 779px) {
+  nav { grid-template-columns: .85fr 1.15fr .94fr 1.18fr 1.04fr .76fr; }
+  nav .nav-label { letter-spacing: 0; }
+}
+.date-box { grid-template-columns: minmax(0,1fr); height:auto; }
+.date-weekday { white-space:normal; }
+.sec-tab select[data-fit] {font-size:var(--fit);}

@@ -78,7 +78,20 @@ window.addEventListener("focus",synchronize);
 setInterval(()=>{if(dirty && !document.hidden) synchronize()},15000);
 synchronize();
 // Measure the rendered glyphs so the fit also respects the active system font.
+const measureText = document.createElement("canvas").getContext("2d");
 function fitAmounts() {
+  document.querySelectorAll(".sec-tab.on select").forEach(el => {
+    if (!el.clientWidth) return;
+    el.removeAttribute("data-fit");
+    const style = getComputedStyle(el);
+    measureText.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+    const width = measureText.measureText(el.selectedOptions[0]?.text || "").width;
+    const space = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 18;
+    if (width > space && space > 0) {
+      el.style.setProperty("--fit", Math.floor(parseFloat(style.fontSize) * space / width) + "px");
+      el.dataset.fit = "";
+    }
+  });
   document.querySelectorAll(".sec-tab.on .tile .num, .sec-tab.on .big").forEach(el => {
     if (!el.clientWidth) return;
     el.style.removeProperty("--fit");
@@ -97,6 +110,7 @@ function scheduleFit() {
   cancelAnimationFrame(fitFrame);
   fitFrame = requestAnimationFrame(fitAmounts);
 }
+document.addEventListener("change", scheduleFit);
 new ResizeObserver(scheduleFit).observe(document.body);
 new MutationObserver(scheduleFit).observe(document.body, {
   childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"]
