@@ -455,7 +455,7 @@ label { margin: 7px 0 3px; }
 #t-ini .hero .big { font-size: var(--fit, clamp(26px, 7.5cqw, 40px)); margin: 3px 0 0; }
 #t-ini .home-summary {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: auto;
   gap: 8px;
   margin-block: 10px;
@@ -481,9 +481,6 @@ label { margin: 7px 0 3px; }
 #reset-data {color:var(--neg)}
 [data-portable] .html-exports {display:none}
 
-@media (min-width: 700px) {
-  #t-ini .home-summary {grid-template-columns:repeat(4,minmax(0,1fr))}
-}
 .gross-rate {display:flex; justify-content:center; flex-wrap:wrap; gap:0 .4em; margin-block:2px}
 .gross-rate > * {overflow-wrap:anywhere}
 #imini .goal-met {color:#167044}

@@ -198,7 +198,8 @@ function calc(rr, dates){var r=rr||range(),s=S.s;
     included(gasto.f) ? total+gasto.v : total, 0);
   o.disponible=o.neta-o.personal;
   o.motoRegistrado=g.reduce((sum,expense)=>sum+expense.v,0);
-  o.cashMovement=o.ing-o.com-o.motoRegistrado-o.personal;
+  o.totalGastos=o.com+o.motoRegistrado+o.personal;
+  o.cashMovement=o.ing-o.totalGastos;
   return o}
 function openingBalance(month) {
   const balances = S.openingBalances || {};
@@ -538,7 +539,7 @@ $("in").textContent=cop(available);
 $("in").className="big "+(available>=0?"pos":"neg");
 renderWallet(available);
 if (!$("opening-editor").open) refreshOpening();
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,S.s.metaHora)+goalRow("/km",o.ing,o.km,S.s.meta ?? 1000)+dailyProgress(IP,o.ing,S.s.metaDia)],["Gastos",cop(o.motoRegistrado+o.personal),"Moto "+cop(o.motoRegistrado)+"<br>Personal "+cop(o.personal)," expense-tile"],["Tras comisión",cop(o.ing-o.com),"Comisiones: "+cop(o.com)],["Km y horas",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,S.s.metaHora)+goalRow("/km",o.ing,o.km,S.s.meta ?? 1000)+dailyProgress(IP,o.ing,S.s.metaDia)],["Gastos",cop(o.totalGastos),"Moto "+cop(o.motoRegistrado)+"<br>Personal "+cop(o.personal)+"<br>Comisiones "+cop(o.com)," expense-tile"],["Km y horas",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 $("ialert").innerHTML=oblAlerts()}
 function renderWeekdayProfit(period) {
   const hoursByDate = new Map();
