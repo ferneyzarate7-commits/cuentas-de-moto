@@ -454,7 +454,7 @@ label { margin: 7px 0 3px; }
 #t-ini .hero .big { font-size: clamp(24px, 7cqw, 38px); margin: 3px 0 0; }
 #t-ini .home-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: 8px;
   margin-block: 10px;
@@ -479,3 +479,14 @@ label { margin: 7px 0 3px; }
 
 #reset-data {color:var(--neg)}
 [data-portable] .html-exports {display:none}
+
+@media (min-width: 700px) {
+  #t-ini .home-summary {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+#home-goals small {display:block; font-size:.8em}
+#home-goals .goal-met {color:#167044}
+#home-goals .goal-missed {color:#b52c35}
+@media (prefers-color-scheme:dark) {
+  #home-goals .goal-met {color:#77e5aa}
+  #home-goals .goal-missed {color:#ff9b9e}
+}
