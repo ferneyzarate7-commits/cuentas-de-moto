@@ -529,3 +529,8 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 #imini .tile-trigger {margin:4px 0 0;padding:3px;border:0;background:transparent;color:var(--acc);font-size:.76rem;text-decoration:underline;white-space:normal}
 #imini .expense-tile {position:relative}
 .expense-tile .tile-trigger::after {content:"";position:absolute;inset:0}
+
+.balance-equation {display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); gap:clamp(2px,1vw,8px);align-items:start;color:#a6efd3;text-align:center}
+.balance-equation > div {min-width:0}
+.balance-equation span {font-weight:700;font-size:clamp(.76rem,3.2vw,1rem)}
+#t-ini .balance-equation .big {display:block;font-size:var(--fit,clamp(16px,4.6cqw,32px));line-height:1.25}
