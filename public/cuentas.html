@@ -62,17 +62,25 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="wallet-amount">Saldo actual en pesos</label><input data-pesos id="wallet-amount" inputmode="numeric" required placeholder="$12.000.000">
 <button>Guardar saldo</button></form></details></details></div><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Ficha de la moto</h2><p class="mute" style="margin:0">Suzuki Gixxer 150 FI · azul 🔵</p><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></div><div class="card official-lookups">
   <h2>🔎 Consultas oficiales</h2>
+  <p class="mute">Abre el portal que necesites y sube una captura del resultado para actualizar tu ficha o los vencimientos.</p>
   <button type="button" class="sec" id="copy-plate">Copiar placa</button>
   <ul>
     <li><a href="https://www.runt.gov.co/actores/ciudadano/consulta-de-vehiculos-por-placa" target="_blank" rel="noopener noreferrer">RUNT · Ficha, SOAT y tecnomecánica</a></li>
-    <li><a href="https://www.runt.gov.co/" target="_blank" rel="noopener noreferrer">RUNT · Histórico Vehicular</a><small>Selecciona Histórico Vehicular en el portal. El informe tiene costo.</small></li>
     <li><a href="https://www.cundinamarca.gov.co/dependencias/sechacienda/impuestos/vehiculos" target="_blank" rel="noopener noreferrer">Cundinamarca · Impuesto vehicular</a></li>
     <li><a href="https://www.fcm.org.co/simit/" target="_blank" rel="noopener noreferrer">SIMIT · Multas y comparendos</a></li>
   </ul>
   <details class="pdf-import">
-    <summary>Importar SOAT o tecnomecánica</summary>
+    <summary>📷 Cargar captura de la ficha de la moto</summary>
+    <label for="vehicle-shot">Captura de datos del vehículo</label>
+    <input type="file" id="vehicle-shot" accept="image/*">
+    <p id="vehicle-shot-status" role="status" class="mute"></p>
+  </details>
+  <details class="pdf-import">
+    <summary>📷 Cargar SOAT o Tecno</summary>
     <label for="pdf-kind">Tipo de documento</label>
     <select id="pdf-kind"><option>SOAT</option><option>Tecnomecánica</option></select>
+    <label for="obligation-shot">Captura de la sección seleccionada</label>
+    <input type="file" id="obligation-shot" accept="image/*">
     <label for="pdf-file">Documento PDF</label>
     <input type="file" id="pdf-file" accept="application/pdf,.pdf">
     <label for="runt-text">O pega el texto de la sección del RUNT</label>
@@ -790,6 +798,7 @@ $("impb").onclick=function(){try{var n=JSON.parse($("imp").value);if(n&&n.s&&n.d
 <script src="/wallet.js"></script>
 <script src="/expenses.js"></script>
 <script src="/pdfimport.js"></script>
+<script src="/vehicleocr.js"></script>
 <script>
 setupDateWeekdays();
 all();

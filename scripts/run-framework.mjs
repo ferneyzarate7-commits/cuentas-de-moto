@@ -1,4 +1,4 @@
-import { copyFile } from "node:fs/promises";
+import { copyFile, mkdir } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { readExecutionProfile } from "./execution-profile.mjs";
@@ -9,6 +9,17 @@ await import("./portable-html.mjs");
 await Promise.all(["pdf.min.mjs", "pdf.worker.min.mjs"].map(name =>
   copyFile(new URL("../node_modules/pdfjs-dist/build/" + name, import.meta.url),
     new URL("../public/" + name, import.meta.url))
+));
+const ocrDir = new URL("../public/ocr/", import.meta.url);
+await mkdir(ocrDir, { recursive:true });
+const ocrAssets = {
+  "tesseract.min.js":"tesseract.js/dist/tesseract.min.js",
+  "worker.min.js":"tesseract.js/dist/worker.min.js",
+  "tesseract-core-lstm.wasm.js":"tesseract.js-core/tesseract-core-lstm.wasm.js",
+  "spa.traineddata.gz":"@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz",
+};
+await Promise.all(Object.entries(ocrAssets).map(([name,source]) =>
+  copyFile(new URL("../node_modules/" + source, import.meta.url), new URL(name, ocrDir))
 ));
 const managedLinux = readExecutionProfile() === "managed-linux";
 

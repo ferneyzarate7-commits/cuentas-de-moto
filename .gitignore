@@ -46,3 +46,4 @@ yarn-error.log*
 /public/cuentas-portatil.html
 /public/pdf.min.mjs
 /public/pdf.worker.min.mjs
+/public/ocr/

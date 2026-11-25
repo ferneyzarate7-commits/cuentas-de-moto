@@ -25,6 +25,9 @@ let reviewedPdf = null;
 $("read-runt").onclick = () => {
   const text=$("runt-text").value.trim();
   if (!text || pdfFile.disabled) return;
+  reviewObligationText(text);
+};
+function reviewObligationText(text) {
   const result=readVehiclePdf(text);
   reviewedPdf=null;
   pdfFile.value="";
@@ -35,7 +38,7 @@ $("read-runt").onclick = () => {
   $("pdf-status").textContent=result.date ? "Verifica el documento, la placa y el vencimiento." :
     "Confirma el vencimiento en el RUNT y completa la fecha.";
   $("pdf-review").hidden=false;
-};
+}
 
 function viewVehiclePdf(kind) {
   try {
