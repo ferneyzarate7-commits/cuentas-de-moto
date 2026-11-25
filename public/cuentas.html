@@ -70,11 +70,14 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <li><a href="https://www.fcm.org.co/simit/" target="_blank" rel="noopener noreferrer">SIMIT · Multas y comparendos</a></li>
   </ul>
   <details class="pdf-import">
-    <summary>Importar PDF de SOAT o tecnomecánica</summary>
+    <summary>Importar SOAT o tecnomecánica</summary>
     <label for="pdf-kind">Tipo de documento</label>
     <select id="pdf-kind"><option>SOAT</option><option>Tecnomecánica</option></select>
     <label for="pdf-file">Documento PDF</label>
     <input type="file" id="pdf-file" accept="application/pdf,.pdf">
+    <label for="runt-text">O pega el texto de la sección del RUNT</label>
+    <textarea id="runt-text" rows="3" maxlength="30000"></textarea>
+    <button type="button" class="sec" id="read-runt">Leer sección</button>
     <p class="mute" id="pdf-status" role="status"></p>
     <div id="pdf-review" hidden>
       <label for="pdf-plate">Placa del documento</label><input id="pdf-plate" autocapitalize="characters" maxlength="10">

@@ -11,7 +11,7 @@ function readVehiclePdf(text) {
   const plates = new Set([...normalized.matchAll(/\bPLACA\b(?:\s+DEL VEHICULO)?\s*[:.-]?\s*([A-Z]{3})\s*-?\s*(\d{2}[A-Z0-9])\b/g)]
     .map(match => match[1] + match[2]));
   const dates = new Set();
-  const labeledDates = /(?:\bVENCIMIENTO|\bVIGEN(?:TE|CIA)\s+HASTA|\bFIN\s+DE\s+VIGENCIA|\bVALID[OA]\s+HASTA)\s*[:.-]?\s*(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})\b/g;
+  const labeledDates = /(?:\bVENCIMIENTO|\bVIGEN(?:TE|CIA)\s+HASTA|\bFIN\s+(?:DE\s+)?VIGENCIA|\bFECHA\s+(?:DE\s+)?VENCIM(?:IENTO|\.)|\bFECHA\s+(?:DE\s+)?VIGENCIA|\bVALID[OA]\s+HASTA)\s*[:.-]?\s*(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})\b/g;
   for (const match of normalized.matchAll(labeledDates)) {
     const parts = match[1].split(/[-/.]/);
     const date = pdfDate(parts, parts[0].length === 4);
@@ -22,6 +22,20 @@ function readVehiclePdf(text) {
 
 const pdfFile = $("pdf-file");
 let reviewedPdf = null;
+$("read-runt").onclick = () => {
+  const text=$("runt-text").value.trim();
+  if (!text || pdfFile.disabled) return;
+  const result=readVehiclePdf(text);
+  reviewedPdf=null;
+  pdfFile.value="";
+  $("pdf-plate").value=result.plate || S.mo.placa || "";
+  $("pdf-date").value=result.date;
+  updateDateWeekday($("pdf-date"));
+  $("pdf-save").textContent="Guardar vencimiento";
+  $("pdf-status").textContent=result.date ? "Verifica el documento, la placa y el vencimiento." :
+    "Confirma el vencimiento en el RUNT y completa la fecha.";
+  $("pdf-review").hidden=false;
+};
 
 function viewVehiclePdf(kind) {
   try {
@@ -70,6 +84,7 @@ pdfFile.onchange = async () => {
     status.textContent = result.plate && result.date ? "Revisa los datos y el tipo de documento." :
       "Revisa el PDF y completa los campos que quedaron vacíos.";
     reviewedPdf = encoded;
+    $("pdf-save").textContent="Guardar vencimiento y PDF";
     $("pdf-review").hidden = false;
   } catch {
     status.textContent = "No se pudo leer el PDF. Usa un archivo sin contraseña de hasta 25 páginas.";
@@ -92,10 +107,10 @@ $("pdf-save").onclick = () => {
     status.textContent = "La placa del PDF debe coincidir con la ficha de tu moto.";
     return;
   }
-  if (!reviewedPdf) return;
+  if ($("pdf-review").hidden || pdfFile.disabled) return;
   const kind=$("pdf-kind").value;
-  if (S.vehiclePdfs?.[kind] && !confirm("¿Reemplazar el PDF guardado de "+kind+"?")) return;
-  const documents={...S.vehiclePdfs,[kind]:reviewedPdf};
+  if (reviewedPdf && S.vehiclePdfs?.[kind] && !confirm("¿Reemplazar el PDF guardado de "+kind+"?")) return;
+  const documents=reviewedPdf ? {...S.vehiclePdfs,[kind]:reviewedPdf} : S.vehiclePdfs;
   const next={...S,vehiclePdfs:documents,doc:{...S.doc,[kind]:date}};
   if (new TextEncoder().encode(JSON.stringify(next)).byteLength>1850000) {
     status.textContent="El respaldo de tu cuenta es demasiado grande para añadir este PDF. Usa un archivo más liviano.";
@@ -104,10 +119,12 @@ $("pdf-save").onclick = () => {
   if (!savedPlate) S.mo.placa = plate;
   S.vehiclePdfs=documents;
   S.doc[kind]=date;
+  const withPdf=Boolean(reviewedPdf);
   reviewedPdf=null;
   save();
   all();
   pdfFile.value = "";
   $("pdf-review").hidden = true;
-  status.textContent = "PDF y vencimiento guardados en Obligaciones vehiculares.";
+  $("runt-text").value="";
+  status.textContent = withPdf ? "PDF y vencimiento guardados." : "Vencimiento guardado.";
 };
