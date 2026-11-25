@@ -21,12 +21,29 @@ function readVehiclePdf(text) {
 }
 
 const pdfFile = $("pdf-file");
+let reviewedPdf = null;
+
+function viewVehiclePdf(kind) {
+  try {
+    const bytes=Uint8Array.from(atob(S.vehiclePdfs[kind]), character=>character.charCodeAt(0));
+    const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+    const link=document.createElement("a");
+    link.href=url;
+    link.target="_blank";
+    link.rel="noopener";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  } catch { msg("No se pudo abrir el PDF guardado"); }
+}
 pdfFile.onchange = async () => {
   const file = pdfFile.files[0], status = $("pdf-status");
   $("pdf-review").hidden = true;
+  reviewedPdf = null;
   if (!file) return;
-  if (file.size > 12 * 1024 * 1024) {
-    status.textContent = "Elige un PDF de hasta 12 MB.";
+  if (file.size > 512 * 1024) {
+    status.textContent = "Elige un PDF de hasta 512 KB.";
     return;
   }
   status.textContent = "Leyendo PDF…";
@@ -35,7 +52,10 @@ pdfFile.onchange = async () => {
   try {
     const pdfjs = await import("/pdf.min.mjs");
     pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-    task = pdfjs.getDocument({data:await file.arrayBuffer(), isEvalSupported:false});
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    if (new TextDecoder().decode(bytes.subarray(0,5)) !== "%PDF-") throw Error("format");
+    const encoded=btoa(bytes.reduce((binary, byte)=>binary+String.fromCharCode(byte),""));
+    task = pdfjs.getDocument({data:bytes, isEvalSupported:false});
     const doc = await task.promise;
     if (doc.numPages > 25) throw Error("pages");
     const pages = [];
@@ -49,6 +69,7 @@ pdfFile.onchange = async () => {
     updateDateWeekday($("pdf-date"));
     status.textContent = result.plate && result.date ? "Revisa los datos y el tipo de documento." :
       "Revisa el PDF y completa los campos que quedaron vacíos.";
+    reviewedPdf = encoded;
     $("pdf-review").hidden = false;
   } catch {
     status.textContent = "No se pudo leer el PDF. Usa un archivo sin contraseña de hasta 25 páginas.";
@@ -71,11 +92,22 @@ $("pdf-save").onclick = () => {
     status.textContent = "La placa del PDF debe coincidir con la ficha de tu moto.";
     return;
   }
+  if (!reviewedPdf) return;
+  const kind=$("pdf-kind").value;
+  if (S.vehiclePdfs?.[kind] && !confirm("¿Reemplazar el PDF guardado de "+kind+"?")) return;
+  const documents={...S.vehiclePdfs,[kind]:reviewedPdf};
+  const next={...S,vehiclePdfs:documents,doc:{...S.doc,[kind]:date}};
+  if (new TextEncoder().encode(JSON.stringify(next)).byteLength>1850000) {
+    status.textContent="El respaldo de tu cuenta es demasiado grande para añadir este PDF. Usa un archivo más liviano.";
+    return;
+  }
   if (!savedPlate) S.mo.placa = plate;
-  S.doc[$("pdf-kind").value] = date;
+  S.vehiclePdfs=documents;
+  S.doc[kind]=date;
+  reviewedPdf=null;
   save();
   all();
   pdfFile.value = "";
   $("pdf-review").hidden = true;
-  status.textContent = "Vencimiento guardado en Obligaciones vehiculares.";
+  status.textContent = "PDF y vencimiento guardados en Obligaciones vehiculares.";
 };

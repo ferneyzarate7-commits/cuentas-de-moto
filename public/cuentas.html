@@ -79,7 +79,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <div id="pdf-review" hidden>
       <label for="pdf-plate">Placa del documento</label><input id="pdf-plate" autocapitalize="characters" maxlength="10">
       <label for="pdf-date">Vencimiento</label><input id="pdf-date" type="date">
-      <button type="button" id="pdf-save">Confirmar vencimiento</button>
+      <button type="button" id="pdf-save">Guardar vencimiento y PDF</button>
     </div>
   </details>
   <button type="button" class="sec" id="save-official">Actualizar vencimientos y valores</button>
@@ -736,7 +736,8 @@ function renderOb() {
   $("obn").value=selected;
   loadOb();
   $("obl").innerHTML=OBL.map(name=>'<div class="al">'+row(obligationLabel(name),cop(projectedValue(OK[name])))+
-    '<small class="mute">'+(S.doc[name]?'Vence el '+fd(S.doc[name]):'Sin vencimiento registrado')+'</small></div>').join("");
+    '<small class="mute">'+(S.doc[name]?'Vence el '+fd(S.doc[name]):'Sin vencimiento registrado')+'</small>'+
+    (S.vehiclePdfs?.[name] ? '<button type="button" class="sec view-vehicle-pdf" data-pdf="'+esc(name)+'">Ver PDF</button>' : '')+'</div>' ).join("");
   $("obt").innerHTML=row("Total proyectado",cop(OBL.reduce((sum,name)=>sum+projectedValue(OK[name]),0)));
 }
 function toggleObEditor(open) {
@@ -763,6 +764,10 @@ $("save-official").onclick=()=>{
   $("obn").focus();
 };
 
+$("obl").addEventListener("click", event=>{
+  const button=event.target.closest("button[data-pdf]");
+  if(button) viewVehiclePdf(button.dataset.pdf);
+});
 $("obn").onchange=loadOb;
 $("obs").onclick=()=>{
   const name=$("obn").value;
