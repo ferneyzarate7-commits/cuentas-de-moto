@@ -540,3 +540,8 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .budget-entry {padding:8px 0;border-bottom:1px solid var(--line)}
 .budget-entry label {display:block;min-width:0}
 .budget-entry input {width:100%}
+
+.official-lookups ul {padding-inline-start:1.2em;margin:8px 0}
+.official-lookups li {padding-block:5px;overflow-wrap:anywhere}
+.official-lookups a {color:var(--acc);font-weight:650}
+.official-lookups small {display:block;color:var(--mute)}
