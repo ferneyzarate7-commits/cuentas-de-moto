@@ -1,3 +1,4 @@
+import { copyFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { readExecutionProfile } from "./execution-profile.mjs";
@@ -5,6 +6,10 @@ import { readExecutionProfile } from "./execution-profile.mjs";
 const [command, ...args] = process.argv.slice(2);
 if (!["dev", "build"].includes(command)) throw new Error("Expected dev or build.");
 await import("./portable-html.mjs");
+await Promise.all(["pdf.min.mjs", "pdf.worker.min.mjs"].map(name =>
+  copyFile(new URL("../node_modules/pdfjs-dist/build/" + name, import.meta.url),
+    new URL("../public/" + name, import.meta.url))
+));
 const managedLinux = readExecutionProfile() === "managed-linux";
 
 if (managedLinux && command === "build") {

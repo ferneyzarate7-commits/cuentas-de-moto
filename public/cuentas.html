@@ -69,6 +69,19 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <li><a href="https://www.cundinamarca.gov.co/dependencias/sechacienda/impuestos/vehiculos" target="_blank" rel="noopener noreferrer">Cundinamarca · Impuesto vehicular</a></li>
     <li><a href="https://www.fcm.org.co/simit/" target="_blank" rel="noopener noreferrer">SIMIT · Multas y comparendos</a></li>
   </ul>
+  <details class="pdf-import">
+    <summary>Importar PDF de SOAT o tecnomecánica</summary>
+    <label for="pdf-kind">Tipo de documento</label>
+    <select id="pdf-kind"><option>SOAT</option><option>Tecnomecánica</option></select>
+    <label for="pdf-file">Documento PDF</label>
+    <input type="file" id="pdf-file" accept="application/pdf,.pdf">
+    <p class="mute" id="pdf-status" role="status"></p>
+    <div id="pdf-review" hidden>
+      <label for="pdf-plate">Placa del documento</label><input id="pdf-plate" autocapitalize="characters" maxlength="10">
+      <label for="pdf-date">Vencimiento</label><input id="pdf-date" type="date">
+      <button type="button" id="pdf-save">Confirmar vencimiento</button>
+    </div>
+  </details>
   <button type="button" class="sec" id="save-official">Actualizar vencimientos y valores</button>
 </div><div id="mdocs" hidden></div><button id="mds" hidden>Guardar fechas</button><div class="card"><h2>Obligaciones vehiculares</h2><div id="obl"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden><label for="obn">Obligación</label><select id="obn"></select><label for="obv">Vence el</label><input id="obv" type="date"><label for="obb">Valor proyectado</label><input data-pesos id="obb" inputmode="numeric"><button id="obs">Guardar</button></div></div><div class="card"><h2>Nuevo mantenimiento</h2><label for="mcmp">Componente</label><select id="mcmp"></select><label for="mf">Fecha</label><input id="mf" type="date"><div class="row"><div><label for="mkm">Km</label><input id="mkm" inputmode="numeric"></div><div><label for="mv">Valor total (COP)</label><input data-pesos id="mv" inputmode="numeric"></div></div><label for="mint">Cada cuántos km toca de nuevo</label><input id="mint" inputmode="numeric" placeholder="Según su manual o su mecánico"><label for="mmes">Cada cuántos meses (opcional)</label><input id="mmes" inputmode="numeric"><label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="mpag" checked style="width:auto;margin-right:10px">Ya lo pagué: registrarlo como gasto</label><label for="mn">Nota (repuesto, mano de obra)</label><input id="mn"><button id="addM">Guardar mantenimiento</button></div><div class="card"><h2>🧩 Repuestos y precios</h2><div id="parts-list" class="parts-list"></div><details class="part-editor"><summary>Agregar o editar cotización</summary><label for="pcc">Componente</label><select id="pcc"></select><label for="pdesc">Descripción del repuesto</label><textarea id="pdesc" rows="2" maxlength="300" placeholder="Marca, referencia o especificación"></textarea><div class="row"><div><label for="pr1">Repuesto mín.</label><input data-pesos id="pr1" inputmode="numeric"></div><div><label for="pr2">Repuesto máx.</label><input data-pesos id="pr2" inputmode="numeric"></div></div><div class="row"><div><label for="pl1">Mano de obra mín.</label><input data-pesos id="pl1" inputmode="numeric"></div><div><label for="pl2">Mano de obra máx.</label><input data-pesos id="pl2" inputmode="numeric"></div></div><button id="addP" class="sec">Guardar cotización</button><div class="brow" style="grid-template-columns:1fr auto"><input id="mcn" placeholder="Nuevo componente"><button id="mca" class="x" style="color:var(--acc)">Agregar</button></div></details></div><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2>Historial de mant.</h2><div id="mhist"></div></div></section><section id="t-reg" class="sec-tab">
   <div class="card">
@@ -768,6 +781,7 @@ $("impb").onclick=function(){try{var n=JSON.parse($("imp").value);if(n&&n.s&&n.d
 </script>
 <script src="/wallet.js"></script>
 <script src="/expenses.js"></script>
+<script src="/pdfimport.js"></script>
 <script>
 setupDateWeekdays();
 all();

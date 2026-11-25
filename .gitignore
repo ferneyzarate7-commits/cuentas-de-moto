@@ -44,3 +44,5 @@ yarn-error.log*
 # OS metadata
 .DS_Store
 /public/cuentas-portatil.html
+/public/pdf.min.mjs
+/public/pdf.worker.min.mjs
