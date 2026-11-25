@@ -534,3 +534,6 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .balance-equation > div {min-width:0}
 .balance-equation span {font-weight:700;font-size:clamp(.76rem,3.2vw,1rem)}
 #t-ini .balance-equation .big {display:block;font-size:var(--fit,clamp(16px,4.6cqw,32px));line-height:1.25}
+#imini .goal-middle {color:#876000}
+@media(prefers-color-scheme:dark){#imini .goal-middle {color:#ffda65}}
+#t-set fieldset {min-width:0;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:10px}
