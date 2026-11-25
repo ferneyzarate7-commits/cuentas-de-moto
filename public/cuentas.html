@@ -49,7 +49,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <header class="mast"><span class="mark" aria-hidden="true">🏍️</span><div class="mast-title"><span class="brand">CUENTAS</span><p class="mute" id="cst" role="status"></p></div><small id="today"></small></header><h1 id="ttl">INICIO</h1>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><div class="card"><h2>📅 Próximo pago</h2><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
 
 <div id="wallet-summary" aria-live="polite"></div><details id="wallet-detail"><summary>Ver cuentas y saldos</summary><div id="wallet-list"></div>
 <details id="opening-editor"><summary>Saldo inicial del mes</summary>
@@ -96,7 +96,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card"><h2 id="chart-title">Saldo diario</h2><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
 </section>
 
-<section id="t-mas" class="sec-tab"><div class="card"><button class="go" data-go="bud">💰 Presupuesto personal</button><button class="go sec" data-go="set">⚙️ Ajustes y copias de seguridad</button></div></section><section id="t-bud" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button><div class="card"><h2>Mes</h2><input id="bm" type="month"></div><div class="card"><h2>Resultado del mes</h2><div id="bbal"></div></div><button class="go sec" data-go="gas" id="personal-expense">🧾 Registrar gasto personal</button><div class="card"><h2>En qué se va la plata</h2><div id="bdon"></div></div><div class="card"><h2>Presupuesto vs gastado</h2><div id="bbars"></div></div><div class="card"><h2>Gastos del mes</h2><div id="bhist"></div></div><div class="card" id="personal-categories"><h2>Categorías y presupuesto mensual</h2><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></div></section><section id="t-set" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button>
+<section id="t-mas" class="sec-tab"><div class="card"><button class="go" data-go="bud">💰 Presupuesto personal</button><button class="go sec" data-go="set">⚙️ Ajustes y copias de seguridad</button></div></section><section id="t-bud" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button><div class="card"><h2>Mes</h2><input id="bm" type="month"></div><div class="card"><h2>Resultado del mes</h2><div id="bbal"></div></div><button class="go sec" data-go="gas" id="personal-expense">🧾 Registrar gasto personal</button><div class="card"><h2>En qué se va la plata</h2><div id="bdon"></div></div><div class="card"><h2>Presupuesto vs gastado</h2><div id="bbars"></div></div><div class="card"><h2>Gastos del mes</h2><div id="bhist"></div></div><div class="card" id="personal-categories"><h2>Categorías y presupuesto mensual</h2><p class="mute">El día de pago se repite cada mes. Déjalo vacío para categorías sin vencimiento.</p><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></div></section><section id="t-set" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button>
   <div class="card">
     <h2>Sus datos</h2>
     <label for="sg">Precio del galón (COP)</label><input data-pesos id="sg" inputmode="numeric">
@@ -255,18 +255,25 @@ $("f").onchange=loadDay;fix();buildDay();loadDay();
 $("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=renderBud;
 $("saveB").onclick=function(){Object.keys(S.b.cat).forEach(function(k){S.b.cat[k]=money($("bc_"+k).value)});save();renderBud();msg("Presupuesto guardado")};
 var BK=[];
-function buildBud(){fix();BK=Object.keys(S.b.cat);$("bcat").innerHTML='<div class="brow mute"><span>Nombre</span><span>Presupuesto</span><button type="button" class="x" aria-hidden="true" disabled>Borrar</button></div>'+BK.map(function(k,i){return'<div class="brow"><input id="bn_'+i+'" value="'+esc(k)+'" aria-label="Nombre"><input data-pesos id="ba_'+i+'" inputmode="numeric" value="'+moneyField(S.b.cat[k]||"")+'" aria-label="Presupuesto de '+esc(k)+'"><button class="x" data-i="'+i+'" aria-label="Borrar '+esc(k)+'">Borrar</button></div>'}).join("")}
+function buildBud(){
+  fix();
+  BK=Object.keys(S.b.cat);
+  $("bcat").innerHTML=BK.map((k,i)=>'<div class="budget-entry"><label>Nombre<input id="bn_'+i+'" value="'+esc(k)+'"></label><div class="row"><label>Presupuesto<input data-pesos id="ba_'+i+'" inputmode="numeric" value="'+moneyField(S.b.cat[k]||"")+'"></label><label>Día de pago<input type="number" min="1" max="31" inputmode="numeric" id="bd_'+i+'" value="'+esc(S.b.payDays?.[k]||"")+'" placeholder="1–31"></label></div><button class="x" data-i="'+i+'">Quitar categoría</button></div>').join("");
+}
 function applyBud(removed, added) {
   const rows = BK.map((previous, index) => ({
     previous,
     name: $("bn_" + index).value.trim() || previous,
     amount: money($("ba_" + index).value),
+    day: $("bd_" + index).value,
   })).filter((entry, index) => index !== removed);
   if (added) rows.push({name:added, amount:0});
   if (new Set(rows.map(entry => entry.name)).size !== rows.length) {
     msg("Cada categoría debe tener un nombre distinto");
     return false;
   }
+  if(rows.some(entry => entry.day && (!Number.isInteger(+entry.day) || +entry.day<1 || +entry.day>31))) { msg("Elige un día entre 1 y 31"); return false; }
+  S.b.payDays=Object.fromEntries(rows.filter(entry=>entry.day).map(entry=>[entry.name,+entry.day]));
   const renames = new Map(rows.filter(entry => entry.previous).map(entry => [entry.previous, entry.name]));
   S.b.e.forEach(record => { record.c = renames.get(record.c) ?? record.c; });
   S.b.cat = Object.fromEntries(rows.map(entry => [entry.name, entry.amount]));
@@ -278,6 +285,7 @@ function saveBudgetCategories(message) {
   renderBud();
   renderGC();
   renderHist();
+  renderIni();
   msg(message);
 }
 $("saveB").onclick = () => { if (applyBud()) saveBudgetCategories("Cambios guardados"); };
@@ -569,6 +577,30 @@ function openHomeDetail(expenses) {
   $("home-detail").showModal();
 }
 $("detail-body").onclick=e=>{if(e.target.dataset.day) editMissingDay(e.target.dataset.day)};
+function nextBudgetPayment(today) {
+  const todayKey=iso(today), pending=[];
+  for (const offset of [0,1]) {
+    const start=new Date(today.getFullYear(),today.getMonth()+offset,1);
+    const month=iso(start).slice(0,7);
+    const last=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
+    for (const [name,day] of Object.entries(S.b.payDays || {})) {
+      const paid=S.b.e.reduce((sum,e)=>sum+(e.c===name && e.f.startsWith(month) && e.f<=todayKey ? e.v : 0),0);
+      const amount=(S.b.cat[name] || 0)-paid;
+      if(amount>0) pending.push({name,amount,date:month+"-"+String(Math.min(day,last)).padStart(2,"0")});
+    }
+    if(pending.length) break;
+  }
+  return pending.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function renderNextPayment(today, available) {
+  const pending=nextBudgetPayment(today);
+  if(!pending.length){$("next-payment").textContent="Programa un presupuesto y su día de pago.";return}
+  const date=pending[0].date, due=pending.filter(p=>p.date===date);
+  const left=available-due.reduce((sum,p)=>sum+p.amount,0);
+  $("next-payment").innerHTML=row(date<iso(today)?"Vencido":"Vence",fd(date))+due.map(p=>row(esc(p.name),cop(p.amount))).join("")+
+    row(left<0?"Te faltan":"Te quedarían",cop(Math.abs(left)),left<0?"neg":"pos");
+}
+$("plan-payments").onclick=()=>{showTab("bud");$("personal-categories").scrollIntoView({block:"start"})};
 function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date();
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
@@ -579,6 +611,7 @@ $("balance-today").classList.toggle("neg",todayNet<0);
 $("in").textContent=cop(available);
 $("in").className="big "+(available>=0?"pos":"neg");
 renderWallet(available);
+renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
 $("imini").innerHTML=[["Ing. bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)+dailyProgress(IP,o.ing,S.s.metaDia)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");

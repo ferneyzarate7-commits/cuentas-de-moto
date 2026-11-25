@@ -537,3 +537,6 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 #imini .goal-middle {color:#876000}
 @media(prefers-color-scheme:dark){#imini .goal-middle {color:#ffda65}}
 #t-set fieldset {min-width:0;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:10px}
+.budget-entry {padding:8px 0;border-bottom:1px solid var(--line)}
+.budget-entry label {display:block;min-width:0}
+.budget-entry input {width:100%}
