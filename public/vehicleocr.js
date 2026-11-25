@@ -25,10 +25,12 @@ function readTableExpiry(text, kind) {
     : normalized.match(/CERTIFICADO DE REVISION TECNICO([\s\S]*?)(?=REGISTROS POR PAGINA|$)/)?.[1];
   if (!section) return "";
   const dates=new Set();
-  for (const line of section.split("\n")) {
-    if (!/\bVIGEN/.test(line) || /\bNO\b/.test(line) || (kind==="SOAT" && !/\b120\s+VIGEN|\b\d{3}\s+VIGEN/.test(line))) continue;
+  const lines=section.split("\n");
+  for (const [index,line] of lines.entries()) {
+    const active=kind==="SOAT" ? /\b\d{3}\s+VIGEN/.test(line) : /\bSI\b/.test(line);
+    if (!active || /\bNO\b/.test(line) || /\bNO\s*$/.test(lines[index-1] || "")) continue;
     const matches=[...line.matchAll(/(?<!\d)(\d{2})[/-](\d{2})[/-](20\d{2})(?!\d)/g)];
-    if (matches.length) {
+    if (matches.length >= (kind==="SOAT" ? 1 : 2)) {
       const date=pdfDate(matches.at(-1).slice(1),false);
       if (date) dates.add(date);
     }
