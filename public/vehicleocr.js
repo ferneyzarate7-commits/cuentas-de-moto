@@ -18,6 +18,24 @@ function readVehicleDetails(text) {
   };
 }
 
+function readTableExpiry(text, kind) {
+  const normalized=text.normalize("NFD").replace(/\p{Diacritic}/gu,"").toUpperCase();
+  const section=kind==="SOAT"
+    ? normalized.match(/POLIZA SOAT([\s\S]*?)(?=REGISTROS POR PAGINA|CERTIFICADO DE REVISION|$)/)?.[1]
+    : normalized.match(/CERTIFICADO DE REVISION TECNICO([\s\S]*?)(?=REGISTROS POR PAGINA|$)/)?.[1];
+  if (!section) return "";
+  const dates=new Set();
+  for (const line of section.split("\n")) {
+    if (!/\bVIGEN/.test(line) || /\bNO\b/.test(line) || (kind==="SOAT" && !/\b120\s+VIGEN|\b\d{3}\s+VIGEN/.test(line))) continue;
+    const matches=[...line.matchAll(/(?<!\d)(\d{2})[/-](\d{2})[/-](20\d{2})(?!\d)/g)];
+    if (matches.length) {
+      const date=pdfDate(matches.at(-1).slice(1),false);
+      if (date) dates.add(date);
+    }
+  }
+  return dates.size===1?[...dates][0]:"";
+}
+
 async function readScreenshot(input, status, apply) {
   const file=input.files[0];
   if (!file) return;
@@ -50,7 +68,14 @@ async function readScreenshot(input, status, apply) {
 }
 
 $("vehicle-shot").onchange=event=>readScreenshot(event.target,$("vehicle-shot-status"),text=>{
+  $("vehicle-text").value=text.trim();
   const details=readVehicleDetails(text);
+  const savedPlate=$("mp").value.trim();
+  // OCR often substitutes I for J. A close match can confirm the existing plate.
+  const candidate=text.match(/\bPLACA(?:\s+DEL)?\s*[:.-]?\s+([A-Z]{3}\d{2}[A-Z0-9])\b/i)?.[1];
+  if (!details.plate && candidate && savedPlate && candidate.toUpperCase().replace(/[IJ]/g,"I")===savedPlate.toUpperCase().replace(/[IJ]/g,"I")) {
+    details.plate=savedPlate;
+  }
   if (details.plate) $("mp").value=details.plate;
   if (details.year) $("ma").value=details.year;
   if (details.color) $("mc").value=details.color;
@@ -59,6 +84,7 @@ $("vehicle-shot").onchange=event=>readScreenshot(event.target,$("vehicle-shot-st
 });
 
 $("obligation-shot").onchange=event=>readScreenshot(event.target,$("pdf-status"),text=>{
+  $("runt-text").value=text.trim();
   reviewObligationText(text);
   $("pdf-kind").focus();
 });

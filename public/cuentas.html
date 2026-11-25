@@ -74,6 +74,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <label for="vehicle-shot">Captura de datos del vehículo</label>
     <input type="file" id="vehicle-shot" accept="image/*">
     <p id="vehicle-shot-status" role="status" class="mute"></p>
+    <label for="vehicle-text">Texto reconocido de la ficha</label>
+    <textarea id="vehicle-text" rows="6" maxlength="30000"></textarea>
   </details>
   <details class="pdf-import">
     <summary>📷 Cargar SOAT o Tecno</summary>
@@ -341,13 +343,13 @@ function rng(p,q){var t=new Date(),e=iso(t),a=new Date(t);if(p=="cus")return[$(q
 function bump(k){if(k>(S.mo.km||0))S.mo.km=k}
 function nextM(){var L={},r=[];S.m.forEach(function(x){if(x.int>0&&(!L[x.c]||x.km>=L[x.c].km))L[x.c]=x});Object.keys(L).forEach(function(c){var n=L[c].km+L[c].int;r.push({c:c,next:n,left:n-(S.mo.km||0)})});return r.sort(function(a,b){return a.left-b.left})}
 function alertsOld(){var a=[],km=S.mo.km||0,t0=new Date(iso(new Date())).getTime();DOCS.forEach(function(d){var f=S.doc[d];if(!f)return;var n=Math.round((new Date(f).getTime()-t0)/864e5);if(n<0)a.push(d+" vencido hace "+(-n)+" días");else if(n<=30)a.push(d+" vence en "+n+" días ("+dmy(f)+")")});nextM().forEach(function(x){if(km&&x.left<=300)a.push(x.c+(x.left<0?": pasado por "+(-x.left)+" km":": toca en "+x.left+" km"))});return a}
-function renderMoto(){var m=S.mo;$("mp").value=m.placa||"";$("ma").value=m.anio||"";$("mc").value=m.color||"";$("mk").value=m.km||"";DOCS.forEach(function(d){$("d_"+d).value=S.doc[d]||""});
+function renderMoto(){var m=S.mo;$("mp").value=m.placa||"";$("vehicle-text").value=m.captura||"";$("ma").value=m.anio||"";$("mc").value=m.color||"";$("mk").value=m.km||"";DOCS.forEach(function(d){$("d_"+d).value=S.doc[d]||""});
 var nx=nextM();$("mnext").innerHTML=nx.length?nx.map(function(x){return row(esc(x.c),"a los "+x.next+" km"+(m.km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""),m.km&&x.left<=300?"neg":"")}).join(""):'<p class="mute">Registre un mantenimiento con su intervalo en km para ver cuándo toca el siguiente.</p>';
 var l=[];S.m.forEach(function(x){l.push({k:"m",id:x.id,f:x.f,a:esc(x.c)+" · "+cop(x.v),b:x.km+" km"+(x.n?" · "+esc(x.n):"")})});l.sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.id-a.id});
 $("mhist").innerHTML=l.length?l.slice(0,15).map(function(x){return'<div class="item"><div><div>'+x.a+'</div><div class="mute">'+dmy(x.f)+" · "+x.b+'</div></div><button class="x" data-k="'+x.k+'" data-id="'+x.id+'" aria-label="Borrar registro">Borrar</button></div>'}).join(""):'<p class="mute">Sin registros de la moto todavía.</p>'}
 $("mcmp").innerHTML=COMP.map(function(c){return"<option>"+c+"</option>"}).join("");$("mdocs").innerHTML=DOCS.map(function(d){return'<label for="d_'+d+'">'+d+' vence</label><input type="date" id="d_'+d+'">'}).join("");$("mf").value=iso(new Date());
 $("ichips").onclick=function(e){var b=e.target.closest("button");if(!b)return;IP=b.dataset.p;$("icus").hidden=IP!="cus";[].forEach.call($("ichips").children,function(c){c.className=c==b?"":"sec"});renderIni();renderIni2()};
-$("mfs").onclick=function(){S.mo={placa:$("mp").value.trim(),anio:$("ma").value.trim(),color:$("mc").value.trim(),km:num($("mk").value)};save();all();msg("Ficha guardada")};
+$("mfs").onclick=function(){S.mo={...S.mo, captura:$("vehicle-text").value.trim(),placa:$("mp").value.trim(),anio:$("ma").value.trim(),color:$("mc").value.trim(),km:num($("mk").value)};save();all();msg("Ficha guardada")};
 $("mds").onclick=function(){DOCS.forEach(function(d){S.doc[d]=$("d_"+d).value});save();all();msg("Fechas guardadas")};
 $("addM").onclick=function(){var v=money($("mv").value),k=num($("mkm").value);if(!v||!k){msg("Escriba el km y el valor");return}S.m.push({id:uid(),c:$("mcmp").value,f:$("mf").value||iso(new Date()),km:k,v:v,int:num($("mint").value),n:$("mn").value});bump(k);save();["mv","mkm","mint","mn"].forEach(function(i){$(i).value=""});all();msg("Mantenimiento guardado")};
 $("mhist").onclick=function(e){var x=e.target.closest("button");if(!x)return;var id=+x.dataset.id;if(x.dataset.k=="m")S.m=S.m.filter(function(y){return y.id!=id});else{S.t=S.t.filter(function(y){return y.id!=id});S.g=S.g.filter(function(y){return y.id!=id})}save();all();msg("Registro borrado")};
@@ -748,6 +750,7 @@ function renderOb() {
   loadOb();
   $("obl").innerHTML=OBL.map(name=>'<div class="al">'+row(obligationLabel(name),cop(projectedValue(OK[name])))+
     '<small class="mute">'+(S.doc[name]?'Vence el '+fd(S.doc[name]):'Sin vencimiento registrado')+'</small>'+
+    (S.vehicleNotes?.[name] ? '<details><summary>Texto de la captura</summary><pre class="vehicle-notes">'+esc(S.vehicleNotes[name])+'</pre></details>' : '')+
     (S.vehiclePdfs?.[name] ? '<button type="button" class="sec view-vehicle-pdf" data-pdf="'+esc(name)+'">Ver PDF</button>' : '')+'</div>' ).join("");
   $("obt").innerHTML=row("Total proyectado",cop(OBL.reduce((sum,name)=>sum+projectedValue(OK[name]),0)));
 }

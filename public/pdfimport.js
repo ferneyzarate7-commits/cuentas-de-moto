@@ -32,10 +32,11 @@ function reviewObligationText(text) {
   reviewedPdf=null;
   pdfFile.value="";
   $("pdf-plate").value=result.plate || S.mo.placa || "";
-  $("pdf-date").value=result.date;
+  const date=readTableExpiry(text,$("pdf-kind").value) || result.date;
+  $("pdf-date").value=date;
   updateDateWeekday($("pdf-date"));
   $("pdf-save").textContent="Guardar vencimiento";
-  $("pdf-status").textContent=result.date ? "Verifica el documento, la placa y el vencimiento." :
+  $("pdf-status").textContent=date ? "Verifica el documento, la placa y el vencimiento." :
     "Confirma el vencimiento en el RUNT y completa la fecha.";
   $("pdf-review").hidden=false;
 }
@@ -58,6 +59,7 @@ pdfFile.onchange = async () => {
   const file = pdfFile.files[0], status = $("pdf-status");
   $("pdf-review").hidden = true;
   reviewedPdf = null;
+  $("runt-text").value="";
   if (!file) return;
   if (file.size > 512 * 1024) {
     status.textContent = "Elige un PDF de hasta 512 KB.";
@@ -122,6 +124,9 @@ $("pdf-save").onclick = () => {
   if (!savedPlate) S.mo.placa = plate;
   S.vehiclePdfs=documents;
   S.doc[kind]=date;
+  if (!reviewedPdf && $("runt-text").value.trim()) {
+    S.vehicleNotes={...S.vehicleNotes,[kind]:$("runt-text").value.trim()};
+  }
   const withPdf=Boolean(reviewedPdf);
   reviewedPdf=null;
   save();
