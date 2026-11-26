@@ -25,24 +25,38 @@ function expenseOption(category) {
   return '<option value="' + esc(category) + '">' + esc(category) + '</option>';
 }
 
+function expenseBudgetMonth(record) {
+  return record.budgetMonth || record.f.slice(0, 7);
+}
+
+function nextExpenseBudgetMonth(day) {
+  const [year, month] = day.split("-").map(Number);
+  return iso(new Date(year, month, 1)).slice(0, 7);
+}
+
 function showCategoryBalance() {
   const output = $("category-balance");
-  const month = $("gf").value.slice(0,7), category = $("gc").value;
+  const day = $("gf").value || iso(new Date());
+  const month = $("expense-budget-next").checked ? nextExpenseBudgetMonth(day) : day.slice(0,7);
+  const category = $("gc").value;
+  renderMonthCaption("expense-budget-caption", month);
   output.hidden = $("gt").value !== "personal" || !month || !category;
   if (output.hidden) return;
   const budget = S.b.cat[category];
   if (!(budget > 0)) { output.textContent = "Sin presupuesto mensual"; return; }
   const spent = S.b.e.reduce((sum, record) =>
-    record.c === category && record.f.startsWith(month) ? sum + record.v : sum, 0);
+    record.c === category && expenseBudgetMonth(record) === month ? sum + record.v : sum, 0);
   const remaining = budget - spent;
   output.textContent = remaining < 0 ? "Excedido por " + cop(-remaining) : "Quedan " + cop(remaining);
 }
 $("gc").addEventListener("change", showCategoryBalance);
+$("expense-budget-next").addEventListener("change", showCategoryBalance);
 $("gf").addEventListener("input", showCategoryBalance);
 $("gf").addEventListener("change", showCategoryBalance);
 
 function refreshExpenseFields(preferred = $("gc").value) {
   const type = $("gt").value;
+  $("expense-budget-field").hidden = type !== "personal";
   const categories = [...expenseCategories(type)];
   if (editingExpense?.type === type) {
     const previous = expenseRecords(type).find(record => record.id === editingExpense.id)?.c;
@@ -125,6 +139,7 @@ function clearExpenseForm() {
   editingExpense = null;
   updateExpenseWallets("");
   $("gt").disabled = false;
+  $("expense-budget-next").checked = false;
   ["gv", "expense-note"].forEach(id => { $(id).value = ""; });
   $("addG").textContent = "Guardar gasto";
   $("cancel-expense").hidden = true;
@@ -139,6 +154,7 @@ function openExpense(type, record = null) {
     editingExpense = {type, id:record.id};
     $("gt").disabled = Boolean(record.t || record.m);
     $("gf").value = record.f;
+    $("expense-budget-next").checked = Boolean(record.budgetMonth);
     $("gfm").value = record.f.slice(0,7);
     $("gfc").value = "";
     $("gv").value = cop(record.v);
@@ -202,7 +218,8 @@ $("addG").onclick = function() {
   const note = $("expense-note").value.trim();
   if (type === "personal") {
     record.n = note;
-    $("bm").value = day.slice(0,7);
+    if ($("expense-budget-next").checked) record.budgetMonth = nextExpenseBudgetMonth(day);
+    $("bm").value = expenseBudgetMonth(record);
   } else {
     record.d = note;
     if (previous?.km != null) record.km = previous.km;

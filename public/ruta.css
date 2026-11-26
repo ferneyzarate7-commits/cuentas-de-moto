@@ -715,3 +715,10 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 @media (max-width: 480px) {
   #hist .expense-record { grid-template-columns: minmax(7.5rem, 1fr) minmax(0, 1.35fr); }
 }
+
+.expense-budget-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.expense-budget-choice input { width: auto; margin: 0; }
