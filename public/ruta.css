@@ -940,3 +940,16 @@ nav button, .mast-shortcut, .settings-trigger {
 .finance-reserve { margin-top: 6px; }
 .finance-reserve b { display: block; }
 .finance-details .card { margin-block: 8px; }
+
+#t-ini.on > .card.home-running-costs { grid-column: 1 / -1; }
+#official-links {
+  list-style: none;
+  padding: 0;
+}
+#official-links li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+#official-links button { color: var(--acc); }

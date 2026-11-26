@@ -74,7 +74,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </details></div></header><h1 id="ttl">INICIO</h1>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card"><h2>📅 Próximos pagos</h2><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><div class="card home-running-costs"><h2>Gasolina y mantenimiento</h2><div id="finance-costs" class="finance-costs"></div></div><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card"><h2>📅 Próximos pagos</h2><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
 
 <div id="wallet-summary" aria-live="polite"></div><details id="wallet-detail"><summary>Ver cuentas y saldos</summary><div id="wallet-list"></div>
 <details id="opening-editor"><summary>Saldo inicial del mes</summary>
@@ -95,11 +95,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   </div>
   <p class="mute">Genera el prompt y pega aquí el formulario que recibas. Si el formulario tiene otra placa, verás una vista previa antes de guardarlo.</p>
   <button type="button" class="sec" id="copy-plate">Copiar placa</button>
-  <ul>
-    <li><a href="https://www.runt.gov.co/actores/ciudadano/consulta-de-vehiculos-por-placa" target="_blank" rel="noopener noreferrer">RUNT · Ficha, SOAT y tecnomecánica</a></li>
-    <li><a href="https://www.cundinamarca.gov.co/dependencias/sechacienda/impuestos/vehiculos" target="_blank" rel="noopener noreferrer">Cundinamarca · Impuesto vehicular</a></li>
-    <li><a href="https://www.fcm.org.co/simit/" target="_blank" rel="noopener noreferrer">SIMIT · Multas y comparendos</a></li>
+  <ul id="official-links">
+    <li><a href="https://portalpublico.runt.gov.co/" rel="noreferrer">RUNT · Ficha, SOAT y tecnomecánica</a><button type="button" class="sec x" aria-label="Copiar enlace del RUNT">Copiar enlace</button></li>
+    <li><a href="https://impuvehiculo.cundinamarca.gov.co/sivervcundinamarca/redirect/gov_co/" rel="noreferrer">Cundinamarca · Impuesto vehicular</a><button type="button" class="sec x" aria-label="Copiar enlace de Cundinamarca">Copiar enlace</button></li>
+    <li><a href="https://www.fcm.org.co/simit/" rel="noreferrer">SIMIT · Multas y comparendos</a><button type="button" class="sec x" aria-label="Copiar enlace del SIMIT">Copiar enlace</button></li>
   </ul>
+  <label id="official-link-copy" hidden>Enlace para pegar en Safari<input id="official-link-value" type="url" readonly></label>
   <label for="vehicle-form-text">Pegar formulario de la moto</label>
   <textarea id="vehicle-form-text" rows="6" maxlength="30000" aria-describedby="vehicle-form-status" placeholder="Pega desde DATOS DE LA MOTO hasta la última obligación"></textarea>
   <button type="button" class="sec" id="apply-vehicle-form">Aplicar formulario</button>
@@ -144,8 +145,6 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 <section id="t-res" class="sec-tab">
   <div class="chips" id="chips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="ant" class="sec">Mes ant.</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div></div>
-  
-  <div class="card"><h2>Gasolina y mantenimiento</h2><div id="finance-costs" class="finance-costs"></div></div>
   <details class="card budget-panel finance-details"><summary>Detalle financiero</summary>
   <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div><div class="card nota"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div>
 <div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>📅 Rentabilidad por día de la semana</h2><div id="weekday-profit"></div></div><details class="card budget-panel"><summary>Distribución de costos</summary><div id="fcat"></div></details>
@@ -796,6 +795,11 @@ function openBudgetSettings() {
 $("plan-payments").onclick=openBudgetSettings;
 $("budget-settings").onclick=openBudgetSettings;
 function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date();
+$("finance-costs").innerHTML=[
+  ["Gasolina",o.gs,o.eg],["Mantenimiento",o.ms,o.em],
+].map(([label,paid,reserve])=>'<div class="tile"><div class="mute">'+label+'</div>'+
+  '<div class="num">'+cop(paid)+'</div><div class="mute">Registrado</div>'+
+  '<div class="finance-reserve">Reserva estimada <b>'+cop(reserve)+'</b></div></div>').join("");
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const todayNet=calc([iso(t),iso(t),1]).cashMovement;
@@ -857,11 +861,6 @@ function monthlyComparison(today) {
     row("Diferencia", cop(difference), difference >= 0 ? "pos" : "neg");
 }
 function renderRes(){updateWeekLabels();$("month-comparison").innerHTML=monthlyComparison(new Date());const period=range();renderWeekdayProfit(period);var o=calc(period),s=S.s,km=o.km,h=o.h,op=o.comb+o.mant+o.gas+o.fijos,pk=function(x){return km>0?cop(x/km):"—"};
-$("finance-costs").innerHTML=[
-  ["Gasolina",o.gs,o.eg],["Mantenimiento",o.ms,o.em],
-].map(([label,paid,reserve])=>'<div class="tile"><div class="mute">'+label+'</div>'+
-  '<div class="num">'+cop(paid)+'</div><div class="mute">Registrado</div>'+
-  '<div class="finance-reserve">Reserva estimada <b>'+cop(reserve)+'</b></div></div>').join("");
 const share = new Intl.NumberFormat("es-CO", {style:"percent", maximumFractionDigits:1});
 function amountShare(amount, cost = false) {
   const value = (cost ? "− " : "") + cop(amount);
@@ -982,6 +981,21 @@ $("vehicle-prompt-copy").onclick=async()=>{
   const field=$("vehicle-prompt-text");
   try {await navigator.clipboard.writeText(field.value);msg("Prompt copiado");}
   catch {field.focus();field.select();msg("Texto seleccionado. Toca Copiar");}
+};
+$("official-links").onclick=async event=>{
+  const button=event.target.closest("button");
+  if(!button) return;
+  const address=button.closest("li").querySelector("a").href;
+  try {
+    await navigator.clipboard.writeText(address);
+    msg("Enlace copiado. Pégalo en Safari.");
+  } catch {
+    const input=$("official-link-value");
+    $("official-link-copy").hidden=false;
+    input.value=address;
+    input.focus();
+    input.select();
+  }
 };
 $("copy-plate").onclick=async ()=>{
   const input=$("mp");
