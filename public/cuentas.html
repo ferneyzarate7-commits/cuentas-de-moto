@@ -682,8 +682,8 @@ function renderNextPayment(today, available) {
     summary=pending.map(payment=>{
       const date=payment.date, name=esc(payment.name);
       return '<div class="next-payment-entry">'+row(name,cop(payment.amount))+
-        '<small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+fd(date)+'</small>'+
-        paymentCheck(payment.name,date.slice(0,7),false,"Marcar "+payment.name+" ("+fd(date)+") como pagado")+'</div>';
+        '<div class="next-payment-meta"><small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+fd(date)+'</small>'+
+        paymentCheck(payment.name,date.slice(0,7),false,"Marcar "+payment.name+" ("+fd(date)+") como pagado")+'</div></div>';
     }).join("")+row("Total de estos pagos",cop(total))+
       row(left<0?"Te faltan":"Te quedarían",cop(Math.abs(left)),left<0?"neg":"pos");
   }

@@ -741,3 +741,10 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 }
 .next-payment-entry { padding-block: 6px; border-bottom: 1px solid var(--line); }
 .next-payment-entry .kv { border: 0; }
+
+.next-payment-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
