@@ -165,9 +165,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <form id="budget-goal-form">
         <div class="row">
           <label>Días de trabajo al mes<input id="sd" type="number" min="1" max="31" required></label>
-          <label>Km por jornada<input id="goal-km" type="number" min="0" step="0.1" required></label>
+          <label>Comisión estimada (%)<input id="goal-commission" type="number" min="0" max="99" step="0.1" required></label>
         </div>
-        <label>Comisión estimada (%)<input id="goal-commission" type="number" min="0" max="99" step="0.1" required></label>
         <button type="submit">Guardar meta diaria</button>
       </form>
     </details>
@@ -302,35 +301,40 @@ function dailyBudgetGoal() {
   const settings=S.s;
   const budget=Object.values(S.b.cat).reduce((sum,amount)=>sum+(Number(amount)||0),0);
   const days=settings.dias || 26;
-  const trips=Object.values(S.k || {}).map(entry=>Number(entry.km)).filter(km=>km>0);
-  const km=settings.goalKm ?? (trips.length ? Math.round(trips.reduce((a,b)=>a+b,0)/trips.length) : 0);
+  const minimumRate=Number(rateRanges(settings)[0]);
   const commission=settings.goalCommission ?? 15;
   const fixed=budget/days;
-  const fuel=settings.kmgal>0?km*settings.galon/settings.kmgal:0;
-  const maintenance=km*settings.mant;
-  const net=fixed+fuel+maintenance;
-  return {days,km,commission,budget,fixed,fuel,maintenance,gross:Math.ceil(net/(1-commission/100))};
+  const fuelPerKm=settings.kmgal>0?settings.galon/settings.kmgal:0;
+  const maintenancePerKm=Number(settings.mant)||0;
+  const margin=minimumRate*(1-commission/100)-fuelPerKm-maintenancePerKm;
+  const km=margin>0?Math.ceil(fixed/margin):null;
+  const gross=km===null?null:Math.ceil(km*minimumRate);
+  return {days,km,minimumRate,commission,budget,fixed,gross,
+    fuel:km*fuelPerKm,maintenance:km*maintenancePerKm};
 }
 function renderBudgetGoal() {
   const goal=dailyBudgetGoal();
-  $("budget-daily-goal").innerHTML=row("Meta diaria de ingreso bruto",cop(goal.gross),"pos")+
+  const feasible=goal.km!==null;
+  $("budget-daily-goal").innerHTML=row("Tarifa mínima por km",cop(goal.minimumRate))+
+    row("Km necesarios por jornada",feasible?cn(goal.km)+" km":"—")+
+    row("Meta diaria de ingreso bruto",feasible?cop(goal.gross):"—",feasible?"pos":"neg")+
     row("Gastos fijos del mes",cop(goal.budget))+
     row("Gastos fijos por jornada",cop(goal.fixed))+
-    row("Gasolina por jornada",cop(goal.fuel))+
-    row("Mantenimiento por jornada",cop(goal.maintenance))+
-    row("Comisión estimada · "+goal.commission+" %",cop(goal.gross-goal.fixed-goal.fuel-goal.maintenance))+
-    (goal.km===0?'<p class="mute">Ingresa tus km por jornada para estimar gasolina y mantenimiento.</p>':"");
-  const inputs={sd:goal.days,"goal-km":goal.km,"goal-commission":goal.commission};
+    (feasible?row("Gasolina por jornada",cop(goal.fuel))+
+      row("Mantenimiento por jornada",cop(goal.maintenance))+
+      row("Comisión estimada · "+goal.commission+" %",cop(goal.gross*goal.commission/100))
+      :'<p class="mute">La tarifa mínima no cubre el costo por km después de comisiones.</p>');
+  const inputs={sd:goal.days,"goal-commission":goal.commission};
   for(const [id,value] of Object.entries(inputs)) {
     if(!$("budget-goal-settings").open || !$("budget-goal-form").contains(document.activeElement)) $(id).value=value;
   }
 }
 $("budget-goal-form").onsubmit=event=>{
   event.preventDefault();
-  const days=Number($("sd").value),km=Number($("goal-km").value),commission=Number($("goal-commission").value);
-  if(!Number.isInteger(days)||days<1||days>31||!Number.isFinite(km)||km<0||
+  const days=Number($("sd").value),commission=Number($("goal-commission").value);
+  if(!Number.isInteger(days)||days<1||days>31||
     !Number.isFinite(commission)||commission<0||commission>=100) return msg("Revisa los valores de la meta");
-  Object.assign(S.s,{dias:days,goalKm:km,goalCommission:commission});
+  Object.assign(S.s,{dias:days,goalCommission:commission});
   save();all();msg("Meta diaria actualizada");
 };
 function renderBud() {
