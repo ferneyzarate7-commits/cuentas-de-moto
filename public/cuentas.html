@@ -670,8 +670,7 @@ function nextBudgetPayment(today) {
 }
 function paymentCheck(name, month, checked, label) {
   return '<label class="payment-check"><input type="checkbox" data-payment-check data-name="'+esc(name)+
-    '" data-month="'+esc(month)+'"'+(checked?' checked':'')+' aria-label="'+esc(label)+'">'+
-    (checked?"Pagado":"Marcar como pagado")+'</label>';
+    '" data-month="'+esc(month)+'"'+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
 }
 function renderNextPayment(today, available) {
   const pending=nextBudgetPayment(today);
