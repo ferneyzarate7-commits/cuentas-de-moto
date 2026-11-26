@@ -960,3 +960,20 @@ nav button, .mast-shortcut, .settings-trigger {
 .running-cost-table tbody th { font-weight: 600; }
 .running-cost-table td { font-variant-numeric: tabular-nums; }
 .running-cost-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+
+#t-ini > .home-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#t-ini .home-actions > button {
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-block-size: 62px;
+  padding: 5px 3px;
+  text-align: center;
+  line-height: 1.2;
+  background: var(--card);
+}
+#t-ini .home-actions > button[aria-expanded="true"] {
+  border-color: var(--acc);
+  background: var(--bg);
+}
