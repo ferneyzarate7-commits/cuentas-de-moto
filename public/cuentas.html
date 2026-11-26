@@ -110,7 +110,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <button id="addG">Guardar gasto</button><button id="cancel-expense" class="sec" hidden>Cancelar edición</button>
 
   </div>
-  <div class="card"><h2><span aria-hidden="true">🧾</span> Gastos registrados</h2><div class="fil"><select id="gft" aria-label="Tipo de gasto en historial"><option value="moto">Moto</option><option value="personal">Personal</option></select><span class="date-box expense-month"><input id="gfm" type="month" aria-label="Mes"><span id="expense-month-text" aria-hidden="true"></span></span><select id="gfc" aria-label="Categoría"></select></div><div id="gsum"></div><div id="hist"></div></div>
+  <div class="card"><h2><span aria-hidden="true">🧾</span> Gastos registrados</h2><div class="fil"><select id="gft" aria-label="Tipo de gasto en historial"><option value="moto">Moto</option><option value="personal">Personal</option></select><span class="date-box month-box"><input id="gfm" type="month" aria-label="Mes"><span id="expense-month-text" aria-hidden="true"></span></span><select id="gfc" aria-label="Categoría"></select></div><div id="gsum"></div><div id="hist"></div></div>
 </section>
 
 <section id="t-res" class="sec-tab">
@@ -122,7 +122,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card"><h2 id="chart-title">Saldo diario</h2><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
 </section>
 
-<section id="t-mas" class="sec-tab"><div class="card"><button class="go" data-go="bud">💰 Presupuesto personal</button><button class="go sec" data-go="set">⚙️ Ajustes y copias de seguridad</button></div></section><section id="t-bud" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button><div class="card"><h2>Mes</h2><input id="bm" type="month"></div><div class="card"><h2>Resultado del mes</h2><div id="bbal"></div></div><button class="go sec" data-go="gas" id="personal-expense">🧾 Registrar gasto personal</button><div class="card"><h2>En qué se va la plata</h2><div id="bdon"></div></div><div class="card"><h2>Presupuesto vs gastado</h2><div id="bbars"></div></div><div class="card"><h2>Gastos del mes</h2><div id="bhist"></div></div><div class="card" id="personal-categories"><h2>Categorías y presupuesto mensual</h2><p class="mute">El día de pago se repite cada mes. Déjalo vacío para categorías sin vencimiento.</p><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></div></section><section id="t-set" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button>
+<section id="t-mas" class="sec-tab"><div class="card"><button class="go" data-go="bud">💰 Presupuesto personal</button><button class="go sec" data-go="set">⚙️ Ajustes y copias de seguridad</button></div></section><section id="t-bud" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button><div class="card"><h2>Mes</h2><span class="date-box month-box"><input id="bm" type="month" aria-label="Mes del presupuesto"><span id="budget-month-text" aria-hidden="true"></span></span></div><div class="card"><h2>Resultado del mes</h2><div id="bbal"></div></div><button class="go sec" data-go="gas" id="personal-expense">🧾 Registrar gasto personal</button><div class="card"><h2>En qué se va la plata</h2><div id="bdon"></div></div><div class="card"><h2>Presupuesto vs gastado</h2><div id="bbars"></div></div><div class="card"><h2>Gastos del mes</h2><div id="bhist"></div></div><div class="card" id="personal-categories"><h2>Categorías y presupuesto mensual</h2><p class="mute">El día de pago se repite cada mes. Déjalo vacío para categorías sin vencimiento.</p><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></div></section><section id="t-set" class="sec-tab"><button class="go sec" data-go="mas" style="margin:0 0 8px">← Más</button>
   <div class="card">
     <h2>Sus datos</h2>
     <label for="sg">Precio del galón (COP)</label><input data-pesos id="sg" inputmode="numeric">
@@ -267,6 +267,7 @@ function fix(){if(!S.k)S.k={};Object.keys(S.k).forEach(function(f){if(!S.d.some(
 function getCom(){var c={};APPS.forEach(function(a){c[a]=num($("cp_"+a).value)});return c}
 function buildBudOld(){fix();var ks=Object.keys(S.b.cat);$("bc").innerHTML=ks.map(function(k){return"<option>"+k+"</option>"}).join("");$("bcat").innerHTML=ks.map(function(k){return'<label for="bc_'+k+'">'+k+'</label><input id="bc_'+k+'" inputmode="numeric" value="'+moneyField(S.b.cat[k]||"")+'">'}).join("")}
 function renderBud(){fix();var m=$("bm").value||iso(new Date()).slice(0,7),b=S.b,ks=Object.keys(b.cat),tot=Object.create(null),T=0;
+  renderMonthCaption("budget-month-text",m);
 var es=b.e.filter(function(x){return x.f.slice(0,7)==m});es.forEach(function(x){tot[x.c]=(tot[x.c]||0)+x.v;T+=x.v});Object.keys(tot).forEach(function(k){if(!Object.hasOwn(b.cat,k))ks.push(k)});
 var mo=calc([m+"-01",m+"-31",30]),opening=openingBalance(m),rest=opening+mo.cashMovement;
 $("bbal").innerHTML=row("Saldo inicial",cop(opening))+row("Ingresos de moto menos comisiones y gastos pagados",cop(mo.cashMovement+T))+row("Gastos personales","− "+cop(T))+row("Le queda",cop(rest),rest>=0?"pos":"neg");
@@ -553,7 +554,17 @@ function updateDateWeekday(input) {
   if (!hint) return;
   hint.textContent = input.value ? fd(input.value) : "Elegir fecha";
 }
+function renderMonthCaption(id, month) {
+  $(id).textContent = new Intl.DateTimeFormat("es-CO", {
+    month: "long", year: "numeric"
+  }).format(new Date(month + "-01T12:00:00"));
+}
 function setupDateWeekdays() {
+  document.querySelectorAll('.month-box input[type="month"]').forEach(input => {
+    input.addEventListener("click", () => {
+      try { input.showPicker?.(); } catch { /* The native control handles the tap. */ }
+    });
+  });
   document.querySelectorAll('input[type="date"]').forEach(input => {
     const hint = document.createElement("small");
     hint.className = "mute date-weekday";
@@ -610,10 +621,11 @@ function openHomeDetail(expenses) {
   if (expenses) {
     const items=[], totals=calc(period,undefined,items);
     for (const [type,records] of [["Moto",S.g],["Personal",S.b.e]]) {
-      for (const e of records) if(e.f>=period[0] && e.f<=period[1]) items.push({f:e.f,label:type+" · "+e.c,v:e.v});
+      for (const e of records) if(e.f>=period[0] && e.f<=period[1]) items.push({f:e.f,label:type+" · "+e.c,v:e.v,note:expenseObservation(e)});
     }
     items.sort((a,b)=>b.f.localeCompare(a.f));
-    body.innerHTML=row("Total del período",cop(totals.totalGastos))+items.map(e=>row(esc(e.label)+"<small>"+esc(fd(e.f))+"</small>",cop(e.v))).join("")+
+    body.innerHTML=row("Total del período",cop(totals.totalGastos))+items.map(e=>row(esc(e.label)+"<small>"+esc(fd(e.f))+"</small>"+
+      (e.note ? '<small class="movement-note">'+esc(e.note)+'</small>' : ""),cop(e.v))).join("")+
       (items.length?"":"<p>Sin movimientos en este período.</p>");
   } else {
     const days=missingDays(period);

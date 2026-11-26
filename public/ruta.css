@@ -629,14 +629,15 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
   place-content: center;
 }
 
-.expense-month input[type=month] {
+.month-box input[type=month] {
   position: absolute;
   inset: 0;
   block-size: 100%;
   opacity: 0;
   cursor: pointer;
 }
-.expense-month > span { pointer-events: none; }
+.month-box > span { pointer-events: none; }
+#detail-body .movement-note { overflow-wrap: anywhere; }
 #hist .expense-record {
   display: grid;
   grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto;
