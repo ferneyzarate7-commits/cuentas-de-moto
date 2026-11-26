@@ -127,12 +127,12 @@ h2 { font-size: 16.15px; letter-spacing: -.025em; }
 }
 .actions button { margin: 0; min-width: 0; padding: 12px 6px; }
 #mini, #imini, #fmini, .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tile { container-type: inline-size; padding: 18px 10px; }
+.tile { container-type: inline-size; display: grid; align-content: center; padding: 18px 10px; }
 .tile .num {
   font-weight: 700;
   font-size: clamp(11.05px, 7.65cqw, 25.5px) !important;
   line-height: 1.35;
-  margin: 6px 0;
+  margin-block: 6px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -426,7 +426,7 @@ nav button { justify-content: center; }
 .income-field { display: grid; grid-template-rows: 1fr auto; gap: 2px; align-items: end; margin: 0; }
 .income-field span { overflow-wrap: break-word; }
 .field-pair { align-items: stretch; }
-.field-output { display: block; padding: 11px 10px; border: 1px solid var(--line); border-radius: 10px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.field-output { display: flex; align-items: center; padding-inline: 10px; border: 1px solid var(--line); border-radius: 10px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .category-picker { display: grid; grid-template-columns: minmax(0,1fr) 46px; gap: 8px; }
 .category-picker button { margin: 0; padding: 0; }
 .expense-values:has(#expense-km[hidden]) { grid-template-columns: 1fr; }
@@ -443,7 +443,7 @@ label { margin: 7px 0 3px; }
 .close-totals { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.65fr); gap: 6px; align-items: end; }
 .close-totals label { font-size: 11.05px; margin-bottom: 3px; }
 .close-totals input, .close-totals output { padding: 0 6px; }
-.close-totals output { display: flex; align-items: center; white-space: nowrap; font-size: clamp(11.05px,2.975vw,14.45px); }
+.close-totals output { white-space: nowrap; font-size: clamp(11.05px,2.975vw,14.45px); }
 .daily-row time { white-space: normal; }
 @media (max-width: 480px) {
   .daily-chart { display: block; }
@@ -534,7 +534,7 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .balance-equation > div {min-width:0}
 .balance-equation span {font-weight:700;font-size:clamp(0.646rem,2.72vw,0.85rem)}
 .balance-equation > div > span {font-size:clamp(0.7752rem,3.264vw,1.02rem)}
-#t-ini .balance-equation .big {display:block;font-size:var(--fit,clamp(16.32px,4.692cqw,32.64px));line-height:1.25}
+#t-ini .balance-equation .big {display:block;margin-block:4px;font-size:var(--fit,clamp(16.32px,4.692cqw,32.64px));line-height:1.25}
 #imini .goal-middle {color:#876000}
 @media(prefers-color-scheme:dark){#imini .goal-middle {color:#ffda65}}
 #t-set fieldset {min-width:0;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:10px}
@@ -618,4 +618,16 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
   block-size: var(--control-height);
   min-block-size: var(--control-height);
   padding-block: 0;
+}
+
+/* Center the content of each one-line control within its shared height. */
+.sec-tab :is(input:not([type=date], [type=file], [type=hidden], [type=checkbox], [type=radio]), select) {
+  line-height: normal;
+}
+.sec-tab input[type=month]::-webkit-date-and-time-value {
+  margin-block: 0;
+}
+.category-picker button, .sec-tab .chips button, .sec-tab .actions button {
+  display: grid;
+  place-content: center;
 }
