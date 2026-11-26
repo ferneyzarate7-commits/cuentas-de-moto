@@ -74,7 +74,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </details></div></header><h1 id="ttl">INICIO</h1>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><div class="card"><h2>📅 Próximos pagos</h2><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card"><h2>📅 Próximos pagos</h2><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
 
 <div id="wallet-summary" aria-live="polite"></div><details id="wallet-detail"><summary>Ver cuentas y saldos</summary><div id="wallet-list"></div>
 <details id="opening-editor"><summary>Saldo inicial del mes</summary>
@@ -145,10 +145,13 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <section id="t-res" class="sec-tab">
   <div class="chips" id="chips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="ant" class="sec">Mes ant.</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div></div>
   
+  <div class="card"><h2>Gasolina y mantenimiento</h2><div id="finance-costs" class="finance-costs"></div></div>
+  <details class="card budget-panel finance-details"><summary>Detalle financiero</summary>
   <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div><div class="card nota"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div>
 <div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>📅 Rentabilidad por día de la semana</h2><div id="weekday-profit"></div></div><details class="card budget-panel"><summary>Distribución de costos</summary><div id="fcat"></div></details>
   <div class="card"><h2>📈 Utilidad de la moto por mes</h2><div id="month-comparison"></div></div>
   <div class="card"><h2 id="chart-title">Saldo diario</h2><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
+  </details>
 </section>
 
 <section id="t-bud" class="sec-tab">
@@ -236,7 +239,7 @@ function calc(rr, dates, movements){var r=rr||range(),s=S.s;
     var a=o.apps[x.app]||(o.apps[x.app]={ing:0,com:0,km:0,h:0});a.ing+=x.ing;a.com+=c;a.km+=x.km;a.h+=x.h});
   Object.keys(S.k||{}).forEach(function(f){if(included(f)){o.km+=S.k[f].km;o.h+=S.k[f].h}});Object.keys(S.x||{}).forEach(function(f){if(included(f))o.ing+=S.x[f].bon+S.x[f].prop+S.x[f].otr});o.comb=s.kmgal>0?o.km/s.kmgal*s.galon:0;
   o.mant=o.km*s.mant;
-  var gs=0,ms=0,fs=0;o.cats=Object.create(null);g.forEach(function(x){const group=motoGroup(x.c);if(group==="fuel")gs+=x.v;else if(group==="maintenance")ms+=x.v;else if(group==="fixed")fs+=x.v;else{o.gas+=x.v;o.cats[x.c]=(o.cats[x.c]||0)+x.v}});o.eg=o.comb;o.em=o.mant;o.gs=gs;if(s.gmode=="real")o.comb=gs;if(s.mmode=="real")o.mant=ms;
+  var gs=0,ms=0,fs=0;o.cats=Object.create(null);g.forEach(function(x){const group=motoGroup(x.c);if(group==="fuel")gs+=x.v;else if(group==="maintenance")ms+=x.v;else if(group==="fixed")fs+=x.v;else{o.gas+=x.v;o.cats[x.c]=(o.cats[x.c]||0)+x.v}});o.eg=o.comb;o.em=o.mant;o.gs=gs;o.ms=ms;if(s.gmode=="real")o.comb=gs;if(s.mmode=="real")o.mant=ms;
   var dw={};d.forEach(function(x){dw[x.f]=1});o.dias=Object.keys(dw).length;o.ef=s.fijos/(s.dias||26)*o.dias;o.fijos=s.fmode=="real"?fs:o.ef;o.ob=((["soat","tec","imp","seg"].reduce((sum,key)=>sum+projectedValue(key),0))/12)/(s.dias||26)*o.dias;
   o.neta=o.ing-o.com-o.comb-o.mant-o.gas-o.fijos;
   o.personal=(S.b?.e || []).reduce((total,gasto) =>
@@ -756,7 +759,7 @@ function renderNextPayment(today, available) {
       const [year,month,day]=date.split("-").map(Number);
       const week=currentWeek(new Date(year,month-1,day)).number;
       return '<div class="next-payment-entry">'+row(name,cop(payment.amount))+
-        '<div class="next-payment-meta"><small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+fd(date)+' · Sem. '+week+'</small>'+
+        '<div class="next-payment-meta"><small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+weekdaysShort[weekdayIndex(date)]+' '+String(day).padStart(2,'0')+' · Sem. '+week+'</small>'+
         paymentCheck(payment.name,date.slice(0,7),false,"Marcar "+payment.name+" ("+fd(date)+") como pagado")+'</div></div>';
     }).join("");
   }
@@ -854,6 +857,11 @@ function monthlyComparison(today) {
     row("Diferencia", cop(difference), difference >= 0 ? "pos" : "neg");
 }
 function renderRes(){updateWeekLabels();$("month-comparison").innerHTML=monthlyComparison(new Date());const period=range();renderWeekdayProfit(period);var o=calc(period),s=S.s,km=o.km,h=o.h,op=o.comb+o.mant+o.gas+o.fijos,pk=function(x){return km>0?cop(x/km):"—"};
+$("finance-costs").innerHTML=[
+  ["Gasolina",o.gs,o.eg],["Mantenimiento",o.ms,o.em],
+].map(([label,paid,reserve])=>'<div class="tile"><div class="mute">'+label+'</div>'+
+  '<div class="num">'+cop(paid)+'</div><div class="mute">Registrado</div>'+
+  '<div class="finance-reserve">Reserva estimada <b>'+cop(reserve)+'</b></div></div>').join("");
 const share = new Intl.NumberFormat("es-CO", {style:"percent", maximumFractionDigits:1});
 function amountShare(amount, cost = false) {
   const value = (cost ? "− " : "") + cop(amount);
@@ -888,7 +896,12 @@ $("histI").innerHTML=h+'<tr class="tot"><td>Total</td><td>'+cop(T.n)+'</td><td>'
 var OBL=["SOAT","Tecnomecánica","Impuesto vehicular","Seguro"],OK={"SOAT":"soat","Tecnomecánica":"tec","Impuesto vehicular":"imp","Seguro":"seg"};
 function dd(d){return Math.round((new Date(d).getTime()-new Date(iso(new Date())).getTime())/864e5)}
 function oblAlerts(){
-  return '<div class="vehicle-grid">'+vehicleObligationCards({ countdown: true })+'</div>'+vehicleObligationTotal();
+  return OBL.map(name=>{
+    const date=S.doc[name];
+    const detail=date ? "Vence · "+fd(date) : obligationDetail(name);
+    return '<div class="home-obligation">'+row(esc(name==="Seguro"?"Seguro voluntario":name),cop(projectedValue(OK[name])))+
+      '<small class="mute">'+esc(detail)+'</small></div>';
+  }).join("")+vehicleObligationTotal();
 }
 function obligationLabel(name){return name==="Tecnomecánica"?"Tecno":name}
 function projectedValue(key) { return S.p27?.[key] ?? S.ob?.[key] ?? 0; }

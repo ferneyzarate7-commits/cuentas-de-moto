@@ -907,3 +907,36 @@ nav button, .mast-shortcut, .settings-trigger {
 }
 .sec-tab details[open] > summary::after { content: "−"; }
 .sec-tab .card h2 { font-size: 1rem; line-height: 1.25; }
+
+#t-ini > .actions { margin-block: 0; }
+.home-obligation { padding-block: 4px; border-bottom: 1px solid var(--line); }
+.home-obligation .kv { padding-block: 0; border: 0; }
+.home-obligation > small { display: block; }
+#t-gas .fil { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr) minmax(0, 1fr); }
+#hist .expense-record {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  padding-block: 5px;
+}
+#hist .expense-date {
+  display: block;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  text-align: start;
+}
+#hist .expense-actions { grid-column: 2; }
+.expense-amount { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.finance-costs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.finance-costs .tile {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+}
+.finance-reserve { margin-top: 6px; }
+.finance-reserve b { display: block; }
+.finance-details .card { margin-block: 8px; }

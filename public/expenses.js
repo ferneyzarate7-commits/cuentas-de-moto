@@ -184,17 +184,14 @@ function renderHist() {
   if (categories.includes(category)) $("gfc").value = category;
   const filtered = monthly.filter(record => !$("gfc").value || record.c === $("gfc").value)
     .sort((a,b) => b.f.localeCompare(a.f) || b.id - a.id);
-  const today = iso(new Date());
-  const week = currentWeek();
-  const sum = list => list.reduce((total, record) => total + record.v, 0);
-  $("gsum").innerHTML =
-    row("Hoy", cop(sum(records.filter(record => record.f === today)))) +
-    row("Semana " + week.number, cop(sum(records.filter(record => record.f >= week.start && record.f <= week.end)))) +
-    row("Total del filtro", cop(sum(filtered)));
+  const total = filtered.reduce((sum, record) => sum + record.v, 0);
+  $("gsum").innerHTML = row("Total del filtro", cop(total));
   $("hist").innerHTML = filtered.length ? filtered.map(record => {
     const detail = [esc(walletAccounts().find(a=>walletKey(a.name)===record.wallet)?.name || ""), esc(expenseObservation(record))].filter(Boolean).join(" · ");
-    return '<div class="item expense-record"><time class="mute expense-date" datetime="' + esc(record.f) + '">' + esc(dmy(record.f)) + '</time><div class="expense-detail"><div>' + esc(record.c || "Sin categoría") + ' · ' + cop(record.v) +
-      '</div>' + (detail ? '<div class="mute">' + detail + '</div>' : '') + '</div><span class="expense-actions"><button class="x" data-a="e" data-id="' + record.id +
+    return '<div class="item expense-record"><div class="expense-detail"><strong>' + esc(record.c || "Sin categoría") +
+      '</strong>' + (detail ? '<div class="mute">' + detail + '</div>' : '') + '</div><strong class="expense-amount">' +
+      cop(record.v) + '</strong><time class="mute expense-date" datetime="' + esc(record.f) + '">' +
+      esc(dmy(record.f)) + '</time><span class="expense-actions"><button class="x" data-a="e" data-id="' + record.id +
       '">Editar</button><button class="x" data-a="d" data-id="' + record.id + '">Borrar</button></span></div>';
   }).join("") : '<p class="mute">Sin gastos para este filtro.</p>';
 }
