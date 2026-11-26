@@ -53,6 +53,31 @@ function refreshExpenseFields(preferred = $("gc").value) {
   showCategoryBalance();
 }
 
+function updateExpenseWallets(selected = $("expense-wallet").value) {
+  const field=$("expense-wallet");
+  field.replaceChildren(new Option("Sin asignar", ""), ...walletAccounts().map(account=>
+    new Option(account.name+" · "+cop(account.balance),walletKey(account.name))));
+  if ([...field.options].some(option=>option.value===selected)) field.value=selected;
+}
+
+function applyExpenseWalletChange(previous, next) {
+  // Save the updated balances with the expense in the same account snapshot.
+  for (const account of walletAccounts()) {
+    const key=walletKey(account.name);
+    const refund=previous?.wallet===key ? previous.v : 0;
+    const charge=next?.wallet===key ? next.v : 0;
+    account.balance+=refund-charge;
+  }
+}
+
+function removeLinkedMotoExpense(id, flag) {
+  S.g=S.g.filter(record=>{
+    if (record.id!==id || !record[flag]) return true;
+    applyExpenseWalletChange(record);
+    return false;
+  });
+}
+
 function renderGC() {
   refreshExpenseFields();
   $("gcl").innerHTML = S.gc.map((name, index) =>
@@ -98,6 +123,7 @@ $("gcl").onclick = function(event) {
 
 function clearExpenseForm() {
   editingExpense = null;
+  updateExpenseWallets("");
   $("gt").disabled = false;
   ["gv", "expense-note"].forEach(id => { $(id).value = ""; });
   $("addG").textContent = "Guardar gasto";
@@ -120,6 +146,7 @@ function openExpense(type, record = null) {
     $("addG").textContent = "Guardar cambios";
     $("cancel-expense").hidden = false;
   }
+  updateExpenseWallets(record?.wallet || "");
   refreshExpenseFields(record?.c);
   renderHist();
   showTab("gas");
@@ -144,7 +171,7 @@ function renderHist() {
     row("Semana " + week.number, cop(sum(records.filter(record => record.f >= week.start && record.f <= week.end)))) +
     row("Total del filtro", cop(sum(filtered)));
   $("hist").innerHTML = filtered.length ? filtered.map(record => {
-    const detail = [dmy(record.f), esc(record.d || record.n || "")].filter(Boolean).join(" · ");
+    const detail = [dmy(record.f), esc(walletAccounts().find(a=>walletKey(a.name)===record.wallet)?.name || ""), esc(record.d || record.n || "")].filter(Boolean).join(" · ");
     return '<div class="item"><div><div>' + esc(record.c || "Sin categoría") + ' · ' + cop(record.v) +
       '</div><div class="mute">' + detail + '</div></div><span class="expense-actions"><button class="x" data-a="e" data-id="' + record.id +
       '">Editar</button><button class="x" data-a="d" data-id="' + record.id + '">Borrar</button></span></div>';
@@ -162,6 +189,11 @@ $("addG").onclick = function() {
   const previous = editingExpense && expenseRecords(editingExpense.type).find(record => record.id === id);
   if (editingExpense && !previous) return msg("El gasto ya no está disponible. Cancela la edición.");
   const record = {id, f:day, c:category, v:value};
+  const accountKey=$("expense-wallet").value;
+  if (accountKey) {
+    if (!walletAccounts().some(account=>walletKey(account.name)===accountKey)) return msg("La cuenta elegida ya no está disponible");
+    record.wallet=accountKey;
+  }
   const note = $("expense-note").value.trim();
   if (type === "personal") {
     record.n = note;
@@ -180,6 +212,7 @@ $("addG").onclick = function() {
     collection.splice(collection.indexOf(previous), 1);
   }
   expenseRecords(type).push(record);
+  applyExpenseWalletChange(previous,record);
   $("gft").value = type;
   $("gfm").value = day.slice(0,7);
   $("gfc").value = "";
@@ -201,6 +234,7 @@ $("hist").onclick = function(event) {
     const index = collection.indexOf(record);
     if (index < 0) return;
     collection.splice(index,1);
+    applyExpenseWalletChange(record);
     if (record.t) S.t = S.t.filter(entry => entry.id !== record.id);
     if (record.m) S.m = S.m.filter(entry => entry.id !== record.id);
     if (editingExpense?.id === record.id && editingExpense.type === type) clearExpenseForm();

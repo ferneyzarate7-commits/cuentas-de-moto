@@ -36,6 +36,7 @@ function renderWallet(available) {
     '</b><div><button type="button" class="x" data-edit="' + i + '">Editar</button> ' +
     '<button type="button" class="x" data-remove="' + i + '">Eliminar</button></div></div>').join("");
 
+  updateExpenseWallets();
   const previous = walletSource.value;
   const names = [...new Set([...accounts.map(a => a.name), "Efectivo", "Nequi", "BBVA", ...APPS]
     .map(walletKey))];
@@ -90,7 +91,10 @@ $("wallet-list").onclick = event => {
     $("wallet-editor").open = true;
     walletAmount.focus();
     walletAmount.select();
-  } else if (confirm("¿Eliminar el saldo de " + account.name + " del cuadre?")) {
+  } else {
+    const key=walletKey(account.name);
+    if ([...S.g,...S.b.e].some(record=>record.wallet===key)) return msg("Esta cuenta está vinculada a gastos. Cambia su cuenta de pago antes de quitarla.");
+    if (!confirm("¿Eliminar el saldo de " + account.name + " del cuadre?")) return;
     S.wallets.splice(index, 1);
     save(); renderIni(); selectWallet();
   }
