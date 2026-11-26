@@ -275,6 +275,7 @@ $("bhist").onclick = function(event) {
 $("edit-categories").onclick = function() {
   const personal = $("gt").value === "personal";
   showTab(personal ? "bud" : "set");
+  if (!personal) $("moto-categories").open = true;
   $(personal ? "personal-categories" : "moto-categories").scrollIntoView({block:"start"});
 };
 $("cancel-expense").onclick = clearExpenseForm;

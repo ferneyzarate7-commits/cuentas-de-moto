@@ -754,3 +754,49 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 #next-payment .next-payment-entry .payment-check { min-block-size: 24px; }
 #next-payment .next-payment-entry :is(.kv, .payment-check),
 #next-payment .next-payment-meta small { line-height: 1.15; }
+
+.mast { position: relative; }
+.mast-actions { display: flex; align-items: center; gap: 6px; }
+.settings-trigger {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.settings-trigger::-webkit-details-marker,
+.settings-group > summary::-webkit-details-marker { display: none; }
+#t-set {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  inline-size: min(100%, 440px);
+  max-block-size: min(68dvh, 650px);
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px #0003;
+  padding: 8px;
+}
+.settings-group {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 10px;
+}
+.settings-group + .settings-group { margin-top: 6px; }
+#t-set .settings-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  gap: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.settings-group > summary::after { content: "+"; color: var(--acc); font-size: 1.2em; }
+.settings-group[open] { padding-bottom: 10px; }
+.settings-group[open] > summary::after { content: "−"; }
