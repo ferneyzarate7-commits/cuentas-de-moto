@@ -424,7 +424,7 @@ nav button { justify-content: center; }
 
 .income-grid { gap: 6px 9px; margin-block: 8px; }
 .income-field { display: grid; grid-template-rows: 1fr auto; gap: 2px; align-items: end; margin: 0; }
-.income-field span { overflow-wrap: anywhere; }
+.income-field span { overflow-wrap: break-word; }
 .field-pair { align-items: end; }
 .field-output { display: block; padding: 11px 10px; border: 1px solid var(--line); border-radius: 10px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .category-picker { display: grid; grid-template-columns: minmax(0,1fr) 46px; gap: 8px; }
@@ -476,7 +476,7 @@ label { margin: 7px 0 3px; }
   margin: 0;
 }
 #wallet-form > * { min-inline-size: 0; }
-#wallet-form button, .card label { overflow-wrap: anywhere; }
+#wallet-form button, .card label { overflow-wrap: break-word; }
 
 #reset-data {color:var(--neg)}
 [data-portable] .html-exports {display:none}
@@ -553,3 +553,17 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .vehicle-notes {white-space:pre-wrap; overflow-wrap:anywhere; font:inherit}
 #vehicle-prompt-text {width:100%;resize:vertical}
 #vehicle-profile .kv b {overflow-wrap:anywhere}
+
+/* Keep paired controls aligned even when only one label needs a second line. */
+.close-totals > div, .budget-entry .row > label {
+  display:grid;
+  grid-template-rows:1fr auto;
+  align-items:end;
+  min-width:0;
+}
+.close-totals {align-items:stretch}
+.close-totals output[data-fit] {font-size:var(--fit)}
+.balance-equation > div > span {display:block;white-space:nowrap}
+.tbl {overflow-x:auto}
+.tbl :is(th,td) {word-break:normal}
+.sec-tab :is(button,summary,h2) {word-break:normal;text-wrap:pretty}

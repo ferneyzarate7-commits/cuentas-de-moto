@@ -92,18 +92,36 @@ function fitAmounts() {
       el.dataset.fit = "";
     }
   });
-  document.querySelectorAll(".sec-tab.on .tile .num, .sec-tab.on .big").forEach(el => {
-    if (!el.clientWidth) return;
-    el.style.removeProperty("--fit");
+  const elements = [...document.querySelectorAll(
+    ".sec-tab.on .tile .num, .sec-tab.on .big, .sec-tab.on .close-totals output"
+  )].filter(el => el.clientWidth);
+  const sizes = elements.map(el => {
     el.removeAttribute("data-fit");
+    el.style.removeProperty("--fit");
+    const style = getComputedStyle(el);
+    const available = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const preferred = parseFloat(style.fontSize);
     const range = document.createRange();
     range.selectNodeContents(el);
-    const width = range.getBoundingClientRect().width;
-    if (width <= el.clientWidth) return;
-    const size = parseFloat(getComputedStyle(el).fontSize);
-    el.style.setProperty("--fit", Math.floor(size * (el.clientWidth - 1) / width) + "px");
-    el.dataset.fit = "";
+    const widestLine = () => Math.max(0, ...Array.from(range.getClientRects(), rect => rect.width));
+    let size = preferred;
+    if (widestLine() > available) {
+      size = Math.max(1, Math.floor(preferred * (available - 1) / widestLine()));
+      el.style.setProperty("--fit", size + "px");
+      el.dataset.fit = "";
+      while (widestLine() > available && size > 1) {
+        size--;
+        el.style.setProperty("--fit", size + "px");
+      }
+    }
+    return {el, size};
   });
+  const balances = sizes.filter(({el}) => el.closest(".balance-equation"));
+  const balanceSize = Math.min(...balances.map(({size}) => size));
+  for (const {el} of balances) {
+    el.style.setProperty("--fit", balanceSize + "px");
+    el.dataset.fit = "";
+  }
 }
 let fitFrame;
 function scheduleFit() {
