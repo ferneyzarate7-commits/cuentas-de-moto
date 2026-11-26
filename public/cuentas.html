@@ -167,6 +167,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
           <label>Días de trabajo al mes<input id="sd" type="number" min="1" max="31" required></label>
           <label>Comisión estimada (%)<input id="goal-commission" type="number" min="0" max="99" step="0.1" required></label>
         </div>
+        <label>Meta diaria máxima (COP)<input data-pesos id="goal-maximum" inputmode="numeric" placeholder="Opcional"></label>
         <button type="submit">Guardar meta diaria</button>
       </form>
     </details>
@@ -297,8 +298,7 @@ var APPS=["Didi","Picap","Uber","Yango","inDrive"];var COL=["#1b4fd8","#0b7d56",
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fix(){if(!S.k)S.k={};Object.keys(S.k).forEach(function(f){if(!S.d.some(function(x){return x.f==f}))delete S.k[f]});if(!S.gc)S.gc=["Gasolina","Mantenimiento","Parqueadero","Peajes","Comida","Multa","Repuestos","Otro"];S.s.gmode=S.s.gmode||"calc";if(!S.v3){S.v3=1;Object.assign(S.s,{galon:16500,kmgal:110,mant:130,fijos:1200000,dias:24,meta:1000})}if(!S.mo)S.mo={};if(!S.m)S.m=[];if(!S.t)S.t=[];if(!S.doc)S.doc={};if(!S.x)S.x={};if(!S.v5){S.v5=1;S.s.gmode="real";S.s.mmode="real";S.s.fmode="real";if(S.gc&&S.gc.indexOf("Gastos fijos")<0)S.gc.push("Gastos fijos")}if(!S.ax)S.ax=[];if(!S.ob)S.ob={soat:0,tec:0,imp:0};if(!S.dp)S.dp={};if(!S.p27)S.p27={soat:S.ob.soat||380000,tec:S.ob.tec||250000,imp:S.ob.imp||200000,seg:S.ob.seg||0};if(S.ob.seg==null)S.ob.seg=0;syncApps();if(!S.iv)S.iv={};if(!S.pc)S.pc={};if(!S.cx)S.cx=[];if(!S.v6){S.v6=1;["Repuestos","Aceite","Llantas","Kit de arrastre","Frenos","Lavadas"].forEach(function(c){if(S.gc.indexOf(c)<0)S.gc.push(c)})}Object.keys(S.x).forEach(function(f){if(!S.d.some(function(x){return x.f==f}))delete S.x[f]});S.s.mmode=S.s.mmode||"calc";if(!S.s.com)S.s.com={Didi:15,Picap:15,Uber:15,Yango:15,inDrive:15};if(!S.b)S.b={cat:{Arriendo:0,Servicios:0,Mercado:0,Comida:0,Transporte:0,Salud:0,Ocio:0,Otros:0},e:[]};if(!S.v4){S.v4=1;["Deudas","Parqueadero","Plan","SOAT y tecnomecánica"].forEach(function(c){if(!(c in S.b.cat))S.b.cat[c]=0})}}
 function getCom(){var c={};APPS.forEach(function(a){c[a]=num($("cp_"+a).value)});return c}
-function dailyBudgetGoal() {
-  const settings=S.s;
+function dailyBudgetGoal(settings=S.s) {
   const budget=Object.values(S.b.cat).reduce((sum,amount)=>sum+(Number(amount)||0),0);
   const days=settings.dias || 26;
   const minimumRate=Number(rateRanges(settings)[0]);
@@ -317,14 +317,17 @@ function renderBudgetGoal() {
   const feasible=goal.km!==null;
   $("budget-daily-goal").innerHTML=row("Tarifa mínima por km",cop(goal.minimumRate))+
     row("Km necesarios por jornada",feasible?cn(goal.km)+" km":"—")+
-    row("Meta diaria de ingreso bruto",feasible?cop(goal.gross):"—",feasible?"pos":"neg")+
+    row("Meta mínima diaria",feasible?cop(goal.gross):"—")+
+    row("Meta máxima diaria",S.s.goalMaximum?cop(S.s.goalMaximum):"Por definir")+
+    (feasible && S.s.goalMaximum>0 && S.s.goalMaximum<=goal.gross
+      ? '<p class="mute">La meta máxima debe superar la mínima calculada.</p>' : "")+
     row("Gastos fijos del mes",cop(goal.budget))+
     row("Gastos fijos por jornada",cop(goal.fixed))+
     (feasible?row("Gasolina por jornada",cop(goal.fuel))+
       row("Mantenimiento por jornada",cop(goal.maintenance))+
       row("Comisión estimada · "+goal.commission+" %",cop(goal.gross*goal.commission/100))
       :'<p class="mute">La tarifa mínima no cubre el costo por km después de comisiones.</p>');
-  const inputs={sd:goal.days,"goal-commission":goal.commission};
+  const inputs={sd:goal.days,"goal-commission":goal.commission,"goal-maximum":moneyField(S.s.goalMaximum||"")};
   for(const [id,value] of Object.entries(inputs)) {
     if(!$("budget-goal-settings").open || !$("budget-goal-form").contains(document.activeElement)) $(id).value=value;
   }
@@ -334,7 +337,11 @@ $("budget-goal-form").onsubmit=event=>{
   const days=Number($("sd").value),commission=Number($("goal-commission").value);
   if(!Number.isInteger(days)||days<1||days>31||
     !Number.isFinite(commission)||commission<0||commission>=100) return msg("Revisa los valores de la meta");
-  Object.assign(S.s,{dias:days,goalCommission:commission});
+  const maximum=money($("goal-maximum").value);
+  const limits={dias:days,goalCommission:commission};
+  const minimum=dailyBudgetGoal({...S.s,...limits}).gross;
+  if(maximum>0 && minimum!==null && maximum<=minimum) return msg("La meta máxima debe superar "+cop(minimum));
+  Object.assign(S.s,limits,{goalMaximum:maximum});
   save();all();msg("Meta diaria actualizada");
 };
 function renderBud() {
@@ -722,10 +729,11 @@ function goalRow(label, grossIncome, units, low, high) {
   const [state,mark]=rate<low ? ["goal-missed","↓"] : rate<high ? ["goal-middle","●"] : ["goal-met","✓"];
   return '<div class="gross-rate"><b class="'+state+'">'+mark+' '+cop(rate)+' '+label+'</b></div>';
 }
-function dailyProgress(period, income, target) {
-  if (period !== "hoy" || !(target > 0)) return "";
-  return income >= target ? '<b class="goal-met">✓ Meta diaria cumplida</b>' :
-    '<b>Faltan '+cop(target-income)+' hoy</b>';
+function dailyProgress(period, income, minimum, maximum) {
+  if (period !== "hoy" || !(minimum > 0)) return "";
+  if (income < minimum) return '<b class="goal-missed">Faltan '+cop(minimum-income)+' para la mínima</b>';
+  if (maximum > minimum && income >= maximum) return '<b class="goal-met">✓ Meta máxima alcanzada</b>';
+  return '<b class="goal-middle">● Meta mínima alcanzada</b>';
 }
 function missingDays(period) {
   const days = new Map();
@@ -862,7 +870,7 @@ renderWallet(available);
 renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)+dailyProgress(IP,o.ing,dailyBudgetGoal().gross)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)+dailyProgress(IP,o.ing,dailyBudgetGoal().gross,S.s.goalMaximum)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 const gaps=missingDays(rng(IP,"i"));
 const expenses=$("imini").querySelector(".expense-tile");
 const trigger=document.createElement("button");
