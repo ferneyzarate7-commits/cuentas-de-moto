@@ -7,7 +7,7 @@ const vehicleOwner = "7a4acc5e-e892-40f3-ad6a-07dae6b4e026";
 function updateVehiclePlan(owner: string, payload: string) {
   if (owner !== vehicleOwner) return null;
   const data = JSON.parse(payload);
-  if (data.vehiclePlan2027 || data.clearedAt) return null;
+  if (data.vehiclePlanRevision === 2 || data.clearedAt) return null;
   const plate = String(data.mo?.placa || "").replace(/[\s-]/g, "").toUpperCase();
   if (plate && plate !== "VJL49G") return null;
   data.mo = {...data.mo, placa:"VJL49G", anio:"2024", color:"Azul", km:38000,
@@ -17,10 +17,11 @@ function updateVehiclePlan(owner: string, payload: string) {
     motor:"BGA1-906323", vin:"9FSED13X9RC109404"};
   data.doc = {...data.doc, SOAT:"2027-01-26", Tecnomecánica:"2027-01-26"};
   delete data.doc.Seguro;
-  data.p27 = {...data.p27, soat:371794, tec:240020, imp:113000, seg:0};
+  data.p27 = {...data.p27, soat:370000, tec:240000, imp:113000, seg:0};
   data.vehicleInsurance = {SOAT:"La Previsora · Póliza 3308006291746000",
     Tecnomecánica:"CDA Primero de Mayo · Certificado 187219169"};
   data.vehiclePlan2027 = true;
+  data.vehiclePlanRevision = 2;
   return JSON.stringify(data);
 }
 export async function GET(request: Request) {

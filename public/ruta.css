@@ -659,3 +659,30 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
   #hist .expense-record { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
   #hist .expense-actions { grid-column: 1 / -1; }
 }
+
+.vehicle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.vehicle-field {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.vehicle-field :is(dt, h3) { margin: 0; color: var(--mute); font-size: inherit; }
+.vehicle-field dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.vehicle-field strong { font-variant-numeric: tabular-nums; }
+.vehicle-obligation { align-content: start; }
+.vehicle-obligation :is(small, pre) { overflow-wrap: anywhere; }
+.vehicle-editor summary { cursor: pointer; color: var(--acc); }
+@media (min-width: 780px) {
+  #vehicle-profile .vehicle-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
