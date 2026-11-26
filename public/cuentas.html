@@ -68,7 +68,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <textarea id="vehicle-prompt-text" rows="7" readonly></textarea>
     <button type="button" class="sec" id="vehicle-prompt-copy">Copiar prompt</button>
   </div>
-  <p class="mute">Genera el prompt y pega aquí el formulario que recibas. Los datos se actualizarán al pegarlo.</p>
+  <p class="mute">Genera el prompt y pega aquí el formulario que recibas. Si el formulario tiene otra placa, verás una vista previa antes de guardarlo.</p>
   <button type="button" class="sec" id="copy-plate">Copiar placa</button>
   <ul>
     <li><a href="https://www.runt.gov.co/actores/ciudadano/consulta-de-vehiculos-por-placa" target="_blank" rel="noopener noreferrer">RUNT · Ficha, SOAT y tecnomecánica</a></li>
@@ -79,6 +79,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <textarea id="vehicle-form-text" rows="6" maxlength="30000" aria-describedby="vehicle-form-status" placeholder="Pega desde DATOS DE LA MOTO hasta la última obligación"></textarea>
   <button type="button" class="sec" id="apply-vehicle-form">Aplicar formulario</button>
   <p id="vehicle-form-status" role="status" class="mute"></p>
+  <div id="vehicle-form-review" hidden>
+    <h3>Vista previa del formulario</h3>
+    <pre id="vehicle-form-preview" class="vehicle-notes"></pre>
+    <button type="button" id="replace-vehicle-form">Reemplazar ficha y obligaciones</button>
+    <button type="button" class="sec" id="cancel-vehicle-form">Cerrar vista previa</button>
+  </div>
 </div><div id="mdocs" hidden></div><button id="mds" hidden>Guardar fechas</button><div class="card"><h2>Nuevo mantenimiento</h2><label for="mcmp">Componente</label><select id="mcmp"></select><label for="mf">Fecha</label><input id="mf" type="date"><div class="row"><div><label for="mkm">Km</label><input id="mkm" inputmode="numeric"></div><div><label for="mv">Valor total (COP)</label><input data-pesos id="mv" inputmode="numeric"></div></div><label for="mint">Cada cuántos km toca de nuevo</label><input id="mint" inputmode="numeric" placeholder="Según su manual o su mecánico"><label for="mmes">Cada cuántos meses (opcional)</label><input id="mmes" inputmode="numeric"><label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="mpag" checked style="width:auto;margin-right:10px">Ya lo pagué: registrarlo como gasto</label><label for="mn">Nota (repuesto, mano de obra)</label><input id="mn"><button id="addM">Guardar mantenimiento</button></div><div class="card"><h2>🧩 Repuestos y precios</h2><div id="parts-list" class="parts-list"></div><details class="part-editor"><summary>Agregar o editar cotización</summary><label for="pcc">Componente</label><select id="pcc"></select><label for="pdesc">Descripción del repuesto</label><textarea id="pdesc" rows="2" maxlength="300" placeholder="Marca, referencia o especificación"></textarea><div class="row"><div><label for="pr1">Repuesto mín.</label><input data-pesos id="pr1" inputmode="numeric"></div><div><label for="pr2">Repuesto máx.</label><input data-pesos id="pr2" inputmode="numeric"></div></div><div class="row"><div><label for="pl1">Mano de obra mín.</label><input data-pesos id="pl1" inputmode="numeric"></div><div><label for="pl2">Mano de obra máx.</label><input data-pesos id="pl2" inputmode="numeric"></div></div><button id="addP" class="sec">Guardar cotización</button><div class="brow" style="grid-template-columns:1fr auto"><input id="mcn" placeholder="Nuevo componente"><button id="mca" class="x" style="color:var(--acc)">Agregar</button></div></details></div><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2>Historial de mant.</h2><div id="mhist"></div></div></section><section id="t-reg" class="sec-tab">
   <div class="card">
     <div class="close-heading"><label for="f">Fecha</label><input id="f" type="date"></div>
@@ -761,12 +767,13 @@ function renderOb() {
   $("obn").value=selected;
   loadOb();
   $("vehicle-obligation-heading").textContent="Obligaciones vehiculares"+(S.vehiclePlanYear || S.vehiclePlan2027 ? " "+(S.vehiclePlanYear || 2027) : "");
+  const showDocuments=!S.vehicleDocumentPlate || S.vehicleDocumentPlate===normalizedVehiclePlate(S.mo?.placa);
   $("obl").innerHTML=OBL.map(name=>'<div class="vehicle-field vehicle-obligation"><h3>'+esc(name==="Seguro"?"Seguro voluntario":name)+'</h3>'+
     '<strong>'+cop(projectedValue(OK[name]))+'</strong>'+
     '<small class="mute">'+esc(obligationDetail(name))+'</small>'+
     (S.vehicleInsurance?.[name] ? '<small class="mute">'+esc(S.vehicleInsurance[name])+'</small>' : '')+
-    (S.vehicleNotes?.[name] ? '<details><summary>Texto de la captura</summary><pre class="vehicle-notes">'+esc(S.vehicleNotes[name])+'</pre></details>' : '')+
-    (S.vehiclePdfs?.[name] ? '<button type="button" class="sec view-vehicle-pdf" data-pdf="'+esc(name)+'">Ver PDF</button>' : '')+'</div>' ).join("");
+    (showDocuments && S.vehicleNotes?.[name] ? '<details><summary>Texto de la captura</summary><pre class="vehicle-notes">'+esc(S.vehicleNotes[name])+'</pre></details>' : '')+
+    (showDocuments && S.vehiclePdfs?.[name] ? '<button type="button" class="sec view-vehicle-pdf" data-pdf="'+esc(name)+'">Ver PDF</button>' : '')+'</div>' ).join("");
   $("obt").innerHTML=row("Total proyectado",cop(OBL.reduce((sum,name)=>sum+projectedValue(OK[name]),0)));
 }
 function toggleObEditor(open) {

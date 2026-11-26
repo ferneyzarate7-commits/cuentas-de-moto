@@ -25,6 +25,10 @@ function vehicleFormDate(value) {
   return isoDate;
 }
 
+function normalizedVehiclePlate(value) {
+  return String(value || "").replace(/[\s-]/g, "").toUpperCase();
+}
+
 function parseVehicleForm(text, previous, obligations, keys) {
   const fields = new Map();
   let year;
@@ -40,14 +44,14 @@ function parseVehicleForm(text, previous, obligations, keys) {
     const value = fields.get(label.toLowerCase());
     return /^(?:por confirmar|pendiente|sin dato|no disponible)\.?$/i.test(value || "") ? "" : value;
   };
-  const plate = get("Placa")?.replace(/[\s-]/g, "").toUpperCase();
+  const plate = normalizedVehiclePlate(get("Placa"));
   if (!year || !plate || !/^[A-Z]{3}\d{2}[A-Z0-9]$/.test(plate)) {
     throw Error("Pega el formulario completo con la placa y el año de las obligaciones.");
   }
-  const currentPlate = previous.mo?.placa?.replace(/[\s-]/g, "").toUpperCase();
-  if (currentPlate && currentPlate !== plate) throw Error("La placa del formulario debe coincidir con la ficha.");
-
-  const mo = { ...previous.mo, placa: plate };
+  const currentPlate = normalizedVehiclePlate(previous.mo?.placa);
+  const replacesVehicle = Boolean(currentPlate && currentPlate !== plate);
+  const base = replacesVehicle ? {} : previous;
+  const mo = { ...base.mo, placa: plate };
   const copy = (key, label) => {
     const value = get(label);
     if (value) mo[key] = value;
@@ -67,7 +71,7 @@ function parseVehicleForm(text, previous, obligations, keys) {
   }
   assignPair("Modelo y color", "anio", "color");
   assignPair("Cilindraje y combustible", "cilindraje", "combustible");
-  if (typeof mo.cilindraje === "string") mo.cilindraje = Number(mo.cilindraje.match(/^\d+/)?.[0]) || previous.mo?.cilindraje;
+  if (typeof mo.cilindraje === "string") mo.cilindraje = Number(mo.cilindraje.match(/^\d+/)?.[0]) || base.mo?.cilindraje;
   assignPair("Estado y servicio", "estado", "servicio");
   const km = get("Kilometraje actual")?.match(/^[\d.]+/)?.[0];
   if (km) mo.km = Number(km.replace(/\./g, ""));
@@ -78,9 +82,9 @@ function parseVehicleForm(text, previous, obligations, keys) {
   copy("motor", "Número de motor");
   copy("vin", "VIN y número de chasis");
 
-  const doc = { ...previous.doc };
-  const p27 = { ...previous.p27 };
-  const vehicleInsurance = { ...previous.vehicleInsurance };
+  const doc = { ...base.doc };
+  const p27 = { ...base.p27 };
+  const vehicleInsurance = { ...base.vehicleInsurance };
   for (const name of obligations) {
     const label = name === "Seguro" ? "Seguro voluntario" : name;
     const value = get(label)?.replace(/\[[^\]]*\]\(https?:\/\/[^)]+\)|https?:\/\/\S+/g, "").trim();
@@ -101,10 +105,27 @@ function parseVehicleForm(text, previous, obligations, keys) {
   return { mo, doc, p27, vehicleInsurance, vehiclePlanYear: year, vehiclePlanRevision: 3 };
 }
 
-function applyVehicleForm() {
+function applyVehicleForm(replace = false) {
   const status = $("vehicle-form-status");
+  const review = $("vehicle-form-review");
+  review.hidden = true;
   try {
     const updated = parseVehicleForm($("vehicle-form-text").value, S, OBL, OK);
+    const currentPlate = normalizedVehiclePlate(S.mo?.placa);
+    const changesPlate = currentPlate && currentPlate !== updated.mo.placa;
+    if (changesPlate && !replace) {
+      status.textContent = "";
+      $("vehicle-form-preview").textContent = [
+        "Placa actual: " + currentPlate + " · Placa del formulario: " + updated.mo.placa,
+        ...vehicleFormFields(updated.mo).filter(([label, value]) => label !== "Placa" && value)
+          .map(([label, value]) => label + ": " + value),
+        ...OBL.map(name => name + ": " + cop(updated.p27[OK[name]]) +
+          (updated.doc[name] ? " · " + fd(updated.doc[name]) : "")),
+      ].join("\n");
+      review.hidden = false;
+      return;
+    }
+    if (changesPlate && !S.vehicleDocumentPlate) S.vehicleDocumentPlate = currentPlate;
     Object.assign(S, updated);
     save();
     all();
@@ -116,7 +137,16 @@ function applyVehicleForm() {
   }
 }
 
-$("apply-vehicle-form").onclick = applyVehicleForm;
+$("apply-vehicle-form").onclick = () => applyVehicleForm();
+$("replace-vehicle-form").onclick = () => applyVehicleForm(true);
+$("cancel-vehicle-form").onclick = () => {
+  $("vehicle-form-review").hidden = true;
+  $("vehicle-form-status").textContent = "Vista previa cerrada.";
+};
+$("vehicle-form-text").addEventListener("input", () => {
+  $("vehicle-form-review").hidden = true;
+  $("vehicle-form-status").textContent = "";
+});
 $("vehicle-form-text").addEventListener("paste", event => {
   if (!event.clipboardData) return;
   const text = event.clipboardData.getData("text/plain");
