@@ -739,7 +739,7 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
   margin: 0;
   accent-color: var(--acc);
 }
-.next-payment-entry { padding-block: 3px; border-bottom: 1px solid var(--line); }
+.next-payment-entry { padding-block: 2px; border-bottom: 1px solid var(--line); }
 .next-payment-entry .kv { border: 0; }
 
 .next-payment-meta {
@@ -750,5 +750,7 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 }
 
 #next-payment .kv { padding-block: 3px; }
-#next-payment .next-payment-entry .payment-check { min-block-size: 34px; }
-.next-payment-meta small { line-height: 1.2; }
+#next-payment .next-payment-entry .kv { padding-block: 0; }
+#next-payment .next-payment-entry .payment-check { min-block-size: 24px; }
+#next-payment .next-payment-entry :is(.kv, .payment-check),
+#next-payment .next-payment-meta small { line-height: 1.15; }
