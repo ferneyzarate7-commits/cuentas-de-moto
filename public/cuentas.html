@@ -744,8 +744,9 @@ fs.slice(0,31).forEach(function(f){var o=calc([f,f,1]),n=o.ing-o.com;T.n+=n;T.k+
 $("histI").innerHTML=h+'<tr class="tot"><td>Total</td><td>'+cop(T.n)+'</td><td>'+Math.round(T.k)+'</td><td>'+Math.round(T.h)+'</td><td></td></tr></table></div>'+(fs.length>31?'<p class="mute">Últimas 31 jornadas.</p>':'')}
 var OBL=["SOAT","Tecnomecánica","Impuesto vehicular","Seguro"],OK={"SOAT":"soat","Tecnomecánica":"tec","Impuesto vehicular":"imp","Seguro":"seg"};
 function dd(d){return Math.round((new Date(d).getTime()-new Date(iso(new Date())).getTime())/864e5)}
-function oblList(){var r=[];OBL.forEach(function(n){var d=S.doc[n];if(!d)return;var k=OK[n],v=projectedValue(k);r.push({n:n,d:d,days:dd(d),v:v})});return r.sort(function(x,y){return x.days-y.days})}
-function oblAlerts(){var l=oblList().slice(0,3);if(!l.length)return'<p class="mute">Registre las fechas de vencimiento en Mi moto para ver sus próximas obligaciones.</p>';var T=0,h=l.map(function(x){T+=x.v;return'<div class="al"><div class="alh"><b>'+esc(obligationLabel(x.n))+'</b><span class="'+(x.days<=30?"neg":"")+'">'+(x.days<0?"Vencida hace "+(-x.days)+(x.days==-1?" día":" días"):x.days==0?"Vence hoy":x.days==1?"Falta 1 día":"Faltan "+x.days+" días")+'</span></div><div class="mute">Vence: '+fd(x.d)+'</div><div>A pagar: <b>'+(x.v>0?cop(x.v):"sin valor")+'</b></div></div>'}).join("");return h+'<div class="kv"><span>Para tener disponible</span><b>'+cop(T)+'</b></div>'}
+function oblAlerts(){
+  return '<div class="vehicle-grid">'+vehicleObligationCards({ countdown: true })+'</div>'+vehicleObligationTotal();
+}
 function obligationLabel(name){return name==="Tecnomecánica"?"Tecno":name}
 function projectedValue(key) { return S.p27?.[key] ?? S.ob?.[key] ?? 0; }
 function loadOb() {
@@ -767,14 +768,32 @@ function renderOb() {
   $("obn").value=selected;
   loadOb();
   $("vehicle-obligation-heading").textContent="Obligaciones vehiculares"+(S.vehiclePlanYear || S.vehiclePlan2027 ? " "+(S.vehiclePlanYear || 2027) : "");
-  const showDocuments=!S.vehicleDocumentPlate || S.vehicleDocumentPlate===normalizedVehiclePlate(S.mo?.placa);
-  $("obl").innerHTML=OBL.map(name=>'<div class="vehicle-field vehicle-obligation"><h3>'+esc(name==="Seguro"?"Seguro voluntario":name)+'</h3>'+
-    '<strong>'+cop(projectedValue(OK[name]))+'</strong>'+
-    '<small class="mute">'+esc(obligationDetail(name))+'</small>'+
-    (S.vehicleInsurance?.[name] ? '<small class="mute">'+esc(S.vehicleInsurance[name])+'</small>' : '')+
-    (showDocuments && S.vehicleNotes?.[name] ? '<details><summary>Texto de la captura</summary><pre class="vehicle-notes">'+esc(S.vehicleNotes[name])+'</pre></details>' : '')+
-    (showDocuments && S.vehiclePdfs?.[name] ? '<button type="button" class="sec view-vehicle-pdf" data-pdf="'+esc(name)+'">Ver PDF</button>' : '')+'</div>' ).join("");
-  $("obt").innerHTML=row("Total proyectado",cop(OBL.reduce((sum,name)=>sum+projectedValue(OK[name]),0)));
+  $("obl").innerHTML=vehicleObligationCards({ documents: true });
+  $("obt").innerHTML=vehicleObligationTotal();
+}
+function vehicleObligationTotal(){
+  return row("Total proyectado",cop(OBL.reduce((sum,name)=>sum+projectedValue(OK[name]),0)));
+}
+function vehicleObligationCards({ countdown=false, documents=false }={}){
+  const showDocuments=documents && (!S.vehicleDocumentPlate || S.vehicleDocumentPlate===normalizedVehiclePlate(S.mo?.placa));
+  return OBL.map(name=>{
+    const date=S.doc[name];
+    const days=countdown && date ? dd(date) : null;
+    let due="";
+    if(days!==null){
+      const distance=Math.abs(days);
+      const unit=distance===1?" día":" días";
+      const text=days===0?"Vence hoy":days<0?"Vencida hace "+distance+unit:distance===1?"Falta 1 día":"Faltan "+distance+unit;
+      due='<small class="'+(days<=30?"neg":"mute")+'">'+text+'</small>';
+    }
+    return '<div class="vehicle-field vehicle-obligation"><h3>'+esc(name==="Seguro"?"Seguro voluntario":name)+'</h3>'+
+      '<strong>'+cop(projectedValue(OK[name]))+'</strong>'+
+      '<small class="mute">'+esc(obligationDetail(name))+'</small>'+due+
+      (S.vehicleInsurance?.[name] ? '<small class="mute">'+esc(S.vehicleInsurance[name])+'</small>' : '')+
+      (showDocuments && S.vehicleNotes?.[name] ? '<details><summary>Texto de la captura</summary><pre class="vehicle-notes">'+esc(S.vehicleNotes[name])+'</pre></details>' : '')+
+      (showDocuments && S.vehiclePdfs?.[name] ? '<button type="button" class="sec view-vehicle-pdf" data-pdf="'+esc(name)+'">Ver PDF</button>' : '')+
+      '</div>';
+  }).join("");
 }
 function toggleObEditor(open) {
   $("ob-editor").hidden=!open;
