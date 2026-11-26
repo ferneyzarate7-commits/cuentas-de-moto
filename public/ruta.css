@@ -927,18 +927,6 @@ nav button, .mast-shortcut, .settings-trigger {
 }
 #hist .expense-actions { grid-column: 2; }
 .expense-amount { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.finance-costs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.finance-costs .tile {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-}
-.finance-reserve { margin-top: 6px; }
-.finance-reserve b { display: block; }
 .finance-details .card { margin-block: 8px; }
 
 #t-ini.on > .card.home-running-costs { grid-column: 1 / -1; }
@@ -954,13 +942,6 @@ nav button, .mast-shortcut, .settings-trigger {
 }
 #official-links button { color: var(--acc); }
 
-.home-running-costs .finance-costs .tile { padding: 8px 6px; }
-.home-running-costs .finance-costs .tile .num {
-  margin-block: 3px;
-  font-size: 1rem !important;
-}
-.home-running-costs .finance-costs .tile .num[data-fit] { font-size: var(--fit) !important; }
-.home-running-costs .finance-reserve { margin-top: 4px; font-size: var(--compact-size); }
 #vehicle-profile .vehicle-field,
 #vehicle-technical-fields .vehicle-field {
   gap: 3px;
@@ -970,3 +951,12 @@ nav button, .mast-shortcut, .settings-trigger {
 }
 #vehicle-profile .vehicle-field dt,
 #vehicle-technical-fields .vehicle-field dt { font-size: var(--compact-size); }
+
+.home-running-costs { padding-block: 8px; }
+.home-running-costs > h2 { margin-bottom: 2px; }
+.running-cost-table th, .running-cost-table td { padding: 4px 5px; }
+.running-cost-table :is(th, td):first-child { padding-inline-start: 0; }
+.running-cost-table :is(th, td):last-child { padding-inline-end: 0; }
+.running-cost-table tbody th { font-weight: 600; }
+.running-cost-table td { font-variant-numeric: tabular-nums; }
+.running-cost-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
