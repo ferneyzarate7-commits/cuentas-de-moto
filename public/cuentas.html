@@ -46,10 +46,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </style>
 <link rel="stylesheet" href="/ruta.css"></head>
 <body>
-<header class="mast"><span class="mark" aria-hidden="true">🏍️</span><div class="mast-title"><span class="brand">CUENTAS</span><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><details id="settings-menu">
+<header class="mast"><div class="mast-title"><span class="brand">CUENTAS</span><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
+  <button type="button" class="go mast-shortcut" data-go="mot" aria-label="Mi moto" title="Mi moto">🏍️</button>
+  <button type="button" class="go mast-shortcut" data-go="bud" aria-label="Presupuesto personal" title="Presupuesto personal">💰</button>
+  </div><details id="settings-menu">
   <summary class="settings-trigger" aria-label="Ajustes" title="Ajustes">⚙️</summary>
   <section id="t-set" class="sec-tab on" aria-label="Ajustes">
-    <button type="button" class="go sec settings-budget" data-go="bud">Presupuesto personal</button>
   <details class="settings-group"><summary>Costos, metas y comisiones</summary>
     <label for="sg">Precio del galón (COP)</label><input data-pesos id="sg" inputmode="numeric">
     <label for="sk">Km por galón (Gixxer 150 en ciudad: 100 a 130)</label><input id="sk" inputmode="decimal">
@@ -83,8 +85,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
 <div id="wallet-custom" hidden><label for="wallet-name">Nombre de la cuenta</label><input id="wallet-name" maxlength="60" placeholder="Nombre del banco, billetera o app"></div>
 <label for="wallet-amount">Saldo actual en pesos</label><input data-pesos id="wallet-amount" inputmode="numeric" required placeholder="$12.000.000">
-<button>Guardar saldo</button></form></details></details></div><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Datos de la moto</h2><div id="vehicle-profile"></div><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden><label for="obn">Obligación</label><select id="obn"></select><label for="obv">Vence el</label><input id="obv" type="date"><label for="obb">Valor proyectado</label><input data-pesos id="obb" inputmode="numeric"><button id="obs">Guardar</button></div></div><div class="card official-lookups">
-  <h2>🔎 Consultas oficiales</h2>
+<button>Guardar saldo</button></form></details></details></div><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Datos de la moto</h2><div id="vehicle-profile"></div><details class="vehicle-editor" id="vehicle-technical" hidden><summary>Datos técnicos y registro</summary><div id="vehicle-technical-fields"></div></details><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden><label for="obn">Obligación</label><select id="obn"></select><label for="obv">Vence el</label><input id="obv" type="date"><label for="obb">Valor proyectado</label><input data-pesos id="obb" inputmode="numeric"><button id="obs">Guardar</button></div></div><details class="card official-lookups budget-panel">
+  <summary>Consultas oficiales y formulario</summary>
   <button type="button" class="sec" id="vehicle-prompt">Generar prompt del formulario</button>
   <div id="vehicle-prompt-box" hidden>
     <label for="vehicle-prompt-text">Prompt para consultar y actualizar el formulario</label>
@@ -108,7 +110,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <button type="button" id="replace-vehicle-form">Reemplazar ficha y obligaciones</button>
     <button type="button" class="sec" id="cancel-vehicle-form">Cerrar vista previa</button>
   </div>
-</div><div id="mdocs" hidden></div><button id="mds" hidden>Guardar fechas</button><div class="card"><h2>Nuevo mantenimiento</h2><label for="mcmp">Componente</label><select id="mcmp"></select><label for="mf">Fecha</label><input id="mf" type="date"><div class="row"><div><label for="mkm">Km</label><input id="mkm" inputmode="numeric"></div><div><label for="mv">Valor total (COP)</label><input data-pesos id="mv" inputmode="numeric"></div></div><label for="mint">Cada cuántos km toca de nuevo</label><input id="mint" inputmode="numeric" placeholder="Según su manual o su mecánico"><label for="mmes">Cada cuántos meses (opcional)</label><input id="mmes" inputmode="numeric"><label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="mpag" checked style="width:auto;margin-right:10px">Ya lo pagué: registrarlo como gasto</label><label for="mn">Nota (repuesto, mano de obra)</label><input id="mn"><button id="addM">Guardar mantenimiento</button></div><div class="card"><h2>🧩 Repuestos y precios</h2><div id="parts-list" class="parts-list"></div><details class="part-editor"><summary>Agregar o editar cotización</summary><label for="pcc">Componente</label><select id="pcc"></select><label for="pdesc">Descripción del repuesto</label><textarea id="pdesc" rows="2" maxlength="300" placeholder="Marca, referencia o especificación"></textarea><div class="row"><div><label for="pr1">Repuesto mín.</label><input data-pesos id="pr1" inputmode="numeric"></div><div><label for="pr2">Repuesto máx.</label><input data-pesos id="pr2" inputmode="numeric"></div></div><div class="row"><div><label for="pl1">Mano de obra mín.</label><input data-pesos id="pl1" inputmode="numeric"></div><div><label for="pl2">Mano de obra máx.</label><input data-pesos id="pl2" inputmode="numeric"></div></div><button id="addP" class="sec">Guardar cotización</button><div class="brow" style="grid-template-columns:1fr auto"><input id="mcn" placeholder="Nuevo componente"><button id="mca" class="x" style="color:var(--acc)">Agregar</button></div></details></div><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2>Historial de mant.</h2><div id="mhist"></div></div></section><section id="t-reg" class="sec-tab">
+</details><div id="mdocs" hidden></div><button id="mds" hidden>Guardar fechas</button><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><details class="card budget-panel"><summary>Registrar mantenimiento</summary><label for="mcmp">Componente</label><select id="mcmp"></select><label for="mf">Fecha</label><input id="mf" type="date"><div class="row"><div><label for="mkm">Km</label><input id="mkm" inputmode="numeric"></div><div><label for="mv">Valor total (COP)</label><input data-pesos id="mv" inputmode="numeric"></div></div><label for="mint">Cada cuántos km toca de nuevo</label><input id="mint" inputmode="numeric" placeholder="Según su manual o su mecánico"><label for="mmes">Cada cuántos meses (opcional)</label><input id="mmes" inputmode="numeric"><label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="mpag" checked style="width:auto;margin-right:10px">Ya lo pagué: registrarlo como gasto</label><label for="mn">Nota (repuesto, mano de obra)</label><input id="mn"><button id="addM">Guardar mantenimiento</button></details><details class="card budget-panel"><summary>Historial de mantenimiento</summary><div id="mhist"></div></details><details class="card budget-panel"><summary>Repuestos y precios</summary><div id="parts-list" class="parts-list"></div><details class="part-editor"><summary>Agregar o editar cotización</summary><label for="pcc">Componente</label><select id="pcc"></select><label for="pdesc">Descripción del repuesto</label><textarea id="pdesc" rows="2" maxlength="300" placeholder="Marca, referencia o especificación"></textarea><div class="row"><div><label for="pr1">Repuesto mín.</label><input data-pesos id="pr1" inputmode="numeric"></div><div><label for="pr2">Repuesto máx.</label><input data-pesos id="pr2" inputmode="numeric"></div></div><div class="row"><div><label for="pl1">Mano de obra mín.</label><input data-pesos id="pl1" inputmode="numeric"></div><div><label for="pl2">Mano de obra máx.</label><input data-pesos id="pl2" inputmode="numeric"></div></div><button id="addP" class="sec">Guardar cotización</button><div class="brow" style="grid-template-columns:1fr auto"><input id="mcn" placeholder="Nuevo componente"><button id="mca" class="x" style="color:var(--acc)">Agregar</button></div></details></details></section><section id="t-reg" class="sec-tab">
   <div class="card">
     <div class="close-heading"><label for="f">Fecha</label><input id="f" type="date"></div>
     <div id="approws" class="row income-grid"></div>
@@ -156,6 +158,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <button type="button" id="personal-expense">Registrar gasto personal</button>
     </div>
     <div id="budget-totals" class="budget-totals"></div>
+    <button type="button" class="sec" id="budget-settings">Configurar presupuesto</button>
   </div>
   <div class="card"><h2>Avance por categoría</h2><div id="bbars"></div></div>
   <details class="card budget-panel"><summary>Movimientos del presupuesto</summary><div id="bhist"></div></details>
@@ -165,7 +168,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 <nav aria-label="Navegación principal">
   <button data-t="ini" class="on"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">INICIO</span></button><button data-t="reg"><span class="nav-icon" aria-hidden="true">💵</span><span class="nav-label">INGRESOS</span></button><button data-t="gas"><span class="nav-icon" aria-hidden="true">🧾</span><span class="nav-label">GASTOS</span></button>
-  <button data-t="res"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-label">FINANZAS</span></button><button data-t="mot"><span class="nav-icon" aria-hidden="true">🏍️</span><span class="nav-label">MI MOTO</span></button>
+  <button data-t="res"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-label">FINANZAS</span></button>
 </nav>
 <div id="msg" role="status"></div>
 
@@ -410,10 +413,13 @@ function vehicleFormFields(m) {
   ];
 }
 function renderMoto(){var m=S.mo;
-const fields=vehicleFormFields(m).filter(([,value])=>value);
-$("vehicle-profile").innerHTML=fields.length
-  ? '<dl class="vehicle-grid">'+fields.map(([label,value])=>'<div class="vehicle-field"><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join("")+'</dl>'
-  : "";
+const fields=vehicleFormFields(m);
+const fieldCards=entries=>'<dl class="vehicle-grid">'+entries.filter(([,value])=>value)
+  .map(([label,value])=>'<div class="vehicle-field"><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join("")+'</dl>';
+$("vehicle-profile").innerHTML=fieldCards(fields.slice(0,5));
+const technical=fields.slice(5).filter(([,value])=>value);
+$("vehicle-technical").hidden=!technical.length;
+$("vehicle-technical-fields").innerHTML=fieldCards(technical);
 $("mp").value=m.placa||"";$("ma").value=m.anio||"";$("mc").value=m.color||"";$("mk").value=m.km||"";DOCS.forEach(function(d){$("d_"+d).value=S.doc[d]||""});
 var nx=nextM();$("mnext").innerHTML=nx.length?nx.map(function(x){return row(esc(x.c),"a los "+x.next+" km"+(m.km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""),m.km&&x.left<=300?"neg":"")}).join(""):'<p class="mute">Registre un mantenimiento con su intervalo en km para ver cuándo toca el siguiente.</p>';
 var l=[];S.m.forEach(function(x){l.push({k:"m",id:x.id,f:x.f,a:esc(x.c)+" · "+cop(x.v),b:x.km+" km"+(x.n?" · "+esc(x.n):"")})});l.sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.id-a.id});
@@ -571,7 +577,13 @@ $("mca").onclick=function(){var n=$("mcn").value.trim();if(!n||comps().indexOf(n
 $("csv").onclick=function(){var r=["tipo,fecha,categoria_o_app,valor,comision_o_km,descripcion"];S.d.forEach(function(x){r.push(["ingreso",x.f,x.app,x.ing,x.com==null?"":x.com,""].join(","))});S.g.forEach(function(x){r.push(["gasto",x.f,x.c,x.v,x.km||"",String(x.d||"").replace(/,/g," ")].join(","))});S.b.e.forEach(function(x){r.push(["gasto_personal",x.f,x.c,x.v,"",String(x.n||"").replace(/,/g," ")].join(","))});Object.keys(S.k).sort().forEach(function(f){r.push(["jornada",f,"km_horas",S.k[f].km,S.k[f].h,""].join(","))});Object.keys(S.x).sort().forEach(function(f){r.push(["extras",f,"bonos_propinas_otros",S.x[f].bon+S.x[f].prop+S.x[f].otr,"",""].join(","))});copyT(r.join("\n"))};
 $("bk").onclick=function(){var t="";try{t=localStorage.getItem(K+"_bak")||""}catch(e){}if(!t){msg("No hay respaldo inicial");return}copyT(t)};
 var TT={ini:"Inicio",reg:"Ingresos",gas:"Gastos",res:"Finanzas",mot:"Mi moto",bud:"Presupuesto",set:"Ajustes"};
-function setTtl(t){$("ttl").textContent=(TT[t]||"Cuentas de moto").toLocaleUpperCase("es-CO")}
+function setTtl(t){
+  $("ttl").textContent=(TT[t]||"Cuentas de moto").toLocaleUpperCase("es-CO");
+  document.querySelectorAll(".mast-shortcut").forEach(button=>{
+    if(button.dataset.go===t) button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  });
+}
 function showTab(t){
   $("settings-menu").open=t==="set";
   if(t==="set") return;
@@ -773,7 +785,13 @@ $("next-payment").onchange=event=>{
   if(paidList) paidList.open=true;
   msg(mark?"Pago marcado como pagado":"Pago devuelto a pendientes");
 };
-$("plan-payments").onclick=()=>{showTab("bud");$("personal-categories").open=true;$("personal-categories").scrollIntoView({block:"start"})};
+function openBudgetSettings() {
+  showTab("bud");
+  $("personal-categories").open=true;
+  $("personal-categories").scrollIntoView({block:"start"});
+}
+$("plan-payments").onclick=openBudgetSettings;
+$("budget-settings").onclick=openBudgetSettings;
 function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date();
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;

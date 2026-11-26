@@ -150,7 +150,7 @@ h2 { font-size: 16.15px; letter-spacing: -.025em; }
 
 nav {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
   padding-inline: 5px;
 }
@@ -515,7 +515,7 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 }
 
 @media (max-width: 779px) {
-  nav { grid-template-columns: .85fr 1.15fr .94fr 1.18fr 1.04fr; }
+  nav { grid-template-columns: .85fr 1.15fr .94fr 1.18fr; }
   nav .nav-label { letter-spacing: 0; }
 }
 .date-box { grid-template-columns: minmax(0,1fr); }
@@ -841,3 +841,25 @@ body > .sec-tab.on > :first-child { margin-block-start: 0; }
 .budget-progress progress.neg { accent-color: var(--neg); }
 .budget-panel > summary { cursor: pointer; font-weight: 700; }
 .budget-panel[open] > summary { margin-bottom: 8px; }
+
+.mast { grid-template-columns: minmax(0, 1fr) auto; }
+.mast-buttons { display: flex; gap: 3px; }
+.mast-shortcut {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 44px;
+  margin: 0;
+  padding: 0;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 1.1rem;
+}
+@media (max-width: 400px) {
+  .mast-actions { display: grid; grid-template-columns: auto auto; gap: 2px; }
+  .mast-actions #today { grid-column: 1 / -1; justify-self: end; }
+}
+#vehicle-technical-fields { margin-top: 8px; }
+#budget-settings { margin-top: 8px; }
+.mast-shortcut[aria-current] { border-color: var(--acc); }
