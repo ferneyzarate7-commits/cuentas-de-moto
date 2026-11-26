@@ -678,7 +678,7 @@ renderWallet(available);
 renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
-$("imini").innerHTML=[["Ing. bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)+dailyProgress(IP,o.ing,S.s.metaDia)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><div class="mute">'+x[0]+'</div><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)+dailyProgress(IP,o.ing,S.s.metaDia)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 const gaps=missingDays(rng(IP,"i"));
 const expenses=$("imini").querySelector(".expense-tile");
 const trigger=document.createElement("button");

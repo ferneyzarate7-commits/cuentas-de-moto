@@ -686,3 +686,23 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 @media (min-width: 780px) {
   #vehicle-profile .vehicle-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+:is(h1, h2, h3, h4, h5, h6),
+.sec-tab :is(summary, legend),
+.vehicle-field dt,
+.balance-equation > div > span {
+  text-transform: uppercase;
+}
+#imini .tile {
+  align-content: start;
+}
+#imini .tile-title {
+  margin: 0;
+  font-size: var(--compact-size);
+  line-height: 1.3;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.balance-equation > div > span {
+  font-size: clamp(0.625rem, 2.9vw, 1.02rem);
+}
