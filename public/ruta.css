@@ -953,3 +953,20 @@ nav button, .mast-shortcut, .settings-trigger {
   gap: 8px;
 }
 #official-links button { color: var(--acc); }
+
+.home-running-costs .finance-costs .tile { padding: 8px 6px; }
+.home-running-costs .finance-costs .tile .num {
+  margin-block: 3px;
+  font-size: 1rem !important;
+}
+.home-running-costs .finance-costs .tile .num[data-fit] { font-size: var(--fit) !important; }
+.home-running-costs .finance-reserve { margin-top: 4px; font-size: var(--compact-size); }
+#vehicle-profile .vehicle-field,
+#vehicle-technical-fields .vehicle-field {
+  gap: 3px;
+  padding: 7px 6px;
+  font-size: var(--reading-size);
+  line-height: 1.2;
+}
+#vehicle-profile .vehicle-field dt,
+#vehicle-technical-fields .vehicle-field dt { font-size: var(--compact-size); }

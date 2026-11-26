@@ -6,22 +6,27 @@ function reply(data: unknown, status = 200) {
 const vehicleOwner = "7a4acc5e-e892-40f3-ad6a-07dae6b4e026";
 function updateVehiclePlan(payload: string) {
   const data = JSON.parse(payload);
-  if (data.vehiclePlanRevision >= 3 || data.clearedAt) return null;
+  if (data.vehicleTax2026Paid != null || data.clearedAt) return null;
   const plate = String(data.mo?.placa || "").replace(/[\s-]/g, "").toUpperCase();
   if (plate && plate !== "VJL49G") return null;
-  data.mo = {...data.mo, placa:"VJL49G", anio:"2024", color:"Azul", km:38000,
-    marca:"Suzuki", linea:"Gixxer FI ABS", cilindraje:155, combustible:"Gasolina",
-    estado:"Activo", servicio:"Particular", matricula:"2023-11-16",
-    organismo:"Secretaría Municipal de Soacha", licencia:"10037728504",
-    motor:"BGA1-906323", vin:"9FSED13X9RC109404"};
-  data.doc = {...data.doc, SOAT:"2027-01-26", Tecnomecánica:"2027-01-26"};
-  delete data.doc.Seguro;
-  data.p27 = {...data.p27, soat:370000, tec:240000, imp:113000, seg:0};
-  data.vehicleInsurance = {...data.vehicleInsurance, SOAT:"La Previsora · Póliza 3308006291746000",
-    Tecnomecánica:"CDA Primero de Mayo · Certificado 187219169"};
-  data.vehiclePlan2027 = true;
-  data.vehiclePlanYear = 2027;
-  data.vehiclePlanRevision = 3;
+  if (data.vehiclePlanRevision >= 3 && (data.vehiclePlanYear ?? 2027) !== 2027) return null;
+  if (!(data.vehiclePlanRevision >= 3)) {
+    data.mo = {...data.mo, placa:"VJL49G", anio:"2024", color:"Azul", km:38000,
+      marca:"Suzuki", linea:"Gixxer FI ABS", cilindraje:155, combustible:"Gasolina",
+      estado:"Activo", servicio:"Particular", matricula:"2023-11-16",
+      organismo:"Secretaría Municipal de Soacha", licencia:"10037728504",
+      motor:"BGA1-906323", vin:"9FSED13X9RC109404"};
+    data.doc = {...data.doc, SOAT:"2027-01-26", Tecnomecánica:"2027-01-26"};
+    delete data.doc.Seguro;
+    data.p27 = {...data.p27, soat:370000, tec:240000, seg:0};
+    data.vehicleInsurance = {...data.vehicleInsurance, SOAT:"La Previsora · Póliza 3308006291746000",
+      Tecnomecánica:"CDA Primero de Mayo · Certificado 187219169"};
+    data.vehiclePlan2027 = true;
+    data.vehiclePlanYear = 2027;
+    data.vehiclePlanRevision = 3;
+  }
+  data.vehicleTax2026Paid = 170000;
+  data.p27 = {...data.p27, imp:180000};
   return JSON.stringify(data);
 }
 export async function GET(request: Request) {

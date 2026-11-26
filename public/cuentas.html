@@ -97,7 +97,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <button type="button" class="sec" id="copy-plate">Copiar placa</button>
   <ul id="official-links">
     <li><a href="https://portalpublico.runt.gov.co/" rel="noreferrer">RUNT · Ficha, SOAT y tecnomecánica</a><button type="button" class="sec x" aria-label="Copiar enlace del RUNT">Copiar enlace</button></li>
-    <li><a href="https://impuvehiculo.cundinamarca.gov.co/sivervcundinamarca/redirect/gov_co/" rel="noreferrer">Cundinamarca · Impuesto vehicular</a><button type="button" class="sec x" aria-label="Copiar enlace de Cundinamarca">Copiar enlace</button></li>
+    <li><a href="https://www.cundinamarca.gov.co/dependencias/sechacienda/impuestos/vehiculos" rel="noreferrer">Hacienda de Cundinamarca · Impuesto vehicular</a><button type="button" class="sec x" aria-label="Copiar enlace de Cundinamarca">Copiar enlace</button></li>
     <li><a href="https://www.fcm.org.co/simit/" rel="noreferrer">SIMIT · Multas y comparendos</a><button type="button" class="sec x" aria-label="Copiar enlace del SIMIT">Copiar enlace</button></li>
   </ul>
   <label id="official-link-copy" hidden>Enlace para pegar en Safari<input id="official-link-value" type="url" readonly></label>
@@ -944,6 +944,8 @@ function vehicleObligationCards({ countdown=false, documents=false }={}){
     return '<div class="vehicle-field vehicle-obligation"><h3>'+esc(name==="Seguro"?"Seguro voluntario":name)+'</h3>'+
       '<strong>'+cop(projectedValue(OK[name]))+'</strong>'+
       '<small class="mute">'+esc(obligationDetail(name))+'</small>'+due+
+      (documents && name==="Impuesto vehicular" && S.vehicleTax2026Paid && (S.vehiclePlanYear ?? 2027)===2027
+        ? '<small class="mute">Base pagada en 2026 · '+cop(S.vehicleTax2026Paid)+'</small>' : '')+
       (documents && S.vehicleInsurance?.[name] ? '<small class="mute">'+esc(S.vehicleInsurance[name])+'</small>' : '')+
       (showDocuments && S.vehicleNotes?.[name] ? '<details><summary>Texto de la captura</summary><pre class="vehicle-notes">'+esc(S.vehicleNotes[name])+'</pre></details>' : '')+
       (showDocuments && S.vehiclePdfs?.[name] ? '<button type="button" class="sec view-vehicle-pdf" data-pdf="'+esc(name)+'">Ver PDF</button>' : '')+
