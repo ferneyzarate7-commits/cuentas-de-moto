@@ -802,3 +802,42 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .settings-group[open] > summary::after { content: "−"; }
 
 .settings-budget { margin: 0 0 6px; min-block-size: 44px; }
+
+#ttl { margin: 0 0 14px; }
+body > .sec-tab.on > :first-child { margin-block-start: 0; }
+
+.budget-toolbar, .budget-totals {
+  display: grid;
+  gap: 8px;
+}
+.budget-toolbar {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+}
+.budget-toolbar label, .budget-toolbar button { margin: 0; }
+.budget-toolbar label { margin-bottom: 3px; }
+.budget-toolbar button { min-block-size: var(--control-height); }
+.budget-totals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+}
+.budget-totals .tile {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 8px 4px;
+  min-width: 0;
+}
+.budget-progress { padding-block: 6px; }
+.budget-progress + .budget-progress { border-top: 1px solid var(--line); }
+.budget-progress .kv { padding: 0; border: 0; }
+.budget-progress progress {
+  display: block;
+  inline-size: 100%;
+  block-size: 8px;
+  margin-top: 5px;
+  accent-color: var(--acc);
+}
+.budget-progress progress.neg { accent-color: var(--neg); }
+.budget-panel > summary { cursor: pointer; font-weight: 700; }
+.budget-panel[open] > summary { margin-bottom: 8px; }

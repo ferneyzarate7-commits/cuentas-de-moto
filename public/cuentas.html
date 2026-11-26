@@ -149,7 +149,19 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card"><h2 id="chart-title">Saldo diario</h2><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
 </section>
 
-<section id="t-bud" class="sec-tab"><div class="card"><h2>Mes</h2><span class="date-box month-box"><input id="bm" type="month" aria-label="Mes del presupuesto"><span id="budget-month-text" aria-hidden="true"></span></span></div><div class="card"><h2>Resultado del mes</h2><div id="bbal"></div></div><button class="go sec" data-go="gas" id="personal-expense">🧾 Registrar gasto personal</button><div class="card"><h2>En qué se va la plata</h2><div id="bdon"></div></div><div class="card"><h2>Presupuesto vs gastado</h2><div id="bbars"></div></div><div class="card"><h2>Gastos del mes</h2><div id="bhist"></div></div><div class="card" id="personal-categories"><h2>Categorías y presupuesto mensual</h2><p class="mute">El día de pago se repite cada mes. Déjalo vacío para categorías sin vencimiento.</p><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></div></section>
+<section id="t-bud" class="sec-tab">
+  <div class="card budget-overview">
+    <div class="budget-toolbar">
+      <div><label for="bm">Mes del presupuesto</label><span class="date-box month-box"><input id="bm" type="month" aria-label="Mes del presupuesto"><span id="budget-month-text" aria-hidden="true"></span></span></div>
+      <button type="button" id="personal-expense">Registrar gasto personal</button>
+    </div>
+    <div id="budget-totals" class="budget-totals"></div>
+  </div>
+  <div class="card"><h2>Avance por categoría</h2><div id="bbars"></div></div>
+  <details class="card budget-panel"><summary>Movimientos del presupuesto</summary><div id="bhist"></div></details>
+  <details class="card budget-panel"><summary>Flujo de caja del mes</summary><div id="bbal"></div></details>
+  <details class="card budget-panel" id="personal-categories"><summary>Categorías y presupuesto mensual</summary><p class="mute">El día de pago se repite cada mes. Déjalo vacío para categorías sin vencimiento.</p><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></details>
+</section>
 
 <nav aria-label="Navegación principal">
   <button data-t="ini" class="on"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">INICIO</span></button><button data-t="reg"><span class="nav-icon" aria-hidden="true">💵</span><span class="nav-label">INGRESOS</span></button><button data-t="gas"><span class="nav-icon" aria-hidden="true">🧾</span><span class="nav-label">GASTOS</span></button>
@@ -270,20 +282,49 @@ var APPS=["Didi","Picap","Uber","Yango","inDrive"];var COL=["#1b4fd8","#0b7d56",
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fix(){if(!S.k)S.k={};Object.keys(S.k).forEach(function(f){if(!S.d.some(function(x){return x.f==f}))delete S.k[f]});if(!S.gc)S.gc=["Gasolina","Mantenimiento","Parqueadero","Peajes","Comida","Multa","Repuestos","Otro"];S.s.gmode=S.s.gmode||"calc";if(!S.v3){S.v3=1;Object.assign(S.s,{galon:16500,kmgal:110,mant:130,fijos:1200000,dias:24,meta:1000})}if(!S.mo)S.mo={};if(!S.m)S.m=[];if(!S.t)S.t=[];if(!S.doc)S.doc={};if(!S.x)S.x={};if(!S.v5){S.v5=1;S.s.gmode="real";S.s.mmode="real";S.s.fmode="real";if(S.gc&&S.gc.indexOf("Gastos fijos")<0)S.gc.push("Gastos fijos")}if(!S.ax)S.ax=[];if(!S.ob)S.ob={soat:0,tec:0,imp:0};if(!S.dp)S.dp={};if(!S.p27)S.p27={soat:S.ob.soat||380000,tec:S.ob.tec||250000,imp:S.ob.imp||200000,seg:S.ob.seg||0};if(S.ob.seg==null)S.ob.seg=0;syncApps();if(!S.iv)S.iv={};if(!S.pc)S.pc={};if(!S.cx)S.cx=[];if(!S.v6){S.v6=1;["Repuestos","Aceite","Llantas","Kit de arrastre","Frenos","Lavadas"].forEach(function(c){if(S.gc.indexOf(c)<0)S.gc.push(c)})}Object.keys(S.x).forEach(function(f){if(!S.d.some(function(x){return x.f==f}))delete S.x[f]});S.s.mmode=S.s.mmode||"calc";if(!S.s.com)S.s.com={Didi:15,Picap:15,Uber:15,Yango:15,inDrive:15};if(!S.b)S.b={cat:{Arriendo:0,Servicios:0,Mercado:0,Comida:0,Transporte:0,Salud:0,Ocio:0,Otros:0},e:[]};if(!S.v4){S.v4=1;["Deudas","Parqueadero","Plan","SOAT y tecnomecánica"].forEach(function(c){if(!(c in S.b.cat))S.b.cat[c]=0})}}
 function getCom(){var c={};APPS.forEach(function(a){c[a]=num($("cp_"+a).value)});return c}
-function buildBudOld(){fix();var ks=Object.keys(S.b.cat);$("bc").innerHTML=ks.map(function(k){return"<option>"+k+"</option>"}).join("");$("bcat").innerHTML=ks.map(function(k){return'<label for="bc_'+k+'">'+k+'</label><input id="bc_'+k+'" inputmode="numeric" value="'+moneyField(S.b.cat[k]||"")+'">'}).join("")}
-function renderBud(){fix();var m=$("bm").value||iso(new Date()).slice(0,7),b=S.b,ks=Object.keys(b.cat),tot=Object.create(null),T=0;
-  renderMonthCaption("budget-month-text",m);
-var es=b.e.filter(x=>expenseBudgetMonth(x)===m);es.forEach(function(x){tot[x.c]=(tot[x.c]||0)+x.v;T+=x.v});Object.keys(tot).forEach(function(k){if(!Object.hasOwn(b.cat,k))ks.push(k)});
-var mo=calc([m+"-01",m+"-31",30]),opening=openingBalance(m),rest=opening+mo.cashMovement;
-const paid=b.e.reduce((sum,x)=>x.f.slice(0,7)===m?sum+x.v:sum,0);
-$("bbal").innerHTML=row("Saldo inicial",cop(opening))+row("Ingresos de moto menos comisiones y gastos pagados",cop(mo.cashMovement+paid))+row("Gastos personales","− "+cop(paid))+row("Le queda",cop(rest),rest>=0?"pos":"neg");
-var sv='<svg viewBox="0 0 42 42" width="170" height="170" role="img" aria-label="Gastos por categoría"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--line)" stroke-width="6"/>',off=25,lg="";
-ks.forEach(function(k,i){var v=tot[k]||0;if(!v)return;var p=v/T*100;sv+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+COL[i%8]+'" stroke-width="6" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+off+'"/>';off-=p;lg+='<div class="kv"><span><i class="dot" style="background:'+COL[i%8]+'"></i>'+esc(k)+'</span><b>'+cop(v)+' · '+Math.round(p)+'%</b></div>'});
-$("bdon").innerHTML=T?'<div style="text-align:center">'+sv+'</svg></div>'+lg:'<p class="mute">Registre un gasto personal para ver el gráfico.</p>';
-var h="";ks.forEach(function(k,i){var bud=Object.hasOwn(b.cat,k)?b.cat[k]:0,sp=tot[k]||0;if(!bud&&!sp)return;var p=bud?Math.min(100,sp/bud*100):100,over=bud&&sp>bud;h+='<div style="margin:12px 0"><div class="kv" style="border:0;padding:0"><span>'+esc(k)+'</span><span class="'+(over?'neg':'')+'">'+cop(sp)+(bud?' de '+cop(bud):'')+'</span></div><div class="bar"><div style="width:'+p+'%;background:'+(over?'var(--neg)':COL[i%8])+'"></div></div></div>'});
-$("bbars").innerHTML=h||'<p class="mute">Ponga un presupuesto por categoría abajo para ver el avance.</p>';
-var bl=es.slice().sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.id-a.id});
-$("bhist").innerHTML=bl.length?bl.slice(0,15).map(function(x){return'<div class="item"><div><div>'+esc(x.c)+' · '+cop(x.v)+'</div><div class="mute">'+dmy(x.f)+(x.n?' · '+esc(x.n):'')+'</div></div><button class="x" data-id="'+x.id+'" aria-label="Editar gasto personal">Editar</button></div>'}).join(""):'<p class="mute">Sin gastos personales en este mes.</p>'}
+function renderBud() {
+  const month=$("bm").value || iso(new Date()).slice(0,7);
+  const {cat:categories,e:expenses}=S.b;
+  const movements=expenses.filter(expense=>expenseBudgetMonth(expense)===month);
+  const spentByCategory=new Map();
+  for(const expense of movements) {
+    spentByCategory.set(expense.c,(spentByCategory.get(expense.c)||0)+expense.v);
+  }
+  const planned=Object.values(categories).reduce((sum,amount)=>sum+(Number(amount)||0),0);
+  const spent=movements.reduce((sum,expense)=>sum+expense.v,0);
+  const remaining=planned-spent;
+  renderMonthCaption("budget-month-text",month);
+  $("budget-totals").innerHTML=[
+    ["Presupuesto",planned,""],["Gastado",spent,""],
+    [remaining<0?"Excedido":"Por gastar",Math.abs(remaining),remaining<0?"neg":"pos"],
+  ].map(([label,amount,color])=>'<div class="tile"><div class="mute">'+label+'</div><div class="num '+color+'">'+cop(amount)+'</div></div>').join("");
+
+  const names=new Set([...Object.keys(categories),...spentByCategory.keys()]);
+  const progress=[...names].map(name=>{
+    const limit=Object.hasOwn(categories,name)?Number(categories[name])||0:0;
+    const used=spentByCategory.get(name)||0;
+    if(!limit && !used) return "";
+    const excess=limit>0 && used>limit;
+    const percentage=limit?Math.min(100,used/limit*100):0;
+    return '<div class="budget-progress">'+row(esc(name),cop(used)+(limit?" / "+cop(limit):""))+
+      (limit?'<progress max="100" value="'+percentage+'" class="'+(excess?"neg":"")+
+        '" aria-label="'+esc(name)+'"></progress>':'<small class="mute">Sin presupuesto asignado</small>')+'</div>';
+  }).join("");
+  $("bbars").innerHTML=progress || '<p class="mute">Agrega un presupuesto por categoría o registra un gasto.</p>';
+
+  const paid=expenses.reduce((sum,expense)=>expense.f.slice(0,7)===month?sum+expense.v:sum,0);
+  const cash=calc([month+"-01",month+"-31",30]).cashMovement;
+  const opening=openingBalance(month), balance=opening+cash;
+  $("bbal").innerHTML=row("Saldo inicial",cop(opening))+row("Ingreso neto de moto",cop(cash+paid))+
+    row("Gastos personales pagados","− "+cop(paid))+row("Saldo",cop(balance),balance>=0?"pos":"neg");
+
+  const ordered=movements.sort((a,b)=>b.f.localeCompare(a.f)||b.id-a.id);
+  $("bhist").innerHTML=ordered.length?ordered.slice(0,15).map(expense=>
+    '<div class="item"><div><div>'+esc(expense.c)+' · '+cop(expense.v)+'</div><div class="mute">'+
+    dmy(expense.f)+(expenseObservation(expense)?' · '+esc(expenseObservation(expense)):'')+
+    '</div></div><button class="x" data-id="'+expense.id+'" aria-label="Editar gasto personal">Editar</button></div>').join("")
+    :'<p class="mute">Sin gastos personales en este presupuesto.</p>';
+}
 $("f").onchange=loadDay;fix();buildDay();loadDay();
 $("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=renderBud;
 $("saveB").onclick=function(){Object.keys(S.b.cat).forEach(function(k){S.b.cat[k]=money($("bc_"+k).value)});save();renderBud();msg("Presupuesto guardado")};
@@ -732,7 +773,7 @@ $("next-payment").onchange=event=>{
   if(paidList) paidList.open=true;
   msg(mark?"Pago marcado como pagado":"Pago devuelto a pendientes");
 };
-$("plan-payments").onclick=()=>{showTab("bud");$("personal-categories").scrollIntoView({block:"start"})};
+$("plan-payments").onclick=()=>{showTab("bud");$("personal-categories").open=true;$("personal-categories").scrollIntoView({block:"start"})};
 function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date();
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
