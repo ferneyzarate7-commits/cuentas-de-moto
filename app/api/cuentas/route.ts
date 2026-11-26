@@ -4,10 +4,9 @@ function reply(data: unknown, status = 200) {
   return Response.json(data, {status, headers: {"Cache-Control":"private, no-store"}});
 }
 const vehicleOwner = "7a4acc5e-e892-40f3-ad6a-07dae6b4e026";
-function updateVehiclePlan(owner: string, payload: string) {
-  if (owner !== vehicleOwner) return null;
+function updateVehiclePlan(payload: string) {
   const data = JSON.parse(payload);
-  if (data.vehiclePlanRevision === 2 || data.clearedAt) return null;
+  if (data.vehiclePlanRevision >= 3 || data.clearedAt) return null;
   const plate = String(data.mo?.placa || "").replace(/[\s-]/g, "").toUpperCase();
   if (plate && plate !== "VJL49G") return null;
   data.mo = {...data.mo, placa:"VJL49G", anio:"2024", color:"Azul", km:38000,
@@ -18,10 +17,11 @@ function updateVehiclePlan(owner: string, payload: string) {
   data.doc = {...data.doc, SOAT:"2027-01-26", Tecnomecánica:"2027-01-26"};
   delete data.doc.Seguro;
   data.p27 = {...data.p27, soat:370000, tec:240000, imp:113000, seg:0};
-  data.vehicleInsurance = {SOAT:"La Previsora · Póliza 3308006291746000",
+  data.vehicleInsurance = {...data.vehicleInsurance, SOAT:"La Previsora · Póliza 3308006291746000",
     Tecnomecánica:"CDA Primero de Mayo · Certificado 187219169"};
   data.vehiclePlan2027 = true;
-  data.vehiclePlanRevision = 2;
+  data.vehiclePlanYear = 2027;
+  data.vehiclePlanRevision = 3;
   return JSON.stringify(data);
 }
 export async function GET(request: Request) {
@@ -29,17 +29,19 @@ export async function GET(request: Request) {
   if (!owner) return reply({},401);
   const account = env.DB!.prepare("SELECT version,payload FROM accounts WHERE owner=?").bind(owner);
   let row = await account.first<{version:number,payload:string}>();
-  if (!row && env.ACCOUNT_IMPORT) {
-    const { email, data } = JSON.parse(env.ACCOUNT_IMPORT);
-    const signedInEmail = request.headers.get("oai-authenticated-user-email");
-    if (signedInEmail && signedInEmail.toLowerCase() === email && data?.s && Array.isArray(data.d) && Array.isArray(data.g)) {
+  const accountImport = env.ACCOUNT_IMPORT ? JSON.parse(env.ACCOUNT_IMPORT) : null;
+  const signedInEmail = request.headers.get("oai-authenticated-user-email")?.toLowerCase();
+  const matchesImport = Boolean(signedInEmail && signedInEmail === accountImport?.email?.toLowerCase());
+  if (!row && matchesImport) {
+    const data = accountImport.data;
+    if (data?.s && Array.isArray(data.d) && Array.isArray(data.g)) {
       await env.DB!.prepare("INSERT OR IGNORE INTO accounts(owner,version,payload) VALUES (?,1,?)")
         .bind(owner, JSON.stringify(data)).run();
       row = await account.first<{version:number,payload:string}>();
     }
   }
-  if (row) {
-    const updated = updateVehiclePlan(owner, row.payload);
+  if (row && (owner === vehicleOwner || matchesImport)) {
+    const updated = updateVehiclePlan(row.payload);
     if (updated) {
       await env.DB!.prepare("UPDATE accounts SET version=version+1,payload=? WHERE owner=? AND version=?")
         .bind(updated,owner,row.version).run();

@@ -68,40 +68,17 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <textarea id="vehicle-prompt-text" rows="7" readonly></textarea>
     <button type="button" class="sec" id="vehicle-prompt-copy">Copiar prompt</button>
   </div>
-  <p class="mute">Abre el portal que necesites y sube una captura del resultado para actualizar tu ficha o los vencimientos.</p>
+  <p class="mute">Genera el prompt y pega aquí el formulario que recibas. Los datos se actualizarán al pegarlo.</p>
   <button type="button" class="sec" id="copy-plate">Copiar placa</button>
   <ul>
     <li><a href="https://www.runt.gov.co/actores/ciudadano/consulta-de-vehiculos-por-placa" target="_blank" rel="noopener noreferrer">RUNT · Ficha, SOAT y tecnomecánica</a></li>
     <li><a href="https://www.cundinamarca.gov.co/dependencias/sechacienda/impuestos/vehiculos" target="_blank" rel="noopener noreferrer">Cundinamarca · Impuesto vehicular</a></li>
     <li><a href="https://www.fcm.org.co/simit/" target="_blank" rel="noopener noreferrer">SIMIT · Multas y comparendos</a></li>
   </ul>
-  <details class="pdf-import">
-    <summary>📷 Cargar captura de la ficha de la moto</summary>
-    <label for="vehicle-shot">Captura de datos del vehículo</label>
-    <input type="file" id="vehicle-shot" accept="image/*">
-    <p id="vehicle-shot-status" role="status" class="mute"></p>
-    <label for="vehicle-text">Texto reconocido de la ficha</label>
-    <textarea id="vehicle-text" rows="6" maxlength="30000"></textarea>
-  </details>
-  <details class="pdf-import">
-    <summary>📷 Cargar SOAT o Tecno</summary>
-    <label for="pdf-kind">Tipo de documento</label>
-    <select id="pdf-kind"><option>SOAT</option><option>Tecnomecánica</option></select>
-    <label for="obligation-shot">Captura de la sección seleccionada</label>
-    <input type="file" id="obligation-shot" accept="image/*">
-    <label for="pdf-file">Documento PDF</label>
-    <input type="file" id="pdf-file" accept="application/pdf,.pdf">
-    <label for="runt-text">O pega el texto de la sección del RUNT</label>
-    <textarea id="runt-text" rows="3" maxlength="30000"></textarea>
-    <button type="button" class="sec" id="read-runt">Leer sección</button>
-    <p class="mute" id="pdf-status" role="status"></p>
-    <div id="pdf-review" hidden>
-      <label for="pdf-plate">Placa del documento</label><input id="pdf-plate" autocapitalize="characters" maxlength="10">
-      <label for="pdf-date">Vencimiento</label><input id="pdf-date" type="date">
-      <button type="button" id="pdf-save">Guardar vencimiento y PDF</button>
-    </div>
-  </details>
-  <button type="button" class="sec" id="save-official">Actualizar vencimientos y valores</button>
+  <label for="vehicle-form-text">Pegar formulario de la moto</label>
+  <textarea id="vehicle-form-text" rows="6" maxlength="30000" aria-describedby="vehicle-form-status" placeholder="Pega desde DATOS DE LA MOTO hasta la última obligación"></textarea>
+  <button type="button" class="sec" id="apply-vehicle-form">Aplicar formulario</button>
+  <p id="vehicle-form-status" role="status" class="mute"></p>
 </div><div id="mdocs" hidden></div><button id="mds" hidden>Guardar fechas</button><div class="card"><h2>Nuevo mantenimiento</h2><label for="mcmp">Componente</label><select id="mcmp"></select><label for="mf">Fecha</label><input id="mf" type="date"><div class="row"><div><label for="mkm">Km</label><input id="mkm" inputmode="numeric"></div><div><label for="mv">Valor total (COP)</label><input data-pesos id="mv" inputmode="numeric"></div></div><label for="mint">Cada cuántos km toca de nuevo</label><input id="mint" inputmode="numeric" placeholder="Según su manual o su mecánico"><label for="mmes">Cada cuántos meses (opcional)</label><input id="mmes" inputmode="numeric"><label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="mpag" checked style="width:auto;margin-right:10px">Ya lo pagué: registrarlo como gasto</label><label for="mn">Nota (repuesto, mano de obra)</label><input id="mn"><button id="addM">Guardar mantenimiento</button></div><div class="card"><h2>🧩 Repuestos y precios</h2><div id="parts-list" class="parts-list"></div><details class="part-editor"><summary>Agregar o editar cotización</summary><label for="pcc">Componente</label><select id="pcc"></select><label for="pdesc">Descripción del repuesto</label><textarea id="pdesc" rows="2" maxlength="300" placeholder="Marca, referencia o especificación"></textarea><div class="row"><div><label for="pr1">Repuesto mín.</label><input data-pesos id="pr1" inputmode="numeric"></div><div><label for="pr2">Repuesto máx.</label><input data-pesos id="pr2" inputmode="numeric"></div></div><div class="row"><div><label for="pl1">Mano de obra mín.</label><input data-pesos id="pl1" inputmode="numeric"></div><div><label for="pl2">Mano de obra máx.</label><input data-pesos id="pl2" inputmode="numeric"></div></div><button id="addP" class="sec">Guardar cotización</button><div class="brow" style="grid-template-columns:1fr auto"><input id="mcn" placeholder="Nuevo componente"><button id="mca" class="x" style="color:var(--acc)">Agregar</button></div></details></div><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2>Historial de mant.</h2><div id="mhist"></div></div></section><section id="t-reg" class="sec-tab">
   <div class="card">
     <div class="close-heading"><label for="f">Fecha</label><input id="f" type="date"></div>
@@ -371,13 +348,13 @@ const fields=vehicleFormFields(m).filter(([,value])=>value);
 $("vehicle-profile").innerHTML=fields.length
   ? '<dl class="vehicle-grid">'+fields.map(([label,value])=>'<div class="vehicle-field"><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join("")+'</dl>'
   : "";
-$("mp").value=m.placa||"";$("vehicle-text").value=m.captura||"";$("ma").value=m.anio||"";$("mc").value=m.color||"";$("mk").value=m.km||"";DOCS.forEach(function(d){$("d_"+d).value=S.doc[d]||""});
+$("mp").value=m.placa||"";$("ma").value=m.anio||"";$("mc").value=m.color||"";$("mk").value=m.km||"";DOCS.forEach(function(d){$("d_"+d).value=S.doc[d]||""});
 var nx=nextM();$("mnext").innerHTML=nx.length?nx.map(function(x){return row(esc(x.c),"a los "+x.next+" km"+(m.km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""),m.km&&x.left<=300?"neg":"")}).join(""):'<p class="mute">Registre un mantenimiento con su intervalo en km para ver cuándo toca el siguiente.</p>';
 var l=[];S.m.forEach(function(x){l.push({k:"m",id:x.id,f:x.f,a:esc(x.c)+" · "+cop(x.v),b:x.km+" km"+(x.n?" · "+esc(x.n):"")})});l.sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.id-a.id});
 $("mhist").innerHTML=l.length?l.slice(0,15).map(function(x){return'<div class="item"><div><div>'+x.a+'</div><div class="mute">'+dmy(x.f)+" · "+x.b+'</div></div><button class="x" data-k="'+x.k+'" data-id="'+x.id+'" aria-label="Borrar registro">Borrar</button></div>'}).join(""):'<p class="mute">Sin registros de la moto todavía.</p>'}
 $("mcmp").innerHTML=COMP.map(function(c){return"<option>"+c+"</option>"}).join("");$("mdocs").innerHTML=DOCS.map(function(d){return'<label for="d_'+d+'">'+d+' vence</label><input type="date" id="d_'+d+'">'}).join("");$("mf").value=iso(new Date());
 $("ichips").onclick=function(e){var b=e.target.closest("button");if(!b)return;IP=b.dataset.p;$("icus").hidden=IP!="cus";[].forEach.call($("ichips").children,function(c){c.className=c==b?"":"sec"});renderIni();renderIni2()};
-$("mfs").onclick=function(){S.mo={...S.mo, captura:$("vehicle-text").value.trim(),placa:$("mp").value.trim(),anio:$("ma").value.trim(),color:$("mc").value.trim(),km:num($("mk").value)};save();all();msg("Ficha guardada")};
+$("mfs").onclick=function(){S.mo={...S.mo, placa:$("mp").value.trim(),anio:$("ma").value.trim(),color:$("mc").value.trim(),km:num($("mk").value)};save();all();msg("Ficha guardada")};
 $("mds").onclick=function(){DOCS.forEach(function(d){S.doc[d]=$("d_"+d).value});save();all();msg("Fechas guardadas")};
 $("addM").onclick=function(){var v=money($("mv").value),k=num($("mkm").value);if(!v||!k){msg("Escriba el km y el valor");return}S.m.push({id:uid(),c:$("mcmp").value,f:$("mf").value||iso(new Date()),km:k,v:v,int:num($("mint").value),n:$("mn").value});bump(k);save();["mv","mkm","mint","mn"].forEach(function(i){$(i).value=""});all();msg("Mantenimiento guardado")};
 $("mhist").onclick=function(e){var x=e.target.closest("button");if(!x)return;var id=+x.dataset.id;if(x.dataset.k=="m")S.m=S.m.filter(function(y){return y.id!=id});else{S.t=S.t.filter(function(y){return y.id!=id});S.g=S.g.filter(function(y){return y.id!=id})}save();all();msg("Registro borrado")};
@@ -783,7 +760,7 @@ function renderOb() {
   $("obn").replaceChildren(...OBL.map(name=>new Option(obligationLabel(name),name)));
   $("obn").value=selected;
   loadOb();
-  $("vehicle-obligation-heading").textContent="Obligaciones vehiculares"+(S.vehiclePlan2027?" 2027":"");
+  $("vehicle-obligation-heading").textContent="Obligaciones vehiculares"+(S.vehiclePlanYear || S.vehiclePlan2027 ? " "+(S.vehiclePlanYear || 2027) : "");
   $("obl").innerHTML=OBL.map(name=>'<div class="vehicle-field vehicle-obligation"><h3>'+esc(name==="Seguro"?"Seguro voluntario":name)+'</h3>'+
     '<strong>'+cop(projectedValue(OK[name]))+'</strong>'+
     '<small class="mute">'+esc(obligationDetail(name))+'</small>'+
@@ -799,7 +776,7 @@ function toggleObEditor(open) {
 }
 $("edit-ob").onclick=()=>toggleObEditor($("ob-editor").hidden);
 $("vehicle-prompt").onclick=()=>{
-  const year=S.vehiclePlan2027?2027:new Date().getFullYear()+1;
+  const year=S.vehiclePlanYear || (S.vehiclePlan2027 ? 2027 : new Date().getFullYear()+1);
   const fields=vehicleFormFields(S.mo).map(([label,value])=>"* "+label+" — "+(value||"Por confirmar")).join("\n");
   const obligations=OBL.map(name=>{
     const label=name==="Seguro"?"Seguro voluntario":name;
@@ -814,7 +791,7 @@ $("vehicle-prompt").onclick=()=>{
     "DATOS DE LA MOTO\n\n"+fields,
     "OBLIGACIONES VEHICULARES "+year+"\n\n"+obligations,
     "Verifica el SOAT por cilindraje con la Superfinanciera, la Tecnomecánica con el CDA y el impuesto con la tabla de avalúos de MinTransporte para la línea y el modelo exactos y el calendario de la gobernación de matrícula. Los valores incluidos son referencias presupuestadas. Actualízalos solo si hay evidencia nueva e incluye el enlace de respaldo al final de la línea correspondiente.",
-    "Si todavía no hay tarifa definitiva, indica que el valor es proyectado. Para SOAT y Tecno, aplica dos puntos porcentuales encima de la tasa de proyección base y aclara el supuesto en la misma línea. Si el impuesto parte de un avalúo propuesto, usa la tarifa territorial y aplica una reserva adicional del 2 % sobre el impuesto estimado. Después de aplicar los incrementos, redondea todos los valores proyectados y reservas calculadas al múltiplo de $10.000 más cercano, sin decimales. Por ejemplo, $248.500 pasa a $250.000. Si el valor queda exactamente a mitad, redondea hacia arriba. Conserva $0 para el seguro voluntario no contratado. Conserva póliza, certificado y vencimientos confirmados. Si falta una fecha oficial, conserva «pendiente de confirmar». Omite gravámenes.",
+    "Si todavía no hay tarifa definitiva, indica que el valor es proyectado. Para SOAT y Tecno, aplica dos puntos porcentuales encima de la tasa de proyección base y aclara el supuesto en la misma línea. Si el impuesto parte de un avalúo propuesto, usa la tarifa territorial y aplica una reserva adicional del 2 % sobre el impuesto estimado. Después de aplicar los incrementos, redondea todos los valores proyectados y reservas calculadas al múltiplo de $10.000 más cercano, sin decimales. Por ejemplo, $248.500 pasa a $250.000. Si el valor queda exactamente a mitad, redondea hacia arriba. Conserva $0 para el seguro voluntario no contratado. Conserva póliza, certificado y vencimientos confirmados. Si falta una fecha oficial, conserva «pendiente de confirmar». Omite gravámenes. Usa una sola línea por campo. En «Marca y línea» separa ambos datos con · si los puedes distinguir. Para cada obligación usa una sola cifra en COP con el signo $ y conserva DD/MM/AAAA para el vencimiento. Añade las fuentes como enlaces Markdown al final de cada línea.",
   ].join("\n\n");
   $("vehicle-prompt-box").hidden=false;
   $("vehicle-prompt-text").focus();
@@ -837,11 +814,6 @@ $("copy-plate").onclick=async ()=>{
     msg("Placa seleccionada. Toca Copiar");
   }
 };
-$("save-official").onclick=()=>{
-  toggleObEditor(true);
-  $("obn").focus();
-};
-
 $("obl").addEventListener("click", event=>{
   const button=event.target.closest("button[data-pdf]");
   if(button) viewVehiclePdf(button.dataset.pdf);
@@ -864,8 +836,7 @@ $("impb").onclick=function(){try{var n=JSON.parse($("imp").value);if(n&&n.s&&n.d
 </script>
 <script src="/wallet.js"></script>
 <script src="/expenses.js"></script>
-<script src="/pdfimport.js"></script>
-<script src="/vehicleocr.js"></script>
+<script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
 all();

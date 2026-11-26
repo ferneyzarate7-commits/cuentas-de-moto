@@ -547,9 +547,6 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .official-lookups a {color:var(--acc);font-weight:650}
 .official-lookups small {display:block;color:var(--mute)}
 
-.pdf-import {margin-block:12px}
-.pdf-import input {width:100%}
-[data-portable] .pdf-import {display:none}
 .vehicle-notes {white-space:pre-wrap; overflow-wrap:anywhere; font:inherit}
 #vehicle-prompt-text {width:100%;resize:vertical}
 #vehicle-profile .kv b {overflow-wrap:anywhere}
@@ -706,3 +703,5 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .balance-equation > div > span {
   font-size: clamp(0.625rem, 2.9vw, 1.02rem);
 }
+
+#vehicle-form-text { width: 100%; resize: vertical; }
