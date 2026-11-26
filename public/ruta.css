@@ -425,12 +425,12 @@ nav button { justify-content: center; }
 .income-grid { gap: 6px 9px; margin-block: 8px; }
 .income-field { display: grid; grid-template-rows: 1fr auto; gap: 2px; align-items: end; margin: 0; }
 .income-field span { overflow-wrap: break-word; }
-.field-pair { align-items: end; }
+.field-pair { align-items: stretch; }
 .field-output { display: block; padding: 11px 10px; border: 1px solid var(--line); border-radius: 10px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .category-picker { display: grid; grid-template-columns: minmax(0,1fr) 46px; gap: 8px; }
 .category-picker button { margin: 0; padding: 0; }
 .expense-values:has(#expense-km[hidden]) { grid-template-columns: 1fr; }
-.date-box { display: grid; position: relative; align-items: center; min-height: 48px; padding: 5px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.date-box { display: grid; position: relative; align-items: center; padding: 5px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
 .date-box input[type=date] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .date-box:focus-within { outline: 3px solid var(--acc); }
 .date-weekday { pointer-events: none; font-size: 11.9px; line-height: 1.3; overflow-wrap: normal; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -439,10 +439,10 @@ label { margin: 7px 0 3px; }
 .kv { padding-block: 5px; }
 .close-heading { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 6px; }
 .close-heading h2, .close-heading label, .close-totals label { margin: 0; }
-.close-heading .date-box { min-height: 42px; text-align: center; }
+.close-heading .date-box { text-align: center; }
 .close-totals { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.65fr); gap: 6px; align-items: end; }
 .close-totals label { font-size: 11.05px; margin-bottom: 3px; }
-.close-totals input, .close-totals output { height: 44px; padding: 0 6px; }
+.close-totals input, .close-totals output { padding: 0 6px; }
 .close-totals output { display: flex; align-items: center; white-space: nowrap; font-size: clamp(11.05px,2.975vw,14.45px); }
 .daily-row time { white-space: normal; }
 @media (max-width: 480px) {
@@ -518,7 +518,7 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
   nav { grid-template-columns: .85fr 1.15fr .94fr 1.18fr 1.04fr .76fr; }
   nav .nav-label { letter-spacing: 0; }
 }
-.date-box { grid-template-columns: minmax(0,1fr); height:auto; }
+.date-box { grid-template-columns: minmax(0,1fr); }
 .date-weekday { white-space:normal; }
 .sec-tab select[data-fit] {font-size:var(--fit);}
 
@@ -607,4 +607,15 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 @media (max-width:420px) {
   .wallet-account {grid-template-columns:minmax(0,1fr) auto}
   .wallet-account > div {grid-column:1/-1}
+}
+
+/* Use the visible date wrapper as the control, alongside native form fields. */
+.sec-tab {
+  --control-height: max(48px, 3rem);
+}
+.sec-tab :is(input:not([type=date], [type=file], [type=hidden], [type=checkbox], [type=radio]), select, .date-box, .field-output, .category-picker button) {
+  box-sizing: border-box;
+  block-size: var(--control-height);
+  min-block-size: var(--control-height);
+  padding-block: 0;
 }
