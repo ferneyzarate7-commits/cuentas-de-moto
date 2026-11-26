@@ -56,7 +56,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <label for="sg">Precio del galón (COP)</label><input data-pesos id="sg" inputmode="numeric">
     <label for="sk">Km por galón (Gixxer 150 en ciudad: 100 a 130)</label><input id="sk" inputmode="decimal">
     <label for="sm">Desgaste por km: aceite, llantas, kit de arrastre, frenos (COP)</label><input data-pesos id="sm" inputmode="numeric">
-    <label for="sf">Gastos fijos del mes: SOAT, tecno, seguro, cuota, datos (COP)</label><input data-pesos id="sf" inputmode="numeric"><label for="sd">Días que trabaja al mes</label><input id="sd" inputmode="numeric"><fieldset><legend>Ingreso bruto por km</legend><div class="row"><div><label for="smeta">Mínimo</label><input data-pesos inputmode="numeric" id="smeta"></div><div><label for="smeta-max">Máximo</label><input data-pesos inputmode="numeric" id="smeta-max"></div></div></fieldset><fieldset><legend>Ingreso bruto por hora</legend><div class="row"><div><label for="smeta-hour">Mínimo</label><input data-pesos inputmode="numeric" id="smeta-hour"></div><div><label for="smeta-hour-max">Máximo</label><input data-pesos inputmode="numeric" id="smeta-hour-max"></div></div></fieldset><label for="smeta-day">Meta diaria de ingreso bruto (COP)</label><input data-pesos id="smeta-day" inputmode="numeric" placeholder="Sin meta"><label for="sgm">Gasolina</label><select id="sgm"><option value="calc">Calculada con los km</option><option value="real">La que yo registro</option></select><label for="smm">Mantenimiento y desgaste</label><select id="smm"><option value="calc">Calculado por km</option><option value="real">Lo que yo registro</option></select><label for="sfm">Gastos fijos</label><select id="sfm"><option value="real">Los que yo registro</option><option value="calc">Prorrateados por día trabajado</option></select>
+    <fieldset><legend>Ingreso bruto por km</legend><div class="row"><div><label for="smeta">Mínimo</label><input data-pesos inputmode="numeric" id="smeta"></div><div><label for="smeta-max">Máximo</label><input data-pesos inputmode="numeric" id="smeta-max"></div></div></fieldset><fieldset><legend>Ingreso bruto por hora</legend><div class="row"><div><label for="smeta-hour">Mínimo</label><input data-pesos inputmode="numeric" id="smeta-hour"></div><div><label for="smeta-hour-max">Máximo</label><input data-pesos inputmode="numeric" id="smeta-hour-max"></div></div></fieldset><label for="sgm">Gasolina</label><select id="sgm"><option value="calc">Calculada con los km</option><option value="real">La que yo registro</option></select><label for="smm">Mantenimiento y desgaste</label><select id="smm"><option value="calc">Calculado por km</option><option value="real">Lo que yo registro</option></select><label for="sfm">Gastos fijos</label><select id="sfm"><option value="real">Los que yo registro</option><option value="calc">Prorrateados por día trabajado</option></select>
     <h2 style="margin-top:16px">Comisión de cada app</h2><div id="comis" class="row"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="apn" placeholder="Otra aplicación"><button id="apa" class="x" style="color:var(--acc)">Agregar</button></div><div id="apl"></div><button id="saveS">Guardar ajustes</button>
     <p class="mute" id="cpk"></p>
   </details>
@@ -160,6 +160,17 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <button type="button" id="personal-expense">Registrar gasto personal</button>
     </div>
     <div id="budget-totals" class="budget-totals"></div>
+    <div id="budget-daily-goal"></div>
+    <details class="budget-panel" id="budget-goal-settings"><summary>Configurar meta diaria</summary>
+      <form id="budget-goal-form">
+        <div class="row">
+          <label>Días de trabajo al mes<input id="sd" type="number" min="1" max="31" required></label>
+          <label>Km por jornada<input id="goal-km" type="number" min="0" step="0.1" required></label>
+        </div>
+        <label>Comisión estimada (%)<input id="goal-commission" type="number" min="0" max="99" step="0.1" required></label>
+        <button type="submit">Guardar meta diaria</button>
+      </form>
+    </details>
     <button type="button" class="sec" id="budget-settings">Configurar presupuesto</button>
   </div>
   <div class="card"><h2>Avance por categoría</h2><div id="bbars"></div></div>
@@ -276,18 +287,54 @@ function renderHistOld(){var l=[];
   l.sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.id-a.id});
   if(!l.length){$("hist").innerHTML='<p class="mute">Todavía no hay registros. Empiece con el ingreso de hoy.</p>';return}
   $("hist").innerHTML=l.slice(0,10).map(function(x){return'<div class="item"><div><div>'+x.a+'</div><div class="mute">'+dmy(x.f)+(x.b?" · "+x.b:"")+'</div></div><button class="x" data-t="'+x.t+'" data-id="'+x.id+'" aria-label="Borrar registro">Borrar</button></div>'}).join("")}
-function renderSet(){var s=S.s;$("sg").value=moneyField(s.galon);$("sk").value=String(s.kmgal).replace(".",",");$("sm").value=moneyField(s.mant);$("sf").value=moneyField(s.fijos);$("sd").value=s.dias||26;const ranges=rateRanges(s);["smeta","smeta-max","smeta-hour","smeta-hour-max"].forEach((id,i)=>$(id).value=moneyField(ranges[i]));$("smeta-day").value=moneyField(s.metaDia||"");$("sfm").value=s.fmode||"real";$("sgm").value=s.gmode||"calc";$("smm").value=s.mmode||"calc";$("comis").innerHTML=APPS.map(function(a){return'<div><label for="cp_'+a+'">'+a+'</label><input id="cp_'+a+'" inputmode="decimal" value="'+String((s.com&&s.com[a])||0).replace('.',',')+'"></div>'}).join("");
+function renderSet(){var s=S.s;$("sg").value=moneyField(s.galon);$("sk").value=String(s.kmgal).replace(".",",");$("sm").value=moneyField(s.mant);const ranges=rateRanges(s);["smeta","smeta-max","smeta-hour","smeta-hour-max"].forEach((id,i)=>$(id).value=moneyField(ranges[i]));$("sfm").value=s.fmode||"real";$("sgm").value=s.gmode||"calc";$("smm").value=s.mmode||"calc";$("comis").innerHTML=APPS.map(function(a){return'<div><label for="cp_'+a+'">'+a+'</label><input id="cp_'+a+'" inputmode="decimal" value="'+String((s.com&&s.com[a])||0).replace('.',',')+'"></div>'}).join("");
   $("cpk").textContent="Costo variable actual: "+cop(s.kmgal>0?s.galon/s.kmgal+s.mant:0)+" por km. Su tarifa por km debe quedar por encima de esto."}
 function all(){fix();updateWeekLabels();renderHist();renderRes();renderSet();renderBud();renderGC();renderIni();renderIni2();renderMoto();renderMoto2();renderCom();renderJ();renderAx();renderOb();refreshDateWeekdays()}
 $("f").value=iso(new Date());
-$("saveS").onclick=function(){const ranges=["smeta","smeta-max","smeta-hour","smeta-hour-max"].map(id=>money($(id).value));if(!(ranges[0]>0 && ranges[1]>ranges[0] && ranges[2]>0 && ranges[3]>ranges[2]))return msg("Revisa los rangos: el mínimo debe ser positivo y menor que el máximo");S.s={galon:money($("sg").value),kmgal:num($("sk").value),mant:money($("sm").value),fijos:money($("sf").value),dias:money($("sd").value)||26,rateRanges:ranges,meta:money($("smeta").value),metaHora:money($("smeta-hour").value),metaDia:money($("smeta-day").value),fmode:$("sfm").value,com:getCom(),cf:_cf,cm:_cm,gmode:$("sgm").value,mmode:$("smm").value};save();all();msg("Ajustes guardados")};
+$("saveS").onclick=function(){const ranges=["smeta","smeta-max","smeta-hour","smeta-hour-max"].map(id=>money($(id).value));if(!(ranges[0]>0 && ranges[1]>ranges[0] && ranges[2]>0 && ranges[3]>ranges[2]))return msg("Revisa los rangos: el mínimo debe ser positivo y menor que el máximo");S.s={...S.s,galon:money($("sg").value),kmgal:num($("sk").value),mant:money($("sm").value),rateRanges:ranges,meta:money($("smeta").value),metaHora:money($("smeta-hour").value),fmode:$("sfm").value,com:getCom(),cf:_cf,cm:_cm,gmode:$("sgm").value,mmode:$("smm").value};save();all();msg("Ajustes guardados")};
 $("chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;P=b.dataset.p;$("fcus").hidden=P!="cus";
   [].forEach.call($("chips").children,function(c){c.className=c==b?"":"sec"});renderRes()};
 var APPS=["Didi","Picap","Uber","Yango","inDrive"];var COL=["#1b4fd8","#0b7d56","#e08a00","#c23b2e","#7a4fd0","#0097a7","#b0408a","#7d8a96"];
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fix(){if(!S.k)S.k={};Object.keys(S.k).forEach(function(f){if(!S.d.some(function(x){return x.f==f}))delete S.k[f]});if(!S.gc)S.gc=["Gasolina","Mantenimiento","Parqueadero","Peajes","Comida","Multa","Repuestos","Otro"];S.s.gmode=S.s.gmode||"calc";if(!S.v3){S.v3=1;Object.assign(S.s,{galon:16500,kmgal:110,mant:130,fijos:1200000,dias:24,meta:1000})}if(!S.mo)S.mo={};if(!S.m)S.m=[];if(!S.t)S.t=[];if(!S.doc)S.doc={};if(!S.x)S.x={};if(!S.v5){S.v5=1;S.s.gmode="real";S.s.mmode="real";S.s.fmode="real";if(S.gc&&S.gc.indexOf("Gastos fijos")<0)S.gc.push("Gastos fijos")}if(!S.ax)S.ax=[];if(!S.ob)S.ob={soat:0,tec:0,imp:0};if(!S.dp)S.dp={};if(!S.p27)S.p27={soat:S.ob.soat||380000,tec:S.ob.tec||250000,imp:S.ob.imp||200000,seg:S.ob.seg||0};if(S.ob.seg==null)S.ob.seg=0;syncApps();if(!S.iv)S.iv={};if(!S.pc)S.pc={};if(!S.cx)S.cx=[];if(!S.v6){S.v6=1;["Repuestos","Aceite","Llantas","Kit de arrastre","Frenos","Lavadas"].forEach(function(c){if(S.gc.indexOf(c)<0)S.gc.push(c)})}Object.keys(S.x).forEach(function(f){if(!S.d.some(function(x){return x.f==f}))delete S.x[f]});S.s.mmode=S.s.mmode||"calc";if(!S.s.com)S.s.com={Didi:15,Picap:15,Uber:15,Yango:15,inDrive:15};if(!S.b)S.b={cat:{Arriendo:0,Servicios:0,Mercado:0,Comida:0,Transporte:0,Salud:0,Ocio:0,Otros:0},e:[]};if(!S.v4){S.v4=1;["Deudas","Parqueadero","Plan","SOAT y tecnomecánica"].forEach(function(c){if(!(c in S.b.cat))S.b.cat[c]=0})}}
 function getCom(){var c={};APPS.forEach(function(a){c[a]=num($("cp_"+a).value)});return c}
+function dailyBudgetGoal() {
+  const settings=S.s;
+  const budget=Object.values(S.b.cat).reduce((sum,amount)=>sum+(Number(amount)||0),0);
+  const days=settings.dias || 26;
+  const trips=Object.values(S.k || {}).map(entry=>Number(entry.km)).filter(km=>km>0);
+  const km=settings.goalKm ?? (trips.length ? Math.round(trips.reduce((a,b)=>a+b,0)/trips.length) : 0);
+  const commission=settings.goalCommission ?? 15;
+  const fixed=budget/days;
+  const fuel=settings.kmgal>0?km*settings.galon/settings.kmgal:0;
+  const maintenance=km*settings.mant;
+  const net=fixed+fuel+maintenance;
+  return {days,km,commission,budget,fixed,fuel,maintenance,gross:Math.ceil(net/(1-commission/100))};
+}
+function renderBudgetGoal() {
+  const goal=dailyBudgetGoal();
+  $("budget-daily-goal").innerHTML=row("Meta diaria de ingreso bruto",cop(goal.gross),"pos")+
+    row("Gastos fijos del mes",cop(goal.budget))+
+    row("Gastos fijos por jornada",cop(goal.fixed))+
+    row("Gasolina por jornada",cop(goal.fuel))+
+    row("Mantenimiento por jornada",cop(goal.maintenance))+
+    row("Comisión estimada · "+goal.commission+" %",cop(goal.gross-goal.fixed-goal.fuel-goal.maintenance))+
+    (goal.km===0?'<p class="mute">Ingresa tus km por jornada para estimar gasolina y mantenimiento.</p>':"");
+  const inputs={sd:goal.days,"goal-km":goal.km,"goal-commission":goal.commission};
+  for(const [id,value] of Object.entries(inputs)) {
+    if(!$("budget-goal-settings").open || !$("budget-goal-form").contains(document.activeElement)) $(id).value=value;
+  }
+}
+$("budget-goal-form").onsubmit=event=>{
+  event.preventDefault();
+  const days=Number($("sd").value),km=Number($("goal-km").value),commission=Number($("goal-commission").value);
+  if(!Number.isInteger(days)||days<1||days>31||!Number.isFinite(km)||km<0||
+    !Number.isFinite(commission)||commission<0||commission>=100) return msg("Revisa los valores de la meta");
+  Object.assign(S.s,{dias:days,goalKm:km,goalCommission:commission});
+  save();all();msg("Meta diaria actualizada");
+};
 function renderBud() {
+  renderBudgetGoal();
   const month=$("bm").value || iso(new Date()).slice(0,7);
   const {cat:categories,e:expenses}=S.b;
   const movements=expenses.filter(expense=>expenseBudgetMonth(expense)===month);
@@ -811,7 +858,7 @@ renderWallet(available);
 renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)+dailyProgress(IP,o.ing,S.s.metaDia)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)+dailyProgress(IP,o.ing,dailyBudgetGoal().gross)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 const gaps=missingDays(rng(IP,"i"));
 const expenses=$("imini").querySelector(".expense-tile");
 const trigger=document.createElement("button");
