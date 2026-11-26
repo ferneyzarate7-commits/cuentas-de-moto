@@ -156,6 +156,10 @@ function renderHist() {
   const type = $("gft").value;
   const records = expenseRecords(type);
   const month = $("gfm").value || iso(new Date()).slice(0,7);
+  const monthDate = new Date(month + "-01T12:00:00");
+  $("expense-month-text").textContent = new Intl.DateTimeFormat("es-CO", {
+    month: "long", year: "numeric"
+  }).format(monthDate);
   const monthly = records.filter(record => record.f.slice(0,7) === month);
   const category = $("gfc").value;
   const categories = [...new Set([...expenseCategories(type), ...monthly.map(record => record.c)])].filter(Boolean);
@@ -171,9 +175,9 @@ function renderHist() {
     row("Semana " + week.number, cop(sum(records.filter(record => record.f >= week.start && record.f <= week.end)))) +
     row("Total del filtro", cop(sum(filtered)));
   $("hist").innerHTML = filtered.length ? filtered.map(record => {
-    const detail = [dmy(record.f), esc(walletAccounts().find(a=>walletKey(a.name)===record.wallet)?.name || ""), esc(record.d || record.n || "")].filter(Boolean).join(" · ");
-    return '<div class="item"><div><div>' + esc(record.c || "Sin categoría") + ' · ' + cop(record.v) +
-      '</div><div class="mute">' + detail + '</div></div><span class="expense-actions"><button class="x" data-a="e" data-id="' + record.id +
+    const detail = [esc(walletAccounts().find(a=>walletKey(a.name)===record.wallet)?.name || ""), esc(record.d || record.n || "")].filter(Boolean).join(" · ");
+    return '<div class="item expense-record"><time class="mute expense-date">' + esc(dmy(record.f)) + '</time><div class="expense-detail"><div>' + esc(record.c || "Sin categoría") + ' · ' + cop(record.v) +
+      '</div>' + (detail ? '<div class="mute">' + detail + '</div>' : '') + '</div><span class="expense-actions"><button class="x" data-a="e" data-id="' + record.id +
       '">Editar</button><button class="x" data-a="d" data-id="' + record.id + '">Borrar</button></span></div>';
   }).join("") : '<p class="mute">Sin gastos para este filtro.</p>';
 }
@@ -265,3 +269,6 @@ $("gt").onchange = function() {
 $("gf").value = iso(new Date());
 $("gfm").value = $("gf").value.slice(0,7);
 $("gft").onchange = $("gfm").onchange = $("gfc").onchange = renderHist;
+$("gfm").addEventListener("click", event => {
+  try { event.currentTarget.showPicker?.(); } catch { /* The native control handles the tap. */ }
+});

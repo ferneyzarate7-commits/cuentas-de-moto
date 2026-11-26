@@ -127,7 +127,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <button id="addG">Guardar gasto</button><button id="cancel-expense" class="sec" hidden>Cancelar edición</button>
 
   </div>
-  <div class="card"><h2><span aria-hidden="true">🧾</span> Gastos registrados</h2><div class="fil"><select id="gft" aria-label="Tipo de gasto en historial"><option value="moto">Moto</option><option value="personal">Personal</option></select><input id="gfm" type="month" aria-label="Mes"><select id="gfc" aria-label="Categoría"></select></div><div id="gsum"></div><div id="hist"></div></div>
+  <div class="card"><h2><span aria-hidden="true">🧾</span> Gastos registrados</h2><div class="fil"><select id="gft" aria-label="Tipo de gasto en historial"><option value="moto">Moto</option><option value="personal">Personal</option></select><span class="date-box expense-month"><input id="gfm" type="month" aria-label="Mes"><span id="expense-month-text" aria-hidden="true"></span></span><select id="gfc" aria-label="Categoría"></select></div><div id="gsum"></div><div id="hist"></div></div>
 </section>
 
 <section id="t-res" class="sec-tab">

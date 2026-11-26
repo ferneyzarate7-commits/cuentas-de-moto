@@ -631,3 +631,31 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
   display: grid;
   place-content: center;
 }
+
+.expense-month input[type=month] {
+  position: absolute;
+  inset: 0;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.expense-month > span { pointer-events: none; }
+#hist .expense-record {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto;
+  align-items: center;
+}
+.expense-date {
+  display: grid;
+  place-content: center;
+  min-block-size: var(--control-height);
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: center;
+}
+.expense-detail { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  #hist .expense-record { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+  #hist .expense-actions { grid-column: 1 / -1; }
+}
