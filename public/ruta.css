@@ -722,3 +722,7 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
   gap: 8px;
 }
 .expense-budget-choice input { width: auto; margin: 0; }
+
+.paid-payments { margin-top: 10px; }
+.paid-payments summary { cursor: pointer; color: var(--acc); }
+#next-payment [data-mark-payment] { margin-block: 4px 8px; }

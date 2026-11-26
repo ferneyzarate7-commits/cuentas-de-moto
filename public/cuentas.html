@@ -319,6 +319,7 @@ function applyBud(removed, added) {
   S.b.payDays=Object.fromEntries(rows.filter(entry=>entry.day).map(entry=>[entry.name,+entry.day]));
   const renames = new Map(rows.filter(entry => entry.previous).map(entry => [entry.previous, entry.name]));
   S.b.e.forEach(record => { record.c = renames.get(record.c) ?? record.c; });
+  (S.b.paidOutside || []).forEach(payment => { payment.name = renames.get(payment.name) ?? payment.name; });
   S.b.cat = Object.fromEntries(rows.map(entry => [entry.name, entry.amount]));
   return true;
 }
@@ -659,6 +660,7 @@ function nextBudgetPayment(today) {
     const month=iso(start).slice(0,7);
     const last=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
     for (const [name,day] of Object.entries(S.b.payDays || {})) {
+      if ((S.b.paidOutside || []).some(payment=>payment.name===name && payment.month===month)) continue;
       const paid=S.b.e.reduce((sum,e)=>sum+(e.c===name && expenseBudgetMonth(e)===month && e.f<=todayKey ? e.v : 0),0);
       const amount=(S.b.cat[name] || 0)-paid;
       if(amount>0) pending.push({name,amount,date:month+"-"+String(Math.min(day,last)).padStart(2,"0")});
@@ -669,12 +671,37 @@ function nextBudgetPayment(today) {
 }
 function renderNextPayment(today, available) {
   const pending=nextBudgetPayment(today);
-  if(!pending.length){$("next-payment").textContent="No hay pagos programados pendientes.";return}
-  const date=pending[0].date, due=pending.filter(p=>p.date===date);
-  const left=available-due.reduce((sum,p)=>sum+p.amount,0);
-  $("next-payment").innerHTML=row(date<iso(today)?"Vencido":"Vence",fd(date))+due.map(p=>row(esc(p.name),cop(p.amount))).join("")+
-    row(left<0?"Te faltan":"Te quedarían",cop(Math.abs(left)),left<0?"neg":"pos");
+  const date=pending[0]?.date;
+  let summary='<p class="mute">No hay pagos programados pendientes.</p>';
+  if(date){
+    const due=pending.filter(payment=>payment.date===date);
+    const left=available-due.reduce((sum,payment)=>sum+payment.amount,0);
+    summary=row(date<iso(today)?"Vencido":"Vence",fd(date))+due.map(payment=>
+      row(esc(payment.name),cop(payment.amount))+
+      '<button type="button" class="sec" data-mark-payment data-name="'+esc(payment.name)+'" data-month="'+date.slice(0,7)+
+      '" aria-label="Marcar '+esc(payment.name)+' como pagado">Marcar como pagado</button>').join("")+
+      row(left<0?"Te faltan":"Te quedarían",cop(Math.abs(left)),left<0?"neg":"pos");
+  }
+  const currentMonth=iso(today).slice(0,7);
+  const nextMonth=nextExpenseBudgetMonth(iso(today));
+  const marked=(S.b.paidOutside || []).filter(payment=>payment.month===currentMonth || payment.month===nextMonth);
+  $("next-payment").innerHTML=summary+(marked.length?'<details class="paid-payments"><summary>Pagos marcados como pagados</summary>'+
+    marked.map(payment=>row(esc(payment.name)+' · '+payment.month,
+      '<button type="button" class="x" data-undo-payment data-name="'+esc(payment.name)+'" data-month="'+payment.month+'">Deshacer</button>')).join("")+
+    '</details>':"");
 }
+$("next-payment").onclick=event=>{
+  const button=event.target.closest("button[data-mark-payment], button[data-undo-payment]");
+  if(!button) return;
+  const {name,month}=button.dataset;
+  const records=(S.b.paidOutside || []).filter(payment=>payment.name!==name || payment.month!==month);
+  const mark=button.hasAttribute("data-mark-payment");
+  if(mark) records.push({name,month});
+  S.b.paidOutside=records;
+  save();
+  renderIni();
+  msg(mark?"Pago marcado como pagado":"Pago devuelto a pendientes");
+};
 $("plan-payments").onclick=()=>{showTab("bud");$("personal-categories").scrollIntoView({block:"start"})};
 function renderIni(){updateWeekLabels();var o=calc(rng(IP,"i")),t=new Date();
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
