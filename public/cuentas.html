@@ -655,7 +655,7 @@ function openHomeDetail(expenses) {
 $("detail-body").onclick=e=>{if(e.target.dataset.day) editMissingDay(e.target.dataset.day)};
 function nextBudgetPayment(today) {
   const todayKey=iso(today), pending=[];
-  for (let offset=0; offset<=3 && pending.length<3; offset++) {
+  for (let offset=0; offset<=3; offset++) {
     const start=new Date(today.getFullYear(),today.getMonth()+offset,1);
     const month=iso(start).slice(0,7);
     const last=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
@@ -666,14 +666,22 @@ function nextBudgetPayment(today) {
       if(amount>0) pending.push({name,amount,date:month+"-"+String(Math.min(day,last)).padStart(2,"0")});
     }
   }
-  return pending.sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  return pending.sort((a,b)=>a.date.localeCompare(b.date));
 }
 function paymentCheck(name, month, checked, label) {
   return '<label class="payment-check"><input type="checkbox" data-payment-check data-name="'+esc(name)+
     '" data-month="'+esc(month)+'"'+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
 }
 function renderNextPayment(today, available) {
-  const pending=nextBudgetPayment(today);
+  const scheduled=nextBudgetPayment(today);
+  const pending=scheduled.slice(0,3);
+  const nextWeekDate=new Date(today);
+  nextWeekDate.setDate(nextWeekDate.getDate()+7);
+  const nextWeek=currentWeek(nextWeekDate);
+  const weekTotal=scheduled.reduce((sum,payment)=>
+    payment.date>=nextWeek.start && payment.date<=nextWeek.end ? sum+payment.amount : sum,0);
+  const monthTotal=Object.values(S.b.cat || {}).reduce((sum,amount)=>sum+(Number(amount)||0),0);
+  let balance="";
   let summary='<p class="mute">No hay pagos programados pendientes.</p>';
   if(pending.length){
     const total=pending.reduce((sum,payment)=>sum+payment.amount,0);
@@ -684,13 +692,16 @@ function renderNextPayment(today, available) {
       return '<div class="next-payment-entry">'+row(name,cop(payment.amount))+
         '<div class="next-payment-meta"><small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+fd(date)+'</small>'+
         paymentCheck(payment.name,date.slice(0,7),false,"Marcar "+payment.name+" ("+fd(date)+") como pagado")+'</div></div>';
-    }).join("")+row("Total de estos pagos",cop(total))+
-      row(left<0?"Te faltan":"Te quedarían",cop(Math.abs(left)),left<0?"neg":"pos");
+    }).join("");
+    balance=
+      row(left<0?"Te faltan para los pagos mostrados":"Te quedarían tras los pagos mostrados",cop(Math.abs(left)),left<0?"neg":"pos");
   }
   const currentMonth=iso(today).slice(0,7);
   const lastMonth=iso(new Date(today.getFullYear(),today.getMonth()+3,1)).slice(0,7);
   const marked=(S.b.paidOutside || []).filter(payment=>payment.month>=currentMonth && payment.month<=lastMonth);
-  $("next-payment").innerHTML=summary+(marked.length?'<details class="paid-payments"><summary>Pagos marcados como pagados</summary>'+
+  $("next-payment").innerHTML=summary+
+    row("Pagos de la semana siguiente",cop(weekTotal))+row("Pagos del mes",cop(monthTotal))+balance+
+    (marked.length?'<details class="paid-payments"><summary>Pagos marcados como pagados</summary>'+
     marked.map(payment=>row(esc(payment.name)+' · '+esc(payment.month),
       paymentCheck(payment.name,payment.month,true,"Marcar "+payment.name+" ("+payment.month+") como pagado"))).join("")+
     '</details>':"");
