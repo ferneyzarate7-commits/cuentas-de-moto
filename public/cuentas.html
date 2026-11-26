@@ -49,7 +49,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <header class="mast"><span class="mark" aria-hidden="true">🏍️</span><div class="mast-title"><span class="brand">CUENTAS</span><p class="mute" id="cst" role="status"></p></div><small id="today"></small></header><h1 id="ttl">INICIO</h1>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><div class="card"><h2>📅 Próximo pago</h2><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><div class="card"><h2>📅 Próximos pagos</h2><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div class="actions"><button onclick="showTab('reg')">💵 Registrar jornada</button><button class="sec" onclick="showTab('gas')">🧾 Agregar gasto</button></div><div class="card" id="wallet-card"><h2>💵 Cuadre de saldos</h2>
 
 <div id="wallet-summary" aria-live="polite"></div><details id="wallet-detail"><summary>Ver cuentas y saldos</summary><div id="wallet-list"></div>
 <details id="opening-editor"><summary>Saldo inicial del mes</summary>
@@ -655,7 +655,7 @@ function openHomeDetail(expenses) {
 $("detail-body").onclick=e=>{if(e.target.dataset.day) editMissingDay(e.target.dataset.day)};
 function nextBudgetPayment(today) {
   const todayKey=iso(today), pending=[];
-  for (const offset of [0,1]) {
+  for (let offset=0; offset<=3 && pending.length<3; offset++) {
     const start=new Date(today.getFullYear(),today.getMonth()+offset,1);
     const month=iso(start).slice(0,7);
     const last=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
@@ -665,26 +665,28 @@ function nextBudgetPayment(today) {
       const amount=(S.b.cat[name] || 0)-paid;
       if(amount>0) pending.push({name,amount,date:month+"-"+String(Math.min(day,last)).padStart(2,"0")});
     }
-    if(pending.length) break;
   }
-  return pending.sort((a,b)=>a.date.localeCompare(b.date));
+  return pending.sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
 }
 function renderNextPayment(today, available) {
   const pending=nextBudgetPayment(today);
-  const date=pending[0]?.date;
   let summary='<p class="mute">No hay pagos programados pendientes.</p>';
-  if(date){
-    const due=pending.filter(payment=>payment.date===date);
-    const left=available-due.reduce((sum,payment)=>sum+payment.amount,0);
-    summary=row(date<iso(today)?"Vencido":"Vence",fd(date))+due.map(payment=>
-      row(esc(payment.name),cop(payment.amount))+
-      '<button type="button" class="sec" data-mark-payment data-name="'+esc(payment.name)+'" data-month="'+date.slice(0,7)+
-      '" aria-label="Marcar '+esc(payment.name)+' como pagado">Marcar como pagado</button>').join("")+
+  if(pending.length){
+    const total=pending.reduce((sum,payment)=>sum+payment.amount,0);
+    const left=available-total;
+    const todayKey=iso(today);
+    summary=pending.map(payment=>{
+      const date=payment.date, name=esc(payment.name);
+      return '<div class="next-payment-entry">'+row(name,cop(payment.amount))+
+        '<small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+fd(date)+'</small>'+
+        '<button type="button" class="sec" data-mark-payment data-name="'+name+'" data-month="'+date.slice(0,7)+
+        '" aria-label="Marcar '+name+' ('+fd(date)+') como pagado">Marcar como pagado</button></div>';
+    }).join("")+row("Total de estos pagos",cop(total))+
       row(left<0?"Te faltan":"Te quedarían",cop(Math.abs(left)),left<0?"neg":"pos");
   }
   const currentMonth=iso(today).slice(0,7);
-  const nextMonth=nextExpenseBudgetMonth(iso(today));
-  const marked=(S.b.paidOutside || []).filter(payment=>payment.month===currentMonth || payment.month===nextMonth);
+  const lastMonth=iso(new Date(today.getFullYear(),today.getMonth()+3,1)).slice(0,7);
+  const marked=(S.b.paidOutside || []).filter(payment=>payment.month>=currentMonth && payment.month<=lastMonth);
   $("next-payment").innerHTML=summary+(marked.length?'<details class="paid-payments"><summary>Pagos marcados como pagados</summary>'+
     marked.map(payment=>row(esc(payment.name)+' · '+payment.month,
       '<button type="button" class="x" data-undo-payment data-name="'+esc(payment.name)+'" data-month="'+payment.month+'">Deshacer</button>')).join("")+
