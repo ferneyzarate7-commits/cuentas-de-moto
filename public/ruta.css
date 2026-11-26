@@ -567,3 +567,44 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .tbl {overflow-x:auto}
 .tbl :is(th,td) {word-break:normal}
 .sec-tab :is(button,summary,h2) {word-break:normal;text-wrap:pretty}
+
+/* Keep the reading area clear of device cutouts, including landscape. */
+@media (max-width:779px) {
+  body {
+    padding-inline: max(clamp(12px, 3vw, 24px), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  nav {
+    padding-inline: max(5px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+@media (min-width:780px) and (max-height:540px) {
+  nav {padding-block:12px}
+}
+
+.sec-tab .row > div:has(> label:first-child):has(> :is(input, select, .date-box):last-child) {
+  display:grid;
+  grid-template-rows:1fr auto;
+  align-items:end;
+}
+.sec-tab .row:has(> div > label) {align-items:stretch}
+.sec-tab :is(h2, label, summary, button), nav .nav-label {
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+}
+.sec-tab .chips {align-items:stretch;margin-inline:auto}
+.sec-tab .chips button {text-wrap:balance}
+#wallet-summary {grid-template-columns:repeat(auto-fit,minmax(min(100%, 8.5rem),1fr))}
+#wallet-summary b {display:block;width:100%;text-align:center}
+#wallet-summary b[data-fit], .sec-tab input[data-fit] {font-size:var(--fit)}
+.wallet-account {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  gap:4px 10px;
+}
+.wallet-account > b {text-align:end}
+.wallet-account > div {align-items:center}
+@media (max-width:420px) {
+  .wallet-account {grid-template-columns:minmax(0,1fr) auto}
+  .wallet-account > div {grid-column:1/-1}
+}
