@@ -89,7 +89,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
 <div id="wallet-custom" hidden><label for="wallet-name">Nombre de la cuenta</label><input id="wallet-name" maxlength="60" placeholder="Nombre del banco, billetera o app"></div>
 <label for="wallet-amount">Saldo actual en pesos</label><input data-pesos id="wallet-amount" inputmode="numeric" required placeholder="$12.000.000">
-<button>Guardar saldo</button></form></details></details></div><div class="card"><h2>📅 Próximos pagos</h2><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Datos de la moto</h2><div id="vehicle-profile"></div><details class="vehicle-editor" id="vehicle-technical" hidden><summary>Datos técnicos y registro</summary><div id="vehicle-technical-fields"></div></details><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden><label for="obn">Obligación</label><select id="obn"></select><label for="obv">Vence el</label><input id="obv" type="date"><label for="obb">Valor proyectado</label><input data-pesos id="obb" inputmode="numeric"><button id="obs">Guardar</button></div></div><details class="card official-lookups budget-panel">
+<button>Guardar saldo</button></form></details></details></div><div class="card"><h2>📅 Próximos pagos</h2><label for="payment-week">Semana de pago</label><select id="payment-week"></select><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Datos de la moto</h2><div id="vehicle-profile"></div><details class="vehicle-editor" id="vehicle-technical" hidden><summary>Datos técnicos y registro</summary><div id="vehicle-technical-fields"></div></details><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden><label for="obn">Obligación</label><select id="obn"></select><label for="obv">Vence el</label><input id="obv" type="date"><label for="obb">Valor proyectado</label><input data-pesos id="obb" inputmode="numeric"><button id="obs">Guardar</button></div></div><details class="card official-lookups budget-panel">
   <summary>Consultas oficiales y formulario</summary>
   <button type="button" class="sec" id="vehicle-prompt">Generar prompt del formulario</button>
   <div id="vehicle-prompt-box" hidden>
@@ -782,7 +782,7 @@ function budgetPaymentRemaining(name, month, todayKey) {
 }
 function nextBudgetPayment(today) {
   const todayKey=iso(today), pending=[];
-  for (let offset=0; offset<=3; offset++) {
+  for (let offset=-1; offset<=4; offset++) {
     const start=new Date(today.getFullYear(),today.getMonth()+offset,1);
     const month=iso(start).slice(0,7);
     const last=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
@@ -797,39 +797,56 @@ function paymentCheck(name, month, checked, label) {
   return '<label class="payment-check"><input type="checkbox" data-payment-check data-name="'+esc(name)+
     '" data-month="'+esc(month)+'"'+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
 }
+let selectedPaymentWeek="";
+$("payment-week").onchange=event=>{
+  selectedPaymentWeek=event.target.value;
+  renderIni();
+};
 function renderNextPayment(today, available) {
   const scheduled=nextBudgetPayment(today);
-  const pending=scheduled.slice(0,3);
-  const nextWeekDate=new Date(today);
-  nextWeekDate.setDate(nextWeekDate.getDate()+7);
-  const nextWeek=currentWeek(nextWeekDate);
-  const weekTotal=scheduled.reduce((sum,payment)=>
-    payment.date>=nextWeek.start && payment.date<=nextWeek.end ? sum+payment.amount : sum,0);
-  const monthTotal=Object.values(S.b.cat || {}).reduce((sum,amount)=>sum+(Number(amount)||0),0);
   const todayKey=iso(today);
+  const first=new Date(today.getFullYear(),today.getMonth(),1);
+  const last=new Date(today.getFullYear(),today.getMonth()+4,0);
+  const weeks=[];
+  for (let cursor=new Date(first); ; cursor.setDate(cursor.getDate()+7)) {
+    const week=currentWeek(cursor);
+    if(week.start>iso(last)) break;
+    weeks.push(week);
+  }
+  const week=weeks.find(item=>item.start===selectedPaymentWeek) || currentWeek(today);
+  const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
+  $("payment-week").innerHTML=weeks.map(item=>'<option value="'+item.start+'">Semana '+item.number+' · '+shortDate(item.start)+' – '+shortDate(item.end)+'</option>').join("");
+  $("payment-week").value=week.start;
+  const pending=scheduled.filter(payment=>payment.date>=week.start && payment.date<=week.end);
+  const weekTotal=pending.reduce((sum,payment)=>sum+payment.amount,0);
+  const monthTotal=Object.values(S.b.cat || {}).reduce((sum,amount)=>sum+(Number(amount)||0),0);
   const currentMonth=todayKey.slice(0,7);
   const monthPending=Object.keys(S.b.cat || {}).reduce((sum,name)=>
     sum+budgetPaymentRemaining(name,currentMonth,todayKey),0);
   const funds=Math.max(0,available);
   const weekShortfall=Math.max(0,weekTotal-funds);
   const monthShortfall=Math.max(0,monthPending-funds);
-  let summary='<p class="mute">No hay pagos programados pendientes.</p>';
+  let summary='<p class="mute">Sin pagos pendientes esta semana.</p>';
   if(pending.length){
     summary=pending.map(payment=>{
       const date=payment.date, name=esc(payment.name);
-      const [year,month,day]=date.split("-").map(Number);
-      const week=currentWeek(new Date(year,month-1,day)).number;
+      const day=Number(date.slice(8));
       return '<div class="next-payment-entry">'+row(name,cop(payment.amount))+
-        '<div class="next-payment-meta"><small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+weekdaysShort[weekdayIndex(date)]+' '+String(day).padStart(2,'0')+' · Sem. '+week+'</small>'+
+        '<div class="next-payment-meta"><small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+weekdaysShort[weekdayIndex(date)]+' '+String(day).padStart(2,'0')+'</small>'+
         paymentCheck(payment.name,date.slice(0,7),false,"Marcar "+payment.name+" ("+fd(date)+") como pagado")+'</div></div>';
     }).join("");
   }
-  const lastMonth=iso(new Date(today.getFullYear(),today.getMonth()+3,1)).slice(0,7);
-  const marked=(S.b.paidOutside || []).filter(payment=>payment.month>=currentMonth && payment.month<=lastMonth);
+  const marked=(S.b.paidOutside || []).filter(payment=>{
+    const day=S.b.payDays?.[payment.name];
+    if(!day) return false;
+    const [year,month]=payment.month.split("-").map(Number);
+    const date=iso(new Date(year,month-1,Math.min(day,new Date(year,month,0).getDate())));
+    return date>=week.start && date<=week.end;
+  });
   $("next-payment").innerHTML=summary+
-    row("Pagos de la semana siguiente",cop(weekTotal))+row("Pagos del mes",cop(monthTotal))+
-    row("Te falta para la semana siguiente",cop(weekShortfall),weekShortfall?"neg":"pos")+
-    row("Te falta para el mes",cop(monthShortfall),monthShortfall?"neg":"pos")+
+    row("Pendiente de la semana",cop(weekTotal))+
+    row("Falta para la semana",cop(weekShortfall),weekShortfall?"neg":"pos")+
+    row("Presupuesto del mes actual",cop(monthTotal))+row("Falta para el mes actual",cop(monthShortfall),monthShortfall?"neg":"pos")+
     (marked.length?'<details class="paid-payments"><summary>Pagos marcados como pagados</summary>'+
     marked.map(payment=>row(esc(payment.name)+' · '+esc(payment.month),
       paymentCheck(payment.name,payment.month,true,"Marcar "+payment.name+" ("+payment.month+") como pagado"))).join("")+
