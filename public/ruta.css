@@ -551,3 +551,5 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .pdf-import input {width:100%}
 [data-portable] .pdf-import {display:none}
 .vehicle-notes {white-space:pre-wrap; overflow-wrap:anywhere; font:inherit}
+#vehicle-prompt-text {width:100%;resize:vertical}
+#vehicle-profile .kv b {overflow-wrap:anywhere}

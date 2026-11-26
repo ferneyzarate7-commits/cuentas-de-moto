@@ -60,8 +60,14 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
 <div id="wallet-custom" hidden><label for="wallet-name">Nombre de la cuenta</label><input id="wallet-name" maxlength="60" placeholder="Nombre del banco, billetera o app"></div>
 <label for="wallet-amount">Saldo actual en pesos</label><input data-pesos id="wallet-amount" inputmode="numeric" required placeholder="$12.000.000">
-<button>Guardar saldo</button></form></details></details></div><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Ficha de la moto</h2><p class="mute" style="margin:0">Suzuki Gixxer 150 FI · azul 🔵</p><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></div><div class="card official-lookups">
+<button>Guardar saldo</button></form></details></details></div><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Ficha de la moto</h2><div id="vehicle-profile"></div><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></div><div class="card official-lookups">
   <h2>🔎 Consultas oficiales</h2>
+  <button type="button" class="sec" id="vehicle-prompt">Generar prompt del formulario</button>
+  <div id="vehicle-prompt-box" hidden>
+    <label for="vehicle-prompt-text">Prompt para consultar y actualizar el formulario</label>
+    <textarea id="vehicle-prompt-text" rows="7" readonly></textarea>
+    <button type="button" class="sec" id="vehicle-prompt-copy">Copiar prompt</button>
+  </div>
   <p class="mute">Abre el portal que necesites y sube una captura del resultado para actualizar tu ficha o los vencimientos.</p>
   <button type="button" class="sec" id="copy-plate">Copiar placa</button>
   <ul>
@@ -343,7 +349,9 @@ function rng(p,q){var t=new Date(),e=iso(t),a=new Date(t);if(p=="cus")return[$(q
 function bump(k){if(k>(S.mo.km||0))S.mo.km=k}
 function nextM(){var L={},r=[];S.m.forEach(function(x){if(x.int>0&&(!L[x.c]||x.km>=L[x.c].km))L[x.c]=x});Object.keys(L).forEach(function(c){var n=L[c].km+L[c].int;r.push({c:c,next:n,left:n-(S.mo.km||0)})});return r.sort(function(a,b){return a.left-b.left})}
 function alertsOld(){var a=[],km=S.mo.km||0,t0=new Date(iso(new Date())).getTime();DOCS.forEach(function(d){var f=S.doc[d];if(!f)return;var n=Math.round((new Date(f).getTime()-t0)/864e5);if(n<0)a.push(d+" vencido hace "+(-n)+" días");else if(n<=30)a.push(d+" vence en "+n+" días ("+dmy(f)+")")});nextM().forEach(function(x){if(km&&x.left<=300)a.push(x.c+(x.left<0?": pasado por "+(-x.left)+" km":": toca en "+x.left+" km"))});return a}
-function renderMoto(){var m=S.mo;$("mp").value=m.placa||"";$("vehicle-text").value=m.captura||"";$("ma").value=m.anio||"";$("mc").value=m.color||"";$("mk").value=m.km||"";DOCS.forEach(function(d){$("d_"+d).value=S.doc[d]||""});
+function renderMoto(){var m=S.mo;
+const fields=[["Marca y línea",[m.marca,m.linea].filter(Boolean).join(" ")],["Cilindraje",m.cilindraje?m.cilindraje+" cc":""],["Combustible",m.combustible],["Estado",m.estado],["Servicio",m.servicio],["Matrícula inicial",m.matricula?fd(m.matricula):""],["Organismo de tránsito",m.organismo],["Licencia",m.licencia],["Motor",m.motor],["VIN y chasis",m.vin]].filter(([,value])=>value);
+$("vehicle-profile").innerHTML=fields.length?'<details><summary>'+esc(fields[0][1])+'</summary>'+fields.map(([label,value])=>row(label,esc(value))).join("")+'</details>':"";$("mp").value=m.placa||"";$("vehicle-text").value=m.captura||"";$("ma").value=m.anio||"";$("mc").value=m.color||"";$("mk").value=m.km||"";DOCS.forEach(function(d){$("d_"+d).value=S.doc[d]||""});
 var nx=nextM();$("mnext").innerHTML=nx.length?nx.map(function(x){return row(esc(x.c),"a los "+x.next+" km"+(m.km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""),m.km&&x.left<=300?"neg":"")}).join(""):'<p class="mute">Registre un mantenimiento con su intervalo en km para ver cuándo toca el siguiente.</p>';
 var l=[];S.m.forEach(function(x){l.push({k:"m",id:x.id,f:x.f,a:esc(x.c)+" · "+cop(x.v),b:x.km+" km"+(x.n?" · "+esc(x.n):"")})});l.sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.id-a.id});
 $("mhist").innerHTML=l.length?l.slice(0,15).map(function(x){return'<div class="item"><div><div>'+x.a+'</div><div class="mute">'+dmy(x.f)+" · "+x.b+'</div></div><button class="x" data-k="'+x.k+'" data-id="'+x.id+'" aria-label="Borrar registro">Borrar</button></div>'}).join(""):'<p class="mute">Sin registros de la moto todavía.</p>'}
@@ -750,6 +758,7 @@ function renderOb() {
   loadOb();
   $("obl").innerHTML=OBL.map(name=>'<div class="al">'+row(obligationLabel(name),cop(projectedValue(OK[name])))+
     '<small class="mute">'+(S.doc[name]?'Vence el '+fd(S.doc[name]):'Sin vencimiento registrado')+'</small>'+
+    (S.vehicleInsurance?.[name] ? '<small class="mute"> · '+esc(S.vehicleInsurance[name])+'</small>' : '')+
     (S.vehicleNotes?.[name] ? '<details><summary>Texto de la captura</summary><pre class="vehicle-notes">'+esc(S.vehicleNotes[name])+'</pre></details>' : '')+
     (S.vehiclePdfs?.[name] ? '<button type="button" class="sec view-vehicle-pdf" data-pdf="'+esc(name)+'">Ver PDF</button>' : '')+'</div>' ).join("");
   $("obt").innerHTML=row("Total proyectado",cop(OBL.reduce((sum,name)=>sum+projectedValue(OK[name]),0)));
@@ -760,6 +769,33 @@ function toggleObEditor(open) {
   if(open) { loadOb(); $("obn").focus(); }
 }
 $("edit-ob").onclick=()=>toggleObEditor($("ob-editor").hidden);
+$("vehicle-prompt").onclick=()=>{
+  const m=S.mo;
+  const year=new Date().getFullYear()+1;
+  const fields=Object.entries({
+    Placa:m.placa, Marca:m.marca, Línea:m.linea, Modelo:m.anio, Color:m.color,
+    Cilindraje:m.cilindraje?m.cilindraje+" cc":"", Combustible:m.combustible,
+    Kilometraje:m.km, Municipio:m.organismo, Matrícula:m.matricula,
+    Estado:m.estado, Servicio:m.servicio,
+  }).filter(([,value])=>value).map(([key,value])=>key+": "+value).join("\n");
+  const costs=OBL.map(name=>name+": vencimiento "+(S.doc[name] || "por confirmar")+
+    ", valor registrado "+cop(projectedValue(OK[name]))).join("\n");
+  $("vehicle-prompt-text").value=[
+    "Genera un formulario en texto para Cuentas de moto con solo Datos de la moto y Obligaciones vehiculares. Omite gravámenes.",
+    "Usa estos datos de la ficha:\n"+fields,
+    "Referencias guardadas en la app:\n"+costs,
+    "Consulta fuentes oficiales para proyectar "+year+": tarifa SOAT de la Superfinanciera según cilindraje, tarifa vigente del CDA para Tecno y tabla de avalúos de MinTransporte más tarifa y calendario de la gobernación para el impuesto. Verifica el año del modelo y el municipio de matrícula.",
+    "Distingue valores oficiales de proyecciones. Si la tarifa de "+year+" está pendiente, muestra la base consultada, el supuesto porcentual y el cálculo con dos puntos porcentuales adicionales. Si solo existe un avalúo propuesto, identifica el proyecto y explicita el margen aplicado a la estimación. Incluye enlaces y fecha de consulta.",
+    "Usa los vencimientos confirmados por el usuario o el RUNT, marca lo pendiente y calcula la reserva total. Si el seguro voluntario está sin contratar, registra $0. Evita suponer facturas, vencimientos o descuentos. Pide únicamente los datos que falten.",
+  ].join("\n\n");
+  $("vehicle-prompt-box").hidden=false;
+  $("vehicle-prompt-text").focus();
+};
+$("vehicle-prompt-copy").onclick=async()=>{
+  const field=$("vehicle-prompt-text");
+  try {await navigator.clipboard.writeText(field.value);msg("Prompt copiado");}
+  catch {field.focus();field.select();msg("Texto seleccionado. Toca Copiar");}
+};
 $("copy-plate").onclick=async ()=>{
   const input=$("mp");
   const plate=input.value.trim().toUpperCase();
