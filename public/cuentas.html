@@ -146,7 +146,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="chips" id="chips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="ant" class="sec">Mes ant.</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div></div>
   
   <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div><div class="card nota"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div>
-<div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>📅 Rentabilidad por día de la semana</h2><div id="weekday-profit"></div></div><div class="card"><h2>Costos de operación</h2><div id="fcat"></div></div>
+<div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>📅 Rentabilidad por día de la semana</h2><div id="weekday-profit"></div></div><details class="card budget-panel"><summary>Distribución de costos</summary><div id="fcat"></div></details>
   <div class="card"><h2>📈 Utilidad de la moto por mes</h2><div id="month-comparison"></div></div>
   <div class="card"><h2 id="chart-title">Saldo diario</h2><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
 </section>
@@ -862,7 +862,6 @@ function amountShare(amount, cost = false) {
 $("kv").innerHTML = '<p class="mute">' + (o.ing > 0 ? 'Porcentaje del ingreso bruto del período.' : 'Sin ingreso bruto en este período para calcular porcentajes.') + '</p>' +
   row("Ingreso bruto (con propinas)", amountShare(o.ing)) +
   row("Comisiones de las apps", amountShare(o.com, true)) +
-  row("Ingresos después de comisiones", cop(o.ing - o.com)) +
   row("Gasolina" + (s.gmode === "real" ? " (registrada)" : " (calculada)"), amountShare(o.comb, true)) +
   row(s.mmode === "real" ? "Mantenimiento (registrado)" : "Desgaste de la moto (calculado)", amountShare(o.mant, true)) +
   Object.keys(o.cats).map(k => row(esc(k), amountShare(o.cats[k], true))).join("") +
@@ -872,7 +871,7 @@ $("kv").innerHTML = '<p class="mute">' + (o.ing > 0 ? 'Porcentaje del ingreso br
   row("Resultado del período", cop(o.disponible), o.disponible >= 0 ? "pos" : "neg");
 $("frent").innerHTML=row("Ingreso bruto por km",pk(o.ing))+row("Comisión por km",pk(o.com))+row("Gasolina por km",pk(o.comb))+row("Mantenimiento por km",pk(o.mant))+row("Costo operativo total por km",pk(op))+row("Ganancia neta por km",km>0?cop(o.neta/km):"—",o.neta>=0?"pos":"neg")+row("Ganancia neta por hora",h>0?cop(o.neta/h):"—",o.neta>=0?"pos":"neg")+row("Costo total por jornada",o.dias>0?cop((op+o.com)/o.dias):"—")+row("Km · horas · jornadas",Math.round(km)+" · "+h.toFixed(1).replace(".",",")+" · "+o.dias);
 var cs=[["Comisiones",o.com],["Gasolina",o.comb],[s.mmode=="real"?"Mantenimiento":"Desgaste",o.mant]].concat(Object.keys(o.cats).map(function(k){return[k,o.cats[k]]})).concat([["Gastos fijos",o.fijos]]).filter(function(x){return x[1]>0}),TC=0;cs.forEach(function(x){TC+=x[1]});cs.sort(function(a,b){return b[1]-a[1]});
-$("fcat").innerHTML=cs.length?cs.map(function(x,i){var q=x[1]/TC*100;return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+esc(x[0])+'</span><span>'+cop(x[1])+' · '+Math.round(q)+'%</span></div><div class="bar"><div style="width:'+q+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin costos en este periodo.</p>';
+$("fcat").innerHTML=cs.length?cs.map(function(x,i){var q=x[1]/TC*100;return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+esc(x[0])+'</span><span>'+Math.round(q)+'%</span></div><div class="bar"><div style="width:'+q+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin costos en este periodo.</p>';
 const motoReserve = o.em + o.ob;
 const totalReserve = o.eg + motoReserve;
 $("fnota").innerHTML =
@@ -933,7 +932,7 @@ function vehicleObligationCards({ countdown=false, documents=false }={}){
     return '<div class="vehicle-field vehicle-obligation"><h3>'+esc(name==="Seguro"?"Seguro voluntario":name)+'</h3>'+
       '<strong>'+cop(projectedValue(OK[name]))+'</strong>'+
       '<small class="mute">'+esc(obligationDetail(name))+'</small>'+due+
-      (S.vehicleInsurance?.[name] ? '<small class="mute">'+esc(S.vehicleInsurance[name])+'</small>' : '')+
+      (documents && S.vehicleInsurance?.[name] ? '<small class="mute">'+esc(S.vehicleInsurance[name])+'</small>' : '')+
       (showDocuments && S.vehicleNotes?.[name] ? '<details><summary>Texto de la captura</summary><pre class="vehicle-notes">'+esc(S.vehicleNotes[name])+'</pre></details>' : '')+
       (showDocuments && S.vehiclePdfs?.[name] ? '<button type="button" class="sec view-vehicle-pdf" data-pdf="'+esc(name)+'">Ver PDF</button>' : '')+
       '</div>';

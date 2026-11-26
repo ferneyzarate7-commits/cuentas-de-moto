@@ -86,7 +86,7 @@ function fitAmounts() {
     const style = getComputedStyle(el);
     measureText.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
     const width = measureText.measureText(el.selectedOptions?.[0]?.text || el.value || "").width;
-    const space = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - (el.tagName === "SELECT" ? 18 : 2);
+    const space = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 2;
     if (width > space && space > 0) {
       el.style.setProperty("--fit", Math.floor(parseFloat(style.fontSize) * space / width) + "px");
       el.dataset.fit = "";

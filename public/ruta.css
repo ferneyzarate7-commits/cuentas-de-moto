@@ -496,7 +496,7 @@ label { margin: 7px 0 3px; }
 #imini .expense-tile :is(.mute,.num) { color:var(--neg); }
 
 /* Shared reading scale, with compact labels for the navigation and filters. */
-:root { --reading-size: 0.796875rem; --compact-size: 0.690625rem; }
+:root { --reading-size: 0.85rem; --compact-size: 0.72rem; }
 body, .sec-tab :is(label, p, summary, button, th, td, .kv, .mute, .item, small),
 #cst, #wallet-card .wallet-account button { font-size:var(--reading-size); line-height:1.35; }
 .sec-tab :is(input, select, textarea) { font-size:0.85rem; }
@@ -680,7 +680,6 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .vehicle-field strong { font-variant-numeric: tabular-nums; }
 .vehicle-obligation { align-content: start; }
 .vehicle-obligation :is(small, pre) { overflow-wrap: anywhere; }
-.vehicle-editor summary { cursor: pointer; color: var(--acc); }
 @media (min-width: 780px) {
   #vehicle-profile .vehicle-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -724,7 +723,6 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 .expense-budget-choice input { width: auto; margin: 0; }
 
 .paid-payments { margin-top: 10px; }
-.paid-payments summary { cursor: pointer; color: var(--acc); }
 #next-payment .payment-check {
   display: inline-flex;
   align-items: center;
@@ -797,9 +795,7 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
   font-weight: 700;
   cursor: pointer;
 }
-.settings-group > summary::after { content: "+"; color: var(--acc); font-size: 1.2em; }
 .settings-group[open] { padding-bottom: 10px; }
-.settings-group[open] > summary::after { content: "−"; }
 
 .settings-budget { margin: 0 0 6px; min-block-size: 44px; }
 
@@ -839,7 +835,6 @@ body > .sec-tab.on > :first-child { margin-block-start: 0; }
   accent-color: var(--acc);
 }
 .budget-progress progress.neg { accent-color: var(--neg); }
-.budget-panel > summary { cursor: pointer; font-weight: 700; }
 .budget-panel[open] > summary { margin-bottom: 8px; }
 
 .mast { grid-template-columns: minmax(0, 1fr) auto; }
@@ -863,3 +858,52 @@ body > .sec-tab.on > :first-child { margin-block-start: 0; }
 #vehicle-technical-fields { margin-top: 8px; }
 #budget-settings { margin-top: 8px; }
 .mast-shortcut[aria-current] { border-color: var(--acc); }
+
+:root { --control-radius: 10px; --action-height: 44px; }
+.sec-tab :is(button, input, select, textarea, .date-box),
+nav button, .mast-shortcut, .settings-trigger {
+  border-radius: var(--control-radius);
+}
+.sec-tab button:not(.x, .tile-trigger),
+.mast-shortcut, .settings-trigger {
+  min-block-size: var(--action-height);
+}
+.sec-tab button.x {
+  min-block-size: 32px;
+  padding-block: 4px;
+}
+.sec-tab button:not(.tile-trigger) { font-weight: 650; }
+.sec-tab .chips button { min-block-size: 36px; }
+.sec-tab select {
+  appearance: none;
+  padding-inline-end: 28px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--mute) 50%),
+    linear-gradient(135deg, var(--mute) 50%, transparent 50%);
+  background-position: right 14px center, right 9px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+.sec-tab details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: var(--action-height);
+  padding-block: 4px;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.sec-tab details > summary::-webkit-details-marker { display: none; }
+.sec-tab details > summary::after {
+  content: "+";
+  flex: none;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--acc);
+}
+.sec-tab details[open] > summary::after { content: "−"; }
+.sec-tab .card h2 { font-size: 1rem; line-height: 1.25; }
