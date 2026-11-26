@@ -705,3 +705,12 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 }
 
 #vehicle-form-text { width: 100%; resize: vertical; }
+
+#hist .expense-date {
+  font-size: var(--compact-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  #hist .expense-record { grid-template-columns: minmax(7.5rem, 1fr) minmax(0, 1.35fr); }
+}
