@@ -729,11 +729,10 @@ function goalRow(label, grossIncome, units, low, high) {
   const [state,mark]=rate<low ? ["goal-missed","↓"] : rate<high ? ["goal-middle","●"] : ["goal-met","✓"];
   return '<div class="gross-rate"><b class="'+state+'">'+mark+' '+cop(rate)+' '+label+'</b></div>';
 }
-function dailyProgress(period, income, minimum, maximum) {
+function dailyGoalColor(period, income, minimum, maximum) {
   if (period !== "hoy" || !(minimum > 0)) return "";
-  if (income < minimum) return '<b class="goal-missed">Faltan '+cop(minimum-income)+' para la mínima</b>';
-  if (maximum > minimum && income >= maximum) return '<b class="goal-met">✓ Meta máxima alcanzada</b>';
-  return '<b class="goal-middle">● Meta mínima alcanzada</b>';
+  if (income < minimum) return "goal-missed";
+  return maximum > minimum && income >= maximum ? "goal-met" : "goal-middle";
 }
 function missingDays(period) {
   const days = new Map();
@@ -870,7 +869,9 @@ renderWallet(available);
 renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)+dailyProgress(IP,o.ing,dailyBudgetGoal().gross,S.s.goalMaximum)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+const incomeColor=dailyGoalColor(IP,o.ing,dailyBudgetGoal().gross,S.s.goalMaximum);
+if(incomeColor) $("imini").querySelector(".tile:first-child .num").classList.add(incomeColor);
 const gaps=missingDays(rng(IP,"i"));
 const expenses=$("imini").querySelector(".expense-tile");
 const trigger=document.createElement("button");
