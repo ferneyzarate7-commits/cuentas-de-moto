@@ -285,7 +285,18 @@ var BK=[];
 function buildBud(){
   fix();
   BK=Object.keys(S.b.cat);
-  $("bcat").innerHTML=BK.map((k,i)=>'<div class="budget-entry"><label>Nombre<input id="bn_'+i+'" value="'+esc(k)+'"></label><div class="row"><label>Presupuesto<input data-pesos id="ba_'+i+'" inputmode="numeric" value="'+moneyField(S.b.cat[k]||"")+'"></label><label>Día de pago<input type="number" min="1" max="31" inputmode="numeric" id="bd_'+i+'" value="'+esc(S.b.payDays?.[k]||"")+'" placeholder="1–31"></label></div><button class="x" data-i="'+i+'">Quitar categoría</button></div>').join("");
+  $("bcat").innerHTML=BK.map((name,index)=>{
+    const payDay=Number(S.b.payDays?.[name]);
+    const days=Array.from({length:31},(_,dayIndex)=>{
+      const day=dayIndex+1;
+      return '<option value="'+day+'"'+(day===payDay?' selected':'')+'>Día '+day+'</option>';
+    }).join("");
+    return '<div class="budget-entry">'+
+      '<label>Nombre<input id="bn_'+index+'" value="'+esc(name)+'"></label>'+
+      '<div class="row"><label>Presupuesto<input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(S.b.cat[name]||"")+'"></label>'+
+      '<label>Día de pago<select id="bd_'+index+'"><option value="">Sin fecha</option>'+days+'</select></label></div>'+
+      '<button class="x" data-i="'+index+'">Quitar categoría</button></div>';
+  }).join("");
 }
 function applyBud(removed, added) {
   const rows = BK.map((previous, index) => ({
@@ -653,7 +664,7 @@ function nextBudgetPayment(today) {
 }
 function renderNextPayment(today, available) {
   const pending=nextBudgetPayment(today);
-  if(!pending.length){$("next-payment").textContent="Programa un presupuesto y su día de pago.";return}
+  if(!pending.length){$("next-payment").textContent="No hay pagos programados pendientes.";return}
   const date=pending[0].date, due=pending.filter(p=>p.date===date);
   const left=available-due.reduce((sum,p)=>sum+p.amount,0);
   $("next-payment").innerHTML=row(date<iso(today)?"Vencido":"Vence",fd(date))+due.map(p=>row(esc(p.name),cop(p.amount))).join("")+
