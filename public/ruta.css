@@ -725,6 +725,19 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 
 .paid-payments { margin-top: 10px; }
 .paid-payments summary { cursor: pointer; color: var(--acc); }
-#next-payment [data-mark-payment] { margin-block: 4px 8px; }
+#next-payment .payment-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+.payment-check input {
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  accent-color: var(--acc);
+}
 .next-payment-entry { padding-block: 6px; border-bottom: 1px solid var(--line); }
 .next-payment-entry .kv { border: 0; }

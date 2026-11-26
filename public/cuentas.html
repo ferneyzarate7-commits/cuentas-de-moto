@@ -668,6 +668,11 @@ function nextBudgetPayment(today) {
   }
   return pending.sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
 }
+function paymentCheck(name, month, checked, label) {
+  return '<label class="payment-check"><input type="checkbox" data-payment-check data-name="'+esc(name)+
+    '" data-month="'+esc(month)+'"'+(checked?' checked':'')+' aria-label="'+esc(label)+'">'+
+    (checked?"Pagado":"Marcar como pagado")+'</label>';
+}
 function renderNextPayment(today, available) {
   const pending=nextBudgetPayment(today);
   let summary='<p class="mute">No hay pagos programados pendientes.</p>';
@@ -679,8 +684,7 @@ function renderNextPayment(today, available) {
       const date=payment.date, name=esc(payment.name);
       return '<div class="next-payment-entry">'+row(name,cop(payment.amount))+
         '<small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+fd(date)+'</small>'+
-        '<button type="button" class="sec" data-mark-payment data-name="'+name+'" data-month="'+date.slice(0,7)+
-        '" aria-label="Marcar '+name+' ('+fd(date)+') como pagado">Marcar como pagado</button></div>';
+        paymentCheck(payment.name,date.slice(0,7),false,"Marcar "+payment.name+" ("+fd(date)+") como pagado")+'</div>';
     }).join("")+row("Total de estos pagos",cop(total))+
       row(left<0?"Te faltan":"Te quedarían",cop(Math.abs(left)),left<0?"neg":"pos");
   }
@@ -688,20 +692,22 @@ function renderNextPayment(today, available) {
   const lastMonth=iso(new Date(today.getFullYear(),today.getMonth()+3,1)).slice(0,7);
   const marked=(S.b.paidOutside || []).filter(payment=>payment.month>=currentMonth && payment.month<=lastMonth);
   $("next-payment").innerHTML=summary+(marked.length?'<details class="paid-payments"><summary>Pagos marcados como pagados</summary>'+
-    marked.map(payment=>row(esc(payment.name)+' · '+payment.month,
-      '<button type="button" class="x" data-undo-payment data-name="'+esc(payment.name)+'" data-month="'+payment.month+'">Deshacer</button>')).join("")+
+    marked.map(payment=>row(esc(payment.name)+' · '+esc(payment.month),
+      paymentCheck(payment.name,payment.month,true,"Marcar "+payment.name+" ("+payment.month+") como pagado"))).join("")+
     '</details>':"");
 }
-$("next-payment").onclick=event=>{
-  const button=event.target.closest("button[data-mark-payment], button[data-undo-payment]");
-  if(!button) return;
-  const {name,month}=button.dataset;
+$("next-payment").onchange=event=>{
+  const checkbox=event.target.closest("input[data-payment-check]");
+  if(!checkbox) return;
+  const {name,month}=checkbox.dataset;
   const records=(S.b.paidOutside || []).filter(payment=>payment.name!==name || payment.month!==month);
-  const mark=button.hasAttribute("data-mark-payment");
+  const mark=checkbox.checked;
   if(mark) records.push({name,month});
   S.b.paidOutside=records;
   save();
   renderIni();
+  const paidList=$("next-payment").querySelector(".paid-payments");
+  if(paidList) paidList.open=true;
   msg(mark?"Pago marcado como pagado":"Pago devuelto a pendientes");
 };
 $("plan-payments").onclick=()=>{showTab("bud");$("personal-categories").scrollIntoView({block:"start"})};
