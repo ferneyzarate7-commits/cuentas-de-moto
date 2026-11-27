@@ -1018,3 +1018,4 @@ nav button, .mast-shortcut, .settings-trigger {
 #bcat details[open] > summary::after { content:"−"; }
 .goal-shortfall { display:block; flex-basis:100%; min-width:0; text-align:center; color:var(--mute); font:500 .72rem/1.2 system-ui,sans-serif; overflow-wrap:anywhere; }
 #opening-form .month-box { display:flex; align-items:center; padding-block:0; }
+#approws.income-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); } #approws .income-field { min-width:0; }
