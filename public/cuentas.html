@@ -782,12 +782,20 @@ function goalRow(label, grossIncome, units, low, high) {
   const [state,mark]=rate<low ? ["goal-missed","↓"] : rate<high ? ["goal-middle","●"] : ["goal-met","✓"];
   return '<div class="gross-rate"><b class="'+state+'">'+mark+' '+cop(rate)+' '+label+'</b>'+(state==='goal-missed'?shortfallNote(low-rate,label):'')+'</div>';
 }
-function elapsedGoalDays(period, today) {
-  if (period === "hoy") return 1;
-  if (period === "semana") return Math.min(5, (today.getDay()+6)%7+1);
-  if (period !== "cal") return 0;
+function elapsedGoalDays(mode, range, today) {
+  if (!["hoy","semana","cal"].includes(mode)) return 0;
+  let first="";
+  function include(date, amount) {
+    if (amount>0 && date>=range[0] && date<=range[1] && (!first || date<first)) first=date;
+  }
+  for (const entry of S.d) include(entry.f,entry.ing);
+  for (const [date,extra] of Object.entries(S.x||{})) {
+    include(date,(Number(extra.prop)||0)+(Number(extra.bon)||0)+(Number(extra.otr)||0));
+  }
+  if (!first) return 0;
+  if (mode==="hoy") return 1;
   let days=0;
-  for (const date=new Date(today.getFullYear(),today.getMonth(),1); date<=today; date.setDate(date.getDate()+1)) {
+  for (const date=new Date(first+"T00:00:00"); date<=today; date.setDate(date.getDate()+1)) {
     if (date.getDay()>0 && date.getDay()<6) days++;
   }
   return days;
@@ -1029,7 +1037,7 @@ renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
 $("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
-const goalDays=elapsedGoalDays(IP,t), minimum=dailyBudgetGoal().gross;
+const goalDays=elapsedGoalDays(IP,period,t), minimum=dailyBudgetGoal().gross;
 const incomeColor=dailyGoalColor(goalDays,o.ing,minimum,S.s.goalMaximum);
 const grossValue=$("imini").querySelector(".tile:first-child .num");
 if(incomeColor) grossValue.classList.add(incomeColor);
