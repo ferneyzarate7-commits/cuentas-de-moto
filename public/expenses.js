@@ -42,7 +42,7 @@ function showCategoryBalance() {
   renderMonthCaption("expense-budget-caption", month);
   output.hidden = $("gt").value !== "personal" || !month || !category;
   if (output.hidden) return;
-  const budget = S.b.cat[category];
+  const budget = categoryPlan(category,month);
   if (!(budget > 0)) { output.textContent = "Sin presupuesto mensual"; return; }
   const spent = S.b.e.reduce((sum, record) =>
     record.c === category && expenseBudgetMonth(record) === month ? sum + record.v : sum, 0);

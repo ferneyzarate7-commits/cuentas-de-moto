@@ -180,7 +180,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card"><h2>Avance por categoría</h2><div id="bbars"></div></div>
   <details class="card budget-panel"><summary>Movimientos del presupuesto</summary><div id="bhist"></div></details>
   <details class="card budget-panel"><summary>Flujo de caja del mes</summary><div id="bbal"></div></details>
-  <details class="card budget-panel" id="personal-categories"><summary>Categorías y presupuesto mensual</summary><p class="mute">El día de pago se repite cada mes. Déjalo vacío para categorías sin vencimiento.</p><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></details>
+  <details class="card budget-panel" id="personal-categories"><summary>Categorías y presupuesto mensual</summary><p class="mute">Para un gasto recurrente, elige «Cada N días» e indica el valor de cada pago.</p><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></details>
 </section>
 
 <nav aria-label="Navegación principal">
@@ -303,7 +303,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function fix(){if(!S.k)S.k={};Object.keys(S.k).forEach(function(f){if(!S.d.some(function(x){return x.f==f}))delete S.k[f]});if(!S.gc)S.gc=["Gasolina","Mantenimiento","Parqueadero","Peajes","Comida","Multa","Repuestos","Otro"];S.s.gmode=S.s.gmode||"calc";if(!S.v3){S.v3=1;Object.assign(S.s,{galon:16500,kmgal:110,mant:130,fijos:1200000,dias:24,meta:1000})}if(!S.mo)S.mo={};if(!S.m)S.m=[];if(!S.t)S.t=[];if(!S.doc)S.doc={};if(!S.x)S.x={};if(!S.v5){S.v5=1;S.s.gmode="real";S.s.mmode="real";S.s.fmode="real";if(S.gc&&S.gc.indexOf("Gastos fijos")<0)S.gc.push("Gastos fijos")}if(!S.ax)S.ax=[];if(!S.ob)S.ob={soat:0,tec:0,imp:0};if(!S.dp)S.dp={};if(!S.p27)S.p27={soat:S.ob.soat||380000,tec:S.ob.tec||250000,imp:S.ob.imp||200000,seg:S.ob.seg||0};if(S.ob.seg==null)S.ob.seg=0;syncApps();if(!S.iv)S.iv={};if(!S.pc)S.pc={};if(!S.cx)S.cx=[];if(!S.v6){S.v6=1;["Repuestos","Aceite","Llantas","Kit de arrastre","Frenos","Lavadas"].forEach(function(c){if(S.gc.indexOf(c)<0)S.gc.push(c)})}Object.keys(S.x).forEach(function(f){if(!S.d.some(function(x){return x.f==f}))delete S.x[f]});S.s.mmode=S.s.mmode||"calc";if(!S.s.com)S.s.com={Didi:15,Picap:15,Uber:15,Yango:15,inDrive:15};if(!S.b)S.b={cat:{Arriendo:0,Servicios:0,Mercado:0,Comida:0,Transporte:0,Salud:0,Ocio:0,Otros:0},e:[]};if(!S.v4){S.v4=1;["Deudas","Parqueadero","Plan","SOAT y tecnomecánica"].forEach(function(c){if(!(c in S.b.cat))S.b.cat[c]=0})}}
 function getCom(){var c={};APPS.forEach(function(a){c[a]=num($("cp_"+a).value)});return c}
 function dailyBudgetGoal(settings=S.s) {
-  const budget=Object.values(S.b.cat).reduce((sum,amount)=>sum+(Number(amount)||0),0);
+  const budget=monthPlan(iso(new Date()).slice(0,7));
   const days=settings.dias || 26;
   const minimumRate=Number(rateRanges(settings)[0]);
   const commission=settings.goalCommission ?? 15;
@@ -357,7 +357,7 @@ function renderBud() {
   for(const expense of movements) {
     spentByCategory.set(expense.c,(spentByCategory.get(expense.c)||0)+expense.v);
   }
-  const planned=Object.values(categories).reduce((sum,amount)=>sum+(Number(amount)||0),0);
+  const planned=monthPlan(month);
   const spent=movements.reduce((sum,expense)=>sum+expense.v,0);
   const remaining=planned-spent;
   renderMonthCaption("budget-month-text",month);
@@ -368,7 +368,7 @@ function renderBud() {
 
   const names=new Set([...Object.keys(categories),...spentByCategory.keys()]);
   const progress=[...names].map(name=>{
-    const limit=Object.hasOwn(categories,name)?Number(categories[name])||0:0;
+    const limit=Object.hasOwn(categories,name)?categoryPlan(name,month):0;
     const used=spentByCategory.get(name)||0;
     if(!limit && !used) return "";
     const excess=limit>0 && used>limit;
@@ -400,6 +400,7 @@ function buildBud(){
   fix();
   BK=Object.keys(S.b.cat);
   $("bcat").innerHTML=BK.map((name,index)=>{
+    const cycle=S.b.cycles?.[name];
     const payDay=Number(S.b.payDays?.[name]);
     const days=Array.from({length:31},(_,dayIndex)=>{
       const day=dayIndex+1;
@@ -407,28 +408,36 @@ function buildBud(){
     }).join("");
     return '<div class="budget-entry">'+
       '<label>Nombre<input id="bn_'+index+'" value="'+esc(name)+'"></label>'+
-      '<div class="row"><label>Presupuesto<input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(S.b.cat[name]||"")+'"></label>'+
-      '<label>Día de pago<select id="bd_'+index+'"><option value="">Sin fecha</option>'+days+'</select></label></div>'+
+      '<div class="row"><label>Valor<input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(S.b.cat[name]||"")+'"></label>'+
+      '<label>Frecuencia<select id="bd_'+index+'"><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label></div>'+
+      '<div class="row" id="cycle_'+index+'"'+(cycle?'':' hidden')+'><label>Cada cuántos días<input id="interval_'+index+'" type="number" min="1" step="1" value="'+(Number(cycle?.days)||20)+'"></label><label>Primer pago<input type="date" id="anchor_'+index+'" value="'+esc(cycle?.start||'')+'"></label></div>'+
       '<button class="x" data-i="'+index+'">Quitar categoría</button></div>';
   }).join("");
 }
+$("bcat").addEventListener("change",event=>{
+  if(event.target.id.startsWith("bd_")) $("cycle_"+event.target.id.slice(3)).hidden=event.target.value!=="cycle";
+});
 function applyBud(removed, added) {
   const rows = BK.map((previous, index) => ({
     previous,
     name: $("bn_" + index).value.trim() || previous,
     amount: money($("ba_" + index).value),
     day: $("bd_" + index).value,
+    cycle:{days:Number($("interval_"+index).value),start:$("anchor_"+index).value},
   })).filter((entry, index) => index !== removed);
   if (added) rows.push({name:added, amount:0});
   if (new Set(rows.map(entry => entry.name)).size !== rows.length) {
     msg("Cada categoría debe tener un nombre distinto");
     return false;
   }
-  if(rows.some(entry => entry.day && (!Number.isInteger(+entry.day) || +entry.day<1 || +entry.day>31))) { msg("Elige un día entre 1 y 31"); return false; }
-  S.b.payDays=Object.fromEntries(rows.filter(entry=>entry.day).map(entry=>[entry.name,+entry.day]));
+  if(rows.some(entry=>entry.day==="cycle" && (!Number.isSafeInteger(entry.cycle.days)||entry.cycle.days<1||!entry.cycle.start))) {msg("Indica el primer pago y un intervalo entero de al menos un día"); return false;}
+  if(rows.some(entry => entry.day && entry.day!=="cycle" && (!Number.isInteger(+entry.day) || +entry.day<1 || +entry.day>31))) { msg("Elige un día entre 1 y 31"); return false; }
+  S.b.payDays=Object.fromEntries(rows.filter(entry=>entry.day && entry.day!=="cycle").map(entry=>[entry.name,+entry.day]));
+  S.b.cycles=Object.fromEntries(rows.filter(entry=>entry.day==="cycle").map(entry=>[entry.name,entry.cycle]));
   const renames = new Map(rows.filter(entry => entry.previous).map(entry => [entry.previous, entry.name]));
   S.b.e.forEach(record => { record.c = renames.get(record.c) ?? record.c; });
   (S.b.paidOutside || []).forEach(payment => { payment.name = renames.get(payment.name) ?? payment.name; });
+  (S.b.occurrenceMarks||[]).forEach(mark=>{if(mark.kind==="cycle") mark.name=renames.get(mark.name)??mark.name;});
   S.b.cat = Object.fromEntries(rows.map(entry => [entry.name, entry.amount]));
   return true;
 }
@@ -786,6 +795,26 @@ function openHomeDetail(expenses) {
   $("home-detail").showModal();
 }
 $("detail-body").onclick=e=>{if(e.target.dataset.day) editMissingDay(e.target.dataset.day)};
+function cycleDates(name,month){
+  const cycle=S.b.cycles?.[name];
+  if(!Number.isSafeInteger(cycle?.days)||cycle.days<1) return [];
+  const start=Date.parse(cycle.start), first=Date.parse(month+"-01");
+  if(!Number.isFinite(start+first)) return [];
+  const step=cycle.days*86400000, dates=[];
+  const end=new Date(first); end.setUTCMonth(end.getUTCMonth()+1);
+  for(let t=start+Math.max(0,Math.ceil((first-start)/step))*step;t<end.getTime();t+=step)
+    dates.push(new Date(t).toISOString().slice(0,10));
+  return dates;
+}
+function categoryPlan(name,month){
+  return (Number(S.b.cat[name])||0)*(S.b.cycles?.[name]?cycleDates(name,month).length:1);
+}
+function monthPlan(month){
+  return Object.keys(S.b.cat).reduce((sum,name)=>sum+categoryPlan(name,month),0);
+}
+function isMarked(payment){
+  return (S.b.occurrenceMarks||[]).some(m=>m.kind===payment.kind && m.name===payment.name && m.date===payment.date && m.plate===payment.plate);
+}
 function budgetPaymentRemaining(name, month, todayKey) {
   if ((S.b.paidOutside || []).some(payment=>payment.name===name && payment.month===month)) return 0;
   const paid=S.b.e.reduce((sum,expense)=>
@@ -798,16 +827,32 @@ function nextBudgetPayment(today) {
     const start=new Date(today.getFullYear(),today.getMonth()+offset,1);
     const month=iso(start).slice(0,7);
     const last=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
+    for(const name of Object.keys(S.b.cycles||{})){
+      let paid=S.b.e.reduce((sum,e)=>e.c===name && expenseBudgetMonth(e)===month && e.f<=todayKey?sum+e.v:sum,0);
+      for(const date of cycleDates(name,month)){
+        const payment={kind:"cycle",name,date,amount:Number(S.b.cat[name])||0};
+        if(!isMarked(payment)){
+          const applied=Math.min(paid,payment.amount);
+          payment.amount-=applied;
+          paid-=applied;
+        }
+        if(payment.amount>0) pending.push(payment);
+      }
+    }
     for (const [name,day] of Object.entries(S.b.payDays || {})) {
       const amount=budgetPaymentRemaining(name,month,todayKey);
       if(amount>0) pending.push({name,amount,date:month+"-"+String(Math.min(day,last)).padStart(2,"0")});
     }
   }
+  for(const name of OBL){
+    const date=S.doc[name],amount=projectedValue(OK[name]);
+    if(date && amount>0) pending.push({kind:"vehicle",plate:S.mo.placa||"",name,date,amount});
+  }
   return pending.sort((a,b)=>a.date.localeCompare(b.date));
 }
-function paymentCheck(name, month, checked, label) {
+function paymentCheck(name, month, checked, label, payment) {
   return '<label class="payment-check"><input type="checkbox" data-payment-check data-name="'+esc(name)+
-    '" data-month="'+esc(month)+'"'+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
+    '" data-month="'+esc(month)+'"'+(payment?.kind?' data-kind="'+payment.kind+'" data-date="'+payment.date+'" data-plate="'+esc(payment.plate||'')+'"':'')+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
 }
 let selectedPaymentWeek="";
 $("payment-week").onclick=event=>{
@@ -851,12 +896,13 @@ function renderNextPayment(today, available) {
     });
   }
   $("payment-range").textContent=("Semanas "+week.label)+" · "+shortDate(week.start)+" – "+shortDate(week.end);
-  const pending=scheduled.filter(payment=>payment.date>=week.start && payment.date<=week.end);
+  const pending=scheduled.filter(payment=>payment.date>=week.start && payment.date<=week.end && !isMarked(payment));
   const weekTotal=pending.reduce((sum,payment)=>sum+payment.amount,0);
-  const monthTotal=Object.values(S.b.cat || {}).reduce((sum,amount)=>sum+(Number(amount)||0),0);
+  const monthlySpecial=scheduled.filter(p=>p.kind && p.date.startsWith(todayKey.slice(0,7)));
+  const monthTotal=monthPlan(todayKey.slice(0,7))+monthlySpecial.reduce((sum,p)=>sum+(p.kind==="vehicle"?p.amount:0),0);
   const currentMonth=todayKey.slice(0,7);
   const monthPending=Object.keys(S.b.cat || {}).reduce((sum,name)=>
-    sum+budgetPaymentRemaining(name,currentMonth,todayKey),0);
+    sum+(S.b.cycles?.[name]?0:budgetPaymentRemaining(name,currentMonth,todayKey)),0)+monthlySpecial.reduce((sum,p)=>sum+(isMarked(p)?0:p.amount),0);
   const funds=Math.max(0,available);
   const weekShortfall=Math.max(0,weekTotal-funds);
   const monthShortfall=Math.max(0,monthPending-funds);
@@ -870,7 +916,7 @@ function renderNextPayment(today, available) {
       const day=Number(date.slice(8));
       return '<div class="next-payment-entry">'+row(name,cop(payment.amount))+
         '<div class="next-payment-meta"><small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+weekdaysShort[weekdayIndex(date)]+' '+String(day).padStart(2,'0')+'</small>'+
-        paymentCheck(payment.name,date.slice(0,7),false,"Marcar "+payment.name+" ("+fd(date)+") como pagado")+'</div></div>';
+        paymentCheck(payment.name,date.slice(0,7),false,"Marcar "+payment.name+" ("+fd(date)+") como pagado",payment)+'</div></div>';
     }).join("");
   }).join("");
   const marked=(S.b.paidOutside || []).filter(payment=>{
@@ -880,19 +926,27 @@ function renderNextPayment(today, available) {
     const date=iso(new Date(year,month-1,Math.min(day,new Date(year,month,0).getDate())));
     return date>=week.start && date<=week.end;
   });
+  marked.push(...scheduled.filter(p=>p.kind && p.date>=week.start && p.date<=week.end && isMarked(p)));
   $("next-payment").innerHTML=summary+
     row("Pendiente en 14 días",cop(weekTotal))+
     row("Falta para los 14 días",cop(weekShortfall),weekShortfall?"neg":"pos")+
     row("Presupuesto del mes actual",cop(monthTotal))+row("Falta para el mes actual",cop(monthShortfall),monthShortfall?"neg":"pos")+
     (marked.length?'<details class="paid-payments"><summary>Pagos marcados como pagados</summary>'+
-    marked.map(payment=>row(esc(payment.name)+' · '+esc(payment.month),
-      paymentCheck(payment.name,payment.month,true,"Marcar "+payment.name+" ("+payment.month+") como pagado"))).join("")+
+    marked.map(payment=>row(esc(payment.name)+' · '+esc(payment.date||payment.month),
+      paymentCheck(payment.name,payment.month||payment.date.slice(0,7),true,"Volver a pendiente: "+payment.name,payment))).join("")+
     '</details>':"");
 }
 $("next-payment").onchange=event=>{
   const checkbox=event.target.closest("input[data-payment-check]");
   if(!checkbox) return;
   const {name,month}=checkbox.dataset;
+  if(checkbox.dataset.kind){
+    const {kind,date,plate}=checkbox.dataset;
+    const occurrence={kind,name,date,...(kind==="vehicle"?{plate}:{})};
+    S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate));
+    if(checkbox.checked) S.b.occurrenceMarks.push(occurrence);
+    save(); renderIni(); return;
+  }
   const records=(S.b.paidOutside || []).filter(payment=>payment.name!==name || payment.month!==month);
   const mark=checkbox.checked;
   if(mark) records.push({name,month});
