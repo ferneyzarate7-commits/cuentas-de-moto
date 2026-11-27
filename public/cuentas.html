@@ -180,7 +180,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card"><h2>Avance por categoría</h2><div id="bbars"></div></div>
   <details class="card budget-panel"><summary>Movimientos del presupuesto</summary><div id="bhist"></div></details>
   <details class="card budget-panel"><summary>Flujo de caja del mes</summary><div id="bbal"></div></details>
-  <details class="card budget-panel" id="personal-categories"><summary>Categorías y presupuesto mensual</summary><p class="mute">Para un gasto recurrente, elige «Cada N días» e indica el valor de cada pago.</p><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></details>
+  <details class="card budget-panel" id="personal-categories"><summary>Categorías y presupuesto mensual</summary><div id="category-order" role="group" aria-label="Orden de categorías"><button type="button" data-sort="day" aria-pressed="true">DÍA DE PAGO</button><button type="button" data-sort="name" aria-pressed="false">A–Z</button></div><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></details>
 </section>
 
 <nav aria-label="Navegación principal">
@@ -393,9 +393,41 @@ function renderBud() {
     :'<p class="mute">Sin gastos personales en este presupuesto.</p>';
 }
 $("f").onchange=loadDay;fix();buildDay();loadDay();
-$("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=renderBud;
+$("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=()=>{
+  renderBud();
+  for(const entry of $("bcat").children){
+    const name=entry.dataset.name,month=$("bm").value||iso(new Date()).slice(0,7);
+    const info=categorySchedule(name,month);
+    entry.dataset.day=info.day;
+    entry.querySelector("summary small").textContent=info.frequency;
+    entry.querySelector("summary b").textContent=cop(categoryPlan(name,month));
+  }
+  orderBudgetCategories();
+};
 $("saveB").onclick=function(){Object.keys(S.b.cat).forEach(function(k){S.b.cat[k]=money($("bc_"+k).value)});save();renderBud();msg("Presupuesto guardado")};
 var BK=[];
+function orderBudgetCategories(){
+  const mode=$("category-order").querySelector('[aria-pressed="true"]').dataset.sort;
+  const list=$("bcat");
+  const rows=[...list.children];
+  const compare=new Intl.Collator("es",{sensitivity:"base",numeric:true});
+  rows.sort((a,b)=>(mode==="day"?Number(a.dataset.day)-Number(b.dataset.day):0) || compare.compare(a.dataset.name,b.dataset.name));
+  list.append(...rows);
+}
+$("category-order").onclick=event=>{
+  const button=event.target.closest("button[data-sort]");
+  if(!button) return;
+  for(const item of button.parentElement.children) item.setAttribute("aria-pressed",String(item===button));
+  orderBudgetCategories();
+};
+function categorySchedule(name,month){
+  const cycle=S.b.cycles?.[name],payDay=Number(S.b.payDays?.[name]);
+    const first=cycle?cycleDates(name,month)[0]:null;
+    const lastDay=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
+    const day=cycle?(first?Number(first.slice(8)):99):(payDay?Math.min(payDay,lastDay):99);
+    const frequency=cycle?"Cada "+cycle.days+" días"+(first?" · "+first.slice(8)+"/"+first.slice(5,7):""):payDay?"Día "+payDay:"Sin fecha";
+  return {day,frequency};
+}
 function buildBud(){
   fix();
   BK=Object.keys(S.b.cat);
@@ -406,13 +438,16 @@ function buildBud(){
       const day=dayIndex+1;
       return '<option value="'+day+'"'+(day===payDay?' selected':'')+'>Día '+day+'</option>';
     }).join("");
-    return '<div class="budget-entry">'+
+    const month=$("bm").value || iso(new Date()).slice(0,7);
+    const {day,frequency}=categorySchedule(name,month);
+    return '<details class="budget-entry" data-day="'+day+'" data-name="'+esc(name)+'"><summary><span>'+esc(name)+'<small>'+frequency+'</small></span><b>'+cop(categoryPlan(name,month))+'</b></summary>'+
       '<label>Nombre<input id="bn_'+index+'" value="'+esc(name)+'"></label>'+
       '<div class="row"><label>Valor<input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(S.b.cat[name]||"")+'"></label>'+
       '<label>Frecuencia<select id="bd_'+index+'"><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label></div>'+
       '<div class="row" id="cycle_'+index+'"'+(cycle?'':' hidden')+'><label>Cada cuántos días<input id="interval_'+index+'" type="number" min="1" step="1" value="'+(Number(cycle?.days)||20)+'"></label><label>Primer pago<input type="date" id="anchor_'+index+'" value="'+esc(cycle?.start||'')+'"></label></div>'+
-      '<button class="x" data-i="'+index+'">Quitar categoría</button></div>';
+      '<button class="x" data-i="'+index+'">Quitar categoría</button></details>';
   }).join("");
+  orderBudgetCategories();
 }
 $("bcat").addEventListener("change",event=>{
   if(event.target.id.startsWith("bd_")) $("cycle_"+event.target.id.slice(3)).hidden=event.target.value!=="cycle";
@@ -457,6 +492,8 @@ $("badd").onclick = function() {
   if (!applyBud(undefined, name)) return;
   $("bnew").value = "";
   saveBudgetCategories("Categoría agregada");
+  const added=[...$("bcat").children].find(entry=>entry.dataset.name===name);
+  if(added){added.open=true; added.querySelector("input").focus();}
 };
 $("bcat").onclick = function(event) {
   const button = event.target.closest("button[data-i]");

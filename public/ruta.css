@@ -1006,3 +1006,13 @@ nav button, .mast-shortcut, .settings-trigger {
   color: var(--accink);
 }
 #payment-range { margin: 4px 0 7px; color: var(--mute); text-align: center; }
+
+#category-order { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin:8px 0; }
+#category-order button { margin:0; background:var(--card); color:var(--ink); border:1px solid var(--line); }
+#category-order button[aria-pressed=true] { background:var(--acc); color:var(--accink); }
+#bcat > .budget-entry { margin:0; padding:0; }
+#bcat .budget-entry > summary { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:8px; min-height:44px; padding:5px 2px; cursor:pointer; }
+#bcat summary small { display:block; font-weight:400; color:var(--mute); }
+#bcat summary b { white-space:nowrap; font-variant-numeric:tabular-nums; }
+#bcat summary::after { content:"+"; }
+#bcat details[open] > summary::after { content:"−"; }
