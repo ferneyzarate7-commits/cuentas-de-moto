@@ -142,14 +142,29 @@ function clearLegacyCopies() {
   localStorage.removeItem(K);
   localStorage.removeItem(K + "_bak");
 }
-$("reset-data").onclick = async () => {
+const resetPanel=$("reset-confirmation"), resetWord=$("reset-word"), confirmReset=$("reset-confirm");
+$("reset-data").onclick=()=>{
+  $("reset-result").textContent="";
+  $("reset-warning").textContent="Se borrarán los movimientos, saldos, datos de la moto y ajustes de "+(portable?"este archivo en este dispositivo.":"tu cuenta y sus dispositivos sincronizados.");
+  resetWord.value="";
+  confirmReset.disabled=true;
+  resetPanel.hidden=false;
+  resetWord.focus();
+};
+resetWord.oninput=()=>{confirmReset.disabled=resetWord.value.trim().toUpperCase()!=="BORRAR";};
+$("reset-cancel").onclick=()=>{
+  resetPanel.hidden=true;
+  resetWord.value="";
+  confirmReset.disabled=true;
+  $("reset-data").focus();
+};
+confirmReset.onclick = async () => {
+  if(resetPanel.hidden || resetWord.value.trim().toUpperCase()!=="BORRAR") return;
   const result = $("reset-result");
   if (busy || conflict) {
     result.textContent = conflict ? "Revisa las versiones antes de limpiar los datos." : "Espera a que termine la sincronización.";
     return;
   }
-  const scope = portable ? "este archivo en este dispositivo" : "tu cuenta y sus dispositivos sincronizados";
-  if (prompt("Se borrarán los movimientos, saldos, datos de la moto y ajustes de " + scope + ". Para confirmar, escribe BORRAR.") !== "BORRAR") return;
   const empty = {s:{}, d:[], g:[], p27:{soat:0,tec:0,imp:0,seg:0}, clearedAt:Date.now()};
   busy = true;
   document.body.inert = true;
