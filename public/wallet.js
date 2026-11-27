@@ -103,6 +103,7 @@ $("wallet-list").onclick = event => {
 function refreshOpening() {
   const month = $("opening-month").value || iso(new Date()).slice(0,7);
   $("opening-month").value = month;
+  renderMonthCaption("opening-month-text", month);
   const manual = Object.hasOwn(S.openingBalances || {}, month);
   $("opening-amount").value = cop(openingBalance(month));
   $("opening-origin").textContent = manual ? "Saldo confirmado para este mes." : "Calculado con el cierre anterior.";

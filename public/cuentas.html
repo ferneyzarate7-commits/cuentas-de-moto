@@ -82,7 +82,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 <div id="wallet-summary" aria-live="polite"></div><details id="wallet-detail"><summary>Ver cuentas y saldos</summary><div id="wallet-list"></div>
 <details id="opening-editor"><summary>Saldo inicial del mes</summary>
-<form id="opening-form"><label for="opening-month">Mes de apertura</label><input type="month" id="opening-month" required>
+<form id="opening-form"><label for="opening-month">Mes de apertura</label><span class="date-box month-box"><input type="month" id="opening-month" required><span id="opening-month-text" aria-hidden="true"></span></span>
 <label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="text" required placeholder="$0">
 <small class="mute" id="opening-origin"></small><button>Confirmar saldo inicial</button><button type="button" class="sec" id="opening-auto" hidden>Usar cierre anterior</button></form></details>
 <details id="wallet-editor"><summary>Registrar saldo</summary><form id="wallet-form">
