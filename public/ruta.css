@@ -977,3 +977,32 @@ nav button, .mast-shortcut, .settings-trigger {
   border-color: var(--acc);
   background: var(--bg);
 }
+
+#payment-week {
+  position: relative;
+  display: flex;
+  gap: 5px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+#payment-week button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 4.4rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  white-space: nowrap;
+}
+#payment-week button[aria-pressed="true"] {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--accink);
+}
+#payment-range { margin: 4px 0 7px; color: var(--mute); text-align: center; }
