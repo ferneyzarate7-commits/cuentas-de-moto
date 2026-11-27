@@ -773,11 +773,14 @@ function dmy(f){return fd(f)}
 function renderOb(){var b=S.ob||{};$("ob1").value=b.soat||"";$("ob2").value=b.tec||"";$("ob3").value=b.imp||"";var t=(b.soat||0)+(b.tec||0)+(b.imp||0);$("obt").innerHTML=row("Provisión mensual",cop(t/12))+'<p class="mute">Si ya incluyó estos valores en los gastos fijos mensuales de Ajustes, no los repita aquí: se contarían dos veces.</p>'}
 $("obs").onclick=function(){S.ob={soat:money($("ob1").value),tec:money($("ob2").value),imp:money($("ob3").value)};save();all();msg("Valores guardados")};
 function rateRanges(settings) { return settings.rateRanges || [1000,2000,15000,20000]; }
+function shortfallNote(amount,unit=""){
+  return '<small class="goal-shortfall">Faltan '+cop(amount)+unit+'</small>';
+}
 function goalRow(label, grossIncome, units, low, high) {
   if (!(units>0)) return '<div class="gross-rate">— '+label+'</div>';
   const rate=Math.round(grossIncome/units);
   const [state,mark]=rate<low ? ["goal-missed","↓"] : rate<high ? ["goal-middle","●"] : ["goal-met","✓"];
-  return '<div class="gross-rate"><b class="'+state+'">'+mark+' '+cop(rate)+' '+label+'</b></div>';
+  return '<div class="gross-rate"><b class="'+state+'">'+mark+' '+cop(rate)+' '+label+'</b>'+(state==='goal-missed'?shortfallNote(low-rate,label):'')+'</div>';
 }
 function elapsedGoalDays(period, today) {
   if (period === "hoy") return 1;
@@ -1026,8 +1029,11 @@ renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
 $("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing,o.h,hLow,hHigh)+goalRow("/km",o.ing,o.km,kmLow,kmHigh)],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km<br>"+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
-const incomeColor=dailyGoalColor(elapsedGoalDays(IP,t),o.ing,dailyBudgetGoal().gross,S.s.goalMaximum);
-if(incomeColor) $("imini").querySelector(".tile:first-child .num").classList.add(incomeColor);
+const goalDays=elapsedGoalDays(IP,t), minimum=dailyBudgetGoal().gross;
+const incomeColor=dailyGoalColor(goalDays,o.ing,minimum,S.s.goalMaximum);
+const grossValue=$("imini").querySelector(".tile:first-child .num");
+if(incomeColor) grossValue.classList.add(incomeColor);
+if(incomeColor==="goal-missed") grossValue.insertAdjacentHTML("afterend",shortfallNote(goalDays*minimum-o.ing));
 const gaps=missingDays(rng(IP,"i"));
 const expenses=$("imini").querySelector(".expense-tile");
 const trigger=document.createElement("button");
