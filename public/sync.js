@@ -143,9 +143,32 @@ function clearLegacyCopies() {
   localStorage.removeItem(K + "_bak");
 }
 const resetPanel=$("reset-confirmation"), resetWord=$("reset-word"), confirmReset=$("reset-confirm");
+const resetDescriptions={
+  activity:"Borrarás las jornadas, ingresos y gastos de moto y personales. Conservarás saldos, presupuesto, pagos marcados y ficha de la moto.",
+  vehicle:"Borrarás la ficha, documentos, obligaciones, mantenimientos y repuestos. Conservarás los movimientos y saldos.",
+  all:"Borrarás todos los movimientos, saldos, presupuestos, datos de la moto y ajustes."
+};
+$("reset-scope").onchange=()=>{
+  resetPanel.hidden=true;
+  resetWord.value="";
+  confirmReset.disabled=true;
+  $("reset-result").textContent="";
+};
+function resetSnapshot(scope,current){
+  const clearedAt=Date.now();
+  const zero={soat:0,tec:0,imp:0,seg:0};
+  if(scope==="all") return {s:{},d:[],g:[],p27:zero,clearedAt};
+  if(scope==="activity") return {...current,d:[],g:[],k:{},x:{},b:{...current.b,e:[]}};
+  if(scope!=="vehicle") throw Error("Selección inválida");
+  const next={...current,clearedAt,mo:{},doc:{},ob:{...zero},p27:zero,m:[],t:[],iv:{},cx:[],pc:{},dp:{}};
+  for(const key of Object.keys(next)) if(key.startsWith("vehicle")) delete next[key];
+  next.b={...current.b,occurrenceMarks:(current.b?.occurrenceMarks||[]).filter(mark=>mark.kind!=="vehicle")};
+  return next;
+}
 $("reset-data").onclick=()=>{
   $("reset-result").textContent="";
-  $("reset-warning").textContent="Se borrarán los movimientos, saldos, datos de la moto y ajustes de "+(portable?"este archivo en este dispositivo.":"tu cuenta y sus dispositivos sincronizados.");
+  const scope=$("reset-scope").value;
+  $("reset-warning").textContent=resetDescriptions[scope]+" Se aplicará a "+(portable?"este archivo en este dispositivo.":"tu cuenta y sus dispositivos sincronizados.");
   resetWord.value="";
   confirmReset.disabled=true;
   resetPanel.hidden=false;
@@ -165,7 +188,7 @@ confirmReset.onclick = async () => {
     result.textContent = conflict ? "Revisa las versiones antes de limpiar los datos." : "Espera a que termine la sincronización.";
     return;
   }
-  const empty = {s:{}, d:[], g:[], p27:{soat:0,tec:0,imp:0,seg:0}, clearedAt:Date.now()};
+  const empty = resetSnapshot($("reset-scope").value,S);
   busy = true;
   document.body.inert = true;
   try {
