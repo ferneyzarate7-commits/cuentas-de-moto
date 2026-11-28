@@ -1019,3 +1019,21 @@ nav button, .mast-shortcut, .settings-trigger {
 .goal-shortfall { display:block; flex-basis:100%; min-width:0; text-align:center; color:var(--mute); font:500 .72rem/1.2 system-ui,sans-serif; overflow-wrap:anywhere; }
 #opening-form .month-box { display:flex; align-items:center; padding-block:0; }
 #approws.income-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); } #approws .income-field { min-width:0; }
+
+#shift-fields .shift-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+}
+.shift-pair label { min-inline-size: 0; }
+#shift-fields input[type="time"] {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding-inline: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#shift-fields input[type="time"]::-webkit-date-and-time-value { margin: 0; text-align: center; }
+#shift-fields input[type="time"]::-webkit-datetime-edit { padding: 0; }
