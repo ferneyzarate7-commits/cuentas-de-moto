@@ -127,7 +127,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <div><label for="h">Horas</label><input id="h" inputmode="decimal" placeholder="4,5"></div>
       <div><label for="day-value">Valor total</label><output id="day-value" class="field-output"></output></div>
     </div>
-    <label><input type="checkbox" id="shift-mode"> Calcular horas por turnos</label><div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<input type="time" id="shift-start-1"></label><label>Llegada a casa<input type="time" id="shift-end-1"></label></div><label><input type="checkbox" id="shift-second"> Segundo turno</label><div id="shift-extra"><div class="row shift-pair"><label>Salida de casa<input type="time" id="shift-start-2"></label><label>Llegada a casa<input type="time" id="shift-end-2"></label></div></div><small id="shift-total" aria-live="polite"></small></div><button id="addD">Guardar jornada</button>
+    <label class="shift-toggle"><input type="checkbox" id="shift-mode"> Calcular horas por turnos</label><div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span></label></div><label class="shift-toggle"><input type="checkbox" id="shift-second"> Segundo turno</label><div id="shift-extra"><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span></label></div></div><small id="shift-total" aria-live="polite"></small></div><button id="addD">Guardar jornada</button>
   </div><div class="card"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div id="histI"></div></div></section><section id="t-gas" class="sec-tab">
   <div class="card">
     <h2>Registrar gasto</h2>
@@ -760,6 +760,11 @@ function refreshShifts(){
   $("shift-extra").hidden=!$("shift-second").checked;
   $("h").readOnly=active;
   if(!active) return;
+  for(const input of $("shift-fields").querySelectorAll('input[type="time"]')){
+    const [hour,minute]=input.value.split(":").map(Number);
+    input.nextElementSibling.textContent=input.value?
+      (hour%12||12)+":"+String(minute).padStart(2,"0")+(hour<12?" a. m.":" p. m."):"Elegir hora";
+  }
   const minutes=shiftMinutes(shiftPairs());
   $("h").value=minutes===null?"":String(Number((minutes/60).toFixed(2))).replace(".",",");
   $("shift-total").textContent=minutes===null?"Revisa las horas de salida y llegada. Los turnos no deben cruzarse.":"Tiempo trabajado · "+Math.floor(minutes/60)+" h "+minutes%60+" min";

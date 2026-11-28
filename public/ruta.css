@@ -1027,13 +1027,26 @@ nav button, .mast-shortcut, .settings-trigger {
   gap: 8px;
 }
 .shift-pair label { min-inline-size: 0; }
-#shift-fields input[type="time"] {
-  display: block;
-  inline-size: 100%;
+#shift-fields .shift-time {
   min-inline-size: 0;
-  padding-inline: 6px;
   text-align: center;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-#shift-fields input[type="time"]::-webkit-date-and-time-value { margin: 0; text-align: center; }
-#shift-fields input[type="time"]::-webkit-datetime-edit { padding: 0; }
+.shift-time > span { pointer-events: none; }
+#shift-fields .shift-time input[type="time"] {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#t-reg .shift-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#t-reg .shift-toggle input { inline-size: auto; margin: 0; }
