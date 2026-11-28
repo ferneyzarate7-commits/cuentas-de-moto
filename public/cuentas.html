@@ -131,6 +131,13 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   </div><div class="card"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div id="histI"></div></div></section><section id="t-gas" class="sec-tab">
   <div class="card">
     <h2>Registrar gasto</h2>
+    <details class="budget-panel">
+      <summary>🎙️ Dictar gasto</summary>
+      <label for="expense-dictation">Usa el micrófono del teclado o escribe el gasto</label>
+      <textarea id="expense-dictation" rows="2" maxlength="300" placeholder="Pagué quince mil de parqueadero mensual por Nequi"></textarea>
+      <button type="button" id="parse-expense" class="sec">Completar campos</button>
+      <p id="dictation-result" class="mute" role="status"></p>
+    </details>
     <div class="row field-pair">
       <div><label for="gt">Tipo de gasto</label><select id="gt"><option value="moto">Moto</option><option value="personal">Personal</option></select></div>
       <div><label for="gf">Fecha</label><input id="gf" type="date"></div>

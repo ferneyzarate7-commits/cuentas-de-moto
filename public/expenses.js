@@ -285,3 +285,69 @@ $("gt").onchange = function() {
 $("gf").value = iso(new Date());
 $("gfm").value = $("gf").value.slice(0,7);
 $("gft").onchange = $("gfm").onchange = $("gfc").onchange = renderHist;
+
+function normalizeDictation(text) {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function dictatedAmount(text) {
+  const units = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve".split(" ");
+  const tens = "treinta cuarenta cincuenta sesenta setenta ochenta noventa".split(" ");
+  const hundreds = "doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos".split(" ");
+  const matches = [];
+  let group = 0, thousands = 0;
+  for (const word of [...text.matchAll(/\d+(?:[.,]\d+)*|[a-z]+/g)].map(match => match[0]).concat("")) {
+    if (word === "mil") { thousands += (group || 1) * 1000; group = 0; continue; }
+    if (word === "y" && group) continue;
+    if (word === "un" || word === "una") group += 1;
+    else if (units.includes(word)) group += units.indexOf(word);
+    else if (tens.includes(word)) group += (tens.indexOf(word) + 3) * 10;
+    else if (hundreds.includes(word)) group += (hundreds.indexOf(word) + 2) * 100;
+    else if (word === "cien" || word === "ciento") group += 100;
+    else if (/^\d+(?:[.,]\d{3})*$/.test(word)) group += Number(word.replace(/[.,]/g, ""));
+    else {
+      if (group + thousands > 0) matches.push(group + thousands);
+      group = thousands = 0;
+    }
+  }
+  return matches.length === 1 && Number.isSafeInteger(matches[0]) ? matches[0] : null;
+}
+
+$("parse-expense").onclick = () => {
+  const status = $("dictation-result");
+  if (editingExpense) {
+    status.textContent = "Termina o cancela la edición antes de dictar un gasto.";
+    return;
+  }
+  const text = normalizeDictation($("expense-dictation").value.trim());
+  if (!text) { status.textContent = "Dicta o escribe el gasto."; return; }
+  const words = value => normalizeDictation(value).replace(/[^a-z0-9]+/g, " ").trim();
+  const sentence = " " + words(text) + " ";
+  const contains = name => Boolean(words(name)) && sentence.includes(" " + words(name) + " ");
+  const accounts = walletAccounts().filter(account => contains(account.name));
+  const explicitTypes = ["personal","moto"].filter(type => contains(type));
+  const categories = (explicitTypes.length === 1 ? explicitTypes : ["personal","moto"])
+    .flatMap(type => expenseCategories(type).filter(contains).map(name => ({type,name})))
+    .sort((a,b) => b.name.length-a.name.length);
+  const best = categories[0];
+  const category = best && (!categories[1] || words(best.name).includes(words(categories[1].name)) &&
+    words(best.name) !== words(categories[1].name)) ? best : null;
+  $("gt").value = category?.type || (explicitTypes.length === 1 ? explicitTypes[0] : $("gt").value);
+  refreshExpenseFields(category?.name);
+  if (!category) $("gc").selectedIndex = -1;
+  // Remove matched labels before reading the amount, including numbers in account names.
+  let amountText = text.replace(/\b(?:un|una)\b(?!\s+mil\b)/g,"");
+  for (const name of [...categories.map(item=>item.name),...accounts.map(account=>account.name)]) {
+    amountText = amountText.replace(normalizeDictation(name)," ");
+  }
+  const amount = dictatedAmount(amountText);
+  $("gv").value = amount ? moneyField(amount) : "";
+  updateExpenseWallets(accounts.length === 1 ? walletKey(accounts[0].name) : "");
+  const date = new Date();
+  if (contains("ayer")) date.setDate(date.getDate()-1);
+  $("gf").value = iso(date);
+  $("expense-budget-next").checked = false;
+  showCategoryBalance();
+  const missing = [!category && "categoría", !amount && "valor", accounts.length!==1 && "cuenta"].filter(Boolean);
+  status.textContent = missing.length ? "Revisa el formulario. Por completar · " + missing.join(", ") + "." : "Revisa el formulario y toca Guardar gasto.";
+};
