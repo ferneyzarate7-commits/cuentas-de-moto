@@ -351,3 +351,49 @@ $("parse-expense").onclick = () => {
   const missing = [!category && "categoría", !amount && "valor", accounts.length!==1 && "cuenta"].filter(Boolean);
   status.textContent = missing.length ? "Revisa el formulario. Por completar · " + missing.join(", ") + "." : "Revisa el formulario y toca Guardar gasto.";
 };
+
+let expenseRecognition;
+$("dictate-expense").onclick = () => {
+  const button = $("dictate-expense");
+  const panel = $("dictation-panel");
+  const status = $("dictation-result");
+  if (expenseRecognition) {
+    expenseRecognition.stop();
+    return;
+  }
+  if (editingExpense) {
+    status.textContent = "Termina o cancela la edición antes de dictar un gasto.";
+    return;
+  }
+  function useKeyboardDictation() {
+    panel.hidden = false;
+    status.textContent = "Toca el micrófono del teclado para dictar y luego pulsa Completar campos.";
+    $("expense-dictation").focus();
+  }
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    useKeyboardDictation();
+    return;
+  }
+  const recognition = new SpeechRecognition();
+  recognition.lang = "es-CO";
+  recognition.onresult = event => {
+    $("expense-dictation").value = event.results[0][0].transcript;
+    $("parse-expense").click();
+  };
+  recognition.onerror = useKeyboardDictation;
+  recognition.onend = () => {
+    expenseRecognition = undefined;
+    button.textContent = "🎙️ Dictar gasto";
+    if (status.textContent === "Escuchando…") status.textContent = "Toca Dictar gasto para volver a intentar.";
+  };
+  try {
+    recognition.start();
+    expenseRecognition = recognition;
+    panel.hidden = true;
+    button.textContent = "■ Detener dictado";
+    status.textContent = "Escuchando…";
+  } catch {
+    useKeyboardDictation();
+  }
+};
