@@ -127,7 +127,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <div><label for="h">Horas</label><input id="h" inputmode="decimal" placeholder="4,5"></div>
       <div><label for="day-value">Valor total</label><output id="day-value" class="field-output"></output></div>
     </div>
-    <button id="addD">Guardar jornada</button>
+    <label><input type="checkbox" id="shift-mode"> Calcular horas por turnos</label><div id="shift-fields" hidden><div class="row"><label>Entrada 1<input type="time" id="shift-start-1"></label><label>Salida 1<input type="time" id="shift-end-1"></label></div><label><input type="checkbox" id="shift-second"> Segundo turno</label><div id="shift-extra"><div class="row"><label>Entrada 2<input type="time" id="shift-start-2"></label><label>Salida 2<input type="time" id="shift-end-2"></label></div></div><small id="shift-total" aria-live="polite"></small></div><button id="addD">Guardar jornada</button>
   </div><div class="card"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div id="histI"></div></div></section><section id="t-gas" class="sec-tab">
   <div class="card">
     <h2>Registrar gasto</h2>
@@ -740,8 +740,45 @@ function updateDayValue() {
   $("day-value").textContent = cop(total);
 }
 $("approws").oninput = updateDayValue;
-function loadDay(){ $("income-date").open=Boolean($("f").value && $("f").value!==iso(new Date()));var f=$("f").value,k=S.k[f]||{},lk=0,lh=0,xx=S.x[f]||{};S.d.forEach(function(x){if(x.f==f&&!x.day){lk+=x.km;lh+=x.h}});APPS.forEach(function(a){var t=0;S.d.forEach(function(x){if(x.f==f&&x.app==a)t+=x.ing});$("i_"+a).value=moneyField(t||"")});$("km").value=k.km||lk||"";$("h").value=(k.h||lh)?String(k.h||lh).replace(".",","):"";$("xp").value=moneyField(xx.prop||"");$("xb").value=moneyField(xx.bon||"");updateDayValue()}
-$("addD").onclick=function(){var f=$("f").value||iso(new Date()),rows=[];APPS.forEach(function(a){var v=money($("i_"+a).value);if(!v)return;var old=S.d.filter(function(x){return x.f==f&&x.app==a}),si=0,sc=0,ac=old.length>0;old.forEach(function(x){si+=x.ing;if(x.com==null)ac=false;else sc+=x.com});rows.push({id:uid(),f:f,app:a,ing:v,com:(ac&&si==v)?sc:null,km:0,h:0,day:1})});if(!rows.length && !money($("xb").value) && !money($("xp").value) && !S.x[f]?.otr){msg("Ingresa un valor para guardar la jornada");return}S.d=S.d.filter(function(x){return x.f!=f}).concat(rows);S.k[f]={km:num($("km").value),h:num($("h").value)};S.x[f]={bon:money($("xb").value),prop:money($("xp").value),otr:S.x[f]?.otr||0};save();all();msg("Jornada guardada")};
+function shiftPairs(){
+  return ($("shift-second").checked?[1,2]:[1]).map(n=>[$("shift-start-"+n).value,$("shift-end-"+n).value]);
+}
+function shiftMinutes(pairs){
+  let last=-1,total=0;
+  for(const [start,end] of pairs){
+    if(!start||!end) return null;
+    const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
+    const a=minutes(start),b=minutes(end);
+    if(a<last||b<=a) return null;
+    total+=b-a; last=b;
+  }
+  return total;
+}
+function refreshShifts(){
+  const active=$("shift-mode").checked;
+  $("shift-fields").hidden=!active;
+  $("shift-extra").hidden=!$("shift-second").checked;
+  $("h").readOnly=active;
+  if(!active) return;
+  const minutes=shiftMinutes(shiftPairs());
+  $("h").value=minutes===null?"":String(Number((minutes/60).toFixed(2))).replace(".",",");
+  $("shift-total").textContent=minutes===null?"Revisa las entradas y salidas en orden, sin cruces.":"Tiempo trabajado · "+Math.floor(minutes/60)+" h "+minutes%60+" min";
+}
+function loadShifts(saved){
+  $("shift-mode").checked=Boolean(saved?.length);
+  $("shift-second").checked=saved?saved.length===2:true;
+  const defaults=[["05:00","11:00"],["14:00","18:00"]];
+  defaults.forEach((pair,i)=>{
+    const [start,end]=saved?.[i]||pair;
+    $("shift-start-"+(i+1)).value=start;
+    $("shift-end-"+(i+1)).value=end;
+  });
+  refreshShifts();
+}
+$("shift-mode").onchange=refreshShifts;
+$("shift-fields").oninput=refreshShifts;
+function loadDay(){ $("income-date").open=Boolean($("f").value && $("f").value!==iso(new Date()));var f=$("f").value,k=S.k[f]||{},lk=0,lh=0,xx=S.x[f]||{};S.d.forEach(function(x){if(x.f==f&&!x.day){lk+=x.km;lh+=x.h}});APPS.forEach(function(a){var t=0;S.d.forEach(function(x){if(x.f==f&&x.app==a)t+=x.ing});$("i_"+a).value=moneyField(t||"")});$("km").value=k.km||lk||"";$("h").value=(k.h||lh)?String(k.h||lh).replace(".",","):"";$("xp").value=moneyField(xx.prop||"");$("xb").value=moneyField(xx.bon||"");loadShifts(k.shifts);updateDayValue()}
+$("addD").onclick=function(){const shifts=$("shift-mode").checked?shiftPairs():null;const minutes=shifts?shiftMinutes(shifts):null;if(shifts && minutes===null)return msg("Revisa los horarios de los turnos");var f=$("f").value||iso(new Date()),rows=[];APPS.forEach(function(a){var v=money($("i_"+a).value);if(!v)return;var old=S.d.filter(function(x){return x.f==f&&x.app==a}),si=0,sc=0,ac=old.length>0;old.forEach(function(x){si+=x.ing;if(x.com==null)ac=false;else sc+=x.com});rows.push({id:uid(),f:f,app:a,ing:v,com:(ac&&si==v)?sc:null,km:0,h:0,day:1})});if(!rows.length && !money($("xb").value) && !money($("xp").value) && !S.x[f]?.otr){msg("Ingresa un valor para guardar la jornada");return}S.d=S.d.filter(function(x){return x.f!=f}).concat(rows);S.k[f]={km:num($("km").value),h:shifts?minutes/60:num($("h").value),...(shifts?{shifts}:{})};S.x[f]={bon:money($("xb").value),prop:money($("xp").value),otr:S.x[f]?.otr||0};save();all();msg("Jornada guardada")};
 function renderJ(){var fs=Object.keys(S.x||{}).filter(f=>S.x[f].bon||S.x[f].prop||S.x[f].otr);S.d.forEach(function(x){if(fs.indexOf(x.f)<0)fs.push(x.f)});fs.sort().reverse();if(!fs.length){$("histI").innerHTML='<p class="mute">Sin jornadas registradas.</p>';return}
 var T={b:0,p:0,c:0,n:0,k:0,h:0},h='<div class="tbl"><table class="jt"><tr><th>Fecha</th><th>Bruto</th><th>Prop.</th><th>Com.</th><th>Neto</th><th>Km</th><th>H</th><th></th></tr>';
 fs.slice(0,31).forEach(function(f){var o=calc([f,f,1]),xx=S.x[f]||{},p=(xx.bon||0)+(xx.prop||0)+(xx.otr||0),b=o.ing-p,n=o.ing-o.com;T.b+=b;T.p+=p;T.c+=o.com;T.n+=n;T.k+=o.km;T.h+=o.h;h+='<tr><td>'+f.slice(8)+'/'+f.slice(5,7)+'/'+f.slice(2,4)+'</td><td>'+cn(b)+'</td><td>'+cn(p)+'</td><td>'+cn(o.com)+'</td><td>'+cn(n)+'</td><td>'+Math.round(o.km)+'</td><td>'+Math.round(o.h)+'</td><td><button class="x ic" data-a="e" data-f="'+f+'" aria-label="Editar jornada">✏️</button><button class="x ic" data-f="'+f+'" aria-label="Borrar jornada">🗑️</button></td></tr>'});
