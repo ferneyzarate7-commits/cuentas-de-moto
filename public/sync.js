@@ -1,5 +1,5 @@
 const cacheKey = K + "_cloud";
-let revision = 0, dirty = false, busy = false, conflict = false;
+let revision = 0, dirty = false, busy = false, conflict = false, cloudUser = null;
 const statusText = text => { $("cst").textContent = text; };
 function persist() {
   try {
@@ -37,9 +37,67 @@ resolveButton.onclick = async () => {
   } catch { statusText("Sin conexión. Vuelve a intentar."); }
 };
 async function readAccount() {
-  const response = await fetch("/api/cuentas",{cache:"no-store"});
-  if (!response.ok) throw Error("read");
-  return response.json();
+  if (!cloudUser) throw Error("sign-in required");
+  return MotoCloud.readAccount(cloudUser.id);
+}
+async function writeAccount(data) {
+  if (!cloudUser) throw Error("sign-in required");
+  return MotoCloud.writeAccount(cloudUser.id, revision, data);
+}
+function setupCloudLogin() {
+  if (portable) return;
+  const panel = $("cloud-login");
+  const email = $("cloud-email");
+  const code = $("cloud-code");
+  const status = $("cloud-login-status");
+  const codeStep = $("cloud-code-step");
+  const sendButton = $("cloud-send-code");
+  const verifyButton = $("cloud-verify-code");
+  const signOutButton = $("cloud-sign-out");
+  panel.hidden = false;
+  email.value = localStorage.getItem("moto_cloud_email") || "";
+  sendButton.onclick = async () => {
+    const address = email.value.trim().toLowerCase();
+    if (!address) { status.textContent = "Escribe tu correo electrónico."; return; }
+    sendButton.disabled = true;
+    try {
+      await MotoCloud.requestCode(address);
+      localStorage.setItem("moto_cloud_email", address);
+      email.value = address;
+      codeStep.hidden = false;
+      status.textContent = "Envié un código de verificación a tu correo.";
+    } catch (error) {
+      status.textContent = error.message || "No se pudo enviar el código.";
+    } finally { sendButton.disabled = false; }
+  };
+  verifyButton.onclick = async () => {
+    const address = email.value.trim().toLowerCase();
+    const token = code.value.trim();
+    if (!token) { status.textContent = "Escribe el código recibido por correo."; return; }
+    verifyButton.disabled = true;
+    try {
+      cloudUser = await MotoCloud.verifyCode(address, token);
+      status.textContent = `Sesión activa para ${cloudUser.email}.`;
+      signOutButton.hidden = false;
+      synchronize();
+    } catch (error) {
+      status.textContent = error.message || "No se pudo verificar el código.";
+    } finally { verifyButton.disabled = false; }
+  };
+  signOutButton.onclick = () => {
+    MotoCloud.signOut();
+    cloudUser = null;
+    status.textContent = "Sesión cerrada. Los datos de este dispositivo siguen disponibles.";
+    signOutButton.hidden = true;
+  };
+  MotoCloud.currentUser().then(user => {
+    cloudUser = user;
+    if (user) {
+      status.textContent = `Sesión activa para ${user.email}.`;
+      signOutButton.hidden = false;
+      synchronize();
+    }
+  }).catch(() => { status.textContent = "Inicia sesión para sincronizar entre dispositivos."; });
 }
 function queueSave() {
   dirty = true; const cached = persist();
@@ -60,10 +118,9 @@ async function synchronize() {
     }
     while (dirty) {
       const snapshot = JSON.stringify(S);
-      const result = await fetch("/api/cuentas",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({version:revision,data:JSON.parse(snapshot)})});
-      if(result.status === 409) return markConflict();
-      if(!result.ok) throw Error("write");
-      revision=(await result.json()).version;
+      const result = await writeAccount(JSON.parse(snapshot));
+      if (!result) return markConflict();
+      revision = result.version;
       dirty = JSON.stringify(S) !== snapshot;
       persist();
     }
@@ -76,7 +133,8 @@ async function synchronize() {
 window.addEventListener("online",synchronize);
 window.addEventListener("focus",synchronize);
 setInterval(()=>{if(dirty && !document.hidden) synchronize()},15000);
-synchronize();
+setupCloudLogin();
+if (portable) synchronize();
 // Measure the rendered glyphs so the fit also respects the active system font.
 const measureText = document.createElement("canvas").getContext("2d");
 function fitAmounts() {
@@ -193,10 +251,9 @@ confirmReset.onclick = async () => {
   document.body.inert = true;
   try {
     if (!portable) {
-      const response = await fetch("/api/cuentas", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({version:revision,data:empty})});
-      if (response.status === 409) { markConflict(); result.textContent = "Revisa las versiones antes de limpiar los datos."; return; }
-      if (!response.ok) throw Error("reset");
-      revision = (await response.json()).version;
+      const saved = await writeAccount(empty);
+      if (!saved) { markConflict(); result.textContent = "Revisa las versiones antes de limpiar los datos."; return; }
+      revision = saved.version;
     }
     S = empty;
     dirty = false;
