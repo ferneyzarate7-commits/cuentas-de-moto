@@ -1,1 +1,1 @@
-{"cleanUrls":true,"rewrites":[{"source":"/","destination":"/cuentas.html"},{"source":"/cuentas","destination":"/cuentas.html"}]}
+{"cleanUrls":true,"outputDirectory":"public"}
