@@ -163,7 +163,8 @@ function setupCloudLogin() {
     revision = 0; dirty = false; conflict = false; resolveButton.hidden = true;
     S = blankAccountData();
     fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
-    setAccountUI(null);\n    status.textContent = "Sesión cerrada.";
+    setAccountUI(null);
+    status.textContent = "Sesión cerrada.";
   };
   MotoCloud.currentUser().then(user => {
     if (user) {
