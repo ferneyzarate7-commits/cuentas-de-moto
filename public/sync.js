@@ -67,6 +67,43 @@ function activateCloudUser(user) {
     fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
   }
 }
+function setAccountUI(user) {
+  const accountToggle = $("cloud-account-toggle");
+  const status = $("cloud-login-status");
+  const heading = $("cloud-login-heading");
+  const signOutButton = $("cloud-sign-out");
+  const loggedIn = Boolean(user?.id);
+  const name = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "Cuenta activa";
+  const picture = user?.user_metadata?.avatar_url || user?.user_metadata?.picture || user?.user_metadata?.avatar || "";
+  for (const id of ["cloud-email", "cloud-password", "cloud-login-button", "cloud-sign-up"]) {
+    const field = $(id);
+    const label = id === "cloud-email" ? document.querySelector('label[for="cloud-email"]')
+      : id === "cloud-password" ? document.querySelector('label[for="cloud-password"]') : null;
+    field.hidden = loggedIn;
+    if (label) label.hidden = loggedIn;
+  }
+  heading.textContent = loggedIn ? "Tu cuenta" : "Accede a tu cuenta";
+  status.textContent = loggedIn
+    ? "Sesión activa para " + name + "."
+    : "Inicia sesión o crea una cuenta para sincronizar tus datos. Cada cuenta conserva su propia información.";
+  signOutButton.hidden = !loggedIn;
+  accountToggle.replaceChildren();
+  if (loggedIn && picture) {
+    const image = document.createElement("img");
+    image.src = picture;
+    image.alt = "";
+    image.referrerPolicy = "no-referrer";
+    image.onerror = () => { image.remove(); accountToggle.textContent = (name.trim()[0] || "👤").toUpperCase(); };
+    accountToggle.append(image);
+  } else {
+    const mark = document.createElement("span");
+    mark.textContent = loggedIn ? (name.trim()[0] || "👤").toUpperCase() : "👤";
+    mark.setAttribute("aria-hidden", "true");
+    accountToggle.append(mark);
+  }
+  accountToggle.title = loggedIn ? "Cuenta de " + (user.email || name) : "Iniciar sesión";
+  accountToggle.setAttribute("aria-label", loggedIn ? "Cuenta de " + (user.email || name) : "Iniciar sesión");
+}
 function setupCloudLogin() {
   if (portable) return;
   const panel = $("cloud-login");
@@ -83,7 +120,6 @@ function setupCloudLogin() {
   accountToggle.onclick = () => {
     panel.hidden = !panel.hidden;
     accountToggle.setAttribute("aria-expanded", String(!panel.hidden));
-    if (!panel.hidden) email.focus();
   };
   loginButton.onclick = async () => {
     const address = email.value.trim().toLowerCase();
@@ -93,10 +129,7 @@ function setupCloudLogin() {
       const user = await MotoCloud.signIn(address, password.value);
       localStorage.setItem("moto_cloud_email", address);
       activateCloudUser(user);
-      status.textContent = `Sesión activa para ${user.email}.`;
-      signOutButton.hidden = false;
-      accountToggle.title = `Cuenta de ${user.email}`;
-      accountToggle.setAttribute("aria-label", `Cuenta de ${user.email}`);
+      setAccountUI(user);
       password.value = "";
       synchronize();
     } catch (error) {
@@ -115,10 +148,7 @@ function setupCloudLogin() {
         status.textContent = "Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.";
       } else {
         activateCloudUser(result.user);
-        status.textContent = `Cuenta lista para ${result.user.email}.`;
-        signOutButton.hidden = false;
-        accountToggle.title = `Cuenta de ${result.user.email}`;
-        accountToggle.setAttribute("aria-label", `Cuenta de ${result.user.email}`);
+        setAccountUI(result.user);
         synchronize();
       }
     } catch (error) {
@@ -133,18 +163,12 @@ function setupCloudLogin() {
     revision = 0; dirty = false; conflict = false; resolveButton.hidden = true;
     S = blankAccountData();
     fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
-    status.textContent = "Sesión cerrada.";
-    signOutButton.hidden = true;
-    accountToggle.title = "Iniciar sesión";
-    accountToggle.setAttribute("aria-label", "Iniciar sesión");
+    setAccountUI(null);\n    status.textContent = "Sesión cerrada.";
   };
   MotoCloud.currentUser().then(user => {
     if (user) {
       activateCloudUser(user);
-      status.textContent = `Sesión activa para ${user.email}.`;
-      signOutButton.hidden = false;
-      accountToggle.title = `Cuenta de ${user.email}`;
-      accountToggle.setAttribute("aria-label", `Cuenta de ${user.email}`);
+      setAccountUI(user);
       synchronize();
     }
   }).catch(() => { status.textContent = "El enlace de acceso no es válido. Inicia sesión de nuevo."; });
