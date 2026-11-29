@@ -1,7 +1,30 @@
 const rootDataKey = K;
 let cacheKey = K + "_cloud";
 let revision = 0, dirty = false, busy = false, conflict = false, cloudUser = null;
-const statusText = text => { $("cst").textContent = text; };
+const statusText = text => {
+  const indicator = $("cst");
+  const lower = text.toLowerCase();
+  const state = text.includes("Sincronizado") ? "synced"
+    : lower.includes("pendiente") ? "pending"
+    : lower.includes("sin conexión") ? "offline"
+    : lower.includes("guardando") ? "saving"
+    : lower.includes("no se pudo") ? "error"
+    : lower.includes("inicia sesión") || lower.includes("sincronizar.") ? "signed-out"
+    : "info";
+  const label = {
+    synced: "Sincronizado",
+    pending: "Pendiente",
+    offline: "Sin conexión",
+    saving: "Guardando",
+    error: "Error",
+    "signed-out": "Sin sesión",
+    info: "Estado actualizado",
+  }[state];
+  indicator.textContent = "☁️ " + label;
+  indicator.dataset.syncState = state;
+  indicator.title = text;
+  indicator.setAttribute("aria-label", "Estado de sincronización: " + text);
+};
 function persist() {
   try {
     localStorage.setItem(cacheKey, JSON.stringify({ revision, dirty, data:S }));
