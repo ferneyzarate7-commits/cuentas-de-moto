@@ -1497,7 +1497,6 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
     top: calc(env(safe-area-inset-top, 0px) + 58px);
     right: max(8px, env(safe-area-inset-right, 0px));
     left: max(8px, env(safe-area-inset-left, 0px));
-    inset-inline: auto;
     width: auto;
     max-width: 440px;
     max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 72px - env(safe-area-inset-bottom, 0px));
