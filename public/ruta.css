@@ -755,6 +755,21 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 
 .mast { position: relative; }
 .mast-actions { display: flex; align-items: center; gap: 6px; }
+.account-trigger {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  flex: 0 0 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
 .settings-trigger {
   display: grid;
   place-items: center;

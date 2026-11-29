@@ -76,9 +76,15 @@ function setupCloudLogin() {
   const loginButton = $("cloud-login-button");
   const signUpButton = $("cloud-sign-up");
   const signOutButton = $("cloud-sign-out");
-  panel.hidden = false;
+  const accountToggle = $("cloud-account-toggle");
+  panel.hidden = true;
   statusText("Inicia sesión o crea una cuenta para sincronizar.");
   email.value = localStorage.getItem("moto_cloud_email") || "";
+  accountToggle.onclick = () => {
+    panel.hidden = !panel.hidden;
+    accountToggle.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) email.focus();
+  };
   loginButton.onclick = async () => {
     const address = email.value.trim().toLowerCase();
     if (!address || !password.value) { status.textContent = "Escribe tu correo y contraseña."; return; }
@@ -89,6 +95,8 @@ function setupCloudLogin() {
       activateCloudUser(user);
       status.textContent = `Sesión activa para ${user.email}.`;
       signOutButton.hidden = false;
+      accountToggle.title = `Cuenta de ${user.email}`;
+      accountToggle.setAttribute("aria-label", `Cuenta de ${user.email}`);
       password.value = "";
       synchronize();
     } catch (error) {
@@ -109,6 +117,8 @@ function setupCloudLogin() {
         activateCloudUser(result.user);
         status.textContent = `Cuenta lista para ${result.user.email}.`;
         signOutButton.hidden = false;
+        accountToggle.title = `Cuenta de ${result.user.email}`;
+        accountToggle.setAttribute("aria-label", `Cuenta de ${result.user.email}`);
         synchronize();
       }
     } catch (error) {
@@ -125,12 +135,16 @@ function setupCloudLogin() {
     fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
     status.textContent = "Sesión cerrada.";
     signOutButton.hidden = true;
+    accountToggle.title = "Iniciar sesión";
+    accountToggle.setAttribute("aria-label", "Iniciar sesión");
   };
   MotoCloud.currentUser().then(user => {
     if (user) {
       activateCloudUser(user);
       status.textContent = `Sesión activa para ${user.email}.`;
       signOutButton.hidden = false;
+      accountToggle.title = `Cuenta de ${user.email}`;
+      accountToggle.setAttribute("aria-label", `Cuenta de ${user.email}`);
       synchronize();
     }
   }).catch(() => { status.textContent = "El enlace de acceso no es válido. Inicia sesión de nuevo."; });
