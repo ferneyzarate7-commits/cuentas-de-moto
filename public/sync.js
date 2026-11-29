@@ -143,6 +143,7 @@ function queueSave() {
 }
 async function synchronize() {
   if (portable) { statusText("Archivo local · sin sincronización"); return; }
+  if (!cloudUser) { statusText("Inicia sesión o crea una cuenta para sincronizar."); return; }
   if (busy || conflict) return;
   busy = true;
   try {
