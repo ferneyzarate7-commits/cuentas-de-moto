@@ -920,7 +920,7 @@ nav button, .mast-shortcut, .settings-trigger {
   line-height: 1;
   color: var(--acc);
 }
-.sec-tab details[open] > summary::after { content: "-"; }
+.sec-tab details[open] > summary::after { content: "−"; }
 .sec-tab .card h2 { font-size: 1rem; line-height: 1.25; }
 
 #t-ini > .actions { margin-block: 0; }
@@ -1030,7 +1030,7 @@ nav button, .mast-shortcut, .settings-trigger {
 #bcat summary small { display:block; font-weight:400; color:var(--mute); }
 #bcat summary b { white-space:nowrap; font-variant-numeric:tabular-nums; }
 #bcat summary::after { content:"+"; }
-#bcat details[open] > summary::after { content:"-"; }
+#bcat details[open] > summary::after { content:"−"; }
 .goal-shortfall { display:block; flex-basis:100%; min-width:0; text-align:center; color:var(--mute); font:500 .72rem/1.2 system-ui,sans-serif; overflow-wrap:anywhere; }
 #opening-form .month-box { display:flex; align-items:center; padding-block:0; }
 #approws.income-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); } #approws .income-field { min-width:0; }
@@ -1066,7 +1066,7 @@ nav button, .mast-shortcut, .settings-trigger {
 }
 #t-reg .shift-toggle input { inline-size: auto; margin: 0; }
 
-/* Apple-inspired refresh � preserves the existing app structure and controls */
+/* Apple-inspired refresh - preserves the existing app structure and controls */
 :root, :root[data-theme="light"] {
   --bg: #f5f5f7;
   --card: #ffffff;
