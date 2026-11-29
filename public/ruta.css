@@ -1432,3 +1432,20 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   .home-actions > button:last-child { grid-column: 1 / -1; }
   nav .nav-label { font-size: 8px; }
 }
+
+/* Keep the phone summary grid grouped and evenly sized inside its parent. */
+@media (max-width: 560px) {
+  .home-summary #imini {
+    display: grid;
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .home-summary #imini > .tile { min-width: 0; }
+}
+@media (max-width: 389px) {
+  .home-summary #imini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-summary #imini > .tile:first-child { grid-column: 1 / -1; }
+}
