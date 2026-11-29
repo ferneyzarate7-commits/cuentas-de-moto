@@ -1449,3 +1449,42 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   .home-summary #imini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-summary #imini > .tile:first-child { grid-column: 1 / -1; }
 }
+
+
+/* iPhone account, balance row, and compact bottom navigation */
+.account-trigger { overflow: hidden; }
+.account-trigger img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: inherit; }
+.account-trigger > span { display: grid; width: 100%; height: 100%; place-items: center; font-size: 15px; font-weight: 700; }
+#cloud-login [hidden] { display: none !important; }
+#cloud-login-status { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  h1#ttl { display: none; }
+  #cloud-login input { font-size: 16px; }
+  .balance-equation {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.15fr);
+    align-items: center;
+    column-gap: clamp(4px, 1.5vw, 8px);
+    row-gap: 0;
+  }
+  .balance-equation > div { min-width: 0; }
+  .balance-equation > div > span { font-size: clamp(8px, 2.55vw, 10px); white-space: nowrap; }
+  .balance-equation > span:nth-of-type(2) { display: inline; }
+  .balance-equation > div:last-child {
+    grid-column: auto;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .balance-equation .big {
+    font-size: clamp(13px, 4vw, 17px);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  nav {
+    bottom: 1px;
+    padding-top: 1px;
+    padding-bottom: calc(1px + env(safe-area-inset-bottom, 0px));
+  }
+  nav button { min-height: 44px; padding-block: 2px; gap: 1px; }
+  nav .nav-icon { font-size: 15px; line-height: 1; }
+  nav .nav-label { font-size: clamp(7.5px, 1.95vw, 8.5px); line-height: 1.05; }
+}
