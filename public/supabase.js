@@ -33,10 +33,25 @@
     await authRequest("otp", { email, create_user: true });
   }
 
-  async function verifyCode(email, token) {
-    const session = await authRequest("verify", { email, token, type: "email" });
-    saveSession(session);
-    return session.user;
+  async function consumeMagicLink() {
+    const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const accessToken = params.get("access_token");
+    if (!accessToken) return null;
+    const response = await fetch(`${projectUrl}/auth/v1/user`, {
+      headers: { apikey: publishableKey, Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+    const user = await response.json().catch(() => null);
+    if (!response.ok || !user?.id) throw new Error("El enlace de acceso venció o ya fue usado. Solicita otro.");
+    const expiresIn = Number(params.get("expires_in") || 3600);
+    saveSession({
+      access_token: accessToken,
+      refresh_token: params.get("refresh_token"),
+      expires_at: Number(params.get("expires_at") || Math.floor(Date.now() / 1000) + expiresIn),
+      user,
+    });
+    history.replaceState(null, "", location.pathname + location.search);
+    return user;
   }
 
   async function accessToken() {
@@ -56,6 +71,8 @@
   }
 
   async function currentUser() {
+    const redirectedUser = await consumeMagicLink();
+    if (redirectedUser) return redirectedUser;
     const token = await accessToken();
     if (!token) return null;
     const session = readSession();
@@ -110,5 +127,5 @@
     localStorage.removeItem(storageKey);
   }
 
-  window.MotoCloud = { requestCode, verifyCode, currentUser, readAccount, writeAccount, signOut };
+  window.MotoCloud = { requestCode, currentUser, readAccount, writeAccount, signOut };
 })();

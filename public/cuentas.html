@@ -78,15 +78,11 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 <section class="card" id="cloud-login" hidden aria-label="Sincronización en la nube">
   <h2>Sincronización en la nube</h2>
-  <p class="mute" id="cloud-login-status">Inicia sesión con un código enviado a tu correo para sincronizar tus datos.</p>
+  <p class="mute" id="cloud-login-status">Inicia sesión con el enlace seguro que recibirás por correo para sincronizar tus datos.</p>
   <label for="cloud-email">Correo electrónico</label>
   <input id="cloud-email" type="email" autocomplete="email" inputmode="email">
-  <button type="button" id="cloud-send-code">Enviar código</button>
-  <div id="cloud-code-step" hidden>
-    <label for="cloud-code">Código de verificación</label>
-    <input id="cloud-code" inputmode="numeric" autocomplete="one-time-code">
-    <button type="button" id="cloud-verify-code">Verificar e iniciar sesión</button>
-  </div>
+  <button type="button" id="cloud-send-code">Enviar enlace</button>
+  <p class="mute" id="cloud-link-step" hidden>Abre el enlace en este navegador; la app iniciará sesión al volver.</p>
   <button type="button" class="sec" id="cloud-sign-out" hidden>Cerrar sesión</button>
 </section>
 

@@ -48,11 +48,9 @@ function setupCloudLogin() {
   if (portable) return;
   const panel = $("cloud-login");
   const email = $("cloud-email");
-  const code = $("cloud-code");
   const status = $("cloud-login-status");
-  const codeStep = $("cloud-code-step");
+  const linkStep = $("cloud-link-step");
   const sendButton = $("cloud-send-code");
-  const verifyButton = $("cloud-verify-code");
   const signOutButton = $("cloud-sign-out");
   panel.hidden = false;
   email.value = localStorage.getItem("moto_cloud_email") || "";
@@ -65,24 +63,11 @@ function setupCloudLogin() {
       localStorage.setItem("moto_cloud_email", address);
       email.value = address;
       codeStep.hidden = false;
-      status.textContent = "Envié un código de verificación a tu correo.";
+      status.textContent = "Te envié un enlace de acceso. Revisa tu correo.";
+      linkStep.hidden = false;
     } catch (error) {
       status.textContent = error.message || "No se pudo enviar el código.";
     } finally { sendButton.disabled = false; }
-  };
-  verifyButton.onclick = async () => {
-    const address = email.value.trim().toLowerCase();
-    const token = code.value.trim();
-    if (!token) { status.textContent = "Escribe el código recibido por correo."; return; }
-    verifyButton.disabled = true;
-    try {
-      cloudUser = await MotoCloud.verifyCode(address, token);
-      status.textContent = `Sesión activa para ${cloudUser.email}.`;
-      signOutButton.hidden = false;
-      synchronize();
-    } catch (error) {
-      status.textContent = error.message || "No se pudo verificar el código.";
-    } finally { verifyButton.disabled = false; }
   };
   signOutButton.onclick = () => {
     MotoCloud.signOut();
@@ -94,6 +79,7 @@ function setupCloudLogin() {
     cloudUser = user;
     if (user) {
       status.textContent = `Sesión activa para ${user.email}.`;
+      linkStep.hidden = true;
       signOutButton.hidden = false;
       synchronize();
     }
