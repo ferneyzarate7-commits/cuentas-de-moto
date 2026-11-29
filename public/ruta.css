@@ -1488,3 +1488,20 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   nav .nav-icon { font-size: 15px; line-height: 1; }
   nav .nav-label { font-size: clamp(7.5px, 1.95vw, 8.5px); line-height: 1.05; }
 }
+
+
+/* Keep the settings sheet inside the visible iPhone viewport. */
+@media (max-width: 560px) {
+  #settings-menu[open] #t-set {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 58px);
+    right: max(8px, env(safe-area-inset-right, 0px));
+    left: max(8px, env(safe-area-inset-left, 0px));
+    inset-inline: auto;
+    width: auto;
+    max-width: 440px;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 72px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
