@@ -250,7 +250,7 @@ function fitAmounts() {
     }
   });
   const elements = [...document.querySelectorAll(
-    ".sec-tab.on .tile .num, .sec-tab.on .big, .sec-tab.on .close-totals output, #t-ini.on #wallet-summary b"
+    ".sec-tab.on .tile .num, .sec-tab.on .big, .sec-tab.on .kv b, .sec-tab.on .expense-amount, .sec-tab.on .vehicle-field strong, .sec-tab.on .close-totals output, #t-ini.on #wallet-summary b"
   )].filter(el => el.clientWidth);
   const sizes = elements.map(el => {
     el.removeAttribute("data-fit");
