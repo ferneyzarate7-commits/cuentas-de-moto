@@ -29,11 +29,23 @@
     return data;
   }
 
-  async function requestCode(email) {
-    await authRequest("otp", { email, create_user: true });
+  async function signIn(email, password) {
+    const session = await authRequest("token?grant_type=password", { email, password });
+    if (!session.access_token || !session.user?.id) throw new Error("No se pudo iniciar sesión.");
+    saveSession(session);
+    return session.user;
   }
 
-  async function consumeMagicLink() {
+  async function signUp(email, password) {
+    const result = await authRequest("signup", { email, password });
+    if (result.access_token && result.user?.id) {
+      saveSession(result);
+      return { user: result.user, needsConfirmation: false };
+    }
+    return { user: result.user || null, needsConfirmation: true };
+  }
+
+  async function consumeEmailRedirect() {
     const params = new URLSearchParams(location.hash.replace(/^#/, ""));
     const accessToken = params.get("access_token");
     if (!accessToken) return null;
@@ -71,7 +83,7 @@
   }
 
   async function currentUser() {
-    const redirectedUser = await consumeMagicLink();
+    const redirectedUser = await consumeEmailRedirect();
     if (redirectedUser) return redirectedUser;
     const token = await accessToken();
     if (!token) return null;
@@ -127,5 +139,5 @@
     localStorage.removeItem(storageKey);
   }
 
-  window.MotoCloud = { requestCode, currentUser, readAccount, writeAccount, signOut };
+  window.MotoCloud = { signIn, signUp, currentUser, readAccount, writeAccount, signOut };
 })();

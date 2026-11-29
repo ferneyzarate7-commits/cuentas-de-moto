@@ -1,4 +1,5 @@
-const cacheKey = K + "_cloud";
+const rootDataKey = K;
+let cacheKey = K + "_cloud";
 let revision = 0, dirty = false, busy = false, conflict = false, cloudUser = null;
 const statusText = text => { $("cst").textContent = text; };
 function persist() {
@@ -11,13 +12,15 @@ function displayData(data) {
   if (data.clearedAt) clearLegacyCopies();
   S = data; fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
 }
-try {
-  const cached = JSON.parse(localStorage.getItem(cacheKey));
-  if (cached) {
-    $("export-full").disabled = false;
-    revision = cached.revision; dirty = cached.dirty; displayData(cached.data);
-  } else dirty = Boolean(_raw);
-} catch {}
+if (portable) {
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey));
+    if (cached) {
+      $("export-full").disabled = false;
+      revision = cached.revision; dirty = cached.dirty; displayData(cached.data);
+    } else dirty = Boolean(_raw);
+  } catch {}
+}
 $("today").textContent = fd(iso(new Date()));
 const resolveButton = document.createElement("button");
 resolveButton.className = "sec"; resolveButton.hidden = true;
@@ -44,46 +47,93 @@ async function writeAccount(data) {
   if (!cloudUser) throw Error("sign-in required");
   return MotoCloud.writeAccount(cloudUser.id, revision, data);
 }
+function blankAccountData() {
+  return {s:{galon:16500,kmgal:110,mant:130,fijos:0,dias:24,meta:1000},d:[],g:[]};
+}
+function activateCloudUser(user) {
+  if (cloudUser?.id === user.id) return;
+  cloudUser = user;
+  K = rootDataKey + "_user_" + user.id;
+  cacheKey = K + "_cloud";
+  revision = 0; dirty = false; conflict = false; resolveButton.hidden = true;
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch {}
+  if (cached?.data?.s) {
+    revision = Number(cached.revision) || 0;
+    dirty = Boolean(cached.dirty);
+    displayData(cached.data);
+  } else {
+    S = blankAccountData();
+    fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
+  }
+}
 function setupCloudLogin() {
   if (portable) return;
   const panel = $("cloud-login");
   const email = $("cloud-email");
+  const password = $("cloud-password");
   const status = $("cloud-login-status");
-  const linkStep = $("cloud-link-step");
-  const sendButton = $("cloud-send-code");
+  const loginButton = $("cloud-login-button");
+  const signUpButton = $("cloud-sign-up");
   const signOutButton = $("cloud-sign-out");
   panel.hidden = false;
+  statusText("Inicia sesión o crea una cuenta para sincronizar.");
   email.value = localStorage.getItem("moto_cloud_email") || "";
-  sendButton.onclick = async () => {
+  loginButton.onclick = async () => {
     const address = email.value.trim().toLowerCase();
-    if (!address) { status.textContent = "Escribe tu correo electrónico."; return; }
-    sendButton.disabled = true;
+    if (!address || !password.value) { status.textContent = "Escribe tu correo y contraseña."; return; }
+    loginButton.disabled = true; signUpButton.disabled = true;
     try {
-      await MotoCloud.requestCode(address);
+      const user = await MotoCloud.signIn(address, password.value);
       localStorage.setItem("moto_cloud_email", address);
-      email.value = address;
-      codeStep.hidden = false;
-      status.textContent = "Te envié un enlace de acceso. Revisa tu correo.";
-      linkStep.hidden = false;
+      activateCloudUser(user);
+      status.textContent = `Sesión activa para ${user.email}.`;
+      signOutButton.hidden = false;
+      password.value = "";
+      synchronize();
     } catch (error) {
-      status.textContent = error.message || "No se pudo enviar el código.";
-    } finally { sendButton.disabled = false; }
+      status.textContent = error.message || "No se pudo iniciar sesión.";
+    } finally { loginButton.disabled = false; signUpButton.disabled = false; }
+  };
+  signUpButton.onclick = async () => {
+    const address = email.value.trim().toLowerCase();
+    if (!address || password.value.length < 8) { status.textContent = "Escribe tu correo y una contraseña de al menos 8 caracteres."; return; }
+    loginButton.disabled = true; signUpButton.disabled = true;
+    try {
+      const result = await MotoCloud.signUp(address, password.value);
+      localStorage.setItem("moto_cloud_email", address);
+      password.value = "";
+      if (result.needsConfirmation) {
+        status.textContent = "Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.";
+      } else {
+        activateCloudUser(result.user);
+        status.textContent = `Cuenta lista para ${result.user.email}.`;
+        signOutButton.hidden = false;
+        synchronize();
+      }
+    } catch (error) {
+      status.textContent = error.message || "No se pudo crear la cuenta.";
+    } finally { loginButton.disabled = false; signUpButton.disabled = false; }
   };
   signOutButton.onclick = () => {
     MotoCloud.signOut();
     cloudUser = null;
-    status.textContent = "Sesión cerrada. Los datos de este dispositivo siguen disponibles.";
+    K = rootDataKey;
+    cacheKey = K + "_cloud";
+    revision = 0; dirty = false; conflict = false; resolveButton.hidden = true;
+    S = blankAccountData();
+    fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
+    status.textContent = "Sesión cerrada.";
     signOutButton.hidden = true;
   };
   MotoCloud.currentUser().then(user => {
-    cloudUser = user;
     if (user) {
+      activateCloudUser(user);
       status.textContent = `Sesión activa para ${user.email}.`;
-      linkStep.hidden = true;
       signOutButton.hidden = false;
       synchronize();
     }
-  }).catch(() => { status.textContent = "Inicia sesión para sincronizar entre dispositivos."; });
+  }).catch(() => { status.textContent = "El enlace de acceso no es válido. Inicia sesión de nuevo."; });
 }
 function queueSave() {
   dirty = true; const cached = persist();
