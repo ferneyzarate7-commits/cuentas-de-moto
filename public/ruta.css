@@ -1357,3 +1357,78 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
+
+/* Responsive spacing refinement for iPhone and other narrow screens */
+@media (max-width: 560px) {
+  :root { --reading-size: 14px; --compact-size: 12px; }
+  body {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 14px max(13px, env(safe-area-inset-left, 0px)) calc(104px + env(safe-area-inset-bottom, 0px)) max(13px, env(safe-area-inset-right, 0px));
+  }
+  body > header, body > #ttl, body > .sec-tab { width: 100%; max-width: 100%; }
+  .sec-tab { min-width: 0; }
+  .mast { gap: 8px; margin-bottom: 10px; }
+  #t-ini > .chips { width: 100%; max-width: none; margin-bottom: 12px; }
+  .chips { width: 100%; max-width: 100%; gap: 4px; }
+  .chips button { min-width: 0; min-height: 44px; padding: 8px 3px; font-size: 12px; letter-spacing: 0; }
+  .home-summary { gap: 12px; }
+  .hero { min-height: 150px; padding: 16px; }
+  .balance-equation { column-gap: 7px; row-gap: 10px; }
+  .balance-equation > div { min-width: 0; }
+  .balance-equation > div > span { font-size: 11px; white-space: normal; }
+  .balance-equation .big { font-size: clamp(17px, 5vw, 22px); overflow-wrap: anywhere; }
+  #imini { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+  #imini .tile:first-child { grid-column: auto; }
+  #imini .tile { min-width: 0; min-height: 116px; padding: 11px 6px; }
+  #imini .tile-title { min-height: 2.5em; font-size: 10px; white-space: normal; overflow-wrap: anywhere; }
+  #imini .tile .num { font-size: clamp(12px, 3.6vw, 15px) !important; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+  #imini .tile .sub { font-size: 10px; }
+  .actions { gap: 8px; }
+  .home-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .home-actions > button {
+    display: flex;
+    min-width: 0;
+    min-height: 76px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 4px;
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  .home-actions > button > span:first-child { font-size: 18px; line-height: 1; }
+  .home-actions > button > span:last-child { font-size: 11px; }
+  .card { min-width: 0; padding: 14px; border-radius: 16px; }
+  .tbl { max-width: 100%; overscroll-behavior-inline: contain; }
+  #approws.income-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #t-reg .close-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sec-tab :is(input, select, textarea) { min-width: 0; max-width: 100%; min-height: 44px; font-size: 16px; }
+  .row > *, .budget-totals > *, .vehicle-grid > * { min-width: 0; }
+  .budget-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .budget-totals { gap: 6px; }
+  .budget-totals .tile { min-width: 0; padding: 8px 4px; }
+  #payment-week { scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-inline: contain; }
+  #payment-week::-webkit-scrollbar { display: none; }
+  #payment-week button { min-height: 44px; scroll-snap-align: start; }
+  nav {
+    left: 8px;
+    right: 8px;
+    bottom: 6px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    padding: 4px 3px calc(4px + env(safe-area-inset-bottom, 0px));
+    border-radius: 18px;
+  }
+  nav button { min-height: 56px; padding: 4px 1px; gap: 3px; }
+  nav .nav-icon { font-size: 17px; }
+  nav .nav-label { font-size: clamp(8px, 2.1vw, 9px); white-space: nowrap; letter-spacing: -.02em; }
+}
+@media (max-width: 389px) {
+  #imini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #imini .tile:first-child { grid-column: 1 / -1; }
+  .home-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-actions > button:last-child { grid-column: 1 / -1; }
+  nav .nav-label { font-size: 8px; }
+}
