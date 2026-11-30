@@ -2303,3 +2303,27 @@ h1, h2, h3, h4,
   #imini .tile:first-child { grid-column: auto; }
   #imini .jornada-tile { grid-column: 1 / -1; }
 }
+
+/* JORNADA centrada en ambos ejes en pantallas móviles y escritorio. */
+#imini .jornada-tile {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:minmax(0,1fr);
+  align-items:center !important;
+  align-content:stretch;
+  box-sizing:border-box;
+}
+#imini .jornada-tile .tile-title {
+  grid-column:1;
+  grid-row:1;
+  align-self:center !important;
+  margin:0 !important;
+  line-height:1.2;
+}
+#imini .jornada-tile .num {
+  grid-column:2;
+  grid-row:1;
+  align-self:center !important;
+  margin:0 !important;
+  line-height:1.15;
+}
