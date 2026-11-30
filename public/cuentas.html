@@ -68,7 +68,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <button id="export-empty" class="sec">⬇ Descargar HTML sin datos</button>
     <p class="mute">Cada archivo funciona sin conexión. La copia con datos incluye tus registros y ajustes actuales.</p></div>
     <details><summary>Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV (ingresos y gastos)</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
-    <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
+    <button type="button" class="sec" id="paste-backup">Pegar desde el portapapeles</button><label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
     <button id="impb" class="sec">Restaurar</button></details>
   </details>
   <details class="settings-group"><summary>Limpiar datos</summary><label for="reset-scope">Qué quieres borrar</label><select id="reset-scope"><option value="activity">Ingresos y gastos</option><option value="vehicle">Información de la moto</option><option value="all">Todos los datos</option></select><button type="button" id="reset-data" class="sec">Revisar borrado</button><div id="reset-confirmation" hidden><p id="reset-warning"></p><label>Escribe BORRAR<input id="reset-word" autocomplete="off"></label><button type="button" class="sec" id="reset-cancel">Cancelar</button><button type="button" id="reset-confirm" disabled>Confirmar borrado</button></div><p id="reset-result" role="status" class="mute"></p>
@@ -1545,6 +1545,7 @@ document.querySelector("nav").onclick=function(e){var b=e.target.closest("button
   window.scrollTo(0,0)};
 $("exp").onclick=function(){var t=JSON.stringify(S);
   try{navigator.clipboard.writeText(t).then(function(){msg("Datos copiados")},function(){$("imp").value=t;msg("Copie el texto del cuadro")})}catch(e){$("imp").value=t;msg("Copie el texto del cuadro")}};
+$("paste-backup").onclick=async function(){try{const value=await navigator.clipboard.readText();if(!value.trim())return msg("El portapapeles está vacío");$("imp").value=value;msg("Respaldo cargado. Toca Restaurar dos veces para confirmar");}catch(e){msg("Permite pegar el respaldo desde el portapapeles del navegador");}};
 $("impb").onclick=function(){try{var n=JSON.parse($("imp").value);if(n&&n.s&&n.d&&n.g){if(!window._rc){window._rc=1;msg("Toque Restaurar otra vez para reemplazar sus datos actuales");setTimeout(function(){window._rc=0},6000);return}window._rc=0;S=n;fix();syncApps();save();buildBud();buildDay();loadDay();all();loadPartQuote();msg("Datos restaurados")}else msg("La copia no es válida")}catch(e){msg("La copia no es válida")}};
 </script>
 <script src="/wallet.js"></script>
