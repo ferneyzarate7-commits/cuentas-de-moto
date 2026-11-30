@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="apple-mobile-web-app-title" content="Cuentas Moto">
-<title>Cuentas de moto</title>
+<meta name="apple-mobile-web-app-title" content="Mi moto">
+<title>Mi moto</title>
 
 <style>
 :root{--bg:#eef2f4;--card:#fff;--ink:#14202b;--mute:#5d6b78;--line:#d5dde3;--acc:#1b4fd8;--accink:#fff;--pos:#0b7d56;--neg:#c23b2e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -47,9 +47,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:12.75px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
 \n.profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}\n</style>
-<link rel="stylesheet" href="/ruta.css?v=apple-mobile-9"></head>
+<link rel="stylesheet" href="/ruta.css?v=apple-mobile-10"></head>
 <body>
-<header class="mast"><div class="mast-title"><div class="brand-lockup"><span class="brand-bike" aria-hidden="true"><svg viewBox="0 0 96 56" focusable="false"><circle cx="22" cy="43" r="10.5"/><circle cx="74" cy="43" r="10.5"/><path d="M22 43 36 25l13 18H22l10-18h18l10 18 14-18 10 18H74M36 25l7-8h14l8 8M53 17l7-5 7 1M77 25h7M31 20l7 1M45 30h14l9-6M60 43h14" /></svg></span><span class="brand">CUENTAS</span></div><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
+<header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
   <button type="button" class="go mast-shortcut" data-go="bud" aria-label="Presupuesto personal" title="Presupuesto personal">💰</button>
   </div><button type="button" id="cloud-account-toggle" class="account-trigger" aria-label="Iniciar sesión" aria-expanded="false" title="Iniciar sesión">👤</button><details id="settings-menu">
@@ -101,7 +101,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </section>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="bike-art" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#2788ff" stroke-linecap="round" stroke-linejoin="round"><circle cx="71" cy="135" r="28" stroke-width="4"/><circle cx="278" cy="135" r="28" stroke-width="4"/><path d="M71 135 112 89l45 46H71l24-46h42l45 46h96l-40-62M112 89l23-19h34l22 12 33-3 24 12 24 44M157 135l39-47M180 135l40-52M136 70l-15-5M225 72l19-13 18 3M252 62l12-11 17 1M272 90h18M94 81h25" stroke-width="4"/></g><path d="m130 87 14-16 27-1 18 13-17 18h-35zM195 83l24-14 26 5 19 21-17 12h-39z" fill="#086fe0" stroke="#4ba0ff" stroke-width="3" stroke-linejoin="round"/><path d="M143 72h26l15 8h-47zM202 81l20-12 17 4-7 11h-25z" fill="#79bdff" opacity=".72"/><path d="m264 49 18 1 8 7h-23zM90 81h28l-9 8H94z" fill="#d4eaff" stroke="#58a2ff" stroke-width="2"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
   <button type="button" class="sec go" data-go="reg"><span aria-hidden="true">💵</span><span>REGISTRAR<br>JORNADA</span></button>
   <button type="button" class="sec go" data-go="gas" id="quick-expense"><span aria-hidden="true">🧾</span><span>AGREGAR<br>GASTO</span></button>
   <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false"><span aria-hidden="true">💰</span><span>CUADRE<br>DE SALDOS</span></button>
@@ -116,7 +116,14 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
 <div id="wallet-custom" hidden><label for="wallet-name">Nombre de la cuenta</label><input id="wallet-name" maxlength="60" placeholder="Nombre del banco, billetera o app"></div>
 <label for="wallet-amount">Saldo actual en pesos</label><input data-pesos id="wallet-amount" inputmode="numeric" required placeholder="$12.000.000">
-<button>Guardar saldo</button></form></details></details></div><div class="card"><h2>📅 Próximos pagos<span id="payment-current-week"></span></h2><div id="payment-week" role="group" aria-label="Semanas de pago"></div><div id="payment-range" aria-live="polite"></div><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Datos de la moto</h2><div id="vehicle-profile"></div><details class="vehicle-editor" id="vehicle-technical" hidden><summary>Datos técnicos y registro</summary><div id="vehicle-technical-fields"></div></details><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden><label for="obn">Obligación</label><select id="obn"></select><label for="obv">Vence el</label><input id="obv" type="date"><label for="obb">Valor proyectado</label><input data-pesos id="obb" inputmode="numeric"><button id="obs">Guardar</button></div></div><details class="card official-lookups budget-panel">
+<button>Guardar saldo</button></form></details></details></div><div class="card"><h2>📅 Próximos pagos<span id="payment-current-week"></span></h2><div id="payment-week" role="group" aria-label="Semanas de pago"></div><div id="payment-range" aria-live="polite"></div><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Datos de la moto</h2><div id="vehicle-profile"></div><details class="vehicle-editor" id="vehicle-technical" hidden><summary>Datos técnicos y registro</summary><div id="vehicle-technical-fields"></div></details><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden>
+  <label for="obn">Selecciona una obligación</label><select id="obn"></select>
+  <label for="ob-name">Nombre</label><input id="ob-name" maxlength="48" placeholder="Ej. Seguro voluntario">
+  <div class="row"><label for="obv">Fecha de vencimiento</label><input id="obv" type="date"><label for="obb">Valor anual estimado (COP)</label><input data-pesos id="obb" inputmode="numeric"></div>
+  <div class="row vehicle-obligation-actions"><button type="button" id="obs">Guardar cambios</button><button type="button" class="sec" id="delete-obligation">Eliminar</button></div>
+  <button type="button" class="sec" id="add-obligation">＋ Agregar obligación</button>
+  <button type="button" class="sec" id="cancel-add-obligation" hidden>Cancelar nueva obligación</button>
+</div></div><details class="card official-lookups budget-panel">
   <summary>Consultas oficiales y formulario</summary>
   <button type="button" class="sec" id="vehicle-prompt">Generar prompt del formulario</button>
   <div id="vehicle-prompt-box" hidden>
@@ -330,7 +337,7 @@ function calc(rr, dates, movements){var r=rr||range(),s=S.s;
   Object.keys(S.k||{}).forEach(function(f){if(included(f)){o.km+=S.k[f].km;o.h+=S.k[f].h}});Object.keys(S.x||{}).forEach(function(f){if(included(f)){const extra=S.x[f];o.bonus+=extra.bon||0;o.ing+=(extra.bon||0)+(extra.otr||0)}});o.comb=s.kmgal>0?o.km/s.kmgal*s.galon:0;
   o.mant=o.km*s.mant;
   var gs=0,ms=0,fs=0;o.cats=Object.create(null);g.forEach(function(x){const group=motoGroup(x.c);if(group==="fuel")gs+=x.v;else if(group==="maintenance")ms+=x.v;else if(group==="fixed")fs+=x.v;else{o.gas+=x.v;o.cats[x.c]=(o.cats[x.c]||0)+x.v}});o.eg=o.comb;o.em=o.mant;o.gs=gs;o.ms=ms;if(s.gmode=="real")o.comb=gs;if(s.mmode=="real")o.mant=ms;
-  var dw={};d.forEach(function(x){dw[x.f]=1});o.dias=Object.keys(dw).length;o.ef=s.fijos/(s.dias||26)*o.dias;o.fijos=s.fmode=="real"?fs:o.ef;o.ob=((["soat","tec","imp","seg"].reduce((sum,key)=>sum+projectedValue(key),0))/12)/(s.dias||26)*o.dias;
+  var dw={};d.forEach(function(x){dw[x.f]=1});o.dias=Object.keys(dw).length;o.ef=s.fijos/(s.dias||26)*o.dias;o.fijos=s.fmode=="real"?fs:o.ef;o.ob=(vehicleObligationRecords().reduce((sum,item)=>sum+(Number(item.amount)||0),0)/12)/(s.dias||26)*o.dias;
   o.neta=o.ing-o.com-o.comb-o.mant-o.gas-o.fijos;
   o.personal=(S.b?.e || []).reduce((total,gasto) =>
     included(gasto.f) ? total+gasto.v : total, 0);
@@ -1117,7 +1124,9 @@ function monthPlan(month){
   return Object.keys(S.b.cat).reduce((sum,name)=>sum+categoryPlan(name,month),0);
 }
 function isMarked(payment){
-  return (S.b.occurrenceMarks||[]).some(m=>m.kind===payment.kind && m.name===payment.name && m.date===payment.date && m.plate===payment.plate && m.id===payment.id);
+  const legacyId=String(payment.id||"").startsWith("legacy-");
+  return (S.b.occurrenceMarks||[]).some(m=>m.kind===payment.kind && m.name===payment.name && m.date===payment.date && m.plate===payment.plate &&
+    (m.id===payment.id || (legacyId&&!m.id)));
 }
 function budgetPaymentRemaining(name, month, todayKey) {
   if ((S.b.paidOutside || []).some(payment=>payment.name===name && payment.month===month)) return 0;
@@ -1154,9 +1163,9 @@ function nextBudgetPayment(today) {
       }
     }
   }
-  for(const name of OBL){
-    const date=S.doc[name],amount=projectedValue(OK[name]);
-    if(date && amount>0) pending.push({kind:"vehicle",plate:S.mo.placa||"",name,date,amount});
+  for(const item of vehicleObligationRecords()){
+    const date=item.date||"",amount=Number(item.amount)||0;
+    if(date && amount>0) pending.push({kind:"vehicle",plate:S.mo?.placa||"",name:item.name,date,amount,id:item.id});
   }
   return pending.sort((a,b)=>a.date.localeCompare(b.date));
 }
@@ -1226,46 +1235,31 @@ function renderNextPayment(today, available) {
       monthlyEntries.push({name:paid.name,date,amount:Number(S.b.monthlyCat?.[currentMonth]?.[paid.name]??S.b.cat[paid.name])||0,paid:true});
     }
   }
-  const renderPaymentList=(entries,empty)=>entries.length?entries.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)).map(payment=>{
+  const monthlyPending=monthlyEntries.filter(payment=>!payment.paid&&!isMarked(payment));
+  const monthlyPaid=monthlyEntries.filter(payment=>payment.paid||isMarked(payment));
+  const renderPaymentList=(entries,empty)=>entries.length?entries.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)).map(payment=>{
     const paid=Boolean(payment.paid||isMarked(payment));
     return '<div class="next-payment-entry">'+row(esc(payment.name),cop(payment.amount))+
       '<div class="next-payment-meta"><small class="'+(!paid&&payment.date<todayKey?"neg":"mute")+'">'+
       (paid?"Pagado · ":"Vence · ")+weekdaysShort[weekdayIndex(payment.date)]+' '+shortDate(payment.date)+'</small>'+
       paymentCheck(payment.name,payment.date.slice(0,7),paid,(paid?"Devolver a pendiente: ":"Marcar como pagado: ")+payment.name,payment)+'</div></div>';
   }).join(""):'<p class="mute">'+empty+'</p>';
-  const thisWeekEntries=monthlyEntries.filter(payment=>payment.date>=currentWeekRange.start && payment.date<=currentWeekRange.end);
-  const currentWeekTotal=thisWeekEntries.filter(payment=>!payment.paid).reduce((sum,payment)=>sum+payment.amount,0);
-  const monthList='<details class="payment-month-list"><summary>Obligaciones de este mes · '+cop(monthPending)+' pendientes</summary>'+renderPaymentList(monthlyEntries,"No hay pagos programados este mes.")+'</details>';
-  const weekList='<details class="payment-week-list" open><summary>Esta semana · '+cop(currentWeekTotal)+' pendientes</summary>'+renderPaymentList(thisWeekEntries,"No hay pagos programados esta semana.")+'</details>';
+  const monthlyPendingTotal=monthlyPending.reduce((sum,payment)=>sum+payment.amount,0);
+  const monthlyPaidTotal=monthlyPaid.reduce((sum,payment)=>sum+payment.amount,0);
+  const pendingPanel='<details class="payment-month-list"><summary><span>PENDIENTES</span><strong class="neg">'+cop(monthlyPendingTotal)+'</strong></summary>'+
+    renderPaymentList(monthlyPending,"No hay pagos pendientes este mes.")+'</details>';
+  const paidPanel='<details class="paid-payments"><summary><span>PAGADOS</span><strong class="pos">'+cop(monthlyPaidTotal)+'</strong></summary>'+
+    renderPaymentList(monthlyPaid,"No hay pagos marcados como pagados este mes.")+'</details>';
   const summary=week.parts.map(part=>{
-    const payments=pending.filter(payment=>payment.date>=part.start && payment.date<=part.end);
-    const subtotal=payments.reduce((sum,payment)=>sum+payment.amount,0);
-    const heading=row("<strong>SEMANA "+part.number+"</strong>",cop(subtotal));
-    if(!payments.length) return heading+'<p class="mute">Sin pagos pendientes.</p>';
-    return heading+payments.map(payment=>{
-      const date=payment.date, name=esc(payment.name);
-      const day=Number(date.slice(8));
-      return '<div class="next-payment-entry">'+row(name,cop(payment.amount))+
-        '<div class="next-payment-meta"><small class="'+(date<todayKey?"neg":"mute")+'">'+(date<todayKey?"Vencido · ":"Vence · ")+weekdaysShort[weekdayIndex(date)]+' '+String(day).padStart(2,'0')+'</small>'+
-        paymentCheck(payment.name,date.slice(0,7),false,"Marcar "+payment.name+" ("+fd(date)+") como pagado",payment)+'</div></div>';
-    }).join("");
+    const total=pending.filter(payment=>payment.date>=part.start&&payment.date<=part.end)
+      .reduce((sum,payment)=>sum+payment.amount,0);
+    return row("<strong>SEMANA "+part.number+"</strong>",cop(total),total>0?"neg":"mute");
   }).join("");
-  const marked=(S.b.paidOutside || []).filter(payment=>{
-    const day=S.b.payDays?.[payment.name];
-    if(!day) return false;
-    const [year,month]=payment.month.split("-").map(Number);
-    const date=iso(new Date(year,month-1,Math.min(day,new Date(year,month,0).getDate())));
-    return date>=week.start && date<=week.end;
-  });
-  marked.push(...scheduled.filter(p=>p.kind && p.date>=week.start && p.date<=week.end && isMarked(p)));
-  $("next-payment").innerHTML=weekList+monthList+summary+
+  $("next-payment").innerHTML=pendingPanel+paidPanel+summary+
     row("Pendiente en 14 días",cop(weekTotal))+
     row("Falta para los 14 días",cop(weekShortfall),weekShortfall?"neg":"pos")+
-    row("Presupuesto del mes actual",cop(monthTotal))+row("Falta para el mes actual",cop(monthShortfall),monthShortfall?"neg":"pos")+
-    (marked.length?'<details class="paid-payments"><summary>Pagos marcados como pagados</summary>'+
-    marked.map(payment=>row(esc(payment.name)+' · '+esc(payment.date||payment.month),
-      paymentCheck(payment.name,payment.month||payment.date.slice(0,7),true,"Volver a pendiente: "+payment.name,payment))).join("")+
-    '</details>':"");
+    row("Presupuesto del mes actual",cop(monthTotal))+
+    row("Falta para el mes actual",cop(monthShortfall),monthShortfall?"neg":"pos");
 }
 $("next-payment").onchange=event=>{
   const checkbox=event.target.closest("input[data-payment-check]");
@@ -1273,8 +1267,8 @@ $("next-payment").onchange=event=>{
   const {name,month}=checkbox.dataset;
   if(checkbox.dataset.kind){
     const {kind,date,plate,id}=checkbox.dataset;
-    const occurrence={kind,name,date,...(kind==="vehicle"?{plate}:{})};
-    S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate));
+    const occurrence={kind,name,date,...(kind==="vehicle"?{plate,id}:{})};
+    S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate && (m.id===id || (String(id||"").startsWith("legacy-")&&!m.id))));
     if(checkbox.checked) S.b.occurrenceMarks.push(occurrence);
     save(); renderIni(); return;
   }
@@ -1406,57 +1400,75 @@ var T={n:0,k:0,h:0},h='<div class="tbl"><table class="jt"><tr><th>Fecha</th><th>
 fs.slice(0,31).forEach(function(f){var o=calc([f,f,1]),n=o.ing-o.com;T.n+=n;T.k+=o.km;T.h+=o.h;h+='<tr><td>'+fd(f)+'</td><td>'+cop(n)+'</td><td>'+Math.round(o.km)+'</td><td>'+Math.round(o.h)+'</td><td><button class="x ic" data-a="e" data-f="'+f+'" aria-label="Editar jornada">✏️</button><button class="x ic" data-f="'+f+'" aria-label="Borrar jornada">🗑️</button></td></tr>'});
 $("histI").innerHTML=h+'<tr class="tot"><td>Total</td><td>'+cop(T.n)+'</td><td>'+Math.round(T.k)+'</td><td>'+Math.round(T.h)+'</td><td></td></tr></table></div>'+(fs.length>31?'<p class="mute">Últimas 31 jornadas.</p>':'')}
 var OBL=["SOAT","Tecnomecánica","Impuesto vehicular","Seguro"],OK={"SOAT":"soat","Tecnomecánica":"tec","Impuesto vehicular":"imp","Seguro":"seg"};
+function vehicleObligationRecords(){
+  if(Array.isArray(S.vehicleObligations)) return S.vehicleObligations;
+  return OBL.map(name=>({id:"legacy-"+OK[name],name,date:S.doc?.[name]||"",amount:Number(projectedValue(OK[name]))||0}));
+}
+function syncVehicleObligationLegacy(records){
+  S.doc ||= {}; S.p27 ||= {}; S.ob ||= {};
+  for(const name of OBL){
+    const key=OK[name],record=records.find(item=>item.name===name);
+    if(record){S.doc[name]=record.date||"";S.p27[key]=Number(record.amount)||0;}
+    else{delete S.doc[name];S.p27[key]=0;S.ob[key]=0;}
+  }
+}
 function dd(d){return Math.round((new Date(d).getTime()-new Date(iso(new Date())).getTime())/864e5)}
 function oblAlerts(){
-  return OBL.map(name=>{
-    const date=S.doc[name];
-    const detail=date ? "Vence · "+fd(date) : obligationDetail(name);
-    return '<div class="home-obligation">'+row(esc(name==="Seguro"?"Seguro voluntario":name),cop(projectedValue(OK[name])))+
+  const records=vehicleObligationRecords();
+  return (records.length?records.map(item=>{
+    const label=item.name==="Seguro"?"Seguro voluntario":item.name;
+    const detail=item.date?"Vence · "+fd(item.date):obligationDetail(item.name,item.date);
+    return '<div class="home-obligation">'+row(esc(label),cop(item.amount))+
       '<small class="mute">'+esc(detail)+'</small></div>';
-  }).join("")+vehicleObligationTotal();
+  }).join(""):'<p class="mute">Agrega obligaciones desde Mi moto.</p>')+vehicleObligationTotal();
 }
 function obligationLabel(name){return name==="Tecnomecánica"?"Tecno":name}
 function projectedValue(key) { return S.p27?.[key] ?? S.ob?.[key] ?? 0; }
 function loadOb() {
-  const name=$("obn").value;
-  $("obv").value=S.doc[name] || "";
-  $("obb").value=cop(projectedValue(OK[name]));
+  const record=vehicleObligationRecords().find(item=>item.id===$("obn").value);
+  $("ob-name").value=record?.name||"";
+  $("obv").value=record?.date||"";
+  $("obb").value=record?cop(Number(record.amount)||0):"";
+  $("obs").textContent=creatingVehicleObligation?"Agregar obligación":"Guardar cambios";
+  $("delete-obligation").hidden=creatingVehicleObligation||!record;
+  $("cancel-add-obligation").hidden=!creatingVehicleObligation;
+  $("obn").disabled=creatingVehicleObligation||!vehicleObligationRecords().length;
   updateDateWeekday($("obv"));
 }
-function obligationDetail(name) {
-  const date=S.doc[name];
+function obligationDetail(name,dateOverride) {
+  const date=dateOverride||S.doc?.[name];
   if(date) return "Vence el "+date.split("-").reverse().join("/");
   if(name==="Impuesto vehicular") return "Fecha límite pendiente de confirmar"+(S.mo.organismo?.includes("Soacha")?" en Cundinamarca":"");
   if(name==="Seguro" && !projectedValue(OK[name])) return "No contratado";
   return "Vencimiento por confirmar";
 }
 function renderOb() {
-  const selected=$("obn").value || OBL[0];
-  $("obn").replaceChildren(...OBL.map(name=>new Option(obligationLabel(name),name)));
-  $("obn").value=selected;
-  loadOb();
+  const records=vehicleObligationRecords();
+  const selected=$("obn").value || records[0]?.id || "";
+  $("obn").replaceChildren(...records.map(item=>new Option(obligationLabel(item.name),item.id)));
+  $("obn").value=records.some(item=>item.id===selected)?selected:(records[0]?.id||"");
   $("vehicle-obligation-heading").textContent="Obligaciones vehiculares"+(S.vehiclePlanYear || S.vehiclePlan2027 ? " "+(S.vehiclePlanYear || 2027) : "");
-  $("obl").innerHTML=vehicleObligationCards({ documents: true });
+  $("obl").innerHTML=vehicleObligationCards({ documents: true })||'<p class="mute">Sin obligaciones vehiculares. Usa “Editar obligaciones” para agregar una.</p>';
   $("obt").innerHTML=vehicleObligationTotal();
+  loadOb();
 }
 function vehicleObligationTotal(){
-  return row("Total proyectado",cop(OBL.reduce((sum,name)=>sum+projectedValue(OK[name]),0)));
+  return row("Total proyectado",cop(vehicleObligationRecords().reduce((sum,item)=>sum+(Number(item.amount)||0),0)));
 }
 function vehicleObligationCards({ countdown=false, documents=false }={}){
   const showDocuments=documents && (!S.vehicleDocumentPlate || S.vehicleDocumentPlate===normalizedVehiclePlate(S.mo?.placa));
-  return OBL.map(name=>{
-    const date=S.doc[name];
+  return vehicleObligationRecords().map(item=>{
+    const {name,date,amount,id}=item;
     const days=countdown && date ? dd(date) : null;
     let due="";
     if(days!==null){
-      const distance=Math.abs(days);
-      const unit=distance===1?" día":" días";
+      const distance=Math.abs(days),unit=distance===1?" día":" días";
       const text=days===0?"Vence hoy":days<0?"Vencida hace "+distance+unit:distance===1?"Falta 1 día":"Faltan "+distance+unit;
       due='<small class="'+(days<=30?"neg":"mute")+'">'+text+'</small>';
     }
-    return '<div class="vehicle-field vehicle-obligation"><h3>'+esc(name==="Seguro"?"Seguro voluntario":name)+'</h3>'+
-      '<strong>'+cop(projectedValue(OK[name]))+'</strong>'+
-      '<small class="mute">'+esc(obligationDetail(name))+'</small>'+due+
+    return '<div class="vehicle-field vehicle-obligation" data-obligation-id="'+esc(id)+'"><h3>'+esc(name==="Seguro"?"Seguro voluntario":name)+'</h3>'+
+      '<strong>'+cop(Number(amount)||0)+'</strong>'+
+      '<small class="mute">'+esc(obligationDetail(name,date))+'</small>'+due+
       (documents && name==="Impuesto vehicular" && S.vehicleTax2026Paid && (S.vehiclePlanYear ?? 2027)===2027
         ? '<small class="mute">Base pagada en 2026 · '+cop(S.vehicleTax2026Paid)+'</small>' : '')+
       (documents && S.vehicleInsurance?.[name] ? '<small class="mute">'+esc(S.vehicleInsurance[name])+'</small>' : '')+
@@ -1465,6 +1477,47 @@ function vehicleObligationCards({ countdown=false, documents=false }={}){
       '</div>';
   }).join("");
 }
+let creatingVehicleObligation=false;
+function setObligationCreateMode(enabled){
+  creatingVehicleObligation=enabled;
+  $("obn").disabled=enabled||!vehicleObligationRecords().length;
+  if(enabled){$("ob-name").value="";$("obv").value="";$("obb").value="";$("ob-name").focus();}
+  else loadOb();
+}
+$("obn").onchange=()=>{creatingVehicleObligation=false;loadOb();};
+$("obs").onclick=()=>{
+  const name=$("ob-name").value.trim();
+  const date=$("obv").value;
+  const amount=money($("obb").value);
+  if(!name)return msg("Escribe el nombre de la obligación.");
+  if(!date)return msg("Selecciona la fecha de vencimiento.");
+  if(!(amount>=0))return msg("Revisa el valor proyectado.");
+  const records=vehicleObligationRecords().map(item=>({...item}));
+  const normalized=value=>value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase("es-CO");
+  if(records.some(item=>normalized(item.name)===normalized(name)&&
+      (creatingVehicleObligation||item.id!==$("obn").value)))return msg("Ya existe una obligación con ese nombre.");
+  let selectedId;
+  if(creatingVehicleObligation){
+    selectedId="vehicle-"+Date.now();
+    records.push({id:selectedId,name,date,amount});
+  }else{
+    const index=records.findIndex(item=>item.id===$("obn").value);
+    if(index<0)return msg("Selecciona una obligación o crea una nueva.");
+    selectedId=records[index].id; records[index]={...records[index],name,date,amount};
+  }
+  S.vehicleObligations=records;syncVehicleObligationLegacy(records);creatingVehicleObligation=false;save();all();$("obn").value=selectedId;loadOb();
+  msg("Obligación guardada");
+};
+$("add-obligation").onclick=()=>setObligationCreateMode(true);
+$("cancel-add-obligation").onclick=()=>setObligationCreateMode(false);
+$("delete-obligation").onclick=()=>{
+  const record=vehicleObligationRecords().find(item=>item.id===$("obn").value);
+  if(!record||!confirm("¿Eliminar la obligación “"+record.name+"”?"))return;
+  const records=vehicleObligationRecords().filter(item=>item.id!==record.id);
+  S.vehicleObligations=records;syncVehicleObligationLegacy(records);creatingVehicleObligation=false;save();all();
+  msg("Obligación eliminada");
+};
+
 function toggleObEditor(open) {
   $("ob-editor").hidden=!open;
   $("edit-ob").setAttribute("aria-expanded",String(open));
@@ -1474,12 +1527,11 @@ $("edit-ob").onclick=()=>toggleObEditor($("ob-editor").hidden);
 $("vehicle-prompt").onclick=()=>{
   const year=S.vehiclePlanYear || (S.vehiclePlan2027 ? 2027 : new Date().getFullYear()+1);
   const fields=vehicleFormFields(S.mo).map(([label,value])=>"* "+label+" — "+(value||"Por confirmar")).join("\n");
-  const obligations=OBL.map(name=>{
-    const label=name==="Seguro"?"Seguro voluntario":name;
-    const amountLabel=name==="Impuesto vehicular"?"Reserva proyectada":
-      name==="Seguro"&&!S.doc[name]&&!projectedValue(OK[name])?"Valor":"Valor proyectado";
-    const reference=S.vehicleInsurance?.[name]?.replace(" · ",", ");
-    return "* "+label+" — "+obligationDetail(name)+". "+amountLabel+" "+cop(projectedValue(OK[name]))+"."+
+  const obligations=vehicleObligationRecords().map(item=>{
+    const label=item.name==="Seguro"?"Seguro voluntario":item.name;
+    const amountLabel=item.name==="Impuesto vehicular"?"Reserva proyectada":"Valor proyectado";
+    const reference=S.vehicleInsurance?.[item.name]?.replace(" · ",", ");
+    return "* "+label+" — "+obligationDetail(item.name,item.date)+". "+amountLabel+" "+cop(item.amount)+"."+
       (reference?" "+reference+".":"");
   }).join("\n");
   $("vehicle-prompt-text").value=[
@@ -1529,13 +1581,7 @@ $("obl").addEventListener("click", event=>{
   const button=event.target.closest("button[data-pdf]");
   if(button) viewVehiclePdf(button.dataset.pdf);
 });
-$("obn").onchange=loadOb;
-$("obs").onclick=()=>{
-  const name=$("obn").value;
-  S.doc[name]=$("obv").value;
-  S.p27[OK[name]]=money($("obb").value);
-  save(); all(); toggleObEditor(false); msg("Obligación guardada");
-};
+
 buildBud();
 document.querySelector("nav").onclick=function(e){var b=e.target.closest("button");if(!b)return;
   [].forEach.call(document.querySelectorAll("nav button"),function(c){c.className=c==b?"on":""});
