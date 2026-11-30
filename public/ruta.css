@@ -1790,3 +1790,39 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
 
 .budget-progress .kv > span { display:grid; gap:2px; }
 .budget-card-due { color:var(--mute); font-size:10px; font-weight:500; }
+
+
+/* Ajustes de lectura móvil: los importes se adaptan al ancho disponible. */
+@media (max-width: 560px) {
+  .budget-totals, .budget-progress, .next-payment-entry,
+  #next-payment .kv, .balance-equation, #imini .tile { min-width: 0; }
+  .budget-totals .tile { padding-inline: 4px; }
+  .budget-totals .num,
+  .balance-equation .big,
+  #imini .tile .num,
+  .budget-progress .kv > :last-child,
+  .expense-amount, .daily-value, #wallet-summary b {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    font-variant-numeric: tabular-nums;
+  }
+  .budget-progress .kv { align-items: start; gap: 6px; }
+  .budget-progress .kv > :last-child { text-align: end; }
+  .budget-progress progress { max-width: 100%; }
+  .next-payment-entry .kv > :last-child { text-align: end; overflow-wrap: anywhere; }
+  .next-payment-meta { flex-wrap: wrap; }
+  .payment-month-list, .payment-week-list { min-width: 0; }
+  .payment-month-list > summary, .payment-week-list > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sec-tab, .card, .tile, .row > *, .item > * { min-width: 0; }
+  .sec-tab img, .sec-tab video, .sec-tab iframe { max-width: 100%; height: auto; }
+}
+@media (max-width: 380px) {
+  .budget-totals .num { font-size: clamp(10px, 3vw, 12px); letter-spacing: -.03em; }
+  .balance-equation .big { font-size: clamp(11px, 3vw, 14px); }
+  .mast { gap: 6px; }
+  #today { max-width: 34vw; overflow-wrap: anywhere; }
+}
