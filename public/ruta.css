@@ -1795,21 +1795,47 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   overflow-wrap:anywhere;
 }
 .budget-daily-details #budget-daily-goal { padding:0 0 10px; }
-.payment-period-label {
-  display:block;
-  margin:4px 0;
+/* Selector horizontal de semanas de pago */
+#payment-week {
+  display:flex;
+  gap:6px;
+  width:100%;
+  max-width:100%;
+  margin:4px 0 0;
+  padding:3px 2px 7px;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+}
+#payment-week::-webkit-scrollbar { display:none; }
+#payment-week button {
+  flex:0 0 auto;
+  min-width:68px;
+  min-height:40px;
+  margin:0;
+  padding:7px 10px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--card);
   color:var(--mute);
   font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+  scroll-snap-align:center;
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease;
 }
-#payment-week { width:100%; max-width:100%; margin:0; }
-.month-end-card .projection-details { margin-top:5px; }
-.month-end-card .projection-details > summary {
-  min-block-size:28px;
-  padding-block:2px;
-  color:var(--acc);
-  font-size:11px;
+#payment-week button[data-phase="past"] { opacity:.4; filter:saturate(.25); }
+#payment-week button[data-phase="future"] { color:var(--mute); opacity:.68; }
+#payment-week button[data-phase="current"] {
+  color:#70adff;
+  background:rgba(10,132,255,.13);
+  border-color:rgba(10,132,255,.55);
 }
-.month-end-card .projection-details small { display:block; overflow-wrap:anywhere; }
+#payment-week button[aria-pressed="true"] {
+  border-color:#0a84ff;
+  box-shadow:0 0 0 1px rgba(10,132,255,.28);
+}
 @media(max-width:560px) {
   .finance-overview { gap:5px; }
   .finance-overview .tile { padding:9px 5px; }
@@ -1933,4 +1959,27 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
 @media (max-width: 380px) {
   .budget-toolbar-actions { grid-template-columns: 1fr; }
   .month-end-card > div { align-items: flex-start; flex-direction: column; gap: 2px; }
+}
+
+/* Identidad móvil: moto azul sobre una placa negra discreta. */
+.brand-lockup { display:flex; align-items:center; gap:8px; min-width:0; }
+.brand-bike {
+  display:none;
+  flex:none;
+  width:46px;
+  height:34px;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;
+  background:#030405;
+  box-shadow:0 2px 10px rgba(0,0,0,.28);
+}
+.brand-bike svg { width:42px; height:28px; fill:none; stroke:#58a2ff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+@media (max-width:779px) {
+  .brand-bike { display:grid; }
+}
+@media (max-width:560px) {
+  #payment-week { gap:5px; }
+  #payment-week button { min-width:66px; }
 }
