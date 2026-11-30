@@ -1864,3 +1864,47 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   .running-cost-label { font-size: 12px; }
   .running-cost-values { gap: 4px; font-size: 12px; }
 }
+
+
+/* Flujo de acciones rápidas, proyección y deshacer. */
+.month-end-card {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+}
+.month-end-card > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.month-end-card > div > span { color: var(--mute); font-size: 12px; font-weight: 600; }
+.month-end-card strong { font-variant-numeric: tabular-nums; font-size: clamp(15px, 4vw, 19px); }
+.month-end-card small { color: var(--mute); line-height: 1.35; }
+.budget-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#undo-last-change {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb,var(--acc) 30%,var(--line));
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: var(--card);
+  color: var(--acc);
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .budget-toolbar-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .budget-toolbar-actions button { min-width: 0; padding-inline: 8px; font-size: 12px; }
+  .month-end-card { padding: 10px 12px; }
+  .month-end-card small { overflow-wrap: anywhere; }
+  #undo-last-change { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 380px) {
+  .budget-toolbar-actions { grid-template-columns: 1fr; }
+  .month-end-card > div { align-items: flex-start; flex-direction: column; gap: 2px; }
+}
