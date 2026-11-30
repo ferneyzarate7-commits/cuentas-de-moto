@@ -139,5 +139,20 @@
     localStorage.removeItem(storageKey);
   }
 
-  window.MotoCloud = { signIn, signUp, currentUser, readAccount, writeAccount, signOut };
+    async function updateUser(attributes) {
+    const token = await accessToken();
+    if (!token) throw new Error("Inicia sesión para administrar el perfil.");
+    const response = await fetch(`${projectUrl}/auth/v1/user`, {
+      method: "PUT",
+      headers: { apikey: publishableKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(attributes),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.msg || data.message || "No se pudo actualizar el perfil.");
+    const session = readSession();
+    if (session) { session.user = data; saveSession(session); }
+    return data;
+  }
+
+window.MotoCloud = { signIn, signUp, currentUser, readAccount, writeAccount, signOut, updateUser };
 })();
