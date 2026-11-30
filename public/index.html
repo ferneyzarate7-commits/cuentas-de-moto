@@ -211,7 +211,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     </details>
     <button type="button" class="sec" id="budget-settings">Configurar presupuesto</button>
   </div>
-  <div class="card credit-hub"><h2>💳 Tarjetas y créditos</h2><p class="mute">Cada tarjeta o préstamo agrupa sus compras/desembolsos. Las cuotas proyectadas y la cuota de manejo se suman automáticamente al presupuesto mensual.</p><div id="credit-summary" class="credit-summary"></div><div id="credit-list" class="credit-list"></div><form id="credit-form"><h3>Agregar tarjeta o préstamo</h3><div class="row"><label for="credit-name">Nombre de la cuenta<input id="credit-name" maxlength="60" required placeholder="Ej. Nu Bank"></label><label for="credit-type">Tipo<select id="credit-type"><option value="card">Tarjeta de crédito</option><option value="loan">Préstamo</option></select></label></div><div class="row"><label for="credit-day">Día de pago<input id="credit-day" type="number" min="1" max="31" step="1" required placeholder="1–31"></label><label for="credit-fee">Cuota de manejo mensual<input id="credit-fee" data-pesos inputmode="numeric" placeholder="$0"></label></div><p class="mute">Luego podrás agregar cada compra o desembolso con su fecha, tasa E.A. y plazo individual.</p><button type="submit">Crear tarjeta o préstamo</button></form></div><div class="card"><h2>Avance por categoría</h2><div id="bbars"></div></div>
+  <div class="card"><h2>Avance por categoría</h2><div id="bbars"></div></div>
   <details class="card budget-panel"><summary>Movimientos del presupuesto</summary><div id="bhist"></div></details>
   <details class="card budget-panel"><summary>Flujo de caja del mes</summary><div id="bbal"></div></details>
   <details class="card budget-panel" id="personal-categories"><summary>Categorías y presupuesto mensual</summary><div id="category-order" role="group" aria-label="Orden de categorías"><button type="button" data-sort="day" aria-pressed="true">DÍA DE PAGO</button><button type="button" data-sort="name" aria-pressed="false">A–Z</button></div><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></details>
@@ -365,7 +365,7 @@ function separateParkingCategories(state){
   }
   state.parkingCategoriesReady=true;
 }
-function fix(){if(!S.k)S.k={};Object.keys(S.k).forEach(function(f){if(!S.d.some(function(x){return x.f==f}) && !(S.x?.[f]?.bon||S.x?.[f]?.prop||S.x?.[f]?.otr))delete S.k[f]});if(!S.gc)S.gc=["Gasolina","Mantenimiento","Parqueadero","Peajes","Comida","Multa","Repuestos","Otro"];S.s.gmode=S.s.gmode||"calc";if(!S.v3){S.v3=1;Object.assign(S.s,{galon:16500,kmgal:110,mant:130,fijos:1200000,dias:24,meta:1000})}if(!S.mo)S.mo={};if(!S.m)S.m=[];if(!S.t)S.t=[];if(!S.doc)S.doc={};if(!S.x)S.x={};Object.keys(S.x).forEach(f=>{const extra=S.x[f];if(extra.prop){extra.bon=(Number(extra.bon)||0)+(Number(extra.prop)||0);delete extra.prop;}});if(!S.v5){S.v5=1;S.s.gmode="real";S.s.mmode="real";S.s.fmode="real";if(S.gc&&S.gc.indexOf("Gastos fijos")<0)S.gc.push("Gastos fijos")}if(!S.ax)S.ax=[];if(!S.ob)S.ob={soat:0,tec:0,imp:0};if(!S.dp)S.dp={};if(!S.p27)S.p27={soat:S.ob.soat||380000,tec:S.ob.tec||250000,imp:S.ob.imp||200000,seg:S.ob.seg||0};if(S.ob.seg==null)S.ob.seg=0;syncApps();if(!S.iv)S.iv={};if(!S.pc)S.pc={};if(!S.cx)S.cx=[];if(!S.v6){S.v6=1;["Repuestos","Aceite","Llantas","Kit de arrastre","Frenos","Lavadas"].forEach(function(c){if(S.gc.indexOf(c)<0)S.gc.push(c)})}Object.keys(S.x).forEach(function(f){if(!S.d.some(function(x){return x.f==f}) && !(S.x?.[f]?.bon||S.x?.[f]?.prop||S.x?.[f]?.otr))delete S.x[f]});S.s.mmode=S.s.mmode||"calc";if(!S.s.com)S.s.com={Didi:15,Picap:15,Uber:15,Yango:15,inDrive:15};if(!S.b)S.b={cat:{Arriendo:0,Servicios:0,Mercado:0,Comida:0,Transporte:0,Salud:0,Ocio:0,Otros:0},e:[]};if(!Array.isArray(S.b.credits))S.b.credits=[];if(!S.b.creditAmounts)S.b.creditAmounts={};if(!S.v4){S.v4=1;["Deudas","Parqueadero","Plan","SOAT y tecnomecánica"].forEach(function(c){if(!(c in S.b.cat))S.b.cat[c]=0})}separateParkingCategories(S);}
+function fix(){if(!S.k)S.k={};Object.keys(S.k).forEach(function(f){if(!S.d.some(function(x){return x.f==f}) && !(S.x?.[f]?.bon||S.x?.[f]?.prop||S.x?.[f]?.otr))delete S.k[f]});if(!S.gc)S.gc=["Gasolina","Mantenimiento","Parqueadero","Peajes","Comida","Multa","Repuestos","Otro"];S.s.gmode=S.s.gmode||"calc";if(!S.v3){S.v3=1;Object.assign(S.s,{galon:16500,kmgal:110,mant:130,fijos:1200000,dias:24,meta:1000})}if(!S.mo)S.mo={};if(!S.m)S.m=[];if(!S.t)S.t=[];if(!S.doc)S.doc={};if(!S.x)S.x={};Object.keys(S.x).forEach(f=>{const extra=S.x[f];if(extra.prop){extra.bon=(Number(extra.bon)||0)+(Number(extra.prop)||0);delete extra.prop;}});if(!S.v5){S.v5=1;S.s.gmode="real";S.s.mmode="real";S.s.fmode="real";if(S.gc&&S.gc.indexOf("Gastos fijos")<0)S.gc.push("Gastos fijos")}if(!S.ax)S.ax=[];if(!S.ob)S.ob={soat:0,tec:0,imp:0};if(!S.dp)S.dp={};if(!S.p27)S.p27={soat:S.ob.soat||380000,tec:S.ob.tec||250000,imp:S.ob.imp||200000,seg:S.ob.seg||0};if(S.ob.seg==null)S.ob.seg=0;syncApps();if(!S.iv)S.iv={};if(!S.pc)S.pc={};if(!S.cx)S.cx=[];if(!S.v6){S.v6=1;["Repuestos","Aceite","Llantas","Kit de arrastre","Frenos","Lavadas"].forEach(function(c){if(S.gc.indexOf(c)<0)S.gc.push(c)})}Object.keys(S.x).forEach(function(f){if(!S.d.some(function(x){return x.f==f}) && !(S.x?.[f]?.bon||S.x?.[f]?.prop||S.x?.[f]?.otr))delete S.x[f]});S.s.mmode=S.s.mmode||"calc";if(!S.s.com)S.s.com={Didi:15,Picap:15,Uber:15,Yango:15,inDrive:15};if(!S.b)S.b={cat:{Arriendo:0,Servicios:0,Mercado:0,Comida:0,Transporte:0,Salud:0,Ocio:0,Otros:0},e:[]};if(!S.v4){S.v4=1;["Deudas","Parqueadero","Plan","SOAT y tecnomecánica"].forEach(function(c){if(!(c in S.b.cat))S.b.cat[c]=0})}separateParkingCategories(S);}
 function getCom(){var c={};APPS.forEach(function(a){c[a]=num($("cp_"+a).value)});return c}
 function dailyBudgetGoal(settings=S.s) {
   const budget=monthPlan(iso(new Date()).slice(0,7));
@@ -419,14 +419,9 @@ function renderBud() {
   const {cat:categories,e:expenses}=S.b;
   const movements=expenses.filter(expense=>expenseBudgetMonth(expense)===month);
   const spentByCategory=new Map();
-  for(const expense of movements) {
-    spentByCategory.set(expense.c,(spentByCategory.get(expense.c)||0)+expense.v);
-  }
+  for(const expense of movements) spentByCategory.set(expense.c,(spentByCategory.get(expense.c)||0)+expense.v);
   const planned=monthPlan(month);
-  const creditSpent=creditPaid(month);
-  creditPaidByName(month).forEach((amount,name)=>spentByCategory.set(name,(spentByCategory.get(name)||0)+amount));
-  const spent=movements.reduce((sum,expense)=>sum+expense.v,0)+creditSpent;
-  renderCredits(month);
+  const spent=movements.reduce((sum,expense)=>sum+expense.v,0);
   const remaining=planned-spent;
   renderMonthCaption("budget-month-text",month);
   $("budget-totals").innerHTML=[
@@ -434,27 +429,23 @@ function renderBud() {
     [remaining<0?"Excedido":"Por gastar",Math.abs(remaining),remaining<0?"neg":"pos"],
   ].map(([label,amount,color])=>'<div class="tile"><div class="mute">'+label+'</div><div class="num '+color+'">'+cop(amount)+'</div></div>').join("");
 
-  const namesByKey=new Map(Object.keys(categories).map(name=>[creditNameKey(name),name]));
-  (S.b.credits||[]).forEach(account=>{if(account.active!==false)namesByKey.set(creditNameKey(account.name),account.name);});
-  creditPaidByName(month).forEach((amount,name)=>namesByKey.set(creditNameKey(name),name));
-  const progress=[...namesByKey.values()].map(name=>{
+  const progress=Object.keys(categories).map(name=>{
     const limit=budgetCategoryAmount(name,month);
     const used=spentByCategory.get(name)||0;
     if(!limit && !used) return "";
     const excess=limit>0 && used>limit;
     const percentage=limit?Math.min(100,used/limit*100):0;
-    const linked=creditAccountsForBudgetName(name,month),label=linked.length?esc(name)+'<small class="budget-card-due">Vence '+fd(creditDueDate(month,linked[0].day))+'</small>':esc(name);
-    return '<div class="budget-progress">'+row(label,cop(used)+(limit?" / "+cop(limit):""))+
+    return '<div class="budget-progress">'+row(esc(name),cop(used)+(limit?" / "+cop(limit):""))+
       (limit?'<progress max="100" value="'+percentage+'" class="'+(excess?"neg":"")+
         '" aria-label="'+esc(name)+'"></progress>':'<small class="mute">Sin presupuesto asignado</small>')+'</div>';
   }).join("");
   $("bbars").innerHTML=progress || '<p class="mute">Agrega un presupuesto por categoría o registra un gasto.</p>';
 
-  const paid=expenses.reduce((sum,expense)=>expense.f.slice(0,7)===month?sum+expense.v:sum,0)+creditPaid(month);
+  const paid=expenses.reduce((sum,expense)=>expense.f.slice(0,7)===month?sum+expense.v:sum,0);
   const cash=calc([month+"-01",month+"-31",30]).cashMovement;
   const opening=openingBalance(month), balance=opening+cash;
   $("bbal").innerHTML=row("Saldo inicial",cop(opening))+row("Ingreso neto de moto",cop(cash+paid))+
-    row("Gastos y cuotas pagados","− "+cop(paid))+row("Saldo",cop(balance),balance>=0?"pos":"neg");
+    row("Gastos registrados","− "+cop(paid))+row("Saldo",cop(balance),balance>=0?"pos":"neg");
 
   const ordered=movements.sort((a,b)=>b.f.localeCompare(a.f)||b.id-a.id);
   $("bhist").innerHTML=ordered.length?ordered.slice(0,15).map(expense=>
@@ -472,6 +463,10 @@ $("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=()=>{
     entry.dataset.day=info.day;
     entry.querySelector("summary small").textContent=info.frequency;
     entry.querySelector("summary b").textContent=cop(budgetCategoryAmount(name,month));
+    const monthValues=S.b.monthlyCat?.[month]||{},hasMonthValue=Object.prototype.hasOwnProperty.call(monthValues,name);
+    const amountField=entry.querySelector('input[id^="ba_"]'),modeField=entry.querySelector('select[id^="bv_"]');
+    if(amountField) amountField.value=moneyField(hasMonthValue?monthValues[name]:(S.b.cat[name]||0));
+    if(modeField) modeField.value=hasMonthValue?"month":"base";
   }
   orderBudgetCategories();
 };
@@ -492,17 +487,11 @@ $("category-order").onclick=event=>{
   orderBudgetCategories();
 };
 function categorySchedule(name,month){
-  const linked=creditAccountsForBudgetName(name,month);
-  if(linked.length){
-    const day=Math.min(...linked.map(account=>Number(account.day)||31));
-    return {day,frequency:(linked.length>1?linked.length+" cuentas":"Tarjeta")+" · día "+day};
-  }
-  if(creditNameKey(name)==="tarjetas y creditos"&&(S.b.credits||[]).some(account=>account.active!==false))return {day:99,frequency:"Cuotas por nombre de cuenta"};
   const cycle=S.b.cycles?.[name],payDay=Number(S.b.payDays?.[name]);
-    const first=cycle?cycleDates(name,month)[0]:null;
-    const lastDay=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
-    const day=cycle?(first?Number(first.slice(8)):99):(payDay?Math.min(payDay,lastDay):99);
-    const frequency=cycle?"Cada "+cycle.days+" días"+(first?" · "+first.slice(8)+"/"+first.slice(5,7):""):payDay?"Día "+payDay:"Sin fecha";
+  const first=cycle?cycleDates(name,month)[0]:null;
+  const lastDay=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
+  const day=cycle?(first?Number(first.slice(8)):99):(payDay?Math.min(payDay,lastDay):99);
+  const frequency=cycle?"Cada "+cycle.days+" días"+(first?" · "+first.slice(8)+"/"+first.slice(5,7):""):payDay?"Día "+payDay:"Sin fecha";
   return {day,frequency};
 }
 function buildBud(){
@@ -511,16 +500,20 @@ function buildBud(){
   $("bcat").innerHTML=BK.map((name,index)=>{
     const cycle=S.b.cycles?.[name];
     const month=$("bm").value || iso(new Date()).slice(0,7);
-    const linked=creditAccountsForBudgetName(name,month),payDay=linked.length?Math.min(...linked.map(account=>Number(account.day)||31)):Number(S.b.payDays?.[name]);
+    const payDay=Number(S.b.payDays?.[name]);
+    const monthValues=S.b.monthlyCat?.[month]||{};
+    const hasMonthValue=Object.prototype.hasOwnProperty.call(monthValues,name);
+    const entryValue=hasMonthValue?monthValues[name]:(S.b.cat[name]||0);
     const days=Array.from({length:31},(_,dayIndex)=>{
       const day=dayIndex+1;
-      return '<option value="'+day+'"'+(day===payDay?' selected':'')+'>'+((linked.length?'Vence día ':'Día ')+day)+'</option>';
+      return '<option value="'+day+'"'+(day===payDay?' selected':'')+'>Día '+day+'</option>';
     }).join("");
     const {day,frequency}=categorySchedule(name,month);
     return '<details class="budget-entry" data-day="'+day+'" data-name="'+esc(name)+'"><summary><span>'+esc(name)+'<small>'+frequency+'</small></span><b>'+cop(budgetCategoryAmount(name,month))+'</b></summary>'+
       '<label>Nombre<input id="bn_'+index+'" value="'+esc(name)+'"></label>'+
-      '<div class="row"><label>'+(linked.length?'Cuota mensual automática':'Valor')+'<input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(linked.length?budgetCategoryAmount(name,month):(S.b.cat[name]||""))+'"'+(linked.length?' disabled':'')+'></label>'+
-      '<label>Frecuencia<select id="bd_'+index+'"'+(linked.length?' disabled':'')+'><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label></div>'+
+      '<div class="row"><label>Valor de este mes<input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(entryValue)+'"></label>'+
+      '<label>Frecuencia<select id="bd_'+index+'"><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label></div>'+
+      '<label>Guardar el valor como<select id="bv_'+index+'"><option value="month"'+(hasMonthValue?' selected':'')+'>Solo para este mes</option><option value="base"'+(!hasMonthValue?' selected':'')+'>Valor habitual en meses sin ajuste</option></select></label>'+
       '<div class="row" id="cycle_'+index+'"'+(cycle?'':' hidden')+'><label>Cada cuántos días<input id="interval_'+index+'" type="number" min="1" step="1" value="'+(Number(cycle?.days)||20)+'"></label><label>Primer pago<input type="date" id="anchor_'+index+'" value="'+esc(cycle?.start||'')+'"></label></div>'+
       '<button class="x" data-i="'+index+'">Quitar categoría</button></details>';
   }).join("");
@@ -534,6 +527,7 @@ function applyBud(removed, added) {
     previous,
     name: $("bn_" + index).value.trim() || previous,
     amount: money($("ba_" + index).value),
+    valueMode: $("bv_" + index).value,
     day: $("bd_" + index).value,
     cycle:{days:Number($("interval_"+index).value),start:$("anchor_"+index).value},
   })).filter((entry, index) => index !== removed);
@@ -550,7 +544,30 @@ function applyBud(removed, added) {
   S.b.e.forEach(record => { record.c = renames.get(record.c) ?? record.c; });
   (S.b.paidOutside || []).forEach(payment => { payment.name = renames.get(payment.name) ?? payment.name; });
   (S.b.occurrenceMarks||[]).forEach(mark=>{if(mark.kind==="cycle") mark.name=renames.get(mark.name)??mark.name;});
-  S.b.cat = Object.fromEntries(rows.map(entry => [entry.name, entry.amount]));
+  const oldCategories=S.b.cat||{};
+  const nextCategories={};
+  for(const entry of rows){
+    const previousValue=Object.prototype.hasOwnProperty.call(oldCategories,entry.previous)?oldCategories[entry.previous]:0;
+    nextCategories[entry.name]=entry.valueMode==="base"?entry.amount:previousValue;
+  }
+  const monthly={};
+  for(const [month,values] of Object.entries(S.b.monthlyCat||{})){
+    for(const entry of rows){
+      if(entry.previous && Object.prototype.hasOwnProperty.call(values,entry.previous)){
+        monthly[month]=monthly[month]||{};
+        monthly[month][entry.name]=values[entry.previous];
+      }
+    }
+  }
+  const currentMonth=$("bm").value||iso(new Date()).slice(0,7);
+  monthly[currentMonth]=monthly[currentMonth]||{};
+  for(const entry of rows){
+    if(entry.valueMode==="base") delete monthly[currentMonth][entry.name];
+    else monthly[currentMonth][entry.name]=entry.amount;
+  }
+  for(const month of Object.keys(monthly)) if(!Object.keys(monthly[month]).length) delete monthly[month];
+  S.b.cat=nextCategories;
+  S.b.monthlyCat=monthly;
   return true;
 }
 function saveBudgetCategories(message) {
@@ -974,174 +991,16 @@ function cycleDates(name,month){
     dates.push(new Date(t).toISOString().slice(0,10));
   return dates;
 }
-function creditDueDate(month,day){const [year,monthNum]=month.split("-").map(Number);const last=new Date(year,monthNum,0).getDate();return month+"-"+String(Math.min(Math.max(1,Number(day)||1),last)).padStart(2,"0");}
-function creditMonthIndex(start,month){if(!start||!month)return 0;const [sy,sm]=start.split("-").map(Number),[y,m]=month.split("-").map(Number);return (y-sy)*12+(m-sm);}
-function creditMonthlyRate(rateEa){const ea=Math.max(0,Number(rateEa)||0)/100;return Math.pow(1+ea,1/12)-1;}
-function ensureCreditAccounts(){
-  if(!Array.isArray(S.b.credits))S.b.credits=[];
-  const currentMonth=$("bm")?.value||iso(new Date()).slice(0,7);
-  S.b.credits.forEach(account=>{
-    if(Array.isArray(account.purchases))return;
-    account.purchases=[];
-    if(Number(account.principal)>0){
-      const start=account.activeFrom||currentMonth;
-      account.purchases.push({id:uid(),name:account.type==="loan"?"Desembolso inicial":"Compra inicial",amount:Number(account.principal),date:start+"-01",firstMonth:start,rateEa:Number(account.rateEa)||0,months:Math.max(1,Number(account.months)||1)});
-      account.fee=Math.max(0,Number(account.fee)||0);
-    }else{
-      account.fixedMonthly=Math.max(0,Number(account.quota)||0);
-      account.fee=Math.max(0,Number(account.fee)||0);
-    }
-    account.activeFrom=account.activeFrom||currentMonth;
-  });
-}
-function creditSchedulePurchase(purchase){
-  const months=Math.max(0,Math.floor(Number(purchase.months)||0));
-  if(!months)return [];
-  const start=purchase.firstMonth||purchase.date?.slice(0,7)||iso(new Date()).slice(0,7);
-  const firstInstallment=Math.max(1,Math.floor(Number(purchase.firstInstallment)||1));
-  const fixedPayment=Math.max(0,Number(purchase.fixedPayment)||0);
-  if(fixedPayment>0){
-    return Array.from({length:months},(_,i)=>{
-      const [y,m]=start.split("-").map(Number),month=iso(new Date(y,m-1+i,1)).slice(0,7);
-      return {month,number:firstInstallment+i,opening:null,interest:null,payment:Math.round(fixedPayment),capital:null,closing:null,fromStatement:true};
-    });
-  }
-  const principal=Math.max(0,Number(purchase.amount)||0);
-  if(!principal)return [];
-  const rate=creditMonthlyRate(purchase.rateEa),payment=rate?Math.round(principal*rate/(1-Math.pow(1+rate,-months))):Math.round(principal/months);
-  let balance=principal;const rows=[];
-  for(let i=0;i<months&&balance>0;i++){
-    const interest=Math.round(balance*rate),due=Math.min(balance+interest,payment),capital=Math.min(balance,Math.max(0,due-interest)),closing=Math.max(0,balance-capital),[y,m]=start.split("-").map(Number),month=iso(new Date(y,m-1+i,1)).slice(0,7);
-    rows.push({month,number:firstInstallment+i,opening:balance,interest,payment:due,capital,closing});
-    balance=closing;
-  }
-  return rows;
-}
-function creditQuota(account,month){
-  ensureCreditAccounts();
-  const override=Number(S.b.creditAmounts?.[month]?.[account.id]);
-  if(Number.isFinite(override))return Math.max(0,override);
-  const activeMonth=!account.activeFrom||account.activeFrom<=month;
-  if(!activeMonth)return 0;
-  const purchases=(account.purchases||[]).reduce((sum,purchase)=>sum+(creditSchedulePurchase(purchase).find(row=>row.month===month)?.payment||0),0);
-  const fixed=Math.max(0,Number(account.fixedMonthly)||0);
-  const fee=account.type==="card"?Math.max(0,Number(account.fee)||0):0;
-  return purchases+fixed+fee;
-}
-function creditPlan(month){ensureCreditAccounts();return S.b.credits.reduce((sum,account)=>account.active!==false?sum+creditQuota(account,month):sum,0);}
-function creditPaid(month){return (S.b.occurrenceMarks||[]).filter(mark=>mark.kind==="credit"&&mark.date?.startsWith(month)).reduce((sum,mark)=>{const account=(S.b.credits||[]).find(item=>item.id===mark.id);return sum+(Number.isFinite(Number(mark.amount))?Number(mark.amount):(account?creditQuota(account,month):0));},0);}
-function clearCreditOverrides(id){Object.values(S.b.creditAmounts||{}).forEach(month=>{if(month&&Object.prototype.hasOwnProperty.call(month,id))delete month[id];});}
-function renderCredits(month=$("bm").value||iso(new Date()).slice(0,7)){
-  ensureCreditAccounts();
-  const accounts=S.b.credits,total=creditPlan(month),paid=creditPaid(month);
-  const accountTotals=accounts.filter(account=>account.active!==false).map(account=>{
-    const due=creditDueDate(month,account.day);
-    return '<div class="credit-month-total"><span><b>'+esc(account.name)+'</b><small>'+ (account.type==="loan"?"Préstamo":"Tarjeta")+" · vence "+fd(due)+'</small></span><strong>'+cop(creditQuota(account,month))+'<small>/mes</small></strong></div>';
-  }).join("");
-  $("credit-summary").innerHTML='<div class="credit-summary-total">'+row("Cuotas del mes",cop(total))+row("Pagadas",cop(paid))+'</div><div class="credit-month-list"><div class="credit-month-label">CUOTAS POR CUENTA</div>'+(accountTotals||'<p class="mute">Sin cuotas activas este mes.</p>')+'</div>';
-  if(!accounts.length){$("credit-list").innerHTML='<p class="mute">Todavía no hay tarjetas ni préstamos registrados.</p>';return;}
-  const today=iso(new Date()),monthValue=month;
-  $("credit-list").innerHTML=accounts.map(account=>{
-    const amount=creditQuota(account,month),date=creditDueDate(month,account.day),marked=isMarked({kind:"credit",id:account.id,name:account.name,date}),activeNow=account.active!==false;
-    const purchases=(account.purchases||[]).map(purchase=>{
-      const rows=creditSchedulePurchase(purchase),current=rows.find(item=>item.month===month),balance=current?.opening??(rows.length?0:Number(purchase.amount)||0);
-      const schedule=rows.length?(purchase.fixedPayment
-        ? '<details class="credit-amort"><summary>Cuotas registradas · '+rows.length+'</summary><p class="mute">Importes tomados del extracto. El extracto no desglosa capital e intereses para esta compra.</p><div class="tbl"><table><thead><tr><th>Mes</th><th>N.º cuota</th><th>Pago del extracto</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+esc(item.month)+'</td><td>'+item.number+' / '+Number(purchase.months)+'</td><td>'+cop(item.payment)+'</td></tr>').join("")+'</tbody></table></div></details>'
-        : '<details class="credit-amort"><summary>Tabla de amortización · '+rows.length+' cuotas</summary><div class="tbl"><table><thead><tr><th>Mes</th><th>Saldo inicial</th><th>Interés</th><th>Cuota</th><th>Capital</th><th>Saldo final</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+esc(item.month)+'</td><td>'+cop(item.opening)+'</td><td>'+cop(item.interest)+'</td><td>'+cop(item.payment)+'</td><td>'+cop(item.capital)+'</td><td>'+cop(item.closing)+'</td></tr>').join("")+'</tbody></table></div></details>')
-        :'<p class="mute">Falta registrar el saldo o la cuota del extracto.</p>';
-      const installment=(current?.number||purchase.firstInstallment||1)+' / '+Number(purchase.months||0);
-      const purchaseNote=purchase.fixedPayment
-        ? 'Compra '+fd(purchase.date||today)+' · Cuota '+installment+' · Valor de extracto '+cop(purchase.fixedPayment)
-        : 'Compra '+fd(purchase.date||today)+' · Cuota '+installment+' · Tasa E.A. '+Number(purchase.rateEa||0)+'% · Saldo '+cop(balance);
-      return '<details class="credit-purchase"><summary><span class="credit-purchase-title">'+esc(purchase.name)+'<small>'+purchaseNote+'</small></span><b class="credit-purchase-amount">'+cop(current?.payment||0)+'<small>/mes</small></b></summary>'+schedule+'<button type="button" class="sec x credit-delete-purchase" data-credit-action="delete-purchase" data-credit-id="'+esc(account.id)+'" data-purchase-id="'+esc(purchase.id)+'">Eliminar compra</button></details>';
-    }).join("");
-    const label=account.type==="card"?"Tarjeta de crédito":"Préstamo";
-    return '<details class="credit-account'+(activeNow?'':' is-paused')+'"><summary><span>'+esc(account.name)+'<small>'+label+' · Vence '+fd(date)+(marked?' · Pagado':'')+(!activeNow?' · Pausado':'')+'</small></span><b>'+cop(amount)+'/mes</b></summary><div class="row"><label>Cuota de manejo mensual<input data-credit-fee data-pesos inputmode="numeric" value="'+moneyField(account.fee||0)+'" '+(account.type==="card"?'':'disabled')+'></label><label>Día de pago<input data-credit-day type="number" min="1" max="31" step="1" value="'+Number(account.day||1)+'"></label></div><label>Cuota total del extracto · '+esc(monthValue)+'<input data-credit-total data-pesos inputmode="numeric" value="'+moneyField(S.b.creditAmounts?.[monthValue]?.[account.id]??"")+'" placeholder="Automática: suma de compras"></label><p class="mute">Usa esta casilla para igualar el total oficial de este mes. Déjala vacía para sumar las cuotas individuales.</p><button type="button" class="sec" data-credit-action="save-account" data-credit-id="'+esc(account.id)+'">Guardar datos de la cuenta</button><div class="credit-purchases">'+(purchases||'<p class="mute">Agrega la primera compra o desembolso para proyectar cuotas.</p>')+'</div><form class="credit-purchase-form" data-credit-id="'+esc(account.id)+'"><h4>Agregar '+(account.type==="loan"?"desembolso":"compra")+'</h4><label>Nombre<input name="purchase-name" maxlength="60" required placeholder="'+(account.type==="loan"?"Ej. Desembolso":"Ej. Compra 1")+'"></label><div class="row"><label>Valor de compra<input name="purchase-amount" data-pesos inputmode="numeric" placeholder="$0"></label><label>Fecha de compra<input name="purchase-date" type="date" value="'+today+'" required></label></div><div class="row"><label>Tasa de interés E.A. (%)<input name="purchase-rate" type="number" min="0" max="500" step="0.01" placeholder="Solo si se calcula la cuota"></label><label>Cuota mensual según extracto<input name="purchase-payment" data-pesos inputmode="numeric" placeholder="Opcional; prioritaria"></label></div><div class="row"><label>Plazo en meses<input name="purchase-months" type="number" min="1" max="600" step="1" required placeholder="12"></label><label>Cuota actual<input name="purchase-first-installment" type="number" min="1" max="600" step="1" value="1" required></label></div><div class="row"><label>Mes de primera cuota<input name="purchase-first-month" type="month" value="'+monthValue+'" required></label><span></span></div><p class="mute">Si ingresas una cuota del extracto, se conservará tal cual y no se inventará el desglose de intereses.</p><button type="submit">Agregar '+(account.type==="loan"?"desembolso":"compra")+'</button></form><button type="button" class="sec" data-credit-action="toggle" data-credit-id="'+esc(account.id)+'">'+(activeNow?'Pausar inclusión mensual':'Reactivar en presupuesto')+'</button><button type="button" class="sec credit-delete-account" data-credit-action="delete-account" data-credit-id="'+esc(account.id)+'">Eliminar '+(account.type==="loan"?"préstamo":"tarjeta")+'</button></details>';
-  }).join("");
-}
-$("credit-type").addEventListener("change",()=>{$("credit-fee").closest("label").hidden=$("credit-type").value!=="card";});
-$("credit-form").addEventListener("submit",event=>{event.preventDefault();const name=$("credit-name").value.trim(),day=Number($("credit-day").value),fee=$("credit-type").value==="card"?money($("credit-fee").value):0;
-  if(!name||!Number.isSafeInteger(day)||day<1||day>31)return msg("Escribe el nombre y un día de pago entre 1 y 31");
-  ensureCreditAccounts();if(S.b.credits.some(account=>account.name.toLocaleLowerCase("es-CO")===name.toLocaleLowerCase("es-CO")))return msg("Ya existe una cuenta con ese nombre");
-  const month=$("bm").value||iso(new Date()).slice(0,7);S.b.credits.push({id:uid(),name,type:$("credit-type").value,day,fee,active:true,activeFrom:month,purchases:[]});
-  $("credit-form").reset();$("credit-type").dispatchEvent(new Event("change"));save();renderBud();renderIni();msg("Cuenta agregada al presupuesto");
-});
-document.addEventListener("submit",event=>{
-  const form=event.target;
-  if(!form?.matches?.(".credit-purchase-form"))return;
-  event.preventDefault();
-  const account=(S.b.credits||[]).find(item=>String(item.id)===String(form.dataset.creditId));
-  if(!account)return msg("No se encontró la tarjeta. Actualiza la pantalla y vuelve a intentarlo");
-  const field=name=>form.querySelector('[name="'+name+'"]')||form.elements.namedItem(name);
-  const dateInput=form.querySelector('input[name="purchase-date"]')||form.querySelector('input[type="date"]');
-  const name=String(field("purchase-name")?.value||"").trim(),amount=money(String(field("purchase-amount")?.value||"")),date=String(dateInput?.value||dateInput?.getAttribute("value")||"");
-  const rateText=String(field("purchase-rate")?.value||"").trim(),rateEa=rateText===""?NaN:Number(rateText);
-  const fixedPayment=money(String(field("purchase-payment")?.value||"")),months=Number(field("purchase-months")?.value),firstMonth=String(field("purchase-first-month")?.value||""),firstInstallment=Number(field("purchase-first-installment")?.value);
-  if(!name)return msg("Escribe el nombre de la compra");
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return msg("Selecciona la fecha de compra");
-  if(fixedPayment<=0&&amount<=0)return msg("Ingresa el valor de compra o la cuota del extracto");
-  if(fixedPayment<=0&&(!Number.isFinite(rateEa)||rateEa<0||rateEa>500))return msg("Ingresa una tasa E.A. válida o la cuota exacta del extracto");
-  if(!Number.isSafeInteger(months)||months<1||months>600)return msg("El plazo debe estar entre 1 y 600 meses");
-  if(!Number.isSafeInteger(firstInstallment)||firstInstallment<1||firstInstallment>months)return msg("Revisa el número de cuota actual");
-  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(firstMonth))return msg("Selecciona el mes de la primera cuota");
-  if(!Array.isArray(account.purchases))account.purchases=[];
-  account.purchases.push({id:uid(),name,amount,date,rateEa:Number.isFinite(rateEa)?rateEa:0,months,firstMonth,firstInstallment,fixedPayment});
-  save();renderBud();renderIni();msg("Compra agregada y cuotas recalculadas");
-});
-$("credit-list").addEventListener("click",event=>{
-  const button=event.target.closest("[data-credit-action]");if(!button)return;
-  const account=(S.b.credits||[]).find(item=>String(item.id)===String(button.dataset.creditId));if(!account)return;
-  if(button.dataset.creditAction==="toggle"){account.active=account.active===false;save();renderBud();renderIni();msg(account.active?"Cuenta reactivada":"Cuenta pausada en el presupuesto");return;}
-  if(button.dataset.creditAction==="delete-account"){
-    if(!confirm("¿Eliminar "+(account.type==="loan"?"el préstamo ":"la tarjeta ")+account.name+" y todas sus compras?"))return;
-    S.b.credits=S.b.credits.filter(item=>item.id!==account.id);clearCreditOverrides(account.id);save();renderBud();renderIni();msg("Cuenta y compras eliminadas del presupuesto");return;
-  }
-  if(button.dataset.creditAction==="delete-purchase"){
-    const purchaseId=button.dataset.purchaseId;
-    if(!confirm("¿Eliminar esta compra y recalcular las cuotas de "+account.name+"?"))return;
-    account.purchases=(account.purchases||[]).filter(item=>String(item.id)!==String(purchaseId));clearCreditOverrides(account.id);save();renderBud();renderIni();msg("Compra eliminada y cuotas recalculadas");return;
-  }
-  if(button.dataset.creditAction==="save-account"){
-    const panel=button.closest(".credit-account"),day=Number(panel.querySelector("[data-credit-day]").value),fee=account.type==="card"?money(panel.querySelector("[data-credit-fee]").value):0;
-    if(!Number.isSafeInteger(day)||day<1||day>31)return msg("Elige un día de pago entre 1 y 31");
-    account.day=day;account.fee=fee;const quote=panel.querySelector("[data-credit-total]"),quoteText=String(quote?.value||"").trim();if(quote){S.b.creditAmounts=S.b.creditAmounts||{};S.b.creditAmounts[quote.dataset.month||$("bm").value||iso(new Date()).slice(0,7)]=S.b.creditAmounts[quote.dataset.month||$("bm").value||iso(new Date()).slice(0,7)]||{};const monthKey=quote.dataset.month||$("bm").value||iso(new Date()).slice(0,7);if(quoteText)S.b.creditAmounts[monthKey][account.id]=money(quoteText);else delete S.b.creditAmounts[monthKey][account.id];}save();renderBud();renderIni();msg("Datos de la cuenta actualizados");return;
-  }
-});
-function creditNameKey(name){
-  return String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase("es-CO");
-}
-function creditAccountsForBudgetName(name,month){
-  return (S.b.credits||[]).filter(account=>account.active!==false&&creditNameKey(account.name)===creditNameKey(name)&&(!month||!account.activeFrom||account.activeFrom<=month));
-}
 function categoryPlan(name,month){
-  return (Number(S.b.cat[name])||0)*(S.b.cycles?.[name]?cycleDates(name,month).length:1);
+  const monthValues=S.b.monthlyCat?.[month]||{};
+  const value=Object.prototype.hasOwnProperty.call(monthValues,name)?monthValues[name]:S.b.cat[name];
+  return (Number(value)||0)*(S.b.cycles?.[name]?cycleDates(name,month).length:1);
 }
 function budgetCategoryAmount(name,month){
-  const linked=creditAccountsForBudgetName(name,month);
-  if(linked.length)return linked.reduce((sum,account)=>sum+creditQuota(account,month),0);
-  if(creditNameKey(name)==="tarjetas y creditos"&&(S.b.credits||[]).some(account=>account.active!==false))return 0;
   return categoryPlan(name,month);
 }
-function creditPaidByName(month){
-  const result=new Map();
-  (S.b.occurrenceMarks||[]).filter(mark=>mark.kind==="credit"&&mark.date?.startsWith(month)).forEach(mark=>{
-    const account=(S.b.credits||[]).find(item=>String(item.id)===String(mark.id));
-    if(!account)return;
-    const amount=Number.isFinite(Number(mark.amount))?Number(mark.amount):creditQuota(account,month);
-    result.set(account.name,(result.get(account.name)||0)+amount);
-  });
-  return result;
-}
 function monthPlan(month){
-  const categories=Object.keys(S.b.cat),mapped=new Set();
-  const categoryTotal=categories.reduce((sum,name)=>{
-    const key=creditNameKey(name),linked=creditAccountsForBudgetName(name,month);
-    if(linked.length){if(mapped.has(key))return sum;mapped.add(key);return sum+linked.reduce((value,account)=>value+creditQuota(account,month),0);}
-    if(key==="tarjetas y creditos"&&(S.b.credits||[]).some(account=>account.active!==false))return sum;
-    return sum+categoryPlan(name,month);
-  },0);
-  const unmatched=(S.b.credits||[]).filter(account=>account.active!==false&&(!account.activeFrom||account.activeFrom<=month)&&!mapped.has(creditNameKey(account.name))).reduce((sum,account)=>sum+creditQuota(account,month),0);
-  return categoryTotal+unmatched;
+  return Object.keys(S.b.cat).reduce((sum,name)=>sum+categoryPlan(name,month),0);
 }
 function isMarked(payment){
   return (S.b.occurrenceMarks||[]).some(m=>m.kind===payment.kind && m.name===payment.name && m.date===payment.date && m.plate===payment.plate && m.id===payment.id);
@@ -1150,7 +1009,8 @@ function budgetPaymentRemaining(name, month, todayKey) {
   if ((S.b.paidOutside || []).some(payment=>payment.name===name && payment.month===month)) return 0;
   const paid=S.b.e.reduce((sum,expense)=>
     expense.c===name && expenseBudgetMonth(expense)===month && expense.f<=todayKey ? sum+expense.v : sum,0);
-  return Math.max(0,(Number(S.b.cat[name]) || 0)-paid);
+  const planned=Number(S.b.monthlyCat?.[month]?.[name] ?? S.b.cat[name])||0;
+  return Math.max(0,planned-paid);
 }
 function nextBudgetPayment(today) {
   const todayKey=iso(today), pending=[];
@@ -1171,15 +1031,8 @@ function nextBudgetPayment(today) {
       }
     }
     for (const [name,day] of Object.entries(S.b.payDays || {})) {
-      if(creditAccountsForBudgetName(name,month).length)continue;
-      if(creditNameKey(name)==="tarjetas y creditos"&&(S.b.credits||[]).some(account=>account.active!==false))continue;
       const amount=budgetPaymentRemaining(name,month,todayKey);
       if(amount>0) pending.push({name,amount,date:month+"-"+String(Math.min(day,last)).padStart(2,"0")});
-    }
-    for(const account of S.b.credits||[]){
-      const amount=creditQuota(account,month);
-      if(account.active!==false&&(!account.activeFrom||account.activeFrom<=month)&&amount>0)
-        pending.push({kind:"credit",id:account.id,name:account.name,amount,date:creditDueDate(month,account.day)});
     }
   }
   for(const name of OBL){
@@ -1280,7 +1133,7 @@ $("next-payment").onchange=event=>{
   const {name,month}=checkbox.dataset;
   if(checkbox.dataset.kind){
     const {kind,date,plate,id}=checkbox.dataset;
-    const occurrence={kind,name,date,...(kind==="vehicle"?{plate}:{}),...(kind==="credit"?{id,amount:Number(checkbox.dataset.amount)||0}:{})};
+    const occurrence={kind,name,date,...(kind==="vehicle"?{plate}:{})};
     S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate));
     if(checkbox.checked) S.b.occurrenceMarks.push(occurrence);
     save(); renderIni(); return;
