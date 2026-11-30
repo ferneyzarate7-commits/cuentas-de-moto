@@ -1794,3 +1794,34 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   .credit-delete-purchase { width:auto; }
   .credit-delete-account { border-color:color-mix(in srgb,var(--neg) 45%,var(--line))!important; color:var(--neg)!important; }
 }
+
+/* Dock móvil de una sola altura visual: conserva el tamaño de iconos y texto. */
+@media (max-width:560px) {
+  html body nav {
+    height:40px;
+    min-height:40px;
+    max-height:40px;
+    padding:1px 6px;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 4px);
+    transform:translate(-50%,10%);
+    overflow:hidden;
+  }
+  html body nav > button {
+    width:100%;
+    height:36px;
+    min-height:36px;
+    max-height:36px;
+    margin:0;
+    padding:0 2px;
+    gap:1px;
+  }
+  html body nav .nav-icon {
+    font-size:20px;
+    line-height:1;
+  }
+  html body nav .nav-label {
+    font-size:clamp(9px,2.45vw,10.5px);
+    line-height:1.05;
+  }
+  body { padding-bottom:calc(56px + env(safe-area-inset-bottom,0px)); }
+}
