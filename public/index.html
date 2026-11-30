@@ -47,7 +47,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:12.75px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
 \n.profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}\n</style>
-<link rel="stylesheet" href="/ruta.css?v=apple-ui-20261130"></head>
+<link rel="stylesheet" href="/ruta.css?v=full-labels-20261130"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -1321,7 +1321,7 @@ renderWallet(available);
 renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("/km",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Pers.",o.personal],["Com.",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["🕒 Jornada",Math.round(o.km)+" km · "+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("por hora",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("por kilómetro",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Personales",o.personal],["Comisiones",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["🕒 Jornada",Math.round(o.km)+" km · "+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 const goalDays=elapsedGoalDays(IP,period,t), minimum=dailyBudgetGoal().gross;
 const incomeColor=dailyGoalColor(goalDays,o.ing,minimum,S.s.goalMaximum);
 const grossValue=$("imini").querySelector(".tile:first-child .num");
