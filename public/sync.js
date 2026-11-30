@@ -78,7 +78,7 @@ function migrateLegacyCreditQuotes(data) {
 function displayData(data) {
   if (data.clearedAt) clearLegacyCopies();
   const migrated=migrateLegacyCreditQuotes(data);
-  S = data; fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
+  S = data; fix(); resetUndoBaseline(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
   if(migrated) dirty=true;
 }
 if (portable) {
@@ -133,7 +133,7 @@ function activateCloudUser(user) {
     displayData(cached.data);
   } else {
     S = blankAccountData();
-    fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
+    fix(); resetUndoBaseline(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
   }
 }
 function setAccountUI(user) {
