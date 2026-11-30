@@ -1107,6 +1107,11 @@ function creditNameKey(name){
 function creditAccountsForBudgetName(name,month){
   return (S.b.credits||[]).filter(account=>account.active!==false&&creditNameKey(account.name)===creditNameKey(name)&&(!month||!account.activeFrom||account.activeFrom<=month));
 }
+function categoryPlan(name,month){
+  const amount=Number(S.b.cat[name])||0;
+  const occurrences=Array.isArray(S.b.cycles?.[name])?S.b.cycles[name].length:cycleDates(name,month).length;
+  return amount*(S.b.cycles?.[name]?occurrences:1);
+}
 function budgetCategoryAmount(name,month){
   const linked=creditAccountsForBudgetName(name,month);
   if(linked.length)return linked.reduce((sum,account)=>sum+creditQuota(account,month),0);
