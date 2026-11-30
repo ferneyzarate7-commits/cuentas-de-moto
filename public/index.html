@@ -1007,7 +1007,7 @@ $("credit-list").addEventListener("click",event=>{
   const panel=button.closest(".credit-account"),month=$("bm").value||iso(new Date()).slice(0,7),quota=money(panel.querySelector("[data-credit-current]").value),regular=money(panel.querySelector("[data-credit-base]").value),day=Number(panel.querySelector("[data-credit-day]").value),rateEa=Number(panel.querySelector("[data-credit-rate]").value),fee=money(panel.querySelector("[data-credit-fee]").value),months=Number(panel.querySelector("[data-credit-months]").value),balance=money(panel.querySelector("[data-credit-balance]").value);
   if(!Number.isSafeInteger(day)||day<1||day>31||!Number.isFinite(rateEa)||rateEa<0||!Number.isSafeInteger(months)||months<1)return msg("Revisa la tasa, el plazo y el día de pago");
   account.quota=regular;account.day=day;account.rateEa=rateEa;account.fee=fee;account.months=months;account.balance=balance;
-  if(account.principal)account.principal=balance;
+  if(account.principal){account.principal=balance;account.activeFrom=month;}
   if(!S.b.creditAmounts)S.b.creditAmounts={};if(!S.b.creditAmounts[month])S.b.creditAmounts[month]={};
   const computed=creditSchedule(account)[0]?.total||regular;if(quota===computed||quota===regular)delete S.b.creditAmounts[month][account.id];else S.b.creditAmounts[month][account.id]=quota;
   save();renderBud();renderIni();msg("Proyección y cuota del mes actualizadas");
@@ -1064,7 +1064,7 @@ function nextBudgetPayment(today) {
 }
 function paymentCheck(name, month, checked, label, payment) {
   return '<label class="payment-check"><input type="checkbox" data-payment-check data-name="'+esc(name)+
-    '" data-month="'+esc(month)+'"'+(payment?.kind?' data-kind="'+payment.kind+'" data-date="'+payment.date+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'"':'')+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
+    '" data-month="'+esc(month)+'"'+(payment?.kind?' data-kind="'+payment.kind+'" data-date="'+payment.date+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'" data-amount="'+Number(payment.amount||0)+'"':'')+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
 }
 let selectedPaymentWeek="";
 $("payment-week").onclick=event=>{
@@ -1154,7 +1154,7 @@ $("next-payment").onchange=event=>{
   const {name,month}=checkbox.dataset;
   if(checkbox.dataset.kind){
     const {kind,date,plate,id}=checkbox.dataset;
-    const occurrence={kind,name,date,...(kind==="vehicle"?{plate}:{}),...(kind==="credit"?{id,amount:payment.amount}:{})};
+    const occurrence={kind,name,date,...(kind==="vehicle"?{plate}:{}),...(kind==="credit"?{id,amount:Number(checkbox.dataset.amount)||0}:{})};
     S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate));
     if(checkbox.checked) S.b.occurrenceMarks.push(occurrence);
     save(); renderIni(); return;
