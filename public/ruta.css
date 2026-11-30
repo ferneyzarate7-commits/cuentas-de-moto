@@ -1135,3 +1135,56 @@ nav button, .mast-shortcut, .settings-trigger {
   #imini .tile:first-child { grid-column: auto; }
   #imini .jornada-tile { grid-column: 1 / -1; }
 }
+
+/* Match the home tiles to the type scale of the balance summary. */
+#imini :is(.gross-tile, .expense-tile) .tile-title {
+  font-size: 12px;
+}
+#imini :is(.gross-tile, .expense-tile) .num {
+  font-size: clamp(19px, 3vw, 31px) !important;
+  line-height: 1.1;
+}
+#imini .gross-tile .gross-rate,
+#imini .expense-tile .sub {
+  font-size: var(--compact-size);
+  line-height: 1.3;
+}
+#imini .expense-tile .sub span { margin-block: 2px; }
+#imini .expense-tile .tile-trigger {
+  margin-top: 4px;
+  font-size: var(--compact-size);
+}
+#imini :is(.gross-tile, .expense-tile) {
+  min-height: 0;
+  padding-block: 10px;
+}
+#imini .jornada-tile {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: start;
+}
+#imini .jornada-tile .tile-title {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  margin: 0;
+  line-height: 1.2;
+}
+#imini .jornada-tile .num {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  margin: 0;
+}
+@media (max-width: 560px) {
+  #imini :is(.gross-tile, .expense-tile) .tile-title {
+    font-size: clamp(0.625rem, 2.9vw, 1.02rem);
+  }
+  #imini :is(.gross-tile, .expense-tile) .num {
+    font-size: clamp(19px, 5vw, 25px) !important;
+  }
+  #imini :is(.gross-tile, .expense-tile) { padding-block: 8px; }
+  #t-ini .home-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #imini .tile:first-child { grid-column: auto; }
+  #imini .jornada-tile { grid-column: 1 / -1; }
+}
