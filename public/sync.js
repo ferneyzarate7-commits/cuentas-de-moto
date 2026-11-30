@@ -223,7 +223,13 @@ function setupCloudLogin() {
     MotoCloud.currentUser().then(user => { if (user) profile.setUser(user); }).catch(() => {});
     return;
   }
-  statusText("Inicia sesión o crea una cuenta para sincronizar.");
+  statusText(previewIsolated
+    ? "Copia provisional · inicia sesión con la misma cuenta de la app original para compartir datos."
+    : "Inicia sesión o crea una cuenta para sincronizar.");
+  if (previewIsolated) {
+    $("cloud-login-heading").textContent = "Sincronizar con mi cuenta";
+    status.textContent = "Usa el mismo correo de la app original. Los movimientos y presupuestos se compartirán entre ambas apps.";
+  }
   const profile = setupProfileManagement(null, false);
   loginButton.onclick = async () => {
     const address = email.value.trim().toLowerCase();
@@ -232,7 +238,9 @@ function setupCloudLogin() {
     try {
       const user = await MotoCloud.signIn(address, password.value);
       localStorage.setItem("moto_cloud_email", address); activateCloudUser(user); profile.setUser(user);
-      password.value = ""; synchronize();
+      password.value = "";
+      if (previewIsolated) status.textContent = "Conectando con los datos de la app original…";
+      synchronize();
     } catch (error) { status.textContent = error.message || "No se pudo iniciar sesión."; }
     finally { loginButton.disabled = false; signUpButton.disabled = false; }
   };
