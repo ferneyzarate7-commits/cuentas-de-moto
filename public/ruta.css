@@ -1825,3 +1825,14 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   }
   body { padding-bottom:calc(56px + env(safe-area-inset-bottom,0px)); }
 }
+
+/* Altura final solicitada para la barra móvil: 50 px, 10 px más abajo. */
+@media (max-width:560px) {
+  html body nav {
+    height:50px;
+    min-height:50px;
+    max-height:50px;
+    bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 10px));
+    transform:translateX(-50%);
+  }
+}
