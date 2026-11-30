@@ -766,7 +766,7 @@ function showTab(t){
   if(t==="set") return;
 [].forEach.call(document.querySelectorAll(".sec-tab:not(#t-set)"),function(c){c.className="sec-tab"+(c.id=="t-"+t?" on":"")});[].forEach.call(document.querySelectorAll("nav button"),function(c){c.className=c.dataset.t==t?"on":""});setTtl(t);refreshDateWeekdays();window.scrollTo(0,0)}
 $("profile-moto").onclick=()=>{$("cloud-login").hidden=true;$("cloud-account-toggle").setAttribute("aria-expanded","false");showTab("mot")};
-document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b){$("settings-menu").open=false;setTtl(b.dataset.t)}});
+document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b){showTab(b.dataset.t)}});
 function syncApps(){APPS=["Didi","Picap","Uber","Yango","inDrive"].concat(S.ax||[])}
 function cn(n){return new Intl.NumberFormat("es-CO",{maximumFractionDigits:0}).format(Math.round(n||0))}
 function buildDay() {
