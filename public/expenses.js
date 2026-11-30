@@ -136,19 +136,26 @@ $("gcl").onclick = function(event) {
   msg(button.dataset.action === "delete" ? "Categoría quitada. Se conservó el historial." : "Categoría actualizada");
 };
 
-function clearExpenseForm() {
+function latestExpenseFor(type) {
+  return expenseRecords(type).slice().sort((a,b)=>b.f.localeCompare(a.f)||Number(b.id)-Number(a.id))[0]||null;
+}
+function clearExpenseForm(type=$("gt").value) {
   editingExpense = null;
-  updateExpenseWallets("");
+  $("gt").value = type;
+  $("gft").value = type;
+  $("gf").value = iso(new Date());
   $("gt").disabled = false;
   $("expense-budget-next").checked = false;
   ["gv", "expense-note"].forEach(id => { $(id).value = ""; });
   $("addG").textContent = "Guardar gasto";
   $("cancel-expense").hidden = true;
-  refreshExpenseFields();
+  const recent=latestExpenseFor(type);
+  refreshExpenseFields(recent?.c||"");
+  updateExpenseWallets(recent?.wallet||"");
 }
 
 function openExpense(type, record = null) {
-  clearExpenseForm();
+  clearExpenseForm(type);
   $("gt").value = type;
   $("gft").value = type;
   if (record) {
@@ -163,7 +170,7 @@ function openExpense(type, record = null) {
     $("addG").textContent = "Guardar cambios";
     $("cancel-expense").hidden = false;
   }
-  updateExpenseWallets(record?.wallet || "");
+  updateExpenseWallets(record ? (record.wallet||"") : $("expense-wallet").value);
   refreshExpenseFields(record?.c);
   renderHist();
   showTab("gas");
@@ -241,7 +248,7 @@ $("addG").onclick = function() {
   $("gft").value = type;
   $("gfm").value = day.slice(0,7);
   $("gfc").value = "";
-  clearExpenseForm();
+  clearExpenseForm(type);
   save();
   all();
   msg(previous ? "Gasto actualizado" : "Gasto guardado");
@@ -262,7 +269,7 @@ $("hist").onclick = function(event) {
     applyExpenseWalletChange(record);
     if (record.t) S.t = S.t.filter(entry => entry.id !== record.id);
     if (record.m) S.m = S.m.filter(entry => entry.id !== record.id);
-    if (editingExpense?.id === record.id && editingExpense.type === type) clearExpenseForm();
+    if (editingExpense?.id === record.id && editingExpense.type === type) clearExpenseForm(type);
     save();
     all();
     msg("Gasto borrado");
@@ -281,12 +288,15 @@ $("edit-categories").onclick = function() {
   if (!personal) $("moto-categories").open = true;
   $(personal ? "personal-categories" : "moto-categories").scrollIntoView({block:"start"});
 };
-$("cancel-expense").onclick = clearExpenseForm;
+$("cancel-expense").onclick = () => clearExpenseForm();
 $("gt").onchange = function() {
-  refreshExpenseFields();
+  const recent=latestExpenseFor($("gt").value);
+  refreshExpenseFields(recent?.c||"");
+  updateExpenseWallets(recent?.wallet||"");
   $("gft").value = $("gt").value;
   renderHist();
 };
+$("quick-expense").onclick=()=>openExpense("moto");
 
 $("gf").value = iso(new Date());
 $("gfm").value = $("gf").value.slice(0,7);
