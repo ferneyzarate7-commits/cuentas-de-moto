@@ -1055,12 +1055,12 @@ document.addEventListener("submit",event=>{
   const rateText=String(field("purchase-rate")?.value||"").trim(),rateEa=rateText===""?NaN:Number(rateText);
   const fixedPayment=money(String(field("purchase-payment")?.value||"")),months=Number(field("purchase-months")?.value),firstMonth=String(field("purchase-first-month")?.value||""),firstInstallment=Number(field("purchase-first-installment")?.value);
   if(!name)return msg("Escribe el nombre de la compra");
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return msg("Selecciona la fecha de compra");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return msg("Selecciona la fecha de compra");
   if(fixedPayment<=0&&amount<=0)return msg("Ingresa el valor de compra o la cuota del extracto");
   if(fixedPayment<=0&&(!Number.isFinite(rateEa)||rateEa<0||rateEa>500))return msg("Ingresa una tasa E.A. válida o la cuota exacta del extracto");
   if(!Number.isSafeInteger(months)||months<1||months>600)return msg("El plazo debe estar entre 1 y 600 meses");
   if(!Number.isSafeInteger(firstInstallment)||firstInstallment<1||firstInstallment>months)return msg("Revisa el número de cuota actual");
-  if(!/^\\d{4}-(0[1-9]|1[0-2])$/.test(firstMonth))return msg("Selecciona el mes de la primera cuota");
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(firstMonth))return msg("Selecciona el mes de la primera cuota");
   if(!Array.isArray(account.purchases))account.purchases=[];
   account.purchases.push({id:uid(),name,amount,date,rateEa:Number.isFinite(rateEa)?rateEa:0,months,firstMonth,firstInstallment,fixedPayment});
   save();renderBud();renderIni();msg("Compra agregada y cuotas recalculadas");
