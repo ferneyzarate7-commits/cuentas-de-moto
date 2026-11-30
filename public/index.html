@@ -1396,6 +1396,7 @@ function monthlyComparison(today) {
 }
 function renderRes(){updateWeekLabels();$("month-comparison").innerHTML=monthlyComparison(new Date());const period=range();renderWeekdayProfit(period);var o=calc(period),s=S.s,km=o.km,h=o.h,op=o.comb+o.mant+o.gas+o.fijos,pk=function(x){return km>0?cop(x/km):"—"};
 const share = new Intl.NumberFormat("es-CO", {style:"percent", maximumFractionDigits:1});
+$("finance-overview").innerHTML=[["Ingreso bruto",cop(o.ing)],["Gastos del periodo",cop(o.com+op)],["Neto por km",km>0?cop((o.neta-o.bonus)/km):"—"]].map(function(x){return'<div class="card tile"><div class="mute">' + x[0] + '</div><div class="num">' + x[1] + '</div></div>'}).join("");
 function amountShare(amount, cost = false) {
   const value = (cost ? "− " : "") + cop(amount);
   return value + (o.ing > 0 ? ' <small class="gross-share">' + share.format(amount / o.ing) + '</small>' : "");
