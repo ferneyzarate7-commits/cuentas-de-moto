@@ -1047,7 +1047,7 @@ document.addEventListener("submit",event=>{
   const form=event.target;
   if(!form?.matches?.(".credit-purchase-form"))return;
   event.preventDefault();
-  const account=(S.b.credits||[]).find(item=>item.id===form.dataset.creditId);
+  const account=(S.b.credits||[]).find(item=>String(item.id)===String(form.dataset.creditId));
   if(!account)return msg("No se encontró la tarjeta. Actualiza la pantalla y vuelve a intentarlo");
   const field=name=>form.elements.namedItem(name);
   const name=String(field("purchase-name")?.value||"").trim(),amount=money(String(field("purchase-amount")?.value||"")),date=String(field("purchase-date")?.value||"");
@@ -1066,7 +1066,7 @@ document.addEventListener("submit",event=>{
 });
 $("credit-list").addEventListener("click",event=>{
   const button=event.target.closest("[data-credit-action]");if(!button)return;
-  const account=(S.b.credits||[]).find(item=>item.id===button.dataset.creditId);if(!account)return;
+  const account=(S.b.credits||[]).find(item=>String(item.id)===String(button.dataset.creditId));if(!account)return;
   if(button.dataset.creditAction==="toggle"){account.active=account.active===false;save();renderBud();renderIni();msg(account.active?"Cuenta reactivada":"Cuenta pausada en el presupuesto");return;}
   if(button.dataset.creditAction==="delete-account"){
     if(!confirm("¿Eliminar "+(account.type==="loan"?"el préstamo ":"la tarjeta ")+account.name+" y todas sus compras?"))return;
@@ -1075,7 +1075,7 @@ $("credit-list").addEventListener("click",event=>{
   if(button.dataset.creditAction==="delete-purchase"){
     const purchaseId=button.dataset.purchaseId;
     if(!confirm("¿Eliminar esta compra y recalcular las cuotas de "+account.name+"?"))return;
-    account.purchases=(account.purchases||[]).filter(item=>item.id!==purchaseId);clearCreditOverrides(account.id);save();renderBud();renderIni();msg("Compra eliminada y cuotas recalculadas");return;
+    account.purchases=(account.purchases||[]).filter(item=>String(item.id)!==String(purchaseId));clearCreditOverrides(account.id);save();renderBud();renderIni();msg("Compra eliminada y cuotas recalculadas");return;
   }
   if(button.dataset.creditAction==="save-account"){
     const panel=button.closest(".credit-account"),day=Number(panel.querySelector("[data-credit-day]").value),fee=account.type==="card"?money(panel.querySelector("[data-credit-fee]").value):0;
