@@ -202,8 +202,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     </details>
     <button type="button" class="sec" id="budget-settings">Configurar presupuesto</button>
   </div>
-  <div class="card credit-hub"><h2>💳 Tarjetas y créditos</h2><p class="mute">Las cuotas activas se incluyen automáticamente en el presupuesto del mes. Puedes ajustar la cuota de cada mes si cambia.</p><div id="credit-summary" class="credit-summary"></div><div id="credit-list" class="credit-list"></div><form id="credit-form"><h3>Agregar tarjeta o crédito</h3><div class="row"><label for="credit-name">Nombre<input id="credit-name" maxlength="60" required placeholder="Ej. Tarjeta banco"></label><label for="credit-type">Tipo<select id="credit-type"><option value="card">Tarjeta de crédito</option><option value="loan">Crédito o préstamo</option></select></label></div><div class="row"><label for="credit-quota">Cuota habitual<input id="credit-quota" data-pesos inputmode="numeric" required placeholder="$0"></label><label for="credit-day">Día de pago<input id="credit-day" type="number" min="1" max="31" step="1" required placeholder="1–31"></label></div><label for="credit-balance">Saldo pendiente (opcional)<input id="credit-balance" data-pesos inputmode="numeric" placeholder="$0"></label><button type="submit">Agregar al presupuesto mensual</button></form></div>
-  <div class="card"><h2>Avance por categoría</h2><div id="bbars"></div></div>
+  <div class="card credit-hub"><h2>💳 Tarjetas y créditos</h2><p class="mute">Proyección estimada de cuotas. La tasa E.A. se convierte a tasa mensual equivalente; confirma siempre el extracto de tu entidad.</p><div id="credit-summary" class="credit-summary"></div><div id="credit-list" class="credit-list"></div><form id="credit-form"><h3>Agregar tarjeta o crédito</h3><div class="row"><label for="credit-name">Nombre<input id="credit-name" maxlength="60" required placeholder="Ej. Tarjeta banco"></label><label for="credit-type">Tipo<select id="credit-type"><option value="card">Tarjeta de crédito</option><option value="loan">Crédito o préstamo</option></select></label></div><div class="row"><label for="credit-principal"><span id="credit-principal-label">Valor de compra</span><input id="credit-principal" data-pesos inputmode="numeric" required placeholder="$0"></label><label for="credit-rate"><span id="credit-rate-label">Tasa de interés de compra E.A. (%)</span><input id="credit-rate" type="number" min="0" max="500" step="0.01" required placeholder="0"></label></div><div class="row"><label for="credit-months">Plazo en meses<input id="credit-months" type="number" min="1" max="600" step="1" required placeholder="12"></label><label for="credit-fee">Cuota de manejo mensual<input id="credit-fee" data-pesos inputmode="numeric" placeholder="$0"></label></div><label for="credit-day">Día de pago<input id="credit-day" type="number" min="1" max="31" step="1" required placeholder="1–31"></label><p class="mute">La cuota proyectada incluye capital e intereses; la cuota de manejo se suma sin reducir el saldo.</p><button type="submit">Agregar al presupuesto mensual</button></form></div><div class="card"><h2>Avance por categoría</h2><div id="bbars"></div></div>
   <details class="card budget-panel"><summary>Movimientos del presupuesto</summary><div id="bhist"></div></details>
   <details class="card budget-panel"><summary>Flujo de caja del mes</summary><div id="bbal"></div></details>
   <details class="card budget-panel" id="personal-categories"><summary>Categorías y presupuesto mensual</summary><div id="category-order" role="group" aria-label="Orden de categorías"><button type="button" data-sort="day" aria-pressed="true">DÍA DE PAGO</button><button type="button" data-sort="name" aria-pressed="false">A–Z</button></div><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></details>
@@ -957,47 +956,61 @@ function cycleDates(name,month){
   return dates;
 }
 function creditDueDate(month,day){const [year,monthNum]=month.split("-").map(Number);const last=new Date(year,monthNum,0).getDate();return month+"-"+String(Math.min(Math.max(1,Number(day)||1),last)).padStart(2,"0");}
-function creditQuota(account,month){const override=Number(S.b.creditAmounts?.[month]?.[account.id]);return Number.isFinite(override)?Math.max(0,override):Math.max(0,Number(account.quota)||0);}
+function creditMonthIndex(start,month){if(!start)return 0;const [sy,sm]=start.split("-").map(Number),[y,m]=month.split("-").map(Number);return (y-sy)*12+(m-sm);}
+function creditMonthlyRate(account){const ea=Math.max(0,Number(account.rateEa)||0)/100;return Math.pow(1+ea,1/12)-1;}
+function creditSchedule(account){
+  const principal=Math.max(0,Number(account.principal)||0),months=Math.max(0,Math.floor(Number(account.months)||0));
+  if(!principal||!months)return [];
+  const rate=creditMonthlyRate(account),payment=rate?Math.round(principal*rate/(1-Math.pow(1+rate,-months))):Math.round(principal/months);
+  let balance=principal;const rows=[];
+  for(let i=0;i<months&&balance>0;i++){
+    const interest=Math.round(balance*rate),due=Math.min(balance+interest,payment),capital=Math.min(balance,Math.max(0,due-interest)),closing=Math.max(0,balance-capital);
+    const start=account.activeFrom||iso(new Date()).slice(0,7),[y,m]=start.split("-").map(Number),date=new Date(y,m-1+i,1),month=iso(date).slice(0,7);
+    rows.push({month,opening:balance,interest,payment:due,capital,fee:Math.max(0,Number(account.fee)||0),total:due+Math.max(0,Number(account.fee)||0),closing});
+    balance=closing;
+  }
+  return rows;
+}
+function creditQuota(account,month){
+  const override=Number(S.b.creditAmounts?.[month]?.[account.id]);
+  if(Number.isFinite(override))return Math.max(0,override);
+  const rows=creditSchedule(account),index=creditMonthIndex(account.activeFrom,month),row=rows.find(item=>creditMonthIndex(account.activeFrom,item.month)===index);
+  if(rows.length)return (row?.payment||0)+(row?.fee??Math.max(0,Number(account.fee)||0));
+  return Math.max(0,Number(account.quota)||0);
+}
 function creditPlan(month){return (S.b.credits||[]).reduce((sum,account)=>account.active!==false&&(!account.activeFrom||account.activeFrom<=month)?sum+creditQuota(account,month):sum,0);}
-function creditPaid(month){return (S.b.occurrenceMarks||[]).filter(mark=>mark.kind==="credit"&&mark.date?.startsWith(month)).reduce((sum,mark)=>{const account=(S.b.credits||[]).find(item=>item.id===mark.id);return sum+(account?creditQuota(account,month):0);},0);}
+function creditPaid(month){return (S.b.occurrenceMarks||[]).filter(mark=>mark.kind==="credit"&&mark.date?.startsWith(month)).reduce((sum,mark)=>{const account=(S.b.credits||[]).find(item=>item.id===mark.id);return sum+(Number.isFinite(Number(mark.amount))?Number(mark.amount):(account?creditQuota(account,month):0));},0);}
 function renderCredits(month=$("bm").value||iso(new Date()).slice(0,7)){
   const accounts=S.b.credits||[],total=creditPlan(month),paid=creditPaid(month);
   $("credit-summary").innerHTML=row("Cuotas presupuestadas",cop(total))+row("Pagadas",cop(paid));
   if(!accounts.length){$("credit-list").innerHTML='<p class="mute">Todavía no hay tarjetas ni créditos registrados.</p>';return;}
   $("credit-list").innerHTML=accounts.map(account=>{
     const amount=creditQuota(account,month),date=creditDueDate(month,account.day),marked=isMarked({kind:"credit",id:account.id,name:account.name,date});
-    const type=account.type==="card"?"Tarjeta de crédito":"Crédito o préstamo",balance=Number(account.balance)||0,activeNow=account.active!==false;
-    return '<details class="credit-account'+(activeNow?'':' is-paused')+'"><summary><span>'+esc(account.name)+
-      '<small>'+type+' · Vence '+fd(date)+(balance>0?' · Saldo '+cop(balance):'')+(marked?' · Pagado':'')+(!activeNow?' · Pausado':'')+
-      '</small></span><b>'+cop(amount)+'</b></summary><div class="row"><label>Cuota de '+esc(month)+
-      '<input data-credit-current data-pesos inputmode="numeric" value="'+moneyField(amount)+'"></label><label>Cuota habitual'+
-      '<input data-credit-base data-pesos inputmode="numeric" value="'+moneyField(account.quota||0)+'"></label></div>'+
-      '<div class="row"><label>Día de pago<input data-credit-day type="number" min="1" max="31" step="1" value="'+Number(account.day||1)+'"></label>'+
-      '<label>Saldo pendiente<input data-credit-balance data-pesos inputmode="numeric" value="'+moneyField(balance)+'"></label></div>'+
-      '<button type="button" class="sec" data-credit-action="save" data-credit-id="'+esc(account.id)+'">Guardar cambios</button>'+
-      '<button type="button" class="sec" data-credit-action="toggle" data-credit-id="'+esc(account.id)+'">'+
-      (activeNow?'Pausar inclusión mensual':'Reactivar en presupuesto')+'</button></details>';
+    const type=account.type==="card"?"Tarjeta de crédito":"Crédito o préstamo",rows=creditSchedule(account),index=creditMonthIndex(account.activeFrom,month),current=rows.find(item=>creditMonthIndex(account.activeFrom,item.month)===index),balance=current?.opening??(Number(account.balance)||Number(account.principal)||0),activeNow=account.active!==false;
+    const schedule=rows.length?'<details class="credit-amort"><summary>Ver tabla de amortización · '+rows.length+' meses</summary><div class="tbl"><table><thead><tr><th>Mes</th><th>Saldo inicial</th><th>Interés</th><th>Cuota</th><th>Capital</th><th>Manejo</th><th>Saldo final</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+esc(item.month)+'</td><td>'+cop(item.opening)+'</td><td>'+cop(item.interest)+'</td><td>'+cop(item.total)+'</td><td>'+cop(item.capital)+'</td><td>'+cop(item.fee)+'</td><td>'+cop(item.closing)+'</td></tr>').join("")+'</tbody></table></div></details>':'<p class="mute">Registro anterior: se conserva su cuota fija mensual.</p>';
+    return '<details class="credit-account'+(activeNow?'':' is-paused')+'"><summary><span>'+esc(account.name)+'<small>'+type+' · Vence '+fd(date)+(balance>0?' · Saldo estimado '+cop(balance):'')+(marked?' · Pagado':'')+(!activeNow?' · Pausado':'')+'</small></span><b>'+cop(amount)+'</b></summary><div class="row"><label>Cuota de '+esc(month)+'<input data-credit-current data-pesos inputmode="numeric" value="'+moneyField(amount)+'"></label><label>Cuota habitual<input data-credit-base data-pesos inputmode="numeric" value="'+moneyField(account.quota||creditSchedule(account)[0]?.total||0)+'"></label></div><div class="row"><label>Tasa E.A. (%)<input data-credit-rate type="number" min="0" max="500" step="0.01" value="'+Number(account.rateEa||0)+'"></label><label>Cuota de manejo<input data-credit-fee data-pesos inputmode="numeric" value="'+moneyField(account.fee||0)+'"></label></div><div class="row"><label>Plazo restante / total (meses)<input data-credit-months type="number" min="1" max="600" step="1" value="'+Number(account.months||0)+'"></label><label>Día de pago<input data-credit-day type="number" min="1" max="31" step="1" value="'+Number(account.day||1)+'"></label></div><label>Saldo pendiente<input data-credit-balance data-pesos inputmode="numeric" value="'+moneyField(balance)+'"></label>'+schedule+'<button type="button" class="sec" data-credit-action="save" data-credit-id="'+esc(account.id)+'">Guardar cambios</button><button type="button" class="sec" data-credit-action="toggle" data-credit-id="'+esc(account.id)+'">'+(activeNow?'Pausar inclusión mensual':'Reactivar en presupuesto')+'</button></details>';
   }).join("");
 }
-$("credit-form").addEventListener("submit",event=>{event.preventDefault();const name=$("credit-name").value.trim(),quota=money($("credit-quota").value),day=Number($("credit-day").value);
-  if(!name||!Number.isSafeInteger(day)||day<1||day>31)return msg("Escribe el nombre y un día de pago entre 1 y 31");
+$("credit-type").addEventListener("change",()=>{const card=$("credit-type").value==="card";$("credit-principal-label").textContent=card?"Valor de compra":"Monto del crédito";$("credit-rate-label").textContent=card?"Tasa de interés de compra E.A. (%)":"Tasa de interés E.A. (%)";$("credit-fee").closest("label").hidden=!card;});
+$("credit-form").addEventListener("submit",event=>{event.preventDefault();const name=$("credit-name").value.trim(),principal=money($("credit-principal").value),rateEa=Number($("credit-rate").value),months=Number($("credit-months").value),fee=$("credit-type").value==="card"?money($("credit-fee").value):0,day=Number($("credit-day").value);
+  if(!name||principal<=0||!Number.isFinite(rateEa)||rateEa<0||rateEa>500||!Number.isSafeInteger(months)||months<1||months>600||!Number.isSafeInteger(day)||day<1||day>31)return msg("Revisa el monto, la tasa, el plazo y el día de pago");
   if(!Array.isArray(S.b.credits))S.b.credits=[];
   if(S.b.credits.some(account=>account.name.toLocaleLowerCase("es-CO")===name.toLocaleLowerCase("es-CO")))return msg("Ya existe una tarjeta o crédito con ese nombre");
-  const month=$("bm").value||iso(new Date()).slice(0,7);
-  S.b.credits.push({id:uid(),name,type:$("credit-type").value,quota,day,balance:money($("credit-balance").value),active:true,activeFrom:month});
-  $("credit-form").reset();save();renderBud();renderIni();msg("Pago mensual agregado al presupuesto");
+  const month=$("bm").value||iso(new Date()).slice(0,7),account={id:uid(),name,type:$("credit-type").value,principal,rateEa,months,fee,day,active:true,activeFrom:month};
+  account.quota=creditSchedule(account)[0]?.total||0;account.balance=principal;S.b.credits.push(account);
+  $("credit-form").reset();$("credit-type").dispatchEvent(new Event("change"));save();renderBud();renderIni();msg("Proyección mensual agregada al presupuesto");
 });
 $("credit-list").addEventListener("click",event=>{
   const button=event.target.closest("[data-credit-action]");if(!button)return;
   const account=(S.b.credits||[]).find(item=>item.id===button.dataset.creditId);if(!account)return;
   if(button.dataset.creditAction==="toggle"){account.active=account.active===false;save();renderBud();renderIni();msg(account.active?"Pago reactivado":"Pago pausado en el presupuesto");return;}
-  const panel=button.closest(".credit-account"),month=$("bm").value||iso(new Date()).slice(0,7),quota=money(panel.querySelector("[data-credit-current]").value),
-    regular=money(panel.querySelector("[data-credit-base]").value),day=Number(panel.querySelector("[data-credit-day]").value);
-  if(!Number.isSafeInteger(day)||day<1||day>31)return msg("Elige un día de pago entre 1 y 31");
-  account.quota=regular;account.day=day;account.balance=money(panel.querySelector("[data-credit-balance]").value);
+  const panel=button.closest(".credit-account"),month=$("bm").value||iso(new Date()).slice(0,7),quota=money(panel.querySelector("[data-credit-current]").value),regular=money(panel.querySelector("[data-credit-base]").value),day=Number(panel.querySelector("[data-credit-day]").value),rateEa=Number(panel.querySelector("[data-credit-rate]").value),fee=money(panel.querySelector("[data-credit-fee]").value),months=Number(panel.querySelector("[data-credit-months]").value),balance=money(panel.querySelector("[data-credit-balance]").value);
+  if(!Number.isSafeInteger(day)||day<1||day>31||!Number.isFinite(rateEa)||rateEa<0||!Number.isSafeInteger(months)||months<1)return msg("Revisa la tasa, el plazo y el día de pago");
+  account.quota=regular;account.day=day;account.rateEa=rateEa;account.fee=fee;account.months=months;account.balance=balance;
+  if(account.principal)account.principal=balance;
   if(!S.b.creditAmounts)S.b.creditAmounts={};if(!S.b.creditAmounts[month])S.b.creditAmounts[month]={};
-  if(quota===regular)delete S.b.creditAmounts[month][account.id];else S.b.creditAmounts[month][account.id]=quota;
-  save();renderBud();renderIni();msg("Cuota del mes actualizada");
+  const computed=creditSchedule(account)[0]?.total||regular;if(quota===computed||quota===regular)delete S.b.creditAmounts[month][account.id];else S.b.creditAmounts[month][account.id]=quota;
+  save();renderBud();renderIni();msg("Proyección y cuota del mes actualizadas");
 });
 
 function categoryPlan(name,month){
@@ -1141,7 +1154,7 @@ $("next-payment").onchange=event=>{
   const {name,month}=checkbox.dataset;
   if(checkbox.dataset.kind){
     const {kind,date,plate,id}=checkbox.dataset;
-    const occurrence={kind,name,date,...(kind==="vehicle"?{plate}:{}),...(kind==="credit"?{id}:{})};
+    const occurrence={kind,name,date,...(kind==="vehicle"?{plate}:{}),...(kind==="credit"?{id,amount:payment.amount}:{})};
     S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate));
     if(checkbox.checked) S.b.occurrenceMarks.push(occurrence);
     save(); renderIni(); return;
