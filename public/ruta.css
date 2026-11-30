@@ -1836,3 +1836,14 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
     transform:translateX(-50%);
   }
 }
+
+/* Dock móvil final: 60 px de alto y 20 px más abajo, sin cambiar iconos ni letras. */
+@media (max-width:560px) {
+  html body nav {
+    height:60px;
+    min-height:60px;
+    max-height:60px;
+    bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 20px));
+    transform:translateX(-50%);
+  }
+}
