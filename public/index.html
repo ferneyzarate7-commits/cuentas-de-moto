@@ -1021,7 +1021,9 @@ function nextBudgetPayment(today) {
     for(const name of Object.keys(S.b.cycles||{})){
       let paid=S.b.e.reduce((sum,e)=>e.c===name && expenseBudgetMonth(e)===month && e.f<=todayKey?sum+e.v:sum,0);
       for(const date of cycleDates(name,month)){
-        const payment={kind:"cycle",name,date,amount:Number(S.b.cat[name])||0};
+        const monthValues=S.b.monthlyCat?.[month]||{};
+        const planned=Number(Object.prototype.hasOwnProperty.call(monthValues,name)?monthValues[name]:S.b.cat[name])||0;
+        const payment={kind:"cycle",name,date,amount:Math.max(0,planned)};
         if(!isMarked(payment)){
           const applied=Math.min(paid,payment.amount);
           payment.amount-=applied;
@@ -1032,7 +1034,10 @@ function nextBudgetPayment(today) {
     }
     for (const [name,day] of Object.entries(S.b.payDays || {})) {
       const amount=budgetPaymentRemaining(name,month,todayKey);
-      if(amount>0) pending.push({name,amount,date:month+"-"+String(Math.min(day,last)).padStart(2,"0")});
+      if(amount>0) {
+        const dueDay=Math.max(1,Math.min(last,Math.floor(Number(day)||1)));
+        pending.push({name,amount,date:month+"-"+String(dueDay).padStart(2,"0")});
+      }
     }
   }
   for(const name of OBL){
