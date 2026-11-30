@@ -1201,10 +1201,11 @@ $("wallet-toggle").onclick=()=>{
 function renderIni(){updateWeekLabels();const t=new Date(), period=rng(IP,"i");
 if(IP==="semana") period[1]=iso(t);
 const o=calc(period);
-$("finance-costs").innerHTML=[
-  ["Gasolina",o.gs,o.eg],["Mantenimiento",o.ms,o.em],
-].map(([label,paid,reserve])=>'<tr><th scope="row">'+label+'</th><td>'+cop(paid)+
-  '</td><td>'+cop(reserve)+'</td></tr>').join("");
+const operatingSpent=o.gs+o.ms;
+const operatingReserve=o.eg+o.em;
+$("finance-costs").innerHTML=[["Gasolina y mantenimiento",operatingSpent,operatingReserve]]
+  .map(([label,paid,reserve])=>'<tr><th scope="row">'+label+'</th><td>'+cop(paid)+
+    '</td><td>'+cop(reserve)+'</td></tr>').join("");
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const todayNet=calc([iso(t),iso(t),1]).cashMovement;
@@ -1289,12 +1290,11 @@ $("kv").innerHTML = '<p class="mute">' + (o.ing > 0 ? 'Porcentaje del ingreso br
 $("frent").innerHTML=row("Ingreso bruto por km",pk(o.ing-o.bonus))+row("Comisión por km",pk(o.com))+row("Gasolina por km",pk(o.comb))+row("Mantenimiento por km",pk(o.mant))+row("Costo operativo total por km",pk(op))+row("Ganancia neta por km",km>0?cop((o.neta-o.bonus)/km):"—",o.neta>=0?"pos":"neg")+row("Ganancia neta por hora",h>0?cop((o.neta-o.bonus)/h):"—",o.neta>=0?"pos":"neg")+row("Costo total por jornada",o.dias>0?cop((op+o.com)/o.dias):"—")+row("Km · horas · jornadas",Math.round(km)+" · "+h.toFixed(1).replace(".",",")+" · "+o.dias);
 var cs=[["Comisiones",o.com],["Gasolina",o.comb],[s.mmode=="real"?"Mantenimiento":"Desgaste",o.mant]].concat(Object.keys(o.cats).map(function(k){return[k,o.cats[k]]})).concat([["Gastos fijos",o.fijos]]).filter(function(x){return x[1]>0}),TC=0;cs.forEach(function(x){TC+=x[1]});cs.sort(function(a,b){return b[1]-a[1]});
 $("fcat").innerHTML=cs.length?cs.map(function(x,i){var q=x[1]/TC*100;return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+esc(x[0])+'</span><span>'+Math.round(q)+'%</span></div><div class="bar"><div style="width:'+q+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin costos en este periodo.</p>';
-const motoReserve = o.em + o.ob;
-const totalReserve = o.eg + motoReserve;
+const operatingReserve = o.eg + o.em;
+const totalReserve = operatingReserve + o.ob;
 $("fnota").innerHTML =
-
-  reserveLine("⛽ Para gasolina", o.eg, "Ya registrada: " + cop(o.gs)) +
-  reserveLine("🏍️ Para guardar de la moto", motoReserve, "Reserva de mant. " + cop(o.em) + "<br>Obligaciones " + cop(o.ob)) +
+  reserveLine("⛽ Gasolina y mantenimiento", operatingReserve, "Ya gastado: " + cop(o.gs + o.ms)) +
+  reserveLine("📄 Obligaciones de la moto", o.ob, "Reserva estimada del periodo") +
   reserveLine("Total para separar", totalReserve, km > 0 ? cop(totalReserve / km) + " por km" : "");
 var ks=Object.keys(o.apps).sort(function(a,b){return(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com)});
 $("apps").innerHTML=ks.length?'<table><tr><th>App</th><th>Bruto</th><th>Comisión</th><th>Tras comisión</th></tr>'+ks.map(function(n){var a=o.apps[n];return'<tr><td>'+esc(n)+'</td><td>'+cop(a.ing)+'</td><td>'+cop(a.com)+'</td><td>'+cop(a.ing-a.com)+'</td></tr>'}).join("")+'</table>':'<p class="mute">Sin ingresos en este período.</p>'}
