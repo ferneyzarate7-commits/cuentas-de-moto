@@ -229,8 +229,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <script id="portable-data" type="application/json">null</script>
 <script>
 const previewIsolated = location.hostname.includes("git-codex-apple-ui-refresh-20261129");
-const portable = document.documentElement.hasAttribute("data-portable") || previewIsolated;
-var K=portable ? "cuentasmoto-portatil-" + (document.documentElement.dataset.portable || (previewIsolated ? "preview-apple-ui" : "local")) : "cuentasmoto1",S=null,_raw=null;
+const portable = document.documentElement.hasAttribute("data-portable");
+var K=portable ? "cuentasmoto-portatil-" + (document.documentElement.dataset.portable || "local") : "cuentasmoto1",S=null,_raw=null;
 if(portable)try{_raw=localStorage.getItem(K);if(_raw&&!localStorage.getItem(K+"_bak"))localStorage.setItem(K+"_bak",_raw);S=JSON.parse(_raw)}catch(e){}
 if(portable && !S) S=JSON.parse(document.getElementById("portable-data").textContent);
 if(!S||!S.s){S={s:{galon:15500,kmgal:110,mant:120,fijos:0,dias:26},d:[],g:[]}}
