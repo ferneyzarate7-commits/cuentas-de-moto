@@ -1847,3 +1847,11 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
     transform:translateX(-50%);
   }
 }
+
+/* Microajuste final del dock móvil: 5 px más estrecho y 5 px más abajo. */
+@media (max-width:560px) {
+  html body nav {
+    width:min(calc(100vw - 31px),529px);
+    bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 25px));
+  }
+}
