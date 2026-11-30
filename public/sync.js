@@ -1,12 +1,24 @@
 const rootDataKey = K;
 let cacheKey = K + "_cloud";
 let revision = 0, dirty = false, busy = false, conflict = false, cloudUser = null;
+function lastSyncInfo() {
+  try {
+    const value=localStorage.getItem(K+"_last_synced");
+    if(!value)return null;
+    const date=new Date(value);
+    if(!Number.isFinite(date.getTime()))return null;
+    return {
+      time:new Intl.DateTimeFormat("es-CO",{hour:"numeric",minute:"2-digit"}).format(date),
+      full:new Intl.DateTimeFormat("es-CO",{dateStyle:"medium",timeStyle:"short"}).format(date),
+    };
+  } catch { return null; }
+}
 const statusText = text => {
   const indicator = $("cst");
   const lower = text.toLowerCase();
   const state = text.includes("Sincronizado") ? "synced"
-    : lower.includes("pendiente") ? "pending"
     : lower.includes("sin conexión") ? "offline"
+    : lower.includes("pendiente") ? "pending"
     : lower.includes("guardando") ? "saving"
     : lower.includes("no se pudo") ? "error"
     : lower.includes("inicia sesión") || lower.includes("sincronizar.") ? "signed-out"
@@ -20,10 +32,11 @@ const statusText = text => {
     "signed-out": "Sin sesión",
     info: "Estado actualizado",
   }[state];
-  indicator.textContent = "☁️ " + label;
+  const last=lastSyncInfo();
+  indicator.textContent = "☁️ " + label + (last ? " · " + last.time : "");
   indicator.dataset.syncState = state;
-  indicator.title = text;
-  indicator.setAttribute("aria-label", "Estado de sincronización: " + text);
+  indicator.title = text + (last ? " · Última sincronización: " + last.full : "");
+  indicator.setAttribute("aria-label", "Estado de sincronización: " + text + (last ? ". Última sincronización: " + last.full : ""));
 };
 function persist() {
   try {
@@ -281,7 +294,9 @@ function setupCloudLogin() {
 function queueSave() {
   dirty = true; const cached = persist();
   if (portable) { statusText(cached ? "Guardado en este dispositivo" : "No se pudo guardar en este dispositivo"); return; }
-  statusText(cached ? "Cambios pendientes de sincronizar…" : "Guardando en la nube…");
+  statusText(!navigator.onLine
+    ? "Sin conexión · cambios guardados en este dispositivo"
+    : cached ? "Cambios pendientes de sincronizar…" : "Guardando en la nube…");
   if(conflict) markConflict(); else synchronize();
 }
 async function synchronize() {
@@ -316,12 +331,19 @@ async function synchronize() {
       persist();
     }
     $("export-full").disabled = false;
+    try { localStorage.setItem(K+"_last_synced",new Date().toISOString()); } catch {}
     statusText("✓ Sincronizado con tu cuenta");
   } catch {
-    statusText(dirty ? (persist() ? "Guardado en este dispositivo · nube pendiente" : "Pendiente de guardar · mantén esta página abierta") : "Sin conexión con la nube");
+    statusText(!navigator.onLine
+      ? (dirty && persist() ? "Sin conexión · cambios guardados en este dispositivo" : "Sin conexión con la nube")
+      : dirty ? (persist() ? "Guardado en este dispositivo · nube pendiente" : "Pendiente de guardar · mantén esta página abierta")
+      : "Sin conexión con la nube");
   } finally { busy=false; }
 }
 window.addEventListener("online",synchronize);
+window.addEventListener("offline",()=>statusText(dirty
+  ? "Sin conexión · cambios pendientes guardados en este dispositivo"
+  : "Sin conexión con la nube"));
 window.addEventListener("focus",synchronize);
 setInterval(()=>{if(dirty && !document.hidden) synchronize()},15000);
 setupCloudLogin();
