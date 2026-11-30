@@ -1826,3 +1826,41 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   .mast { gap: 6px; }
   #today { max-width: 34vw; overflow-wrap: anywhere; }
 }
+
+
+/* Resumen compacto: gasolina y mantenimiento en una única línea. */
+.running-cost-card {
+  padding: 9px 13px;
+  border-radius: 14px;
+}
+.running-cost-summary { min-width: 0; }
+.running-cost-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.running-cost-label {
+  min-width: 0;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 650;
+}
+.running-cost-values {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 7px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(12px, 3.1vw, 15px);
+}
+.running-cost-values strong { font-weight: 700; }
+.running-cost-values > span { color: var(--mute); }
+@media (max-width: 380px) {
+  .running-cost-card { padding: 8px 10px; }
+  .running-cost-line { gap: 6px; }
+  .running-cost-label { font-size: 12px; }
+  .running-cost-values { gap: 4px; font-size: 12px; }
+}
