@@ -139,16 +139,28 @@ function setupProfileManagement(user, localOnly) {
   const savedName = localStorage.getItem("moto_profile_name") || "";
   nameInput.value = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || savedName;
   const render = () => {
+    const loggedIn = Boolean(profileUser?.id);
     const email = profileUser?.email;
     state.textContent = localOnly
-      ? (email ? "Cuenta " + email + " conectada solo para administrar el perfil. Los movimientos permanecen en este dispositivo." : "Nombre guardado en este dispositivo. Inicia sesión para cambiar la contraseña de la cuenta.")
-      : (email ? "Sesión activa: " + email : "Inicia sesión para administrar el perfil de tu cuenta.");
-    $("cloud-sign-out").hidden = !profileUser;
+      ? (email ? "Cuenta " + email + " conectada solo para administrar el perfil. Los movimientos permanecen en este dispositivo." : "Inicia sesión o crea una cuenta para administrar tu perfil.")
+      : (email ? "Sesión activa: " + email : "Inicia sesión o crea una cuenta para continuar.");
+    $("cloud-sign-out").hidden = !loggedIn;
+    $("profile-management").hidden = !loggedIn;
+    $("profile-moto").hidden = !loggedIn;
+    for (const id of ["cloud-email", "cloud-password", "cloud-login-button", "cloud-sign-up"]) {
+      const field = $(id);
+      field.hidden = loggedIn || (localOnly && id === "cloud-sign-up");
+      const label = id === "cloud-email" ? document.querySelector('label[for="cloud-email"]')
+        : id === "cloud-password" ? document.querySelector('label[for="cloud-password"]') : null;
+      if (label) label.hidden = loggedIn;
+    }
     const display = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || localStorage.getItem("moto_profile_name") || profileUser?.email || "";
-    $("cloud-account-toggle").textContent = display ? display.slice(0,1).toUpperCase() : "👤";
-    $("cloud-login-button").textContent = profileUser ? "Sesión activa" : (localOnly ? "Iniciar sesión para administrar" : "Iniciar sesión");
-    $("cloud-login-button").disabled = Boolean(profileUser);
-    $("cloud-sign-up").hidden = Boolean(localOnly);
+    const trigger = $("cloud-account-toggle");
+    trigger.textContent = loggedIn && display ? display.slice(0,1).toUpperCase() : "👤";
+    trigger.title = loggedIn ? "Abrir perfil" : "Iniciar sesión";
+    trigger.setAttribute("aria-label", loggedIn ? "Abrir perfil" : "Iniciar sesión");
+    $("cloud-login-button").textContent = localOnly ? "Iniciar sesión para administrar" : "Iniciar sesión";
+    $("cloud-login-button").disabled = false;
   };
   saveName.onclick = async () => {
     const name = nameInput.value.trim();
