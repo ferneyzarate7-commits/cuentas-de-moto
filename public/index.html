@@ -67,7 +67,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <div class="html-exports"><button id="export-full" disabled>⬇ Descargar HTML con mis datos</button>
     <button id="export-empty" class="sec">⬇ Descargar HTML sin datos</button>
     <p class="mute">Cada archivo funciona sin conexión. La copia con datos incluye tus registros y ajustes actuales.</p></div>
-    <details><summary>Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="imp-paste" type="button" class="sec">Pegar desde el portapapeles</button><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV completo</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
+    <details><summary>Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="imp-paste" type="button" class="sec">Pegar desde el portapapeles</button><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV de ingresos y gastos</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
     <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
     <button id="impb" type="button" class="sec">Restaurar</button><p id="backup-import-status" class="mute" role="status" aria-live="polite"></p></details>
   </details>
@@ -1312,7 +1312,7 @@ function renderMonthEndProjection(today,available){
     expenseBudgetMonth(expense)===month && expense.f<=todayKey?sum+expense.v:sum,0);
   const personalBudgetRemaining=Math.max(0,monthPlan(month)-personalSpent);
   const vehiclePending=nextBudgetPayment(today).filter(payment=>
-    payment.kind==="vehicle" && payment.date>=todayKey && payment.date.startsWith(month) && !isMarked(payment)
+    payment.kind==="vehicle" && payment.date.startsWith(month) && !isMarked(payment)
   ).reduce((sum,payment)=>sum+payment.amount,0);
   const value=$("month-end-value"),note=$("month-end-note");
   if(!actual.dias){
@@ -1325,7 +1325,7 @@ function renderMonthEndProjection(today,available){
   value.textContent=cop(estimate); value.className=estimate>=0?"pos":"neg";
   note.textContent="Ritmo neto "+cop(netPerWorkday)+" por jornada · "+workdaysRemaining+
     " jornadas restantes · descuenta "+cop(personalBudgetRemaining)+" de presupuesto personal y "+
-    cop(vehiclePending)+" en obligaciones próximas.";
+    cop(vehiclePending)+" en obligaciones vehiculares pendientes.";
 }
 function renderIni(){updateWeekLabels();const t=new Date(), period=rng(IP,"i");
 if(IP==="semana") period[1]=iso(t);
