@@ -144,6 +144,8 @@ function setupProfileManagement(user, localOnly) {
       ? (email ? "Cuenta " + email + " conectada solo para administrar el perfil. Los movimientos permanecen en este dispositivo." : "Nombre guardado en este dispositivo. Inicia sesión para cambiar la contraseña de la cuenta.")
       : (email ? "Sesión activa: " + email : "Inicia sesión para administrar el perfil de tu cuenta.");
     $("cloud-sign-out").hidden = !profileUser;
+    const display = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || localStorage.getItem("moto_profile_name") || profileUser?.email || "";
+    $("cloud-account-toggle").textContent = display ? display.slice(0,1).toUpperCase() : "👤";
     $("cloud-login-button").textContent = profileUser ? "Sesión activa" : (localOnly ? "Iniciar sesión para administrar" : "Iniciar sesión");
     $("cloud-login-button").disabled = Boolean(profileUser);
     $("cloud-sign-up").hidden = Boolean(localOnly);
@@ -217,7 +219,7 @@ function setupCloudLogin() {
       } catch (error) { status.textContent = error.message || "No se pudo iniciar sesión."; }
       finally { loginButton.disabled = false; }
     };
-    signOutButton.onclick = () => profile.setUser(null);
+    signOutButton.onclick = () => { MotoCloud.signOut(); password.value = ""; profile.setUser(null); status.textContent = "Sesión cerrada. Los datos de esta copia siguen guardados en este dispositivo."; };
     MotoCloud.currentUser().then(user => { if (user) profile.setUser(user); }).catch(() => {});
     return;
   }
