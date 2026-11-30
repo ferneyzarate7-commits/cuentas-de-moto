@@ -212,6 +212,17 @@ async function synchronize() {
     if (!dirty) {
       const remote = await readAccount();
       if (dirty && revision !== remote.version) return markConflict();
+      if (!dirty && !remote.data) {
+        let legacy = null;
+        try { legacy = JSON.parse(localStorage.getItem(rootDataKey) || "null"); } catch {}
+        const hasLegacyRecords = Boolean(legacy?.s && Array.isArray(legacy.d) && Array.isArray(legacy.g) &&
+          (legacy.d.length || legacy.g.length || legacy.m?.length || legacy.t?.length ||
+           legacy.b?.e?.length || legacy.b?.credits?.length || legacy.mo && Object.keys(legacy.mo).length));
+        if (hasLegacyRecords) {
+          displayData(legacy);
+          dirty = true;
+        }
+      }
       if (!dirty && remote.version !== revision && remote.data) displayData(remote.data);
       revision = remote.version; persist();
     }
