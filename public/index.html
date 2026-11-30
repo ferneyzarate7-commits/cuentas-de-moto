@@ -67,7 +67,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <div class="html-exports"><button id="export-full" disabled>⬇ Descargar HTML con mis datos</button>
     <button id="export-empty" class="sec">⬇ Descargar HTML sin datos</button>
     <p class="mute">Cada archivo funciona sin conexión. La copia con datos incluye tus registros y ajustes actuales.</p></div>
-    <details><summary>Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="imp-paste" type="button" class="sec">Pegar desde el portapapeles</button><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV (ingresos y gastos)</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
+    <details><summary>Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="imp-paste" type="button" class="sec">Pegar desde el portapapeles</button><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV completo</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
     <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
     <button id="impb" type="button" class="sec">Restaurar</button><p id="backup-import-status" class="mute" role="status" aria-live="polite"></p></details>
   </details>
@@ -101,9 +101,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </section>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card month-end-card" id="month-end-card" aria-label="Proyección de cierre de mes"><div><span>Proyección al cierre</span><strong id="month-end-value">—</strong></div><small id="month-end-note">Registra una jornada para estimar el cierre.</small></section><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
   <button type="button" class="sec go" data-go="reg"><span aria-hidden="true">💵</span><span>REGISTRAR<br>JORNADA</span></button>
-  <button type="button" class="sec go" data-go="gas"><span aria-hidden="true">🧾</span><span>AGREGAR<br>GASTO</span></button>
+  <button type="button" class="sec go" data-go="gas" id="quick-expense"><span aria-hidden="true">🧾</span><span>AGREGAR<br>GASTO</span></button>
   <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false"><span aria-hidden="true">💰</span><span>CUADRE<br>DE SALDOS</span></button>
 </div><div class="card" id="wallet-card" hidden><h2>💵 Cuadre de saldos</h2>
 
@@ -195,7 +195,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card budget-overview">
     <div class="budget-toolbar">
       <div><label for="bm">Mes del presupuesto</label><span class="date-box month-box"><input id="bm" type="month" aria-label="Mes del presupuesto"><span id="budget-month-text" aria-hidden="true"></span></span></div>
-      <button type="button" id="personal-expense">Registrar gasto personal</button>
+      <div class="budget-toolbar-actions"><button type="button" id="personal-expense">Registrar gasto personal</button><button type="button" class="sec" id="monthly-report">Descargar reporte del mes</button></div>
     </div>
     <div id="budget-totals" class="budget-totals"></div>
     <div id="budget-daily-goal"></div>
@@ -224,7 +224,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <button type="button" data-t="res"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-label">Finanzas</span></button>
   <button type="button" data-t="bud"><span class="nav-icon" aria-hidden="true">🗓️</span><span class="nav-label">Presupuesto</span></button>
 </nav>
-<div id="msg" role="status"></div>
+<div id="msg" role="status"></div><button type="button" id="undo-last-change" hidden aria-label="Deshacer el último cambio guardado">↶ Deshacer</button>
 
 <script id="portable-data" type="application/json">null</script>
 <script>
@@ -235,7 +235,37 @@ if(portable)try{_raw=localStorage.getItem(K);if(_raw&&!localStorage.getItem(K+"_
 if(portable && !S) S=JSON.parse(document.getElementById("portable-data").textContent);
 if(!S||!S.s){S={s:{galon:15500,kmgal:110,mant:120,fijos:0,dias:26},d:[],g:[]}}
 var P="hoy";
-function save(){S.ts=Date.now();queueSave()}
+let lastSavedSnapshot=null,undoSnapshot=null,undoExpiresAt=0,undoTimer=0,undoing=false;
+function resetUndoBaseline(){
+  lastSavedSnapshot=JSON.stringify(S);
+  undoSnapshot=null; undoExpiresAt=0;
+  clearTimeout(undoTimer);
+  const button=document.getElementById("undo-last-change");
+  if(button) button.hidden=true;
+}
+function undoLastChange(){
+  if(!undoSnapshot || Date.now()>undoExpiresAt){resetUndoBaseline();return msg("Ya no hay cambios disponibles para deshacer");}
+  const previous=undoSnapshot;
+  undoSnapshot=null; undoExpiresAt=0; clearTimeout(undoTimer);
+  S=JSON.parse(previous); undoing=true; save(); undoing=false;
+  const button=$("undo-last-change"); if(button) button.hidden=true;
+  all(); loadDay(); loadPartQuote(); msg("Último cambio deshecho");
+}
+function save(){
+  const current=JSON.stringify(S);
+  if(!undoing && lastSavedSnapshot && current!==lastSavedSnapshot){
+    undoSnapshot=lastSavedSnapshot; undoExpiresAt=Date.now()+10000;
+    const button=$("undo-last-change");
+    if(button){
+      button.hidden=false; clearTimeout(undoTimer);
+      undoTimer=setTimeout(()=>{button.hidden=true;undoSnapshot=null;},10000);
+    }
+  }
+  S.ts=Date.now();
+  lastSavedSnapshot=JSON.stringify(S);
+  queueSave();
+}
+$("undo-last-change").onclick=undoLastChange;
 function $(i){return document.getElementById(i)}
 const pesos = new Intl.NumberFormat("es-CO", {useGrouping:"always", maximumFractionDigits:0});
 function cop(n) {
@@ -465,7 +495,67 @@ function renderBud() {
     '</div></div><button class="x" data-id="'+expense.id+'" aria-label="Editar gasto personal">Editar</button></div>').join("")
     :'<p class="mute">Sin gastos personales en este presupuesto.</p>';
 }
-$("f").onchange=loadDay;fix();buildDay();loadDay();
+$("f").onchange=loadDay;fix();resetUndoBaseline();buildDay();loadDay();
+function csvField(value){
+  let text=String(value??"");
+  if(typeof value==="string" && /^[=+@-]/.test(text)) text="'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
+}
+function csvRow(values){return values.map(csvField).join(",");}
+function downloadCsvFile(rows,filename){
+  const blob=new Blob(["\uFEFF"+rows.map(csvRow).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=filename;link.hidden=true;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function buildMonthlyReport(month){
+  const todayKey=iso(new Date()),currentMonth=todayKey.slice(0,7);
+  const [year,monthNumber]=month.split("-").map(Number);
+  const first=month+"-01",last=iso(new Date(year,monthNumber,0));
+  const actualEnd=month>currentMonth?iso(new Date(year,monthNumber-1,0)):month<currentMonth?last:todayKey;
+  const actual=calc([first,actualEnd]);
+  const personalSpent=(S.b.e||[]).reduce((sum,expense)=>
+    expenseBudgetMonth(expense)===month && expense.f<=todayKey?sum+expense.v:sum,0);
+  const plan=monthPlan(month),opening=openingBalance(month);
+  const summary=[
+    ["Reporte mensual",month],[],
+    ["Indicador","Valor COP"],
+    ["Ingreso bruto registrado",actual.ing],
+    ["Comisiones",actual.com],
+    ["Neto de moto registrado",actual.neta],
+    ["Gastos de moto registrados",actual.motoRegistrado],
+    ["Gastos personales registrados",personalSpent],
+    ["Presupuesto personal",plan],
+    ["Presupuesto personal pendiente",Math.max(0,plan-personalSpent)],
+    ["Saldo inicial",opening],
+    ["Movimiento neto registrado",actual.cashMovement],
+    ["Saldo estimado con movimientos registrados",opening+actual.cashMovement],
+    [],
+    ["Fecha","Estado","Tipo","Categoría o app","Detalle","Cuenta","Valor COP","Mes presupuesto"]
+  ];
+  const rows=[...summary];
+  const records=[
+    ...(S.d||[]).filter(item=>item.f?.slice(0,7)===month).map(item=>[
+      item.f,item.f>todayKey?"Programado":"Registrado","Ingreso",item.app,"Ingreso bruto","",item.ing,""
+    ]),
+    ...(S.g||[]).filter(item=>item.f?.slice(0,7)===month).map(item=>[
+      item.f,item.f>todayKey?"Programado":"Registrado","Gasto de moto",item.c,item.d||"",
+      walletAccounts().find(account=>walletKey(account.name)===item.wallet)?.name||"",item.v,""
+    ]),
+    ...(S.b.e||[]).filter(item=>expenseBudgetMonth(item)===month).map(item=>[
+      item.f,item.f>todayKey?"Programado":"Registrado","Gasto personal",item.c,item.n||"",
+      walletAccounts().find(account=>walletKey(account.name)===item.wallet)?.name||"",item.v,expenseBudgetMonth(item)
+    ])
+  ];
+  records.sort((a,b)=>a[0].localeCompare(b[0])||a[2].localeCompare(b[2]));
+  rows.push(...records);
+  return rows;
+}
+$("monthly-report").onclick=()=>{
+  const month=$("bm").value||iso(new Date()).slice(0,7);
+  downloadCsvFile(buildMonthlyReport(month),"cuentas-moto-"+month+".csv");
+  msg("Reporte mensual descargado");
+};
 $("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=()=>{
   renderBud();
   for(const entry of $("bcat").children){
@@ -645,7 +735,19 @@ $("mfs").onclick=function(){S.mo={...S.mo, placa:$("mp").value.trim(),anio:$("ma
 $("mds").onclick=function(){DOCS.forEach(function(d){S.doc[d]=$("d_"+d).value});save();all();msg("Fechas guardadas")};
 $("addM").onclick=function(){var v=money($("mv").value),k=num($("mkm").value);if(!v||!k){msg("Escriba el km y el valor");return}S.m.push({id:uid(),c:$("mcmp").value,f:$("mf").value||iso(new Date()),km:k,v:v,int:num($("mint").value),n:$("mn").value});bump(k);save();["mv","mkm","mint","mn"].forEach(function(i){$(i).value=""});all();msg("Mantenimiento guardado")};
 $("mhist").onclick=function(e){var x=e.target.closest("button");if(!x)return;var id=+x.dataset.id;if(x.dataset.k=="m")S.m=S.m.filter(function(y){return y.id!=id});else{S.t=S.t.filter(function(y){return y.id!=id});S.g=S.g.filter(function(y){return y.id!=id})}save();all();msg("Registro borrado")};
-$("csv").onclick=function(){var r=["fecha,app,ingreso,comision"];S.d.slice().sort(function(a,b){return a.f<b.f?-1:1}).forEach(function(x){r.push([x.f,x.app,x.ing,x.com==null?"":x.com].join(","))});r.push("","fecha,km,horas");Object.keys(S.k).sort().forEach(function(f){r.push([f,S.k[f].km,S.k[f].h].join(","))});var t=r.join("\n");try{navigator.clipboard.writeText(t).then(function(){msg("CSV copiado")},function(){$("imp").value=t;msg("Copie el texto del cuadro")})}catch(e){$("imp").value=t;msg("Copie el texto del cuadro")}};
+$("csv").onclick=function(){
+  const rows=[["Fecha","Tipo","Categoría o app","Detalle","Cuenta","Valor COP","Mes de presupuesto"]];
+  (S.d||[]).forEach(item=>rows.push([item.f,"Ingreso",item.app,"Ingreso bruto","",item.ing,""]));
+  (S.g||[]).forEach(item=>rows.push([item.f,"Gasto de moto",item.c,item.d||"",
+    walletAccounts().find(account=>walletKey(account.name)===item.wallet)?.name||"",item.v,""]));
+  (S.b.e||[]).forEach(item=>rows.push([item.f,"Gasto personal",item.c,item.n||"",
+    walletAccounts().find(account=>walletKey(account.name)===item.wallet)?.name||"",item.v,expenseBudgetMonth(item)]));
+  rows.splice(1,0,["","","","","","",""]);
+  const text=rows.map(csvRow).join("\r\n");
+  try{navigator.clipboard.writeText(text).then(()=>msg("CSV completo copiado"),()=>{
+    $("imp").value=text;msg("No se pudo copiar. El CSV quedó en el campo de respaldo.");
+  });}catch(error){$("imp").value=text;msg("El CSV quedó en el campo de respaldo.");}
+};
 function alerts(){var a=[],km=S.mo.km||0,t0=new Date(iso(new Date())).getTime(),up=[];DOCS.forEach(function(d){var f=S.doc[d];if(!f)return;var n=Math.round((new Date(f).getTime()-t0)/864e5);if(n<0)a.push({t:"📄 "+d+" vencido hace "+(-n)+" días",u:1});else if(n<=30)a.push({t:"📄 "+d+" vence en "+n+" días ("+dmy(f)+")",u:1});else up.push({n:n,t:"📄 Próximo: "+d+" vence el "+dmy(f)+" (en "+n+" días)"})});var nx=nextM();nx.forEach(function(x){if(km&&x.left<=300)a.push({t:"🔧 "+x.c+(x.left<0?": pasado por "+(-x.left)+" km":": toca en "+x.left+" km"),u:1})});if(a.length)return a;up.sort(function(p,q){return p.n-q.n});if(up[0])a.push({t:up[0].t});if(nx[0])a.push({t:"🔧 Próximo: "+nx[0].c+" a los "+nx[0].next+" km"+(km?" (faltan "+nx[0].left+")":"")});return a}
 function reserveLine(label, amount, detail) {
   return '<div class="kv reserve-line"><span>' + label + '</span><b class="reserve-amount">' +
@@ -1198,6 +1300,33 @@ $("wallet-toggle").onclick=()=>{
   panel.hidden=!panel.hidden;
   $("wallet-toggle").setAttribute("aria-expanded",String(!panel.hidden));
 };
+function renderMonthEndProjection(today,available){
+  const month=iso(new Date(today.getFullYear(),today.getMonth(),1)).slice(0,7);
+  const todayKey=iso(today);
+  const lastDay=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+  const actual=calc([month+"-01",todayKey]);
+  const daysRemaining=Math.max(0,lastDay-today.getDate());
+  const targetWorkdays=Math.max(0,Number(S.s.dias)||26);
+  const workdaysRemaining=Math.min(daysRemaining,Math.max(0,targetWorkdays-actual.dias));
+  const personalSpent=(S.b.e||[]).reduce((sum,expense)=>
+    expenseBudgetMonth(expense)===month && expense.f<=todayKey?sum+expense.v:sum,0);
+  const personalBudgetRemaining=Math.max(0,monthPlan(month)-personalSpent);
+  const vehiclePending=nextBudgetPayment(today).filter(payment=>
+    payment.kind==="vehicle" && payment.date>=todayKey && payment.date.startsWith(month) && !isMarked(payment)
+  ).reduce((sum,payment)=>sum+payment.amount,0);
+  const value=$("month-end-value"),note=$("month-end-note");
+  if(!actual.dias){
+    value.textContent="Sin datos suficientes"; value.className="mute";
+    note.textContent="Registra una jornada para estimar el cierre.";
+    return;
+  }
+  const netPerWorkday=actual.neta/actual.dias;
+  const estimate=Math.round(available+netPerWorkday*workdaysRemaining-personalBudgetRemaining-vehiclePending);
+  value.textContent=cop(estimate); value.className=estimate>=0?"pos":"neg";
+  note.textContent="Ritmo neto "+cop(netPerWorkday)+" por jornada · "+workdaysRemaining+
+    " jornadas restantes · descuenta "+cop(personalBudgetRemaining)+" de presupuesto personal y "+
+    cop(vehiclePending)+" en obligaciones próximas.";
+}
 function renderIni(){updateWeekLabels();const t=new Date(), period=rng(IP,"i");
 if(IP==="semana") period[1]=iso(t);
 const o=calc(period);
@@ -1215,6 +1344,7 @@ $("balance-today").classList.toggle("neg",todayNet<0);
 $("in").textContent=cop(available);
 $("in").className="big "+(available>=0?"pos":"neg");
 renderWallet(available);
+renderMonthEndProjection(t,available);
 renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
