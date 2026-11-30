@@ -47,9 +47,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:12.75px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
 \n.profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}\n</style>
-<link rel="stylesheet" href="/ruta.css?v=apple-mobile-8"></head>
+<link rel="stylesheet" href="/ruta.css?v=apple-mobile-9"></head>
 <body>
-<header class="mast"><div class="mast-title"><span class="brand">CUENTAS</span><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
+<header class="mast"><div class="mast-title"><div class="brand-lockup"><span class="brand-bike" aria-hidden="true"><svg viewBox="0 0 96 56" focusable="false"><circle cx="22" cy="43" r="10.5"/><circle cx="74" cy="43" r="10.5"/><path d="M22 43 36 25l13 18H22l10-18h18l10 18 14-18 10 18H74M36 25l7-8h14l8 8M53 17l7-5 7 1M77 25h7M31 20l7 1M45 30h14l9-6M60 43h14" /></svg></span><span class="brand">CUENTAS</span></div><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
   <button type="button" class="go mast-shortcut" data-go="bud" aria-label="Presupuesto personal" title="Presupuesto personal">💰</button>
   </div><button type="button" id="cloud-account-toggle" class="account-trigger" aria-label="Iniciar sesión" aria-expanded="false" title="Iniciar sesión">👤</button><details id="settings-menu">
@@ -101,7 +101,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </section>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card month-end-card" id="month-end-card" aria-label="Proyección de cierre de mes"><div><span>Saldo estimado al cierre</span><strong id="month-end-value">—</strong></div><details class="projection-details"><summary>Ver cálculo</summary><small id="month-end-note">Registra una jornada para estimar el cierre.</small></details></section><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="map" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="blocks" width="46" height="33" patternTransform="rotate(-24)" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="39" height="26" rx="3" fill="#1b427d" stroke="#4168a0"/></pattern></defs><rect width="340" height="200" fill="url(#blocks)"/><path d="M-20 188 62 151 82 105 142 78 165 120 224 94 252 43 348 -1" fill="none" stroke="#94d6ff" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="120" r="7" fill="#d6efff" stroke="#153567" stroke-width="3"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
   <button type="button" class="sec go" data-go="reg"><span aria-hidden="true">💵</span><span>REGISTRAR<br>JORNADA</span></button>
   <button type="button" class="sec go" data-go="gas" id="quick-expense"><span aria-hidden="true">🧾</span><span>AGREGAR<br>GASTO</span></button>
   <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false"><span aria-hidden="true">💰</span><span>CUADRE<br>DE SALDOS</span></button>
@@ -116,7 +116,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
 <div id="wallet-custom" hidden><label for="wallet-name">Nombre de la cuenta</label><input id="wallet-name" maxlength="60" placeholder="Nombre del banco, billetera o app"></div>
 <label for="wallet-amount">Saldo actual en pesos</label><input data-pesos id="wallet-amount" inputmode="numeric" required placeholder="$12.000.000">
-<button>Guardar saldo</button></form></details></details></div><div class="card"><h2>📅 Próximos pagos<span id="payment-current-week"></span></h2><label class="payment-period-label" for="payment-week">Periodo</label><select id="payment-week" aria-label="Seleccionar periodo de pago"></select><div id="payment-range" aria-live="polite"></div><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Datos de la moto</h2><div id="vehicle-profile"></div><details class="vehicle-editor" id="vehicle-technical" hidden><summary>Datos técnicos y registro</summary><div id="vehicle-technical-fields"></div></details><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden><label for="obn">Obligación</label><select id="obn"></select><label for="obv">Vence el</label><input id="obv" type="date"><label for="obb">Valor proyectado</label><input data-pesos id="obb" inputmode="numeric"><button id="obs">Guardar</button></div></div><details class="card official-lookups budget-panel">
+<button>Guardar saldo</button></form></details></details></div><div class="card"><h2>📅 Próximos pagos<span id="payment-current-week"></span></h2><div id="payment-week" role="group" aria-label="Semanas de pago"></div><div id="payment-range" aria-live="polite"></div><div id="next-payment"></div><button id="plan-payments" class="sec">Editar pagos</button></div><dialog id="home-detail"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog><div id="imeta" hidden></div><div class="card"><h2><span aria-hidden="true">🔔</span> Próximas obligaciones</h2><div id="ialert"></div></div><div id="icash" hidden></div></section><section id="t-mot" class="sec-tab"><div class="card"><h2>Datos de la moto</h2><div id="vehicle-profile"></div><details class="vehicle-editor" id="vehicle-technical" hidden><summary>Datos técnicos y registro</summary><div id="vehicle-technical-fields"></div></details><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden><label for="obn">Obligación</label><select id="obn"></select><label for="obv">Vence el</label><input id="obv" type="date"><label for="obb">Valor proyectado</label><input data-pesos id="obb" inputmode="numeric"><button id="obs">Guardar</button></div></div><details class="card official-lookups budget-panel">
   <summary>Consultas oficiales y formulario</summary>
   <button type="button" class="sec" id="vehicle-prompt">Generar prompt del formulario</button>
   <div id="vehicle-prompt-box" hidden>
@@ -1165,8 +1165,10 @@ function paymentCheck(name, month, checked, label, payment) {
     '" data-month="'+esc(month)+'"'+(payment?.kind?' data-kind="'+payment.kind+'" data-date="'+payment.date+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'" data-amount="'+Number(payment.amount||0)+'"':'')+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
 }
 let selectedPaymentWeek="";
-$("payment-week").onchange=()=>{
-  selectedPaymentWeek=$("payment-week").value;
+$("payment-week").onclick=event=>{
+  const button=event.target.closest("button[data-week]");
+  if(!button) return;
+  selectedPaymentWeek=button.dataset.week;
   renderIni();
 };
 function renderNextPayment(today, available) {
@@ -1192,11 +1194,16 @@ function renderNextPayment(today, available) {
     weeks.find(item=>item.start<=todayKey && todayKey<=item.end);
   const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
   const strip=$("payment-week");
-  if(strip.dataset.first!==weeks[0].start){
-    strip.innerHTML=weeks.map(item=>'<option value="'+item.start+'">Semanas '+item.label+' · '+shortDate(item.start)+'–'+shortDate(item.end)+'</option>').join("");
-    strip.dataset.first=weeks[0].start;
-  }
-  strip.value=week.start;
+  strip.innerHTML=weeks.map(item=>{
+    const phase=item.end<todayKey?"past":item.start>todayKey?"future":"current";
+    const selected=item.start===week.start;
+    return '<button type="button" data-week="'+item.start+'" data-phase="'+phase+'" aria-pressed="'+selected+'" aria-label="Semanas '+item.label+', '+shortDate(item.start)+' a '+shortDate(item.end)+'">'+
+      'SEM. '+item.label+'</button>';
+  }).join("");
+  requestAnimationFrame(()=>{
+    const active=strip.querySelector('button[aria-pressed="true"]');
+    if(active && strip.clientWidth) strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
+  });
   $("payment-range").textContent=("Semanas "+week.label)+" · "+shortDate(week.start)+" – "+shortDate(week.end);
   const pending=scheduled.filter(payment=>payment.date>=week.start && payment.date<=week.end && !isMarked(payment));
   const weekTotal=pending.reduce((sum,payment)=>sum+payment.amount,0);
@@ -1293,33 +1300,6 @@ $("wallet-toggle").onclick=()=>{
   panel.hidden=!panel.hidden;
   $("wallet-toggle").setAttribute("aria-expanded",String(!panel.hidden));
 };
-function renderMonthEndProjection(today,available){
-  const month=iso(new Date(today.getFullYear(),today.getMonth(),1)).slice(0,7);
-  const todayKey=iso(today);
-  const lastDay=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
-  const actual=calc([month+"-01",todayKey]);
-  const daysRemaining=Math.max(0,lastDay-today.getDate());
-  const targetWorkdays=Math.max(0,Number(S.s.dias)||26);
-  const workdaysRemaining=Math.min(daysRemaining,Math.max(0,targetWorkdays-actual.dias));
-  const personalSpent=(S.b.e||[]).reduce((sum,expense)=>
-    expenseBudgetMonth(expense)===month && expense.f<=todayKey?sum+expense.v:sum,0);
-  const personalBudgetRemaining=Math.max(0,monthPlan(month)-personalSpent);
-  const vehiclePending=nextBudgetPayment(today).filter(payment=>
-    payment.kind==="vehicle" && payment.date.startsWith(month) && !isMarked(payment)
-  ).reduce((sum,payment)=>sum+payment.amount,0);
-  const value=$("month-end-value"),note=$("month-end-note");
-  if(!actual.dias){
-    value.textContent="Sin datos suficientes"; value.className="mute";
-    note.textContent="Registra una jornada para estimar el cierre.";
-    return;
-  }
-  const netPerWorkday=actual.neta/actual.dias;
-  const estimate=Math.round(available+netPerWorkday*workdaysRemaining-personalBudgetRemaining-vehiclePending);
-  value.textContent=cop(estimate); value.className=estimate>=0?"pos":"neg";
-  note.textContent="Ritmo neto "+cop(netPerWorkday)+" por jornada · "+workdaysRemaining+
-    " jornadas restantes · descuenta "+cop(personalBudgetRemaining)+" de presupuesto personal y "+
-    cop(vehiclePending)+" en obligaciones vehiculares pendientes.";
-}
 function renderIni(){updateWeekLabels();const t=new Date(), period=rng(IP,"i");
 if(IP==="semana") period[1]=iso(t);
 const o=calc(period);
@@ -1337,7 +1317,6 @@ $("balance-today").classList.toggle("neg",todayNet<0);
 $("in").textContent=cop(available);
 $("in").className="big "+(available>=0?"pos":"neg");
 renderWallet(available);
-renderMonthEndProjection(t,available);
 renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
