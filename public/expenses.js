@@ -44,8 +44,9 @@ function showCategoryBalance() {
   if (output.hidden) return;
   const budget = categoryPlan(category,month);
   if (!(budget > 0)) { output.textContent = "Sin presupuesto mensual"; return; }
+  const todayKey=iso(new Date());
   const spent = S.b.e.reduce((sum, record) =>
-    record.c === category && expenseBudgetMonth(record) === month ? sum + record.v : sum, 0);
+    record.c === category && expenseBudgetMonth(record) === month && record.f<=todayKey ? sum + record.v : sum, 0);
   const remaining = budget - spent;
   output.textContent = remaining < 0 ? "Excedido por " + cop(-remaining) : "Quedan " + cop(remaining);
 }
@@ -201,8 +202,9 @@ $("addG").onclick = function() {
   const category = $("gc").value;
   const value = money($("gv").value);
   if (!category) return msg("Agrega o selecciona una categoría");
-  if (!value) return msg("Escribe el valor");
+  if (!Number.isSafeInteger(value) || value<=0) return msg("Escribe un valor positivo y válido");
   const day = $("gf").value || iso(new Date());
+  if (!validISODate(day)) return msg("Elige una fecha válida para el gasto");
   const id = editingExpense?.id ?? uid();
   const previous = editingExpense && expenseRecords(editingExpense.type).find(record => record.id === id);
   if (editingExpense && !previous) return msg("El gasto ya no está disponible. Cancela la edición.");
@@ -226,6 +228,10 @@ $("addG").onclick = function() {
       S[flag] = S[flag].map(entry => entry.id === id ? {...entry, f:day, v:value} : entry);
     }
   }
+  const duplicate=expenseRecords(type).find(item=>item.id!==id && item.f===record.f &&
+    item.c===record.c && item.v===record.v && expenseObservation(item)===note &&
+    walletKey(item.wallet||"")===walletKey(record.wallet||""));
+  if(duplicate && !window.confirm("Ya existe un gasto igual en esta fecha. ¿Quieres guardar otro de todos modos?")) return;
   if (previous) {
     const collection = expenseRecords(editingExpense.type);
     collection.splice(collection.indexOf(previous), 1);
