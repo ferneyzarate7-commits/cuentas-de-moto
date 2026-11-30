@@ -2341,3 +2341,19 @@ h1, h2, h3, h4,
   line-height:1;
   vertical-align:middle;
 }
+#imini .jornada-tile .tile-title {
+  position:relative;
+  padding-inline-start:17px;
+  font-size:13px;
+  line-height:15.6px;
+  min-height:15.6px;
+}
+#imini .jornada-tile .tile-title::before {
+  position:absolute;
+  inset-inline-start:0;
+  top:50%;
+  transform:translateY(-50%);
+  margin:0;
+  font-size:11px;
+  line-height:12px;
+}
