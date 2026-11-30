@@ -2171,3 +2171,38 @@ h1, h2, h3, h4,
 #t-ini.on > #home-running-costs .running-cost-summary {
   width:100%;
 }
+
+/* Make the income and expense cards readable at phone width. */
+#imini :is(.gross-tile, .expense-tile) .tile-title {
+  font-size: clamp(14px, 4.2vw, 16px);
+}
+#imini :is(.gross-tile, .expense-tile) .num {
+  font-size: clamp(24px, 15cqw, 30px) !important;
+  line-height: 1.15;
+}
+#imini :is(.gross-tile, .expense-tile) .sub {
+  font-size: clamp(13px, 4vw, 15px);
+  line-height: 1.35;
+}
+#imini .gross-tile .gross-rate {
+  font-size: clamp(13px, 4vw, 15px);
+  line-height: 1.35;
+  margin-block: 3px;
+}
+#imini .expense-tile .sub span { margin-block: 4px; }
+#imini .expense-tile .tile-trigger {
+  margin-top: 8px;
+  font-size: clamp(13px, 3.8vw, 15px);
+}
+#imini .jornada-tile {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: start;
+}
+#imini .jornada-tile .tile-title { grid-column: 1; }
+#imini .jornada-tile .num { grid-column: 2; margin: 0; }
+@media (max-width: 560px) {
+  #t-ini .home-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #imini .tile:first-child { grid-column: auto; }
+  #imini .jornada-tile { grid-column: 1 / -1; }
+}
