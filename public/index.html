@@ -500,17 +500,17 @@ function buildBud(){
   BK=Object.keys(S.b.cat);
   $("bcat").innerHTML=BK.map((name,index)=>{
     const cycle=S.b.cycles?.[name];
-    const payDay=Number(S.b.payDays?.[name]);
+    const month=$("bm").value || iso(new Date()).slice(0,7);
+    const linked=creditAccountsForBudgetName(name,month),payDay=linked.length?Math.min(...linked.map(account=>Number(account.day)||31)):Number(S.b.payDays?.[name]);
     const days=Array.from({length:31},(_,dayIndex)=>{
       const day=dayIndex+1;
-      return '<option value="'+day+'"'+(day===payDay?' selected':'')+'>Día '+day+'</option>';
+      return '<option value="'+day+'"'+(day===payDay?' selected':'')+'>'+((linked.length?'Vence día ':'Día ')+day)+'</option>';
     }).join("");
-    const month=$("bm").value || iso(new Date()).slice(0,7);
     const {day,frequency}=categorySchedule(name,month);
     return '<details class="budget-entry" data-day="'+day+'" data-name="'+esc(name)+'"><summary><span>'+esc(name)+'<small>'+frequency+'</small></span><b>'+cop(budgetCategoryAmount(name,month))+'</b></summary>'+
       '<label>Nombre<input id="bn_'+index+'" value="'+esc(name)+'"></label>'+
-      '<div class="row"><label>Valor<input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(S.b.cat[name]||"")+'"></label>'+
-      '<label>Frecuencia<select id="bd_'+index+'"><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label></div>'+
+      '<div class="row"><label>'+(linked.length?'Cuota mensual automática':'Valor')+'<input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(linked.length?budgetCategoryAmount(name,month):(S.b.cat[name]||""))+'"'+(linked.length?' disabled':'')+'></label>'+
+      '<label>Frecuencia<select id="bd_'+index+'"'+(linked.length?' disabled':'')+'><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label></div>'+
       '<div class="row" id="cycle_'+index+'"'+(cycle?'':' hidden')+'><label>Cada cuántos días<input id="interval_'+index+'" type="number" min="1" step="1" value="'+(Number(cycle?.days)||20)+'"></label><label>Primer pago<input type="date" id="anchor_'+index+'" value="'+esc(cycle?.start||'')+'"></label></div>'+
       '<button class="x" data-i="'+index+'">Quitar categoría</button></details>';
   }).join("");
