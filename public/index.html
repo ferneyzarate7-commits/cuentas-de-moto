@@ -414,7 +414,7 @@ function renderBud() {
   }
   const planned=monthPlan(month);
   const creditSpent=creditPaid(month);
-  if(creditPlan(month)||creditSpent)spentByCategory.set("Tarjetas y créditos",creditSpent);
+  creditPaidByName(month).forEach((amount,name)=>spentByCategory.set(name,(spentByCategory.get(name)||0)+amount));
   const spent=movements.reduce((sum,expense)=>sum+expense.v,0)+creditSpent;
   renderCredits(month);
   const remaining=planned-spent;
@@ -424,14 +424,17 @@ function renderBud() {
     [remaining<0?"Excedido":"Por gastar",Math.abs(remaining),remaining<0?"neg":"pos"],
   ].map(([label,amount,color])=>'<div class="tile"><div class="mute">'+label+'</div><div class="num '+color+'">'+cop(amount)+'</div></div>').join("");
 
-  const names=new Set([...Object.keys(categories),...spentByCategory.keys()]);
-  const progress=[...names].map(name=>{
-    const limit=name==="Tarjetas y créditos"?creditPlan(month):(Object.hasOwn(categories,name)?categoryPlan(name,month):0);
+  const namesByKey=new Map(Object.keys(categories).map(name=>[creditNameKey(name),name]));
+  (S.b.credits||[]).forEach(account=>{if(account.active!==false)namesByKey.set(creditNameKey(account.name),account.name);});
+  creditPaidByName(month).forEach((amount,name)=>namesByKey.set(creditNameKey(name),name));
+  const progress=[...namesByKey.values()].map(name=>{
+    const limit=budgetCategoryAmount(name,month);
     const used=spentByCategory.get(name)||0;
     if(!limit && !used) return "";
     const excess=limit>0 && used>limit;
     const percentage=limit?Math.min(100,used/limit*100):0;
-    return '<div class="budget-progress">'+row(esc(name),cop(used)+(limit?" / "+cop(limit):""))+
+    const linked=creditAccountsForBudgetName(name,month),label=linked.length?esc(name)+'<small class="budget-card-due">Vence '+fd(creditDueDate(month,linked[0].day))+'</small>':esc(name);
+    return '<div class="budget-progress">'+row(label,cop(used)+(limit?" / "+cop(limit):""))+
       (limit?'<progress max="100" value="'+percentage+'" class="'+(excess?"neg":"")+
         '" aria-label="'+esc(name)+'"></progress>':'<small class="mute">Sin presupuesto asignado</small>')+'</div>';
   }).join("");
@@ -458,7 +461,7 @@ $("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=()=>{
     const info=categorySchedule(name,month);
     entry.dataset.day=info.day;
     entry.querySelector("summary small").textContent=info.frequency;
-    entry.querySelector("summary b").textContent=cop(categoryPlan(name,month));
+    entry.querySelector("summary b").textContent=cop(budgetCategoryAmount(name,month));
   }
   orderBudgetCategories();
 };
@@ -479,6 +482,12 @@ $("category-order").onclick=event=>{
   orderBudgetCategories();
 };
 function categorySchedule(name,month){
+  const linked=creditAccountsForBudgetName(name,month);
+  if(linked.length){
+    const day=Math.min(...linked.map(account=>Number(account.day)||31));
+    return {day,frequency:(linked.length>1?linked.length+" cuentas":"Tarjeta")+" · día "+day};
+  }
+  if(creditNameKey(name)==="tarjetas y creditos"&&(S.b.credits||[]).some(account=>account.active!==false))return {day:99,frequency:"Cuotas por nombre de cuenta"};
   const cycle=S.b.cycles?.[name],payDay=Number(S.b.payDays?.[name]);
     const first=cycle?cycleDates(name,month)[0]:null;
     const lastDay=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
@@ -498,7 +507,7 @@ function buildBud(){
     }).join("");
     const month=$("bm").value || iso(new Date()).slice(0,7);
     const {day,frequency}=categorySchedule(name,month);
-    return '<details class="budget-entry" data-day="'+day+'" data-name="'+esc(name)+'"><summary><span>'+esc(name)+'<small>'+frequency+'</small></span><b>'+cop(categoryPlan(name,month))+'</b></summary>'+
+    return '<details class="budget-entry" data-day="'+day+'" data-name="'+esc(name)+'"><summary><span>'+esc(name)+'<small>'+frequency+'</small></span><b>'+cop(budgetCategoryAmount(name,month))+'</b></summary>'+
       '<label>Nombre<input id="bn_'+index+'" value="'+esc(name)+'"></label>'+
       '<div class="row"><label>Valor<input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(S.b.cat[name]||"")+'"></label>'+
       '<label>Frecuencia<select id="bd_'+index+'"><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label></div>'+
@@ -1015,8 +1024,11 @@ function clearCreditOverrides(id){Object.values(S.b.creditAmounts||{}).forEach(m
 function renderCredits(month=$("bm").value||iso(new Date()).slice(0,7)){
   ensureCreditAccounts();
   const accounts=S.b.credits,total=creditPlan(month),paid=creditPaid(month);
-  const accountTotals=accounts.map(account=>'<div class="credit-month-total"><span>Valor cuota <b>'+esc(account.name)+'</b></span><strong>'+cop(creditQuota(account,month))+'<small>/mes</small></strong></div>').join("");
-  $("credit-summary").innerHTML='<div class="credit-summary-total">'+row("Cuotas del mes",cop(total))+row("Pagadas",cop(paid))+'</div>'+accountTotals;
+  const accountTotals=accounts.filter(account=>account.active!==false).map(account=>{
+    const due=creditDueDate(month,account.day);
+    return '<div class="credit-month-total"><span><b>'+esc(account.name)+'</b><small>'+ (account.type==="loan"?"Préstamo":"Tarjeta")+" · vence "+fd(due)+'</small></span><strong>'+cop(creditQuota(account,month))+'<small>/mes</small></strong></div>';
+  }).join("");
+  $("credit-summary").innerHTML='<div class="credit-summary-total">'+row("Cuotas del mes",cop(total))+row("Pagadas",cop(paid))+'</div><div class="credit-month-list"><div class="credit-month-label">CUOTAS POR CUENTA</div>'+(accountTotals||'<p class="mute">Sin cuotas activas este mes.</p>')+'</div>';
   if(!accounts.length){$("credit-list").innerHTML='<p class="mute">Todavía no hay tarjetas ni préstamos registrados.</p>';return;}
   const today=iso(new Date()),monthValue=month;
   $("credit-list").innerHTML=accounts.map(account=>{
@@ -1027,10 +1039,11 @@ function renderCredits(month=$("bm").value||iso(new Date()).slice(0,7)){
         ? '<details class="credit-amort"><summary>Cuotas registradas · '+rows.length+'</summary><p class="mute">Importes tomados del extracto. El extracto no desglosa capital e intereses para esta compra.</p><div class="tbl"><table><thead><tr><th>Mes</th><th>N.º cuota</th><th>Pago del extracto</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+esc(item.month)+'</td><td>'+item.number+' / '+Number(purchase.months)+'</td><td>'+cop(item.payment)+'</td></tr>').join("")+'</tbody></table></div></details>'
         : '<details class="credit-amort"><summary>Tabla de amortización · '+rows.length+' cuotas</summary><div class="tbl"><table><thead><tr><th>Mes</th><th>Saldo inicial</th><th>Interés</th><th>Cuota</th><th>Capital</th><th>Saldo final</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+esc(item.month)+'</td><td>'+cop(item.opening)+'</td><td>'+cop(item.interest)+'</td><td>'+cop(item.payment)+'</td><td>'+cop(item.capital)+'</td><td>'+cop(item.closing)+'</td></tr>').join("")+'</tbody></table></div></details>')
         :'<p class="mute">Falta registrar el saldo o la cuota del extracto.</p>';
+      const installment=(current?.number||purchase.firstInstallment||1)+' / '+Number(purchase.months||0);
       const purchaseNote=purchase.fixedPayment
-        ? 'Compra '+fd(purchase.date||today)+' · Cuota '+(current?.number||purchase.firstInstallment||1)+' de '+Number(purchase.months||0)+' · Valor extracto '+cop(purchase.fixedPayment)+(Number(purchase.amount)>0?' · Compra '+cop(purchase.amount):'')
-        : 'Compra '+fd(purchase.date||today)+' · Primera cuota '+esc(purchase.firstMonth||"—")+' · Tasa E.A. '+Number(purchase.rateEa||0)+'% · '+Number(purchase.months||0)+' meses · Saldo '+cop(balance);
-      return '<details class="credit-purchase"><summary><span>'+esc(purchase.name)+'<small>'+purchaseNote+'</small></span><b>'+cop(current?.payment||0)+'/mes</b></summary>'+schedule+'<button type="button" class="sec x credit-delete-purchase" data-credit-action="delete-purchase" data-credit-id="'+esc(account.id)+'" data-purchase-id="'+esc(purchase.id)+'">Eliminar compra</button></details>';
+        ? 'Compra '+fd(purchase.date||today)+' · Cuota '+installment+' · Valor de extracto '+cop(purchase.fixedPayment)
+        : 'Compra '+fd(purchase.date||today)+' · Cuota '+installment+' · Tasa E.A. '+Number(purchase.rateEa||0)+'% · Saldo '+cop(balance);
+      return '<details class="credit-purchase"><summary><span class="credit-purchase-title">'+esc(purchase.name)+'<small>'+purchaseNote+'</small></span><b class="credit-purchase-amount">'+cop(current?.payment||0)+'<small>/mes</small></b></summary>'+schedule+'<button type="button" class="sec x credit-delete-purchase" data-credit-action="delete-purchase" data-credit-id="'+esc(account.id)+'" data-purchase-id="'+esc(purchase.id)+'">Eliminar compra</button></details>';
     }).join("");
     const label=account.type==="card"?"Tarjeta de crédito":"Préstamo";
     return '<details class="credit-account'+(activeNow?'':' is-paused')+'"><summary><span>'+esc(account.name)+'<small>'+label+' · Vence '+fd(date)+(marked?' · Pagado':'')+(!activeNow?' · Pausado':'')+'</small></span><b>'+cop(amount)+'/mes</b></summary><div class="row"><label>Cuota de manejo mensual<input data-credit-fee data-pesos inputmode="numeric" value="'+moneyField(account.fee||0)+'" '+(account.type==="card"?'':'disabled')+'></label><label>Día de pago<input data-credit-day type="number" min="1" max="31" step="1" value="'+Number(account.day||1)+'"></label></div><label>Cuota total del extracto · '+esc(monthValue)+'<input data-credit-total data-pesos inputmode="numeric" value="'+moneyField(S.b.creditAmounts?.[monthValue]?.[account.id]??"")+'" placeholder="Automática: suma de compras"></label><p class="mute">Usa esta casilla para igualar el total oficial de este mes. Déjala vacía para sumar las cuotas individuales.</p><button type="button" class="sec" data-credit-action="save-account" data-credit-id="'+esc(account.id)+'">Guardar datos de la cuenta</button><div class="credit-purchases">'+(purchases||'<p class="mute">Agrega la primera compra o desembolso para proyectar cuotas.</p>')+'</div><form class="credit-purchase-form" data-credit-id="'+esc(account.id)+'"><h4>Agregar '+(account.type==="loan"?"desembolso":"compra")+'</h4><label>Nombre<input name="purchase-name" maxlength="60" required placeholder="'+(account.type==="loan"?"Ej. Desembolso":"Ej. Compra 1")+'"></label><div class="row"><label>Valor de compra<input name="purchase-amount" data-pesos inputmode="numeric" placeholder="$0"></label><label>Fecha de compra<input name="purchase-date" type="date" value="'+today+'" required></label></div><div class="row"><label>Tasa de interés E.A. (%)<input name="purchase-rate" type="number" min="0" max="500" step="0.01" placeholder="Solo si se calcula la cuota"></label><label>Cuota mensual según extracto<input name="purchase-payment" data-pesos inputmode="numeric" placeholder="Opcional; prioritaria"></label></div><div class="row"><label>Plazo en meses<input name="purchase-months" type="number" min="1" max="600" step="1" required placeholder="12"></label><label>Cuota actual<input name="purchase-first-installment" type="number" min="1" max="600" step="1" value="1" required></label></div><div class="row"><label>Mes de primera cuota<input name="purchase-first-month" type="month" value="'+monthValue+'" required></label><span></span></div><p class="mute">Si ingresas una cuota del extracto, se conservará tal cual y no se inventará el desglose de intereses.</p><button type="submit">Agregar '+(account.type==="loan"?"desembolso":"compra")+'</button></form><button type="button" class="sec" data-credit-action="toggle" data-credit-id="'+esc(account.id)+'">'+(activeNow?'Pausar inclusión mensual':'Reactivar en presupuesto')+'</button><button type="button" class="sec credit-delete-account" data-credit-action="delete-account" data-credit-id="'+esc(account.id)+'">Eliminar '+(account.type==="loan"?"préstamo":"tarjeta")+'</button></details>';
@@ -1084,11 +1097,38 @@ $("credit-list").addEventListener("click",event=>{
     account.day=day;account.fee=fee;const quote=panel.querySelector("[data-credit-total]"),quoteText=String(quote?.value||"").trim();if(quote){S.b.creditAmounts=S.b.creditAmounts||{};S.b.creditAmounts[quote.dataset.month||$("bm").value||iso(new Date()).slice(0,7)]=S.b.creditAmounts[quote.dataset.month||$("bm").value||iso(new Date()).slice(0,7)]||{};const monthKey=quote.dataset.month||$("bm").value||iso(new Date()).slice(0,7);if(quoteText)S.b.creditAmounts[monthKey][account.id]=money(quoteText);else delete S.b.creditAmounts[monthKey][account.id];}save();renderBud();renderIni();msg("Datos de la cuenta actualizados");return;
   }
 });
-function categoryPlan(name,month){
-  return (Number(S.b.cat[name])||0)*(S.b.cycles?.[name]?cycleDates(name,month).length:1);
+function creditNameKey(name){
+  return String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase("es-CO");
+}
+function creditAccountsForBudgetName(name,month){
+  return (S.b.credits||[]).filter(account=>account.active!==false&&creditNameKey(account.name)===creditNameKey(name)&&(!month||!account.activeFrom||account.activeFrom<=month));
+}
+function budgetCategoryAmount(name,month){
+  const linked=creditAccountsForBudgetName(name,month);
+  if(linked.length)return linked.reduce((sum,account)=>sum+creditQuota(account,month),0);
+  if(creditNameKey(name)==="tarjetas y creditos"&&(S.b.credits||[]).some(account=>account.active!==false))return 0;
+  return categoryPlan(name,month);
+}
+function creditPaidByName(month){
+  const result=new Map();
+  (S.b.occurrenceMarks||[]).filter(mark=>mark.kind==="credit"&&mark.date?.startsWith(month)).forEach(mark=>{
+    const account=(S.b.credits||[]).find(item=>String(item.id)===String(mark.id));
+    if(!account)return;
+    const amount=Number.isFinite(Number(mark.amount))?Number(mark.amount):creditQuota(account,month);
+    result.set(account.name,(result.get(account.name)||0)+amount);
+  });
+  return result;
 }
 function monthPlan(month){
-  return Object.keys(S.b.cat).reduce((sum,name)=>sum+categoryPlan(name,month),0)+creditPlan(month);
+  const categories=Object.keys(S.b.cat),mapped=new Set();
+  const categoryTotal=categories.reduce((sum,name)=>{
+    const key=creditNameKey(name),linked=creditAccountsForBudgetName(name,month);
+    if(linked.length){if(mapped.has(key))return sum;mapped.add(key);return sum+linked.reduce((value,account)=>value+creditQuota(account,month),0);}
+    if(key==="tarjetas y creditos"&&(S.b.credits||[]).some(account=>account.active!==false))return sum;
+    return sum+categoryPlan(name,month);
+  },0);
+  const unmatched=(S.b.credits||[]).filter(account=>account.active!==false&&(!account.activeFrom||account.activeFrom<=month)&&!mapped.has(creditNameKey(account.name))).reduce((sum,account)=>sum+creditQuota(account,month),0);
+  return categoryTotal+unmatched;
 }
 function isMarked(payment){
   return (S.b.occurrenceMarks||[]).some(m=>m.kind===payment.kind && m.name===payment.name && m.date===payment.date && m.plate===payment.plate && m.id===payment.id);
@@ -1118,6 +1158,8 @@ function nextBudgetPayment(today) {
       }
     }
     for (const [name,day] of Object.entries(S.b.payDays || {})) {
+      if(creditAccountsForBudgetName(name,month).length)continue;
+      if(creditNameKey(name)==="tarjetas y creditos"&&(S.b.credits||[]).some(account=>account.active!==false))continue;
       const amount=budgetPaymentRemaining(name,month,todayKey);
       if(amount>0) pending.push({name,amount,date:month+"-"+String(Math.min(day,last)).padStart(2,"0")});
     }
