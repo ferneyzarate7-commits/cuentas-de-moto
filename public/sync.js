@@ -153,7 +153,7 @@ function setupProfileManagement(user, localOnly) {
   saveName.onclick = async () => {
     const name = nameInput.value.trim();
     if (!name) { state.textContent = "Escribe un nombre para el perfil."; return; }
-    if (profileUser && !localOnly) {
+    if (profileUser) {
       try { profileUser = await MotoCloud.updateUser({data:{full_name:name}}); }
       catch (error) { state.textContent = error.message || "No se pudo guardar el nombre."; return; }
     }
