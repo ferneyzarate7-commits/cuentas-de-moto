@@ -67,7 +67,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <div class="html-exports"><button id="export-full" disabled>⬇ Descargar HTML con mis datos</button>
     <button id="export-empty" class="sec">⬇ Descargar HTML sin datos</button>
     <p class="mute">Cada archivo funciona sin conexión. La copia con datos incluye tus registros y ajustes actuales.</p></div>
-    <details><summary>Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV (ingresos y gastos)</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
+    <details><summary>Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="imp-paste" type="button" class="sec">Pegar desde el portapapeles</button><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV (ingresos y gastos)</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
     <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
     <button id="impb" class="sec">Restaurar</button></details>
   </details>
@@ -1536,6 +1536,7 @@ document.querySelector("nav").onclick=function(e){var b=e.target.closest("button
   window.scrollTo(0,0)};
 $("exp").onclick=function(){var t=JSON.stringify(S);
   try{navigator.clipboard.writeText(t).then(function(){msg("Datos copiados")},function(){$("imp").value=t;msg("Copie el texto del cuadro")})}catch(e){$("imp").value=t;msg("Copie el texto del cuadro")}};
+$("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.readText();if(!t)return msg("No hay datos copiados");$("imp").value=t;msg("Respaldo listo para restaurar")}catch(e){msg("No se pudo leer el portapapeles; pega la copia en el campo")}};
 $("impb").onclick=function(){try{var n=JSON.parse($("imp").value);if(n&&n.s&&n.d&&n.g){if(!window._rc){window._rc=1;msg("Toque Restaurar otra vez para reemplazar sus datos actuales");setTimeout(function(){window._rc=0},6000);return}window._rc=0;S=n;fix();syncApps();save();buildBud();buildDay();loadDay();all();loadPartQuote();msg("Datos restaurados")}else msg("La copia no es válida")}catch(e){msg("La copia no es válida")}};
 </script>
 <script src="/wallet.js"></script>
