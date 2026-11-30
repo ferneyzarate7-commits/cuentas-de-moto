@@ -2161,13 +2161,13 @@ h1, h2, h3, h4,
 
 
 /* Altura idéntica para las dos tarjetas compactas */
-#t-ini.on > .home-running-costs {
+#t-ini.on > #home-running-costs {
   display:flex;
   align-items:center;
   height:42px;
   min-height:42px;
   box-sizing:border-box;
 }
-#t-ini.on > .home-running-costs .running-cost-summary {
+#t-ini.on > #home-running-costs .running-cost-summary {
   width:100%;
 }
