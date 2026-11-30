@@ -101,7 +101,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </section>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><svg class="bike-art" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#2788ff" stroke-linecap="round" stroke-linejoin="round"><circle cx="71" cy="135" r="28" stroke-width="4"/><circle cx="278" cy="135" r="28" stroke-width="4"/><path d="M71 135 112 89l45 46H71l24-46h42l45 46h96l-40-62M112 89l23-19h34l22 12 33-3 24 12 24 44M157 135l39-47M180 135l40-52M136 70l-15-5M225 72l19-13 18 3M252 62l12-11 17 1M272 90h18M94 81h25" stroke-width="4"/></g><path d="m130 87 14-16 27-1 18 13-17 18h-35zM195 83l24-14 26 5 19 21-17 12h-39z" fill="#086fe0" stroke="#4ba0ff" stroke-width="3" stroke-linejoin="round"/><path d="M143 72h26l15 8h-47zM202 81l20-12 17 4-7 11h-25z" fill="#79bdff" opacity=".72"/><path d="m264 49 18 1 8 7h-23zM90 81h28l-9 8H94z" fill="#d4eaff" stroke="#58a2ff" stroke-width="2"/></svg><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
   <button type="button" class="sec go" data-go="reg"><span aria-hidden="true">💵</span><span>REGISTRAR<br>JORNADA</span></button>
   <button type="button" class="sec go" data-go="gas" id="quick-expense"><span aria-hidden="true">🧾</span><span>AGREGAR<br>GASTO</span></button>
   <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false"><span aria-hidden="true">💰</span><span>CUADRE<br>DE SALDOS</span></button>
@@ -1173,70 +1173,16 @@ function paymentCheck(name, month, checked, label, payment) {
   return '<label class="payment-check"><input type="checkbox" data-payment-check data-name="'+esc(name)+
     '" data-month="'+esc(month)+'"'+(payment?.kind?' data-kind="'+payment.kind+'" data-date="'+payment.date+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'" data-amount="'+Number(payment.amount||0)+'"':'')+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
 }
-let selectedPaymentWeek="";
-$("payment-week").onclick=event=>{
-  const button=event.target.closest("button[data-week]");
-  if(!button) return;
-  selectedPaymentWeek=button.dataset.week;
-  renderIni();
-};
 function renderNextPayment(today, available) {
   const scheduled=nextBudgetPayment(today);
   const todayKey=iso(today);
-  const first=new Date(today.getFullYear(),today.getMonth(),1);
-  const last=new Date(today.getFullYear(),today.getMonth()+4,0);
-  const weeks=[];
-  const anchor=Date.UTC(2026,10,23);
-  const startMonday=currentWeek(first).start;
-  const elapsedWeeks=Math.round((Date.parse(startMonday)-anchor)/604800000);
-  const cursor=new Date(startMonday+"T12:00:00");
-  if(elapsedWeeks%2) cursor.setDate(cursor.getDate()-7);
-  while(iso(cursor)<=iso(last)){
-    const firstWeek=currentWeek(cursor);
-    cursor.setDate(cursor.getDate()+7);
-    const secondWeek=currentWeek(cursor);
-    weeks.push({start:firstWeek.start,end:secondWeek.end,parts:[firstWeek,secondWeek],
-      label:firstWeek.number+"–"+secondWeek.number});
-    cursor.setDate(cursor.getDate()+7);
-  }
-  const week=weeks.find(item=>item.start===selectedPaymentWeek) ||
-    weeks.find(item=>item.start<=todayKey && todayKey<=item.end);
+  const currentWeekData=currentWeek(today);
   const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
-  const strip=$("payment-week");
-  strip.innerHTML=weeks.map(item=>{
-    const phase=item.end<todayKey?"past":item.start>todayKey?"future":"current";
-    const selected=item.start===week.start;
-    return '<button type="button" data-week="'+item.start+'" data-phase="'+phase+'" aria-pressed="'+selected+'" aria-label="Semanas '+item.label+', '+shortDate(item.start)+' a '+shortDate(item.end)+'">'+
-      'SEM. '+item.label+'</button>';
-  }).join("");
-  requestAnimationFrame(()=>{
-    const active=strip.querySelector('button[aria-pressed="true"]');
-    if(active && strip.clientWidth) strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
-  });
-  $("payment-range").textContent=("Semanas "+week.label)+" · "+shortDate(week.start)+" – "+shortDate(week.end);
-  const pending=scheduled.filter(payment=>payment.date>=week.start && payment.date<=week.end && !isMarked(payment));
-  const weekTotal=pending.reduce((sum,payment)=>sum+payment.amount,0);
-  const monthlySpecial=scheduled.filter(p=>p.kind && p.date.startsWith(todayKey.slice(0,7)));
-  const monthTotal=monthPlan(todayKey.slice(0,7))+monthlySpecial.reduce((sum,p)=>sum+(p.kind==="vehicle"?p.amount:0),0);
-  const currentMonth=todayKey.slice(0,7);
-  const monthPending=Object.keys(S.b.cat || {}).reduce((sum,name)=>
-    sum+(S.b.cycles?.[name]?0:budgetPaymentRemaining(name,currentMonth,todayKey)),0)+monthlySpecial.reduce((sum,p)=>sum+(isMarked(p)?0:p.amount),0);
-  const funds=Math.max(0,available);
-  const weekShortfall=Math.max(0,weekTotal-funds);
-  const monthShortfall=Math.max(0,monthPending-funds);
-  const currentWeekRange=currentWeek(today);
-  const monthlyEntries=scheduled.filter(payment=>payment.date.startsWith(currentMonth)).map(payment=>({...payment,paid:isMarked(payment)}));
-  for(const paid of (S.b.paidOutside||[]).filter(item=>item.month===currentMonth)){
-    const day=Number(S.b.payDays?.[paid.name]);
-    if(!day) continue;
-    const lastDay=new Date(Number(currentMonth.slice(0,4)),Number(currentMonth.slice(5)),0).getDate();
-    const date=currentMonth+"-"+String(Math.max(1,Math.min(lastDay,day))).padStart(2,"0");
-    if(!monthlyEntries.some(payment=>payment.name===paid.name && payment.date===date)){
-      monthlyEntries.push({name:paid.name,date,amount:Number(S.b.monthlyCat?.[currentMonth]?.[paid.name]??S.b.cat[paid.name])||0,paid:true});
-    }
-  }
-  const monthlyPending=monthlyEntries.filter(payment=>!payment.paid&&!isMarked(payment));
-  const monthlyPaid=monthlyEntries.filter(payment=>payment.paid||isMarked(payment));
+  const monthName=date=>new Intl.DateTimeFormat("es-CO",{month:"short"}).format(new Date(date+"T12:00:00")).replace(".","");
+  $("payment-week").hidden=true;
+  $("payment-range").textContent="SEMANA "+currentWeekData.number+" · "+shortDate(currentWeekData.start)+" – "+shortDate(currentWeekData.end);
+  $("payment-current-week").textContent=" · SEM "+currentWeekData.number;
+
   const renderPaymentList=(entries,empty)=>entries.length?entries.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)).map(payment=>{
     const paid=Boolean(payment.paid||isMarked(payment));
     return '<div class="next-payment-entry">'+row(esc(payment.name),cop(payment.amount))+
@@ -1244,20 +1190,78 @@ function renderNextPayment(today, available) {
       (paid?"Pagado · ":"Vence · ")+weekdaysShort[weekdayIndex(payment.date)]+' '+shortDate(payment.date)+'</small>'+
       paymentCheck(payment.name,payment.date.slice(0,7),paid,(paid?"Devolver a pendiente: ":"Marcar como pagado: ")+payment.name,payment)+'</div></div>';
   }).join(""):'<p class="mute">'+empty+'</p>';
-  const monthlyPendingTotal=monthlyPending.reduce((sum,payment)=>sum+payment.amount,0);
-  const monthlyPaidTotal=monthlyPaid.reduce((sum,payment)=>sum+payment.amount,0);
-  const pendingPanel='<details class="payment-month-list"><summary><span>PENDIENTES</span><strong class="neg">'+cop(monthlyPendingTotal)+'</strong></summary>'+
-    renderPaymentList(monthlyPending,"No hay pagos pendientes este mes.")+'</details>';
-  const paidPanel='<details class="paid-payments"><summary><span>PAGADOS</span><strong class="pos">'+cop(monthlyPaidTotal)+'</strong></summary>'+
-    renderPaymentList(monthlyPaid,"No hay pagos marcados como pagados este mes.")+'</details>';
-  const summary=week.parts.map(part=>{
-    const total=pending.filter(payment=>payment.date>=part.start&&payment.date<=part.end)
-      .reduce((sum,payment)=>sum+payment.amount,0);
-    return row("<strong>SEMANA "+part.number+"</strong>",cop(total),total>0?"neg":"mute");
+
+  const weeksToShow=[];
+  for(let offset=0;offset<4;offset++){
+    const monday=new Date(currentWeekData.start+"T12:00:00");
+    monday.setDate(monday.getDate()+offset*7);
+    weeksToShow.push(currentWeek(monday));
+  }
+  const weekPanels=weeksToShow.map((week,index)=>{
+    const due=scheduled.filter(payment=>payment.date>=week.start&&payment.date<=week.end&&!isMarked(payment));
+    const total=due.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
+    const startMonth=new Date(week.start+"T12:00:00");
+    const endMonth=new Date(week.end+"T12:00:00");
+    const crossesMonth=startMonth.getMonth()!==endMonth.getMonth()||startMonth.getFullYear()!==endMonth.getFullYear();
+    const monthTag=crossesMonth?'<small class="payment-month-tag">'+monthName(week.start)+' → '+monthName(week.end)+'</small>':"";
+    return '<details class="payment-week-panel" '+(index===0?"open":"")+'>'+
+      '<summary><span class="payment-week-title"><strong>SEMANA '+week.number+'</strong>'+monthTag+'</span>'+
+      '<strong class="'+(total?"neg":"mute")+'">'+cop(total)+'</strong></summary>'+
+      '<div class="payment-week-content">'+renderPaymentList(due,"No hay pagos pendientes esta semana.")+'</div></details>';
   }).join("");
-  $("next-payment").innerHTML=pendingPanel+paidPanel+summary+
-    row("Pendiente en 14 días",cop(weekTotal))+
-    row("Falta para los 14 días",cop(weekShortfall),weekShortfall?"neg":"pos")+
+
+  const currentMonth=todayKey.slice(0,7);
+  const monthlySpecial=scheduled.filter(payment=>payment.kind&&payment.date.startsWith(currentMonth));
+  const monthTotal=monthPlan(currentMonth)+monthlySpecial.reduce((sum,payment)=>sum+(payment.kind==="vehicle"?payment.amount:0),0);
+  const monthPending=Object.keys(S.b.cat||{}).reduce((sum,name)=>
+    sum+(S.b.cycles?.[name]?0:budgetPaymentRemaining(name,currentMonth,todayKey)),0)+
+    monthlySpecial.reduce((sum,payment)=>sum+(isMarked(payment)?0:payment.amount),0);
+  const funds=Math.max(0,available);
+  const monthShortfall=Math.max(0,monthPending-funds);
+
+  const history=[];
+  for(const mark of (S.b.occurrenceMarks||[])){
+    if(!mark.date||!mark.name)continue;
+    if(mark.kind==="cycle"){
+      const amount=Number(S.b.monthlyCat?.[mark.date.slice(0,7)]?.[mark.name]??S.b.cat?.[mark.name])||0;
+      if(amount)history.push({...mark,amount,paid:true});
+    }else if(mark.kind==="vehicle"){
+      const obligation=vehicleObligationRecords().find(item=>item.id===mark.id||
+        (String(mark.id||"").startsWith("legacy-")&&!item.id&&item.name===mark.name));
+      if(obligation)history.push({...mark,id:obligation.id,amount:Number(obligation.amount)||0,paid:true});
+    }
+  }
+  for(const paid of (S.b.paidOutside||[])){
+    const day=Number(S.b.payDays?.[paid.name]);
+    if(!day||!paid.month)continue;
+    const lastDay=new Date(Number(paid.month.slice(0,4)),Number(paid.month.slice(5)),0).getDate();
+    const date=paid.month+"-"+String(Math.max(1,Math.min(lastDay,day))).padStart(2,"0");
+    const amount=Number(S.b.monthlyCat?.[paid.month]?.[paid.name]??S.b.cat?.[paid.name])||0;
+    if(amount)history.push({name:paid.name,date,amount,paid:true});
+  }
+  const uniqueHistory=[...new Map(history.map(payment=>[
+    [payment.kind||"budget",payment.kind==="vehicle"?payment.id||payment.name:payment.name,payment.date].join("|"),payment
+  ])).values()].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name));
+  const historyGroups=new Map();
+  for(const payment of uniqueHistory){
+    const week=currentWeek(new Date(payment.date+"T12:00:00"));
+    const key=week.start;
+    if(!historyGroups.has(key))historyGroups.set(key,{week,entries:[]});
+    historyGroups.get(key).entries.push(payment);
+  }
+  const historyTotal=uniqueHistory.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
+  const historyContent=uniqueHistory.length?[...historyGroups.values()].map(group=>{
+    const startMonth=new Date(group.week.start+"T12:00:00");
+    const endMonth=new Date(group.week.end+"T12:00:00");
+    const crossesMonth=startMonth.getMonth()!==endMonth.getMonth()||startMonth.getFullYear()!==endMonth.getFullYear();
+    const monthTag=crossesMonth?'<small class="payment-month-tag">'+monthName(group.week.start)+' → '+monthName(group.week.end)+'</small>':"";
+    const total=group.entries.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
+    return '<details class="paid-week-group"><summary><span class="payment-week-title"><strong>SEMANA '+group.week.number+'</strong>'+monthTag+'</span><strong class="pos">'+cop(total)+'</strong></summary>'+
+      renderPaymentList(group.entries,"No hay pagos marcados esta semana.")+'</details>';
+  }).join(""):'<p class="mute">Aún no hay pagos marcados como pagados.</p>';
+  const paidPanel='<details class="paid-payments"><summary><span>PAGADOS</span><strong class="pos">'+cop(historyTotal)+'</strong></summary>'+historyContent+'</details>';
+
+  $("next-payment").innerHTML=weekPanels+paidPanel+
     row("Presupuesto del mes actual",cop(monthTotal))+
     row("Falta para el mes actual",cop(monthShortfall),monthShortfall?"neg":"pos");
 }
