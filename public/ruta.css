@@ -2327,3 +2327,17 @@ h1, h2, h3, h4,
   margin:0 !important;
   line-height:1.15;
 }
+#imini .jornada-tile .tile-title {
+  white-space:nowrap;
+  height:auto;
+  font-size:13px;
+  line-height:1.2;
+}
+#imini .jornada-tile .tile-title::before {
+  content:"🕒";
+  display:inline-block;
+  margin-right:4px;
+  font-size:11px;
+  line-height:1;
+  vertical-align:middle;
+}
