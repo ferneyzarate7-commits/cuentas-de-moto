@@ -1013,7 +1013,10 @@ function creditQuota(account,month){
   if(Number.isFinite(override))return Math.max(0,override);
   const activeMonth=!account.activeFrom||account.activeFrom<=month;
   if(!activeMonth)return 0;
-  const purchases=(account.purchases||[]).reduce((sum,purchase)=>sum+(creditSchedulePurchase(purchase).find(row=>row.month===month)?.payment||0),0);
+  const purchases=(Array.isArray(account.purchases)?account.purchases:[]).reduce((sum,purchase)=>{
+    try { return sum+(creditSchedulePurchase(purchase).find(row=>row.month===month)?.payment||0); }
+    catch { return sum; }
+  },0);
   const fixed=Math.max(0,Number(account.fixedMonthly)||0);
   const fee=account.type==="card"?Math.max(0,Number(account.fee)||0):0;
   return purchases+fixed+fee;
@@ -1033,8 +1036,9 @@ function renderCredits(month=$("bm").value||iso(new Date()).slice(0,7)){
   const today=iso(new Date()),monthValue=month;
   $("credit-list").innerHTML=accounts.map(account=>{
     const amount=creditQuota(account,month),date=creditDueDate(month,account.day),marked=isMarked({kind:"credit",id:account.id,name:account.name,date}),activeNow=account.active!==false;
-    const purchases=(account.purchases||[]).map(purchase=>{
-      const rows=creditSchedulePurchase(purchase),current=rows.find(item=>item.month===month),balance=current?.opening??(rows.length?0:Number(purchase.amount)||0);
+    const purchases=(Array.isArray(account.purchases)?account.purchases:[]).map(purchase=>{
+      let rows=[];try{rows=creditSchedulePurchase(purchase);}catch{}
+      const current=rows.find(item=>item.month===month),balance=current?.opening??(rows.length?0:Number(purchase.amount)||0);
       const schedule=rows.length?(purchase.fixedPayment
         ? '<details class="credit-amort"><summary>Cuotas registradas · '+rows.length+'</summary><p class="mute">Importes tomados del extracto. El extracto no desglosa capital e intereses para esta compra.</p><div class="tbl"><table><thead><tr><th>Mes</th><th>N.º cuota</th><th>Pago del extracto</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+esc(item.month)+'</td><td>'+item.number+' / '+Number(purchase.months)+'</td><td>'+cop(item.payment)+'</td></tr>').join("")+'</tbody></table></div></details>'
         : '<details class="credit-amort"><summary>Tabla de amortización · '+rows.length+' cuotas</summary><div class="tbl"><table><thead><tr><th>Mes</th><th>Saldo inicial</th><th>Interés</th><th>Cuota</th><th>Capital</th><th>Saldo final</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+esc(item.month)+'</td><td>'+cop(item.opening)+'</td><td>'+cop(item.interest)+'</td><td>'+cop(item.payment)+'</td><td>'+cop(item.capital)+'</td><td>'+cop(item.closing)+'</td></tr>').join("")+'</tbody></table></div></details>')
