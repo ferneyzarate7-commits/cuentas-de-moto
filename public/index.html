@@ -1026,14 +1026,29 @@ $("credit-form").addEventListener("submit",event=>{event.preventDefault();const 
   const month=$("bm").value||iso(new Date()).slice(0,7);S.b.credits.push({id:uid(),name,type:$("credit-type").value,day,fee,active:true,activeFrom:month,purchases:[]});
   $("credit-form").reset();$("credit-type").dispatchEvent(new Event("change"));save();renderBud();renderIni();msg("Cuenta agregada al presupuesto");
 });
-$("credit-list").addEventListener("submit",event=>{
-  const form=event.target.closest(".credit-purchase-form");if(!form)return;event.preventDefault();
-  const account=(S.b.credits||[]).find(item=>item.id===form.dataset.creditId);if(!account)return;
-  const data=new FormData(form),name=String(data.get("purchase-name")||"").trim(),amount=money(String(data.get("purchase-amount")||"")),date=String(data.get("purchase-date")||""),rateEa=Number(data.get("purchase-rate")),months=Number(data.get("purchase-months")),firstMonth=String(data.get("purchase-first-month")||"");
-  if(!name||amount<=0||!date||!Number.isFinite(rateEa)||rateEa<0||rateEa>500||!Number.isSafeInteger(months)||months<1||months>600||!/^\d{4}-\d{2}$/.test(firstMonth))return msg("Revisa nombre, valor, fecha, tasa y plazo");
+document.addEventListener("submit",event=>{
+  const form=event.target;
+  if(!form?.matches?.(".credit-purchase-form"))return;
+  event.preventDefault();
+  const account=(S.b.credits||[]).find(item=>item.id===form.dataset.creditId);
+  if(!account)return msg("No se encontró la tarjeta. Actualiza la pantalla y vuelve a intentarlo");
+  const field=name=>form.elements.namedItem(name);
+  const name=String(field("purchase-name")?.value||"").trim();
+  const amount=money(String(field("purchase-amount")?.value||""));
+  const date=String(field("purchase-date")?.value||"");
+  const rateText=String(field("purchase-rate")?.value||"").trim();
+  const rateEa=rateText===""?NaN:Number(rateText);
+  const months=Number(field("purchase-months")?.value);
+  const firstMonth=String(field("purchase-first-month")?.value||"");
+  if(!name)return msg("Escribe el nombre de la compra");
+  if(amount<=0)return msg("Escribe un valor de compra mayor que cero");
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return msg("Selecciona la fecha de compra");
+  if(!Number.isFinite(rateEa)||rateEa<0||rateEa>500)return msg("Revisa la tasa de interés E.A.");
+  if(!Number.isSafeInteger(months)||months<1||months>600)return msg("El plazo debe estar entre 1 y 600 meses");
+  if(!/^\\d{4}-(0[1-9]|1[0-2])$/.test(firstMonth))return msg("Selecciona el mes de la primera cuota");
   if(!Array.isArray(account.purchases))account.purchases=[];
-  if(account.purchases.some(item=>item.name.toLocaleLowerCase("es-CO")===name.toLocaleLowerCase("es-CO")))return msg("Ya existe una compra con ese nombre en esta cuenta");
-  account.purchases.push({id:uid(),name,amount,date,rateEa,months,firstMonth});save();renderBud();renderIni();msg("Compra agregada y cuotas recalculadas");
+  account.purchases.push({id:uid(),name,amount,date,rateEa,months,firstMonth});
+  save();renderBud();renderIni();msg("Compra agregada y cuotas recalculadas");
 });
 $("credit-list").addEventListener("click",event=>{
   const button=event.target.closest("[data-credit-action]");if(!button)return;
