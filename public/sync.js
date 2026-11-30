@@ -44,9 +44,42 @@ function persist() {
     return true;
   } catch { return false; }
 }
+function migrateLegacyCreditQuotes(data) {
+  const budget=data?.b;
+  if(!budget || budget.legacyCreditQuotesMigrated || !budget.creditAmounts || !Array.isArray(budget.credits)) return false;
+  const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase("es-CO");
+  const categoryNames=Object.keys(budget.cat||{});
+  const creditCategories=new Map();
+  for(const credit of budget.credits) {
+    const match=categoryNames.find(name=>normalize(name)===normalize(credit?.name));
+    if(match && credit?.id!=null) creditCategories.set(String(credit.id),match);
+  }
+  let migrated=false;
+  for(const [month,amounts] of Object.entries(budget.creditAmounts)) {
+    if(!/^\d{4}-\d{2}$/.test(month) || !amounts || typeof amounts!=="object") continue;
+    const totals={};
+    for(const [creditId,value] of Object.entries(amounts)) {
+      const category=creditCategories.get(String(creditId));
+      const amount=Number(value);
+      if(category && Number.isFinite(amount) && amount>=0) totals[category]=(totals[category]||0)+amount;
+    }
+    for(const [category,amount] of Object.entries(totals)) {
+      budget.monthlyCat ||= {};
+      budget.monthlyCat[month] ||= {};
+      if(!Object.prototype.hasOwnProperty.call(budget.monthlyCat[month],category)) {
+        budget.monthlyCat[month][category]=amount;
+        migrated=true;
+      }
+    }
+  }
+  if(migrated) budget.legacyCreditQuotesMigrated=true;
+  return migrated;
+}
 function displayData(data) {
   if (data.clearedAt) clearLegacyCopies();
+  const migrated=migrateLegacyCreditQuotes(data);
   S = data; fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
+  if(migrated) dirty=true;
 }
 if (portable) {
   try {
