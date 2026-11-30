@@ -2121,3 +2121,5 @@ h1, h2, h3, h4,
   font-variant-numeric:tabular-nums;
 }
 #payment-range[hidden] { display:none !important; }
+
+.running-cost-label { text-transform:uppercase; }
