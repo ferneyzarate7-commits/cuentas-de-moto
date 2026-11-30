@@ -128,7 +128,34 @@ function setAccountUI(user) {
   accountToggle.setAttribute("aria-label", loggedIn ? "Cuenta de " + (user.email || name) : "Iniciar sesión");
 }
 function setupCloudLogin() {
-  if (portable) return;
+  if (portable) {
+    const panel = $("cloud-login");
+    const heading = $("cloud-login-heading");
+    const status = $("cloud-login-status");
+    const accountToggle = $("cloud-account-toggle");
+    const transfer = document.createElement("div");
+    transfer.className = "preview-profile-tools";
+    transfer.innerHTML = '<p class="mute">Esta copia guarda los datos solo en este navegador. Para verlos en el iPhone, lleva una copia y restáurala allí; no se sincronizan automáticamente.</p><button type="button" class="sec" id="preview-export">Descargar copia con mis datos</button><p class="mute">También puedes abrir Ajustes → Copia de seguridad → Más opciones → Copiar mis datos y pegar ese respaldo en el iPhone, en el mismo campo de restauración.</p>';
+    heading.textContent = "Copia provisional";
+    status.textContent = "Datos locales · sin sesión ni sincronización.";
+    panel.querySelectorAll("#cloud-email, #cloud-password, #cloud-login-button, #cloud-sign-up, #cloud-sign-out, #profile-moto").forEach(field => {
+      const label = field.id === "cloud-email" ? document.querySelector('label[for="cloud-email"]')
+        : field.id === "cloud-password" ? document.querySelector('label[for="cloud-password"]') : null;
+      field.hidden = true;
+      if (label) label.hidden = true;
+    });
+    panel.append(transfer);
+    $("preview-export").onclick = () => $("export-full").click();
+    accountToggle.setAttribute("aria-expanded", "false");
+    accountToggle.title = "Copia provisional";
+    accountToggle.setAttribute("aria-label", "Abrir perfil de la copia provisional");
+    accountToggle.onclick = () => {
+      panel.hidden = !panel.hidden;
+      accountToggle.setAttribute("aria-expanded", String(!panel.hidden));
+      if (!panel.hidden) panel.scrollIntoView({block:"nearest", behavior:"smooth"});
+    };
+    return;
+  }
   const panel = $("cloud-login");
   const email = $("cloud-email");
   const password = $("cloud-password");
