@@ -261,6 +261,12 @@ document.addEventListener("input", event => {
 }, true);
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function money(v){return parseInt(String(v).replace(/\D/g,""),10)||0}
+function validISODate(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||""))) return false;
+  const [year,month,day]=value.split("-").map(Number);
+  const date=new Date(Date.UTC(year,month-1,day));
+  return date.getUTCFullYear()===year && date.getUTCMonth()===month-1 && date.getUTCDate()===day;
+}
 function num(v){return parseFloat(String(v).replace(",","."))||0}
 function msg(t){var m=$("msg");m.textContent=t;m.className="show";setTimeout(function(){m.className=""},1600)}
 function uid(){return Date.now()+Math.floor(Math.random()*1000)}
@@ -417,7 +423,9 @@ function renderBud() {
   renderBudgetGoal();
   const month=$("bm").value || iso(new Date()).slice(0,7);
   const {cat:categories,e:expenses}=S.b;
-  const movements=expenses.filter(expense=>expenseBudgetMonth(expense)===month);
+  const monthMovements=expenses.filter(expense=>expenseBudgetMonth(expense)===month);
+  const todayKey=iso(new Date());
+  const movements=monthMovements.filter(expense=>expense.f<=todayKey);
   const spentByCategory=new Map();
   for(const expense of movements) spentByCategory.set(expense.c,(spentByCategory.get(expense.c)||0)+expense.v);
   const planned=monthPlan(month);
@@ -435,9 +443,12 @@ function renderBud() {
     if(!limit && !used) return "";
     const excess=limit>0 && used>limit;
     const percentage=limit?Math.min(100,used/limit*100):0;
+    const remaining=limit-used;
+    const detail=limit?(excess?"Excedido por "+cop(Math.abs(remaining))+" · "+Math.round(used/limit*100)+"% usado":"Disponible "+cop(Math.max(0,remaining))+" · "+Math.round(percentage)+"% usado"):"Sin presupuesto asignado";
     return '<div class="budget-progress">'+row(esc(name),cop(used)+(limit?" / "+cop(limit):""))+
       (limit?'<progress max="100" value="'+percentage+'" class="'+(excess?"neg":"")+
-        '" aria-label="'+esc(name)+'"></progress>':'<small class="mute">Sin presupuesto asignado</small>')+'</div>';
+        '" aria-label="'+esc(name)+': '+Math.round(used/limit*100)+'% usado"></progress>':'')+
+      '<small class="'+(excess?"neg":"mute")+'">'+detail+'</small></div>';
   }).join("");
   $("bbars").innerHTML=progress || '<p class="mute">Agrega un presupuesto por categoría o registra un gasto.</p>';
 
@@ -447,7 +458,7 @@ function renderBud() {
   $("bbal").innerHTML=row("Saldo inicial",cop(opening))+row("Ingreso neto de moto",cop(cash+paid))+
     row("Gastos registrados","− "+cop(paid))+row("Saldo",cop(balance),balance>=0?"pos":"neg");
 
-  const ordered=movements.sort((a,b)=>b.f.localeCompare(a.f)||b.id-a.id);
+  const ordered=monthMovements.sort((a,b)=>b.f.localeCompare(a.f)||b.id-a.id);
   $("bhist").innerHTML=ordered.length?ordered.slice(0,15).map(expense=>
     '<div class="item"><div><div>'+esc(expense.c)+' · '+cop(expense.v)+'</div><div class="mute">'+
     dmy(expense.f)+(expenseObservation(expense)?' · '+esc(expenseObservation(expense)):'')+
@@ -850,7 +861,7 @@ function loadShifts(saved){
 $("shift-mode").onchange=refreshShifts;
 $("shift-fields").oninput=refreshShifts;
 function loadDay(){ $("income-date").open=Boolean($("f").value && $("f").value!==iso(new Date()));var f=$("f").value,k=S.k[f]||{},lk=0,lh=0,xx=S.x[f]||{};S.d.forEach(function(x){if(x.f==f&&!x.day){lk+=x.km;lh+=x.h}});APPS.forEach(function(a){var t=0;S.d.forEach(function(x){if(x.f==f&&x.app==a)t+=x.ing});$("i_"+a).value=moneyField(t||"")});$("km").value=k.km||lk||"";$("h").value=(k.h||lh)?String(k.h||lh).replace(".",","):"";$("xb").value=moneyField((Number(xx.bon)||0)+(Number(xx.prop)||0));loadShifts(k.shifts);updateDayValue()}
-$("addD").onclick=function(){const shifts=$("shift-mode").checked?shiftPairs():null;const minutes=shifts?shiftMinutes(shifts):null;if(shifts && minutes===null)return msg("Revisa los horarios de los turnos");var f=$("f").value||iso(new Date()),rows=[];APPS.forEach(function(a){var v=money($("i_"+a).value);if(!v)return;var old=S.d.filter(function(x){return x.f==f&&x.app==a}),si=0,sc=0,ac=old.length>0;old.forEach(function(x){si+=x.ing;if(x.com==null)ac=false;else sc+=x.com});rows.push({id:uid(),f:f,app:a,ing:v,com:(ac&&si==v)?sc:null,km:0,h:0,day:1})});if(!rows.length && !money($("xb").value) && !S.x[f]?.otr){msg("Ingresa un valor para guardar la jornada");return}S.d=S.d.filter(function(x){return x.f!=f}).concat(rows);S.k[f]={km:num($("km").value),h:shifts?minutes/60:num($("h").value),...(shifts?{shifts}:{})};S.x[f]={bon:money($("xb").value),otr:S.x[f]?.otr||0};save();all();msg("Jornada guardada")};
+$("addD").onclick=function(){const shifts=$("shift-mode").checked?shiftPairs():null;const minutes=shifts?shiftMinutes(shifts):null;if(shifts && minutes===null)return msg("Revisa los horarios de los turnos");var f=$("f").value||iso(new Date());if(!validISODate(f))return msg("Elige una fecha válida para la jornada");const kmValue=num($("km").value),hoursValue=num($("h").value);if(!Number.isFinite(kmValue)||kmValue<0||(!shifts&&(!Number.isFinite(hoursValue)||hoursValue<0||hoursValue>24)))return msg("Los kilómetros deben ser positivos y las horas deben estar entre 0 y 24");var rows=[];APPS.forEach(function(a){var v=money($("i_"+a).value);if(!v)return;var old=S.d.filter(function(x){return x.f==f&&x.app==a}),si=0,sc=0,ac=old.length>0;old.forEach(function(x){si+=x.ing;if(x.com==null)ac=false;else sc+=x.com});rows.push({id:uid(),f:f,app:a,ing:v,com:(ac&&si==v)?sc:null,km:0,h:0,day:1})});if(!rows.length && !money($("xb").value) && !S.x[f]?.otr){msg("Ingresa un valor para guardar la jornada");return}S.d=S.d.filter(function(x){return x.f!=f}).concat(rows);S.k[f]={km:kmValue,h:shifts?minutes/60:hoursValue,...(shifts?{shifts}:{})};S.x[f]={bon:money($("xb").value),otr:S.x[f]?.otr||0};save();all();msg("Jornada guardada")};
 function renderJ(){var fs=Object.keys(S.x||{}).filter(f=>S.x[f].bon||S.x[f].prop||S.x[f].otr);S.d.forEach(function(x){if(fs.indexOf(x.f)<0)fs.push(x.f)});fs.sort().reverse();if(!fs.length){$("histI").innerHTML='<p class="mute">Sin jornadas registradas.</p>';return}
 var T={b:0,p:0,c:0,n:0,k:0,h:0},h='<div class="tbl"><table class="jt"><tr><th>Fecha</th><th>Bruto</th><th>Bonos y otros</th><th>Com.</th><th>Neto</th><th>Km</th><th>H</th><th></th></tr>';
 fs.slice(0,31).forEach(function(f){var o=calc([f,f,1]),xx=S.x[f]||{},p=(xx.bon||0)+(xx.prop||0)+(xx.otr||0),b=o.ing-p,n=o.ing-o.com;T.b+=b;T.p+=p;T.c+=o.com;T.n+=n;T.k+=o.km;T.h+=o.h;h+='<tr><td>'+f.slice(8)+'/'+f.slice(5,7)+'/'+f.slice(2,4)+'</td><td>'+cn(b)+'</td><td>'+cn(p)+'</td><td>'+cn(o.com)+'</td><td>'+cn(n)+'</td><td>'+Math.round(o.km)+'</td><td>'+Math.round(o.h)+'</td><td><button class="x ic" data-a="e" data-f="'+f+'" aria-label="Editar jornada">✏️</button><button class="x ic" data-f="'+f+'" aria-label="Borrar jornada">🗑️</button></td></tr>'});
@@ -1102,6 +1113,28 @@ function renderNextPayment(today, available) {
   const funds=Math.max(0,available);
   const weekShortfall=Math.max(0,weekTotal-funds);
   const monthShortfall=Math.max(0,monthPending-funds);
+  const currentWeekRange=currentWeek(today);
+  const monthlyEntries=scheduled.filter(payment=>payment.date.startsWith(currentMonth)).map(payment=>({...payment,paid:isMarked(payment)}));
+  for(const paid of (S.b.paidOutside||[]).filter(item=>item.month===currentMonth)){
+    const day=Number(S.b.payDays?.[paid.name]);
+    if(!day) continue;
+    const lastDay=new Date(Number(currentMonth.slice(0,4)),Number(currentMonth.slice(5)),0).getDate();
+    const date=currentMonth+"-"+String(Math.max(1,Math.min(lastDay,day))).padStart(2,"0");
+    if(!monthlyEntries.some(payment=>payment.name===paid.name && payment.date===date)){
+      monthlyEntries.push({name:paid.name,date,amount:Number(S.b.monthlyCat?.[currentMonth]?.[paid.name]??S.b.cat[paid.name])||0,paid:true});
+    }
+  }
+  const renderPaymentList=(entries,empty)=>entries.length?entries.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)).map(payment=>{
+    const paid=Boolean(payment.paid||isMarked(payment));
+    return '<div class="next-payment-entry">'+row(esc(payment.name),cop(payment.amount))+
+      '<div class="next-payment-meta"><small class="'+(!paid&&payment.date<todayKey?"neg":"mute")+'">'+
+      (paid?"Pagado · ":"Vence · ")+weekdaysShort[weekdayIndex(payment.date)]+' '+shortDate(payment.date)+'</small>'+
+      paymentCheck(payment.name,payment.date.slice(0,7),paid,(paid?"Devolver a pendiente: ":"Marcar como pagado: ")+payment.name,payment)+'</div></div>';
+  }).join(""):'<p class="mute">'+empty+'</p>';
+  const thisWeekEntries=monthlyEntries.filter(payment=>payment.date>=currentWeekRange.start && payment.date<=currentWeekRange.end);
+  const currentWeekTotal=thisWeekEntries.filter(payment=>!payment.paid).reduce((sum,payment)=>sum+payment.amount,0);
+  const monthList='<details class="payment-month-list"><summary>Obligaciones de este mes · '+cop(monthPending)+' pendientes</summary>'+renderPaymentList(monthlyEntries,"No hay pagos programados este mes.")+'</details>';
+  const weekList='<details class="payment-week-list" open><summary>Esta semana · '+cop(currentWeekTotal)+' pendientes</summary>'+renderPaymentList(thisWeekEntries,"No hay pagos programados esta semana.")+'</details>';
   const summary=week.parts.map(part=>{
     const payments=pending.filter(payment=>payment.date>=part.start && payment.date<=part.end);
     const subtotal=payments.reduce((sum,payment)=>sum+payment.amount,0);
@@ -1123,7 +1156,7 @@ function renderNextPayment(today, available) {
     return date>=week.start && date<=week.end;
   });
   marked.push(...scheduled.filter(p=>p.kind && p.date>=week.start && p.date<=week.end && isMarked(p)));
-  $("next-payment").innerHTML=summary+
+  $("next-payment").innerHTML=weekList+monthList+summary+
     row("Pendiente en 14 días",cop(weekTotal))+
     row("Falta para los 14 días",cop(weekShortfall),weekShortfall?"neg":"pos")+
     row("Presupuesto del mes actual",cop(monthTotal))+row("Falta para el mes actual",cop(monthShortfall),monthShortfall?"neg":"pos")+
@@ -1425,43 +1458,68 @@ loadPartQuote();
   const input = document.getElementById("imp");
   const button = document.getElementById("impb");
   const status = document.getElementById("backup-import-status");
+  const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value||"")) &&
+    (()=>{const [y,m,d]=value.split("-").map(Number),date=new Date(Date.UTC(y,m-1,d));return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d;})();
+  const validNumber = value => typeof value==="number" && Number.isFinite(value) && value>=0;
+  function validate(data) {
+    if(!data || typeof data!=="object" || !data.s || typeof data.s!=="object" ||
+       !Array.isArray(data.d) || !Array.isArray(data.g)) throw new Error("La copia debe incluir ajustes, ingresos y gastos.");
+    if(data.d.some(item=>!item || !validDate(item.f) || !validNumber(item.ing) ||
+      (item.km!=null && (!Number.isFinite(Number(item.km)) || Number(item.km)<0)) ||
+      (item.h!=null && (!Number.isFinite(Number(item.h)) || Number(item.h)<0 || Number(item.h)>24)))) {
+      throw new Error("Hay ingresos con fecha, monto, kilómetros u horas inválidos.");
+    }
+    if(data.g.some(item=>!item || !validDate(item.f) || !validNumber(item.v) || typeof item.c!=="string")) {
+      throw new Error("Hay gastos con fecha, valor o categoría inválidos.");
+    }
+    if(data.b!=null) {
+      if(typeof data.b!=="object" || (data.b.e!=null && !Array.isArray(data.b.e)) ||
+        (data.b.cat!=null && (typeof data.b.cat!=="object" || Object.values(data.b.cat).some(value=>!Number.isFinite(Number(value)) || Number(value)<0)))) {
+        throw new Error("La sección del presupuesto no tiene una estructura válida.");
+      }
+      if((data.b.e||[]).some(item=>!item || !validDate(item.f) || !validNumber(item.v) || typeof item.c!=="string")) {
+        throw new Error("Hay gastos personales con fecha, valor o categoría inválidos.");
+      }
+    }
+  }
   button.addEventListener("click", () => {
     button.disabled = true;
     status.textContent = "Validando la copia…";
     try {
+      if(input.value.length>15000000) throw new Error("El respaldo supera el límite de 15 MB.");
       const imported = JSON.parse(input.value);
-      if (!imported || !imported.s || !Array.isArray(imported.d) || !Array.isArray(imported.g)) {
-        throw new Error("La copia debe incluir ajustes, ingresos y gastos.");
-      }
-      const previous = S;
-      S = imported;
-      try {
-        fix();
-      } catch (error) {
-        S = previous;
-        throw error;
-      }
-      save();
-      try {
-        buildBud();
-        buildDay();
-        loadDay();
-        all();
-        loadPartQuote();
-      } catch (error) {
-        console.error("Backup saved; view refresh failed", error);
-        status.textContent = "Los datos se guardaron localmente, pero la vista tuvo un error. Recarga el preview.";
+      validate(imported);
+      const personal=imported.b?.e?.length||0;
+      const count=imported.d.length+imported.g.length+personal;
+      const consequence=portable
+        ? "Se reemplazarán los datos de esta copia local."
+        : "Se reemplazarán los datos de la app y se sincronizarán con la cuenta activa.";
+      const accepted=window.confirm("Vas a restaurar "+count+" registros ("+imported.d.length+" ingresos, "+imported.g.length+" gastos de moto y "+personal+" gastos personales). "+consequence+" Esta acción no se puede deshacer desde la app. ¿Continuar?");
+      if(!accepted) {
+        status.textContent="Restauración cancelada. No se modificaron los datos.";
         return;
       }
-      status.textContent = portable
+      const previous=S;
+      S=imported;
+      try { fix(); }
+      catch(error) { S=previous; throw error; }
+      save();
+      try {
+        buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
+      } catch(error) {
+        console.error("Backup saved; view refresh failed",error);
+        status.textContent="Los datos se guardaron, pero la vista tuvo un error. Recarga el preview.";
+        return;
+      }
+      status.textContent=portable
         ? "Respaldo restaurado en esta copia local; la app original no se modificó."
-        : "Respaldo restaurado.";
+        : "Respaldo restaurado y enviado a sincronización.";
       msg("Datos restaurados");
-    } catch (error) {
-      console.error("Backup import failed", error);
-      status.textContent = error.message || "No se pudo restaurar la copia.";
+    } catch(error) {
+      console.error("Backup import failed",error);
+      status.textContent=error.message||"No se pudo restaurar la copia.";
     } finally {
-      button.disabled = false;
+      button.disabled=false;
     }
   });
 })();
