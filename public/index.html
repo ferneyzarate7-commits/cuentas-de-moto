@@ -46,7 +46,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 .brow{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin:8px 0;align-items:center}.brow input{min-width:0;padding:9px 10px;font-size:13.6px}#mini,#imini,#fmini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.tile{margin:0;text-align:center;padding:10px}.tile .num{font:700 23.8px/1.1 "Barlow Condensed",system-ui,sans-serif}input[type=date],input[type=month]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;height:48px;line-height:1.2;text-align:left}input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0}[hidden]{display:none!important}.nota{border-left:4px solid var(--acc)}.al{padding:10px 0;border-bottom:1px solid var(--line)}.al:last-child{border:0}.al>div{margin-top:2px;overflow-wrap:anywhere}.alh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.alh span{font-weight:600}.fil{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}.fil input,.fil select{width:100%;max-width:100%;min-width:0;font-size:12.75px;padding:9px 10px;height:46px;overflow:hidden;text-overflow:ellipsis;-webkit-appearance:none;appearance:none}.tile{min-width:0}.tile .mute{font-size:11.05px;line-height:1.2}.tile .sub{font-size:10.2px;margin-top:4px}.tile .num{font-size:clamp(12.75px,4.25vw,18.7px)!important;line-height:1.15;overflow-wrap:anywhere}.kv{gap:10px}.kv span{min-width:0;overflow-wrap:anywhere}.kv b{text-align:right;overflow-wrap:anywhere}.item>div{min-width:0;overflow-wrap:anywhere}.row>*{min-width:0}.chips{flex-wrap:wrap}.chips button{flex:1 1 0;min-width:0;white-space:nowrap;font-size:11.05px;padding:8px 4px}.jt{font-size:10.2px}.jt th,.jt td{padding:6px 3px}.jt .ic{padding:2px 5px;margin-left:2px;font-size:11.9px}.jt tr.tot td{font-weight:700}nav button span{display:block;font-size:16.15px;line-height:1.25}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.bar>div{height:100%}.sec-tab{display:none}.sec-tab.on{display:block}
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:12.75px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
-</style>
+\n.profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}\n</style>
 <link rel="stylesheet" href="/ruta.css?v=apple-mobile-8"></head>
 <body>
 <header class="mast"><div class="mast-title"><span class="brand">CUENTAS</span><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
@@ -88,6 +88,15 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <button type="button" class="sec" id="cloud-sign-up">Crear cuenta</button>
   </div>
   <button type="button" class="sec" id="profile-moto">🏍️ Abrir mi moto</button>
+  <details id="profile-management" class="profile-management">
+    <summary>Administrar perfil</summary>
+    <p class="mute" id="profile-account-state">El nombre de esta copia se guarda en este dispositivo. Para cambiar la contraseña, inicia sesión.</p>
+    <label for="profile-name">Nombre del perfil</label><input id="profile-name" maxlength="80" autocomplete="name">
+    <button type="button" class="sec" id="profile-name-save">Guardar nombre</button>
+    <label for="profile-new-password">Nueva contraseña</label><input id="profile-new-password" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+    <label for="profile-confirm-password">Confirmar contraseña</label><input id="profile-confirm-password" type="password" minlength="8" autocomplete="new-password">
+    <button type="button" class="sec" id="profile-password-save">Cambiar contraseña</button>
+  </details>
   <button type="button" class="sec" id="cloud-sign-out" hidden>Cerrar sesión</button>
 </section>
 
