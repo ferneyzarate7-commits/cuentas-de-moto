@@ -127,64 +127,112 @@ function setAccountUI(user) {
   accountToggle.title = loggedIn ? "Cuenta de " + (user.email || name) : "Iniciar sesión";
   accountToggle.setAttribute("aria-label", loggedIn ? "Cuenta de " + (user.email || name) : "Iniciar sesión");
 }
+function setupProfileManagement(user, localOnly) {
+  let profileUser = user || null;
+  const nameInput = $("profile-name");
+  const state = $("profile-account-state");
+  const saveName = $("profile-name-save");
+  const newPassword = $("profile-new-password");
+  const confirmPassword = $("profile-confirm-password");
+  const savePassword = $("profile-password-save");
+  if (!nameInput || !state) return;
+  const savedName = localStorage.getItem("moto_profile_name") || "";
+  nameInput.value = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || savedName;
+  const render = () => {
+    const email = profileUser?.email;
+    state.textContent = localOnly
+      ? (email ? "Cuenta " + email + " conectada solo para administrar el perfil. Los movimientos permanecen en este dispositivo." : "Nombre guardado en este dispositivo. Inicia sesión para cambiar la contraseña de la cuenta.")
+      : (email ? "Sesión activa: " + email : "Inicia sesión para administrar el perfil de tu cuenta.");
+    $("cloud-sign-out").hidden = !profileUser;
+    $("cloud-login-button").textContent = profileUser ? "Sesión activa" : (localOnly ? "Iniciar sesión para administrar" : "Iniciar sesión");
+    $("cloud-login-button").disabled = Boolean(profileUser);
+    $("cloud-sign-up").hidden = Boolean(localOnly);
+  };
+  saveName.onclick = async () => {
+    const name = nameInput.value.trim();
+    if (!name) { state.textContent = "Escribe un nombre para el perfil."; return; }
+    if (profileUser && !localOnly) {
+      try { profileUser = await MotoCloud.updateUser({data:{full_name:name}}); }
+      catch (error) { state.textContent = error.message || "No se pudo guardar el nombre."; return; }
+    }
+    localStorage.setItem("moto_profile_name", name);
+    state.textContent = profileUser ? "Nombre del perfil guardado." : "Nombre guardado en este dispositivo.";
+    $("cloud-account-toggle").textContent = name.slice(0,1).toUpperCase();
+  };
+  savePassword.onclick = async () => {
+    const first = newPassword.value;
+    if (!profileUser) { state.textContent = "Inicia sesión para cambiar la contraseña."; return; }
+    if (first.length < 8) { state.textContent = "La contraseña debe tener al menos 8 caracteres."; return; }
+    if (first !== confirmPassword.value) { state.textContent = "Las contraseñas no coinciden."; return; }
+    savePassword.disabled = true;
+    try {
+      profileUser = await MotoCloud.updateUser({password:first});
+      newPassword.value = ""; confirmPassword.value = "";
+      state.textContent = "Contraseña actualizada.";
+    } catch (error) { state.textContent = error.message || "No se pudo cambiar la contraseña."; }
+    finally { savePassword.disabled = false; }
+  };
+  $("profile-moto").onclick = () => {
+    $("cloud-login").hidden = true;
+    $("cloud-account-toggle").setAttribute("aria-expanded", "false");
+    showTab("mot");
+  };
+  $("cloud-sign-out").onclick = () => {
+    MotoCloud.signOut();
+    profileUser = null;
+    $("cloud-password").value = "";
+    $("cloud-account-toggle").textContent = localStorage.getItem("moto_profile_name")?.slice(0,1).toUpperCase() || "👤";
+    render();
+    state.textContent = localOnly ? "Sesión cerrada. Los datos de esta copia siguen guardados en este dispositivo." : "Sesión cerrada.";
+  };
+  render();
+  return { setUser(next) { profileUser = next || null; $("profile-name").value = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || localStorage.getItem("moto_profile_name") || ""; render(); }, getUser() { return profileUser; } };
+}
 function setupCloudLogin() {
-  if (portable) {
-    const panel = $("cloud-login");
-    const heading = $("cloud-login-heading");
-    const status = $("cloud-login-status");
-    const accountToggle = $("cloud-account-toggle");
-    const transfer = document.createElement("div");
-    transfer.className = "preview-profile-tools";
-    transfer.innerHTML = '<p class="mute">Esta copia guarda los datos solo en este navegador. Para verlos en el iPhone, lleva una copia y restáurala allí; no se sincronizan automáticamente.</p><button type="button" class="sec" id="preview-export">Descargar copia con mis datos</button><p class="mute">También puedes abrir Ajustes → Copia de seguridad → Más opciones → Copiar mis datos y pegar ese respaldo en el iPhone, en el mismo campo de restauración.</p>';
-    heading.textContent = "Copia provisional";
-    status.textContent = "Datos locales · sin sesión ni sincronización.";
-    panel.querySelectorAll("#cloud-email, #cloud-password, #cloud-login-button, #cloud-sign-up, #cloud-sign-out, #profile-moto").forEach(field => {
-      const label = field.id === "cloud-email" ? document.querySelector('label[for="cloud-email"]')
-        : field.id === "cloud-password" ? document.querySelector('label[for="cloud-password"]') : null;
-      field.hidden = true;
-      if (label) label.hidden = true;
-    });
-    panel.append(transfer);
-    $("preview-export").onclick = () => $("export-full").click();
-    accountToggle.setAttribute("aria-expanded", "false");
-    accountToggle.title = "Copia provisional";
-    accountToggle.setAttribute("aria-label", "Abrir perfil de la copia provisional");
-    accountToggle.onclick = () => {
-      panel.hidden = !panel.hidden;
-      accountToggle.setAttribute("aria-expanded", String(!panel.hidden));
-      if (!panel.hidden) panel.scrollIntoView({block:"nearest", behavior:"smooth"});
-    };
-    return;
-  }
-  const panel = $("cloud-login");
-  const email = $("cloud-email");
-  const password = $("cloud-password");
-  const status = $("cloud-login-status");
-  const loginButton = $("cloud-login-button");
-  const signUpButton = $("cloud-sign-up");
-  const signOutButton = $("cloud-sign-out");
+  const panel = $("cloud-login"), email = $("cloud-email"), password = $("cloud-password");
+  const status = $("cloud-login-status"), loginButton = $("cloud-login-button");
+  const signUpButton = $("cloud-sign-up"), signOutButton = $("cloud-sign-out");
   const accountToggle = $("cloud-account-toggle");
   panel.hidden = true;
-  statusText("Inicia sesión o crea una cuenta para sincronizar.");
   email.value = localStorage.getItem("moto_cloud_email") || "";
   accountToggle.onclick = () => {
     panel.hidden = !panel.hidden;
     accountToggle.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) panel.scrollIntoView({block:"nearest", behavior:"smooth"});
   };
+  if (portable) {
+    $("cloud-login-heading").textContent = "Perfil de esta copia";
+    status.textContent = "Los movimientos se guardan solo en este dispositivo y no se sincronizan.";
+    const profile = setupProfileManagement(null, true);
+    loginButton.textContent = "Iniciar sesión para administrar";
+    loginButton.onclick = async () => {
+      const address = email.value.trim().toLowerCase();
+      if (!address || !password.value) { status.textContent = "Escribe el correo y la contraseña de tu cuenta."; return; }
+      loginButton.disabled = true;
+      try {
+        const user = await MotoCloud.signIn(address, password.value);
+        localStorage.setItem("moto_cloud_email", address);
+        password.value = ""; profile.setUser(user);
+        status.textContent = "Sesión activa para administrar la cuenta. Los registros de la copia siguen locales.";
+      } catch (error) { status.textContent = error.message || "No se pudo iniciar sesión."; }
+      finally { loginButton.disabled = false; }
+    };
+    signOutButton.onclick = () => profile.setUser(null);
+    MotoCloud.currentUser().then(user => { if (user) profile.setUser(user); }).catch(() => {});
+    return;
+  }
+  statusText("Inicia sesión o crea una cuenta para sincronizar.");
+  const profile = setupProfileManagement(null, false);
   loginButton.onclick = async () => {
     const address = email.value.trim().toLowerCase();
     if (!address || !password.value) { status.textContent = "Escribe tu correo y contraseña."; return; }
     loginButton.disabled = true; signUpButton.disabled = true;
     try {
       const user = await MotoCloud.signIn(address, password.value);
-      localStorage.setItem("moto_cloud_email", address);
-      activateCloudUser(user);
-      setAccountUI(user);
-      password.value = "";
-      synchronize();
-    } catch (error) {
-      status.textContent = error.message || "No se pudo iniciar sesión.";
-    } finally { loginButton.disabled = false; signUpButton.disabled = false; }
+      localStorage.setItem("moto_cloud_email", address); activateCloudUser(user); profile.setUser(user);
+      password.value = ""; synchronize();
+    } catch (error) { status.textContent = error.message || "No se pudo iniciar sesión."; }
+    finally { loginButton.disabled = false; signUpButton.disabled = false; }
   };
   signUpButton.onclick = async () => {
     const address = email.value.trim().toLowerCase();
@@ -192,36 +240,20 @@ function setupCloudLogin() {
     loginButton.disabled = true; signUpButton.disabled = true;
     try {
       const result = await MotoCloud.signUp(address, password.value);
-      localStorage.setItem("moto_cloud_email", address);
-      password.value = "";
-      if (result.needsConfirmation) {
-        status.textContent = "Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.";
-      } else {
-        activateCloudUser(result.user);
-        setAccountUI(result.user);
-        synchronize();
-      }
-    } catch (error) {
-      status.textContent = error.message || "No se pudo crear la cuenta.";
-    } finally { loginButton.disabled = false; signUpButton.disabled = false; }
+      localStorage.setItem("moto_cloud_email", address); password.value = "";
+      if (result.needsConfirmation) status.textContent = "Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.";
+      else { activateCloudUser(result.user); profile.setUser(result.user); synchronize(); }
+    } catch (error) { status.textContent = error.message || "No se pudo crear la cuenta."; }
+    finally { loginButton.disabled = false; signUpButton.disabled = false; }
   };
   signOutButton.onclick = () => {
-    MotoCloud.signOut();
-    cloudUser = null;
-    K = rootDataKey;
-    cacheKey = K + "_cloud";
-    revision = 0; dirty = false; conflict = false; resolveButton.hidden = true;
-    S = blankAccountData();
-    fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
-    setAccountUI(null);
+    MotoCloud.signOut(); cloudUser = null; K = rootDataKey; cacheKey = K + "_cloud";
+    revision = 0; dirty = false; conflict = false; resolveButton.hidden = true; S = blankAccountData();
+    fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote(); profile.setUser(null);
     status.textContent = "Sesión cerrada.";
   };
   MotoCloud.currentUser().then(user => {
-    if (user) {
-      activateCloudUser(user);
-      setAccountUI(user);
-      synchronize();
-    }
+    if (user) { activateCloudUser(user); profile.setUser(user); synchronize(); }
   }).catch(() => { status.textContent = "El enlace de acceso no es válido. Inicia sesión de nuevo."; });
 }
 function queueSave() {
