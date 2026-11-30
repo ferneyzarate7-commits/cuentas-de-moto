@@ -219,8 +219,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 <script id="portable-data" type="application/json">null</script>
 <script>
-const portable = document.documentElement.hasAttribute("data-portable");
-var K=portable ? "cuentasmoto-portatil-" + document.documentElement.dataset.portable : "cuentasmoto1",S=null,_raw=null;
+const previewIsolated = location.hostname.includes("git-codex-apple-ui-refresh-20261129");
+const portable = document.documentElement.hasAttribute("data-portable") || previewIsolated;
+var K=portable ? "cuentasmoto-portatil-" + (document.documentElement.dataset.portable || (previewIsolated ? "preview-apple-ui" : "local")) : "cuentasmoto1",S=null,_raw=null;
 if(portable)try{_raw=localStorage.getItem(K);if(_raw&&!localStorage.getItem(K+"_bak"))localStorage.setItem(K+"_bak",_raw);S=JSON.parse(_raw)}catch(e){}
 if(portable && !S) S=JSON.parse(document.getElementById("portable-data").textContent);
 if(!S||!S.s){S={s:{galon:15500,kmgal:110,mant:120,fijos:0,dias:26},d:[],g:[]}}
@@ -1537,7 +1538,7 @@ document.querySelector("nav").onclick=function(e){var b=e.target.closest("button
 $("exp").onclick=function(){var t=JSON.stringify(S);
   try{navigator.clipboard.writeText(t).then(function(){msg("Datos copiados")},function(){$("imp").value=t;msg("Copie el texto del cuadro")})}catch(e){$("imp").value=t;msg("Copie el texto del cuadro")}};
 $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.readText();if(!t)return msg("No hay datos copiados");$("imp").value=t;msg("Respaldo listo para restaurar")}catch(e){msg("No se pudo leer el portapapeles; pega la copia en el campo")}};
-$("impb").onclick=function(){try{var n=JSON.parse($("imp").value);if(n&&n.s&&n.d&&n.g){if(!window._rc){window._rc=1;msg("Toque Restaurar otra vez para reemplazar sus datos actuales");setTimeout(function(){window._rc=0},6000);return}window._rc=0;S=n;fix();syncApps();save();buildBud();buildDay();loadDay();all();loadPartQuote();msg("Datos restaurados")}else msg("La copia no es válida")}catch(e){msg("La copia no es válida")}};
+$("impb").onclick=function(){try{const n=JSON.parse($("imp").value);if(!n||!n.s||!Array.isArray(n.d)||!Array.isArray(n.g))throw Error("invalid backup");S=n;fix();syncApps();save();buildBud();buildDay();loadDay();all();loadPartQuote();msg(portable?"Datos restaurados en esta copia local":"Datos restaurados")}catch(e){msg("La copia no es válida")}};
 </script>
 <script src="/wallet.js"></script>
 <script src="/expenses.js"></script>
