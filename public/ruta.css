@@ -2003,3 +2003,61 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   #t-ini .hero .bike-art { width:76%; opacity:.46; }
   .vehicle-obligation-actions { gap:8px; }
 }
+
+/* Resumen Acumulado + Hoy: negro uniforme, sin ilustración de marca */
+#t-ini .hero {
+  background:#000 !important;
+  border-color:rgba(255,255,255,.14);
+}
+#t-ini .hero .bike-art { display:none !important; }
+
+/* Semanas pendientes en acordeones separados */
+#next-payment .payment-week-panel,
+#next-payment .paid-week-group {
+  margin:0;
+  border-top:1px solid var(--line);
+}
+#next-payment .payment-week-panel > summary,
+#next-payment .paid-week-group > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:46px;
+  padding:10px 2px;
+  cursor:pointer;
+  list-style:none;
+}
+#next-payment .payment-week-panel > summary::-webkit-details-marker,
+#next-payment .paid-week-group > summary::-webkit-details-marker { display:none; }
+#next-payment .payment-week-panel > summary::after,
+#next-payment .paid-week-group > summary::after {
+  content:"+";
+  color:var(--mute);
+  font-size:18px;
+  line-height:1;
+  order:3;
+}
+#next-payment .payment-week-panel[open] > summary::after,
+#next-payment .paid-week-group[open] > summary::after { content:"−"; }
+.payment-week-title {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.payment-month-tag {
+  display:inline-flex;
+  flex:0 0 auto;
+  padding:2px 6px;
+  border-radius:999px;
+  color:var(--acc);
+  background:color-mix(in srgb, var(--acc) 11%, transparent);
+  font-size:10px;
+  font-weight:650;
+  text-transform:capitalize;
+}
+.payment-week-content { padding:0 0 8px; }
+#next-payment .paid-payments { margin-top:8px; border-top:1px solid var(--line); }
+#next-payment .paid-week-group > summary { min-height:40px; padding:8px 2px; }
+#payment-week[hidden] { display:none !important; }
