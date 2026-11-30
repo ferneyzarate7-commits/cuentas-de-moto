@@ -1050,7 +1050,8 @@ document.addEventListener("submit",event=>{
   const account=(S.b.credits||[]).find(item=>String(item.id)===String(form.dataset.creditId));
   if(!account)return msg("No se encontró la tarjeta. Actualiza la pantalla y vuelve a intentarlo");
   const field=name=>form.querySelector('[name="'+name+'"]')||form.elements.namedItem(name);
-  const name=String(field("purchase-name")?.value||"").trim(),amount=money(String(field("purchase-amount")?.value||"")),date=String(field("purchase-date")?.value||"");
+  const dateInput=form.querySelector('input[name="purchase-date"]')||form.querySelector('input[type="date"]');
+  const name=String(field("purchase-name")?.value||"").trim(),amount=money(String(field("purchase-amount")?.value||"")),date=String(dateInput?.value||dateInput?.getAttribute("value")||"");
   const rateText=String(field("purchase-rate")?.value||"").trim(),rateEa=rateText===""?NaN:Number(rateText);
   const fixedPayment=money(String(field("purchase-payment")?.value||"")),months=Number(field("purchase-months")?.value),firstMonth=String(field("purchase-first-month")?.value||""),firstInstallment=Number(field("purchase-first-installment")?.value);
   if(!name)return msg("Escribe el nombre de la compra");
