@@ -1673,42 +1673,6 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
 }
 .home-running-costs[open] > summary::after { content:"−"; }
 .home-running-costs[open] .tbl { margin-top:14px; }
-.credit-hub > h2 { margin-bottom:6px; }
-.credit-hub > p { margin-top:0; }
-.credit-summary { display:grid; grid-template-columns:1fr; gap:8px; margin:14px 0; }
-.credit-summary-total { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.credit-summary-total .kv { min-width:0; margin:0; padding:11px 12px; border:1px solid var(--line); border-radius:14px; background:var(--bg); }
-.credit-summary-total .kv b { white-space:nowrap; font-variant-numeric:tabular-nums; }
-.credit-month-list { display:grid; gap:7px; margin-top:2px; }
-.credit-month-label { color:var(--mute); font-size:10px; font-weight:700; letter-spacing:.07em; }
-.credit-month-total { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:13px; background:var(--bg); }
-.credit-month-total > span { display:grid; min-width:0; gap:2px; overflow-wrap:anywhere; }
-.credit-month-total > span b { font-size:13px; color:var(--ink); }
-.credit-month-total > span small { color:var(--mute); font-size:11px; }
-.credit-month-total strong { flex:0 0 auto; color:var(--acc); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.credit-month-total strong small { color:var(--mute); font-size:11px; font-weight:500; }
-.credit-purchase > summary { align-items:center; }
-.credit-purchase-title { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
-.credit-purchase-amount { display:grid; flex:0 0 auto; justify-items:end; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.credit-purchase-amount small { color:var(--mute); font-size:10px; font-weight:500; }
-.credit-summary .kv { display:block; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--bg); }
-.credit-summary .kv b { display:block; margin-top:4px; text-align:left; }
-.credit-list { display:grid; gap:10px; margin:14px 0; }
-.credit-account { border:1px solid var(--line); border-radius:16px; padding:12px; background:var(--bg); }
-.credit-account > summary { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; list-style:none; }
-.credit-account > summary::-webkit-details-marker { display:none; }
-.credit-account > summary > span { min-width:0; font-weight:650; }
-.credit-account > summary small { display:block; margin-top:3px; color:var(--mute); font-size:12px; font-weight:450; }
-.credit-account > summary > b { flex:0 0 auto; font-variant-numeric:tabular-nums; }
-.credit-account .row { gap:8px; }
-.credit-account label { min-width:0; }
-.credit-account button { margin-top:8px; }
-.credit-account .credit-status { color:var(--pos); }
-.credit-account.is-paused { opacity:.72; }
-.credit-hub form { padding-top:12px; border-top:1px solid var(--line); }
-.credit-hub form h3 { margin:0 0 8px; font-size:15px; }
-.credit-hub form .row { gap:9px; }
-#credit-name, #credit-type, #credit-day { min-width:0; }
 @media (max-width:560px) {
   nav {
     bottom:calc(env(safe-area-inset-bottom,0px) + 2px);
@@ -1724,8 +1688,6 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
 @media (max-width:360px) {
   nav .nav-icon::before { font-size:18px; }
   nav .nav-label { font-size:8px; }
-  .credit-summary { gap:7px; }
-  .credit-summary .kv { padding:9px; }
 }
 
 /* Barra inferior alineada con el ancho útil de los segmentos en iPhone 17 Pro. */
@@ -1744,12 +1706,6 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   nav .nav-icon { font-size:20px; line-height:1.1; }
   nav .nav-label { font-size:clamp(9px,2.45vw,10.5px); line-height:1.08; }
   body { padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)); }
-  .credit-form .row,.credit-account .row { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .credit-amort { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
-  .credit-amort > summary { color:var(--acc); font-weight:650; padding:8px 0; }
-  .credit-amort .tbl { max-height:260px; overflow:auto; }
-  .credit-amort table { min-width:720px; font-size:11px; }
-  .credit-amort th,.credit-amort td { padding:7px 5px; }
 }
 @media (min-width:561px) and (max-width:759px) {
  nav { width:min(calc(100vw - 52px), 534px); left:50%; right:auto; transform:translateX(-50%); bottom:12px; border-radius:22px; }
@@ -1769,45 +1725,6 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   nav .nav-icon { font-size:20px; }
   nav .nav-label { font-size:clamp(9px,2.45vw,10.5px); }
   body { padding-bottom:calc(68px + env(safe-area-inset-bottom,0px)); }
-  .credit-summary-total {
-    grid-column:1 / -1;
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:8px;
-  }
-  .credit-month-total {
-    grid-column:1 / -1;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    min-width:0;
-    padding:11px 12px;
-    border:1px solid var(--line);
-    border-radius:14px;
-    background:var(--bg);
-  }
-  .credit-month-total > span { min-width:0; overflow-wrap:anywhere; }
-  .credit-month-total strong {
-    flex:0 0 auto;
-    color:var(--acc);
-    font-variant-numeric:tabular-nums;
-    white-space:nowrap;
-  }
-  .credit-month-total strong small { color:var(--mute); font-size:11px; font-weight:500; }
-  .credit-account > form.credit-purchase-form {
-    margin-top:14px;
-    padding-top:12px;
-    border-top:1px solid var(--line);
-  }
-  .credit-purchase-form h4 { margin:0 0 8px; font-size:14px; }
-  .credit-purchase { margin-top:8px; padding:10px; border:1px solid var(--line); border-radius:13px; background:var(--card); }
-  .credit-purchase > summary { display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; }
-  .credit-purchase > summary > span { min-width:0; font-weight:650; }
-  .credit-purchase > summary small { display:block; margin-top:3px; color:var(--mute); font-size:11px; font-weight:450; overflow-wrap:anywhere; }
-  .credit-purchase > summary > b { flex:0 0 auto; font-size:12px; text-align:right; }
-  .credit-delete-purchase { width:auto; }
-  .credit-delete-account { border-color:color-mix(in srgb,var(--neg) 45%,var(--line))!important; color:var(--neg)!important; }
 }
 
 /* Dock móvil de una sola altura visual: conserva el tamaño de iconos y texto. */
@@ -1873,4 +1790,3 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
 
 .budget-progress .kv > span { display:grid; gap:2px; }
 .budget-card-due { color:var(--mute); font-size:10px; font-weight:500; }
-.credit-purchase > summary > b { font-size:13px; text-align:right; }
