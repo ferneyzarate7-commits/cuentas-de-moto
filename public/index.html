@@ -152,7 +152,6 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </details><div id="mdocs" hidden></div><button id="mds" hidden>Guardar fechas</button><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><details class="card budget-panel"><summary>Registrar mantenimiento</summary><label for="mcmp">Componente</label><select id="mcmp"></select><label for="mf">Fecha</label><input id="mf" type="date"><div class="row"><div><label for="mkm">Km</label><input id="mkm" inputmode="numeric"></div><div><label for="mv">Valor total (COP)</label><input data-pesos id="mv" inputmode="numeric"></div></div><label for="mint">Cada cuántos km toca de nuevo</label><input id="mint" inputmode="numeric" placeholder="Según su manual o su mecánico"><label for="mmes">Cada cuántos meses (opcional)</label><input id="mmes" inputmode="numeric"><label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="mpag" checked style="width:auto;margin-right:10px">Ya lo pagué: registrarlo como gasto</label><label for="mn">Nota (repuesto, mano de obra)</label><input id="mn"><button id="addM">Guardar mantenimiento</button></details><details class="card budget-panel"><summary>Historial de mantenimiento</summary><div id="mhist"></div></details><details class="card budget-panel"><summary>Repuestos y precios</summary><div id="parts-list" class="parts-list"></div><details class="part-editor"><summary>Agregar o editar cotización</summary><label for="pcc">Componente</label><select id="pcc"></select><label for="pdesc">Descripción del repuesto</label><textarea id="pdesc" rows="2" maxlength="300" placeholder="Marca, referencia o especificación"></textarea><div class="row"><div><label for="pr1">Repuesto mín.</label><input data-pesos id="pr1" inputmode="numeric"></div><div><label for="pr2">Repuesto máx.</label><input data-pesos id="pr2" inputmode="numeric"></div></div><div class="row"><div><label for="pl1">Mano de obra mín.</label><input data-pesos id="pl1" inputmode="numeric"></div><div><label for="pl2">Mano de obra máx.</label><input data-pesos id="pl2" inputmode="numeric"></div></div><button id="addP" class="sec">Guardar cotización</button><div class="brow" style="grid-template-columns:1fr auto"><input id="mcn" placeholder="Nuevo componente"><button id="mca" class="x" style="color:var(--acc)">Agregar</button></div></details></details></section><section id="t-reg" class="sec-tab">
   <div class="card">
     <details id="income-date"><summary>Otra fecha</summary><div class="close-heading"><label for="f">Fecha</label><input id="f" type="date"></div></details>
-    <div class="shift-timer" id="shift-timer"><button type="button" class="sec" id="shift-timer-toggle">Iniciar jornada</button><span id="shift-timer-status" role="status">El temporizador completa las horas al terminar.</span></div>
     <div id="approws" class="row income-grid"></div>
     <div class="row close-totals">
       <div><label for="km">Km</label><input id="km" inputmode="decimal" placeholder="45"></div>
@@ -1020,30 +1019,6 @@ function loadShifts(saved){
 }
 $("shift-mode").onchange=refreshShifts;
 $("shift-fields").oninput=refreshShifts;
-function renderShiftTimer(){
-  const active=S.activeShift;
-  const button=$("shift-timer-toggle");
-  if(!button)return;
-  button.textContent=active?"Terminar jornada":"Iniciar jornada";
-  if(!active){$("shift-timer-status").textContent="El temporizador completa las horas al terminar.";return}
-  const seconds=Math.max(0,Math.floor((Date.now()-active.startedAt)/1000));
-  const hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60),rest=seconds%60;
-  $("shift-timer-status").textContent="En curso · "+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(rest).padStart(2,"0");
-}
-$("shift-timer-toggle").onclick=()=>{
-  if(!S.activeShift){
-    S.activeShift={startedAt:Date.now(),date:iso(new Date())};
-    $("f").value=S.activeShift.date;loadDay();save();renderShiftTimer();
-    msg("Jornada iniciada");
-    return;
-  }
-  const active=S.activeShift,elapsed=Math.max(0,(Date.now()-active.startedAt)/3600000);
-  $("f").value=active.date;loadDay();$("shift-mode").checked=false;refreshShifts();
-  $("h").value=String(Number(elapsed.toFixed(2))).replace(".",",");
-  S.activeShift=null;save();renderShiftTimer();
-  msg("Horas calculadas. Revisa y guarda la jornada");
-};
-renderShiftTimer();setInterval(renderShiftTimer,1000);
 function loadDay(){ $("income-date").open=Boolean($("f").value && $("f").value!==iso(new Date()));var f=$("f").value,k=S.k[f]||{},lk=0,lh=0,xx=S.x[f]||{};S.d.forEach(function(x){if(x.f==f&&!x.day){lk+=x.km;lh+=x.h}});APPS.forEach(function(a){var t=0;S.d.forEach(function(x){if(x.f==f&&x.app==a)t+=x.ing});$("i_"+a).value=moneyField(t||"")});$("km").value=k.km||lk||"";$("h").value=(k.h||lh)?String(k.h||lh).replace(".",","):"";$("xb").value=moneyField((Number(xx.bon)||0)+(Number(xx.prop)||0));loadShifts(k.shifts);updateDayValue()}
 $("addD").onclick=function(){const shifts=$("shift-mode").checked?shiftPairs():null;const minutes=shifts?shiftMinutes(shifts):null;if(shifts && minutes===null)return msg("Revisa los horarios de los turnos");var f=$("f").value||iso(new Date());if(!validISODate(f))return msg("Elige una fecha válida para la jornada");const kmValue=num($("km").value),hoursValue=num($("h").value);if(!Number.isFinite(kmValue)||kmValue<0||(!shifts&&(!Number.isFinite(hoursValue)||hoursValue<0||hoursValue>24)))return msg("Los kilómetros deben ser positivos y las horas deben estar entre 0 y 24");var rows=[];APPS.forEach(function(a){var v=money($("i_"+a).value);if(!v)return;var old=S.d.filter(function(x){return x.f==f&&x.app==a}),si=0,sc=0,ac=old.length>0;old.forEach(function(x){si+=x.ing;if(x.com==null)ac=false;else sc+=x.com});rows.push({id:uid(),f:f,app:a,ing:v,com:(ac&&si==v)?sc:null,km:0,h:0,day:1})});if(!rows.length && !money($("xb").value) && !S.x[f]?.otr){msg("Ingresa un valor para guardar la jornada");return}S.d=S.d.filter(function(x){return x.f!=f}).concat(rows);S.k[f]={km:kmValue,h:shifts?minutes/60:hoursValue,...(shifts?{shifts}:{})};S.x[f]={bon:money($("xb").value),otr:S.x[f]?.otr||0};save();all();msg("Jornada guardada")};
 function renderJ(){var fs=Object.keys(S.x||{}).filter(f=>S.x[f].bon||S.x[f].prop||S.x[f].otr);S.d.forEach(function(x){if(fs.indexOf(x.f)<0)fs.push(x.f)});fs.sort().reverse();if(!fs.length){$("histI").innerHTML='<p class="mute">Sin jornadas registradas.</p>';return}
