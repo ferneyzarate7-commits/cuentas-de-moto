@@ -2474,20 +2474,3 @@ h1, h2, h3, h4,
 .week-days button span { font-size:clamp(10px,2.8vw,13px); }
 .week-days button small { font-size:clamp(10px,2.6vw,12px); opacity:.8; }
 .week-days > .mute { text-align:center; }
-.shift-timer {
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:8px;
-  margin:8px 0 12px;
-}
-.shift-timer button {
-  flex:0 0 auto;
-  width:auto;
-  margin:0;
-  padding:8px 12px;
-}
-.shift-timer span {
-  color:var(--mute);
-  font-variant-numeric:tabular-nums;
-}
