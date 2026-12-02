@@ -1305,14 +1305,11 @@ $("wallet-toggle").onclick=()=>{
 function renderIni(){updateWeekLabels();const t=new Date(), period=rng(IP,"i");
 if(IP==="semana") period[1]=iso(t);
 const o=calc(period);
+const operatingSpent=o.gs+o.ms;
 const operatingReserve=o.eg+o.em;
-const paidRunningCost=RunningCosts.findTodayExpense(S.g,iso(t));
-const runningCostAmount=paidRunningCost?(Number(paidRunningCost.v)||0):operatingReserve;
-$("finance-costs").innerHTML='<div class="running-cost-line" role="group" aria-label="Gasolina y mantenimiento. Valor '+cop(runningCostAmount)+'">'+
+$("finance-costs").innerHTML='<div class="running-cost-line" role="group" aria-label="Gasolina y mantenimiento. Gastado '+cop(operatingSpent)+'; reserva estimada '+cop(operatingReserve)+'">'+
   '<span class="running-cost-label">⛽ Gasolina y mantenimiento</span>'+
-  '<span class="running-cost-values"><strong>'+cop(runningCostAmount)+'</strong></span>'+
-  '<label class="running-cost-paid"><input type="checkbox" id="running-cost-paid" aria-label="Pagado: Gasolina y mantenimiento"'+
-  (paidRunningCost?' checked':'')+((paidRunningCost||operatingReserve>0)&&IP==="hoy"?'':' disabled')+'><span>Pagado</span></label></div>';
+  '<span class="running-cost-values"><strong>'+cop(operatingSpent)+'</strong><span aria-hidden="true">/</span><button type="button" class="running-cost-open-value" id="running-cost-open" aria-label="Abrir gastos para gasolina y mantenimiento, reserva '+cop(operatingReserve)+'"><strong>'+cop(operatingReserve)+'</strong></button></span></div>';
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const today=calc([iso(t),iso(t),1]);
@@ -1345,26 +1342,13 @@ if(gaps.length){
   $("imini").querySelector(".jornada-tile").append(warning); warning.onclick=()=>openHomeDetail(false);
 }
 $("ialert").innerHTML=oblAlerts()}
-$("finance-costs").onchange=function(event){
-  const checkbox=event.target.closest("#running-cost-paid");
-  if(!checkbox) return;
+$("finance-costs").addEventListener("click",function(event){
+  const trigger=event.target.closest("#running-cost-open");
+  if(!trigger) return;
   const date=iso(new Date());
-  if(checkbox.checked){
-    const today=calc([date,date,1]);
-    const result=RunningCosts.ensureTodayExpense(S.g,date,today.eg+today.em,uid());
-    if(!result.record){checkbox.checked=false;return msg("No hay un monto registrado para marcar como pagado")}
-    if(result.created) S.gKinds={...S.gKinds,Moto:"fuel"};
-    $("gft").value="moto";$("gfm").value=date.slice(0,7);$("gfc").value="";
-    save();all();msg(result.created?"Gasto guardado":"El gasto de hoy ya estaba registrado");
-    return;
-  }
-  const expense=RunningCosts.findTodayExpense(S.g,date);
-  if(!expense){all();return}
-  if(!window.confirm("¿Quieres desmarcarlo y eliminar el gasto de hoy?")){checkbox.checked=true;return}
-  if(typeof applyExpenseWalletChange==="function") applyExpenseWalletChange(expense);
-  S.g=S.g.filter(record=>record.id!==expense.id);
-  save();all();msg("Gasto de hoy eliminado");
-};
+  const today=calc([date,date,1]);
+  openRunningCostExpense(today.eg+today.em);
+});
 function renderWeekdayProfit(period) {
   const hoursByDate = new Map();
   for (const entry of S.d) {
