@@ -944,8 +944,8 @@ function cn(n){return new Intl.NumberFormat("es-CO",{maximumFractionDigits:0}).f
 function buildDay() {
   const fields = APPS.map(name => ({id:"i_" + name, name})).concat({id:"xb",name:"Bono"});
   const used=new Set(S.d.map(entry=>entry.app));
-  const active=fields.filter(field=>field.id==="xb"||used.has(field.name));
-  const inactive=fields.filter(field=>field.id!=="xb"&&!used.has(field.name));
+  const active=used.size?fields.filter(field=>field.id==="xb"||used.has(field.name)):fields;
+  const inactive=used.size?fields.filter(field=>field.id!=="xb"&&!used.has(field.name)):[];
   const render=items=>items.map(({id,name})=>
     '<label class="income-field"><span>'+esc(name)+'</span><input id="'+esc(id)+
     '" data-pesos inputmode="numeric" placeholder="$0"></label>').join("");
@@ -1294,6 +1294,15 @@ function renderNextPayment(today, available) {
     row("Presupuesto del mes actual",cop(monthTotal))+
     row("Falta para el mes actual",cop(monthShortfall),monthShortfall?"neg":"pos");
 }
+function offerPaidPaymentExpense(name,date,month,amount){
+  if(!window.confirm("¿Registrar o vincular este pago como gasto de "+name+" por "+cop(amount)+"?")) return;
+  const existing=S.b.e.find(expense=>expense.c===name&&expense.f===date&&expense.v===amount);
+  if(existing) msg("El pago ya coincide con un gasto registrado");
+  else {
+    S.b.e.push({id:uid(),c:name,f:date,v:amount,budgetMonth:month,d:"Pago programado"});
+    save();renderBud();renderIni();
+  }
+}
 $("next-payment").onchange=event=>{
   const checkbox=event.target.closest("input[data-payment-check]");
   if(!checkbox) return;
@@ -1303,7 +1312,11 @@ $("next-payment").onchange=event=>{
     const occurrence={kind,name,date,...(kind==="vehicle"?{plate,id}:{})};
     S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate && (m.id===id || (String(id||"").startsWith("legacy-")&&!m.id))));
     if(checkbox.checked) S.b.occurrenceMarks.push(occurrence);
-    save(); renderIni(); return;
+    save(); renderIni();
+    if(checkbox.checked&&kind==="cycle"){
+      offerPaidPaymentExpense(name,date,month,Number(checkbox.dataset.amount)||0);
+    }
+    return;
   }
   const records=(S.b.paidOutside || []).filter(payment=>payment.name!==name || payment.month!==month);
   const mark=checkbox.checked;
@@ -1311,12 +1324,7 @@ $("next-payment").onchange=event=>{
   S.b.paidOutside=records;
   if(mark){
     const amount=Number(checkbox.dataset.amount)||budgetPaymentRemaining(name,month,iso(new Date()));
-    const date=iso(new Date());
-    const existing=S.b.e.find(expense=>expense.c===name&&expense.f===date&&expense.v===amount);
-    if(window.confirm("¿Registrar o vincular este pago como gasto de "+name+" por "+cop(amount)+"?")){
-      if(existing) msg("El pago ya coincide con un gasto registrado");
-      else S.b.e.push({id:uid(),c:name,f:date,v:amount,budgetMonth:month,d:"Pago programado"});
-    }
+    offerPaidPaymentExpense(name,iso(new Date()),month,amount);
   }
   save();
   renderBud();
