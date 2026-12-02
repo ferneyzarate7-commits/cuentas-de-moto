@@ -101,7 +101,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </section>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><strong id="week-picker-title"></strong><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec week-reset" id="week-reset" hidden>Ver semana completa</button></div><div id="week-day-detail" class="week-day-detail" hidden aria-live="polite"></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
   <button type="button" class="sec go" data-go="reg"><span aria-hidden="true">💵</span><span>REGISTRAR<br>JORNADA</span></button>
   <button type="button" class="sec go" data-go="gas" id="quick-expense"><span aria-hidden="true">🧾</span><span>AGREGAR<br>GASTO</span></button>
   <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false"><span aria-hidden="true">💰</span><span>CUADRE<br>DE SALDOS</span></button>
@@ -768,8 +768,7 @@ function shiftWeek(start,offset){const d=new Date(start+"T12:00:00");d.setDate(d
 function renderWeekDayPicker(week,today){
   const picker=$("week-day-picker");
   picker.hidden=IP!=="semana";
-  if(IP!=="semana"){$("week-day-detail").hidden=true;return}
-  $("week-picker-title").textContent="Semana "+week.number+" · "+dmy(week.start)+"–"+dmy(week.end);
+  if(IP!=="semana")return;
   $("week-next").disabled=weekOffset>=0;
   const dates=new Set([
     ...S.d.map(entry=>entry.f),
@@ -780,15 +779,8 @@ function renderWeekDayPicker(week,today){
   for(let i=0;i<7;i++){const d=new Date(week.start+"T12:00:00");d.setDate(d.getDate()+i);const date=iso(d);if(date<=week.end&&date<=iso(today)&&dates.has(date))days.push(date)}
   $("week-days").innerHTML=days.map(date=>'<button type="button" class="'+(selectedWeekDay===date?"":"sec")+'" data-week-day="'+date+'" aria-pressed="'+(selectedWeekDay===date)+'"><span>'+weekdaysShort[weekdayIndex(date)]+'</span><small>'+date.slice(8)+'</small></button>').join("")||
     '<span class="mute">Sin jornadas registradas esta semana.</span>';
-  $("week-reset").hidden=!selectedWeekDay;
-  if(!selectedWeekDay){$("week-day-detail").hidden=true;return}
-  const day=calc([selectedWeekDay,selectedWeekDay,1]);
-  const net=day.ing-day.motoRegistrado-day.com;
-  $("week-day-detail").hidden=false;
-  $("week-day-detail").innerHTML='<strong>'+weekdaysShort[weekdayIndex(selectedWeekDay)]+' '+dmy(selectedWeekDay)+'</strong><div><span>Ingresos '+cop(day.ing)+'</span><span>Gastos y comisiones '+cop(day.motoRegistrado+day.com)+'</span><span>Neto '+cop(net)+'</span><span>'+cn(day.km)+' km · '+day.h.toLocaleString("es-CO",{maximumFractionDigits:1})+' h</span></div>';
 }
-$("week-days").onclick=e=>{const button=e.target.closest("button[data-week-day]");if(!button)return;selectedWeekDay=button.dataset.weekDay;renderIni();renderIni2()};
-$("week-reset").onclick=()=>{selectedWeekDay="";renderIni();renderIni2()};
+$("week-days").onclick=e=>{const button=e.target.closest("button[data-week-day]");if(!button)return;selectedWeekDay=selectedWeekDay===button.dataset.weekDay?"":button.dataset.weekDay;renderIni();renderIni2()};
 $("week-prev").onclick=()=>{weekOffset--;selectedWeekDay="";renderIni();renderIni2()};
 $("week-next").onclick=()=>{if(weekOffset<0){weekOffset++;selectedWeekDay="";renderIni();renderIni2()}};
 $("mfs").onclick=function(){S.mo={...S.mo, placa:$("mp").value.trim(),anio:$("ma").value.trim(),color:$("mc").value.trim(),km:num($("mk").value)};save();all();msg("Ficha guardada")};
