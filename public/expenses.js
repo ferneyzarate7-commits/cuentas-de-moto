@@ -177,6 +177,27 @@ function openExpense(type, record = null) {
   showTab("gas");
 }
 
+function openRunningCostExpense(amount) {
+  const date=iso(new Date());
+  const existing=RunningCosts.findTodayExpense(S.g,date);
+  if(existing) {
+    openExpense("moto",existing);
+    return;
+  }
+  clearExpenseForm("moto");
+  const preferredCategory=S.gc.includes("Gasolina")?"Gasolina":(S.gc[0]||"");
+  refreshExpenseFields(preferredCategory);
+  $("gf").value=date;
+  $("gv").value=cop(RunningCosts.roundExpenseUp(amount));
+  $("expense-note").value=RunningCosts.CONCEPT;
+  $("gfm").value=date.slice(0,7);
+  $("gfc").value="";
+  const nequi=walletAccounts().find(account=>account.name.trim().toLocaleLowerCase("es-CO")==="nequi");
+  updateExpenseWallets(nequi?walletKey(nequi.name):"");
+  renderHist();
+  showTab("gas");
+}
+
 function expenseObservation(record) {
   return record.d || record.n || "";
 }
