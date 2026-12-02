@@ -205,6 +205,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <div class="budget-toolbar-actions"><button type="button" id="personal-expense">Registrar gasto personal</button><button type="button" class="sec" id="monthly-report">Descargar reporte del mes</button></div>
     </div>
     <div id="budget-totals" class="budget-totals"></div>
+    <label class="budget-alert-setting">Avisarme al
+      <select id="budget-alert-threshold"><option value="80">80 %</option><option value="90">90 %</option><option value="100">100 %</option></select>
+    </label>
+    <div id="budget-alerts" class="budget-alerts" role="status" aria-live="polite"></div>
     <details class="budget-panel budget-daily-details" id="budget-daily-details"><summary><span>Meta diaria</span><strong id="budget-daily-summary">—</strong></summary><div id="budget-daily-goal"></div></details>
     <details class="budget-panel" id="budget-goal-settings"><summary>Configurar meta diaria</summary>
       <form id="budget-goal-form">
@@ -445,6 +449,10 @@ function renderBudgetGoal() {
     if(!$("budget-goal-settings").open || !$("budget-goal-form").contains(document.activeElement)) $(id).value=value;
   }
 }
+$("budget-alert-threshold").onchange=event=>{
+  S.b.alertThreshold=Number(event.target.value)||80;
+  save();renderBud();
+};
 $("budget-goal-form").onsubmit=event=>{
   event.preventDefault();
   const days=Number($("sd").value),commission=Number($("goal-commission").value);
@@ -474,6 +482,17 @@ function renderBud() {
     ["Presupuesto",planned,""],["Gastado",spent,""],
     [remaining<0?"Excedido":"Por gastar",Math.abs(remaining),remaining<0?"neg":"pos"],
   ].map(([label,amount,color])=>'<div class="tile"><div class="mute">'+label+'</div><div class="num '+color+'">'+cop(amount)+'</div></div>').join("");
+  const alertThreshold=Number(S.b.alertThreshold||80);
+  $("budget-alert-threshold").value=String(alertThreshold);
+  const alerts=[...spentByCategory].map(([name,used])=>({name,used,limit:budgetCategoryAmount(name,month)}))
+    .filter(item=>item.limit>0&&item.used/item.limit*100>=alertThreshold)
+    .sort((a,b)=>b.used/b.limit-a.used/a.limit);
+  $("budget-alerts").innerHTML=alerts.map(item=>{
+    const percent=Math.round(item.used/item.limit*100);
+    return '<div class="budget-alert '+(percent>=100?'neg':'')+'"><strong>'+esc(item.name)+
+      '</strong>: '+percent+' % usado · quedan '+cop(Math.max(0,item.limit-item.used))+'</div>';
+  }).join("");
+  if(!alerts.length) $("budget-alerts").textContent="";
 
   const progress=Object.keys(categories).map(name=>({
     name,
@@ -924,9 +943,15 @@ function syncApps(){APPS=["Didi","Picap","Uber","Yango","inDrive"].concat(S.ax||
 function cn(n){return new Intl.NumberFormat("es-CO",{maximumFractionDigits:0}).format(Math.round(n||0))}
 function buildDay() {
   const fields = APPS.map(name => ({id:"i_" + name, name})).concat({id:"xb",name:"Bono"});
-  $("approws").innerHTML = fields.map(({id, name}) =>
-    '<label class="income-field"><span>' + esc(name) + '</span><input id="' + esc(id) +
+  const used=new Set(S.d.map(entry=>entry.app));
+  const active=fields.filter(field=>field.id==="xb"||used.has(field.name));
+  const inactive=fields.filter(field=>field.id!=="xb"&&!used.has(field.name));
+  const render=items=>items.map(({id,name})=>
+    '<label class="income-field"><span>'+esc(name)+'</span><input id="'+esc(id)+
     '" data-pesos inputmode="numeric" placeholder="$0"></label>').join("");
+  $("approws").innerHTML=render(active)+(inactive.length
+    ?'<details class="more-platforms"><summary>Más plataformas</summary><div class="row income-grid">'+render(inactive)+'</div></details>'
+    :"");
 }
 function updateDayValue() {
   const total = (S.x?.[$("f").value]?.otr||0) + Array.from($("approws").querySelectorAll("input")).reduce((sum, input) => sum + money(input.value), 0);
@@ -1176,7 +1201,7 @@ function nextBudgetPayment(today) {
 }
 function paymentCheck(name, month, checked, label, payment) {
   return '<label class="payment-check"><input type="checkbox" data-payment-check data-name="'+esc(name)+
-    '" data-month="'+esc(month)+'"'+(payment?.kind?' data-kind="'+payment.kind+'" data-date="'+payment.date+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'" data-amount="'+Number(payment.amount||0)+'"':'')+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
+    '" data-month="'+esc(month)+'" data-amount="'+Number(payment?.amount||0)+'"'+(payment?.kind?' data-kind="'+payment.kind+'" data-date="'+payment.date+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'"':'')+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
 }
 function renderNextPayment(today, available) {
   const scheduled=nextBudgetPayment(today);
@@ -1284,7 +1309,17 @@ $("next-payment").onchange=event=>{
   const mark=checkbox.checked;
   if(mark) records.push({name,month});
   S.b.paidOutside=records;
+  if(mark){
+    const amount=Number(checkbox.dataset.amount)||budgetPaymentRemaining(name,month,iso(new Date()));
+    const date=iso(new Date());
+    const existing=S.b.e.find(expense=>expense.c===name&&expense.f===date&&expense.v===amount);
+    if(window.confirm("¿Registrar o vincular este pago como gasto de "+name+" por "+cop(amount)+"?")){
+      if(existing) msg("El pago ya coincide con un gasto registrado");
+      else S.b.e.push({id:uid(),c:name,f:date,v:amount,budgetMonth:month,d:"Pago programado"});
+    }
+  }
   save();
+  renderBud();
   renderIni();
   const paidList=$("next-payment").querySelector(".paid-payments");
   if(paidList) paidList.open=true;
