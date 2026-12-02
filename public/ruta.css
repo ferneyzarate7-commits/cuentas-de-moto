@@ -2392,3 +2392,43 @@ h1, h2, h3, h4,
   justify-self:end;
   text-align:right;
 }
+
+
+/* Plataformas no usadas y avisos del presupuesto. */
+.more-platforms { grid-column:1/-1; }
+.more-platforms > summary {
+  color:var(--acc);
+  cursor:pointer;
+  padding:8px 0;
+  font-weight:650;
+}
+.more-platforms[open] { padding-top:4px; }
+.budget-alert-setting {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  margin:10px 0 0;
+}
+.budget-alert-setting select {
+  width:auto;
+  min-width:100px;
+  padding:7px 10px;
+}
+.budget-alerts:empty { display:none; }
+.budget-alerts {
+  display:grid;
+  gap:6px;
+  margin-top:8px;
+}
+.budget-alert {
+  padding:9px 11px;
+  border:1px solid color-mix(in srgb,var(--acc) 25%,var(--line));
+  border-radius:10px;
+  background:color-mix(in srgb,var(--acc) 7%,var(--card));
+}
+.budget-alert.neg {
+  color:var(--neg);
+  border-color:color-mix(in srgb,var(--neg) 30%,var(--line));
+  background:color-mix(in srgb,var(--neg) 7%,var(--card));
+}
