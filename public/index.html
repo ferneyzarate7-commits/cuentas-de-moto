@@ -234,6 +234,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <div id="msg" role="status"></div><button type="button" id="undo-last-change" hidden aria-label="Deshacer el último cambio guardado">↶ Deshacer</button>
 
 <script id="portable-data" type="application/json">null</script>
+<script src="/running-costs.js"></script>
 <script>
 const previewIsolated = location.hostname.includes("git-codex-apple-ui-refresh-20261129");
 const portable = document.documentElement.hasAttribute("data-portable");
@@ -1306,15 +1307,21 @@ if(IP==="semana") period[1]=iso(t);
 const o=calc(period);
 const operatingSpent=o.gs+o.ms;
 const operatingReserve=o.eg+o.em;
+const paidRunningCost=RunningCosts.findTodayExpense(S.g,iso(t));
 $("finance-costs").innerHTML='<div class="running-cost-line" role="group" aria-label="Gasolina y mantenimiento. Gastado '+cop(operatingSpent)+'; reserva estimada '+cop(operatingReserve)+'">'+
-  '<span class="running-cost-label">⛽ Gasolina y mtto</span>'+
-  '<span class="running-cost-values"><strong>'+cop(operatingSpent)+'</strong><span aria-hidden="true">/</span><strong>'+cop(operatingReserve)+'</strong></span></div>';
+  '<span class="running-cost-label">⛽ Gasolina y mantenimiento</span>'+
+  '<span class="running-cost-values"><strong>'+cop(operatingSpent)+'</strong><span aria-hidden="true">/</span><strong>'+cop(operatingReserve)+'</strong></span>'+
+  '<label class="running-cost-paid"><input type="checkbox" id="running-cost-paid" aria-label="Pagado: Gasolina y mantenimiento"'+
+  (paidRunningCost?' checked':'')+(operatingSpent>0&&IP==="hoy"?'':' disabled')+'><span>Pagado</span></label></div>';
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
-const todayNet=calc([iso(t),iso(t),1]).cashMovement;
+const today=calc([iso(t),iso(t),1]);
+const netToday=RunningCosts.evaluateDailyNet(today.ing,today.motoRegistrado,today.com,dailyBudgetGoal().fixed);
+const todayNet=netToday.net;
 $("balance-before").textContent=cop(Math.round(available)-Math.round(todayNet));
 $("balance-today").textContent=cop(todayNet);
 $("balance-today").classList.toggle("neg",todayNet<0);
+$("balance-today").classList.toggle("pos",netToday.qualifies);
 $("in").textContent=cop(available);
 $("in").className="big "+(available>=0?"pos":"neg");
 renderWallet(available);
@@ -1338,6 +1345,26 @@ if(gaps.length){
   $("imini").querySelector(".jornada-tile").append(warning); warning.onclick=()=>openHomeDetail(false);
 }
 $("ialert").innerHTML=oblAlerts()}
+$("finance-costs").onchange=function(event){
+  const checkbox=event.target.closest("#running-cost-paid");
+  if(!checkbox) return;
+  const date=iso(new Date());
+  if(checkbox.checked){
+    const today=calc([date,date,1]);
+    const result=RunningCosts.ensureTodayExpense(S.g,date,today.gs+today.ms,uid());
+    if(!result.record){checkbox.checked=false;return msg("No hay un monto registrado para marcar como pagado")}
+    if(result.created) S.gKinds={...S.gKinds,Moto:"fuel"};
+    $("gft").value="moto";$("gfm").value=date.slice(0,7);$("gfc").value="";
+    save();all();msg(result.created?"Gasto guardado":"El gasto de hoy ya estaba registrado");
+    return;
+  }
+  const expense=RunningCosts.findTodayExpense(S.g,date);
+  if(!expense){all();return}
+  if(!window.confirm("¿Quieres desmarcarlo y eliminar el gasto de hoy?")){checkbox.checked=true;return}
+  if(typeof applyExpenseWalletChange==="function") applyExpenseWalletChange(expense);
+  S.g=S.g.filter(record=>record.id!==expense.id);
+  save();all();msg("Gasto de hoy eliminado");
+};
 function renderWeekdayProfit(period) {
   const hoursByDate = new Map();
   for (const entry of S.d) {
