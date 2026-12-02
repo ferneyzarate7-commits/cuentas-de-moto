@@ -2432,3 +2432,80 @@ h1, h2, h3, h4,
   border-color:color-mix(in srgb,var(--neg) 30%,var(--line));
   background:color-mix(in srgb,var(--neg) 7%,var(--card));
 }
+
+
+/* Selector semanal de jornadas y temporizador. */
+.week-day-picker {
+  display:grid;
+  gap:8px;
+  margin:10px 0 12px;
+}
+.week-day-nav {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.week-day-nav strong { text-align:center; }
+.week-day-nav button {
+  width:40px;
+  min-width:40px;
+  margin:0;
+  padding:5px 8px;
+}
+.week-days {
+  display:flex;
+  gap:7px;
+  overflow-x:auto;
+  padding:2px 0 5px;
+}
+.week-days button {
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  width:auto;
+  min-width:52px;
+  margin:0;
+  padding:7px 10px;
+}
+.week-days button small { font-size:11px; opacity:.8; }
+.week-reset {
+  width:max-content;
+  margin:0 auto;
+  padding:7px 12px;
+}
+.week-day-detail {
+  display:grid;
+  gap:6px;
+  margin:0 0 12px;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--card);
+}
+.week-day-detail > div {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 14px;
+}
+.week-day-detail > div span { color:var(--mute); }
+.shift-timer {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:8px 0 12px;
+}
+.shift-timer button {
+  flex:0 0 auto;
+  width:auto;
+  margin:0;
+  padding:8px 12px;
+}
+.shift-timer span {
+  color:var(--mute);
+  font-variant-numeric:tabular-nums;
+}
