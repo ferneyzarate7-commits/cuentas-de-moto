@@ -1,6 +1,7 @@
 let editingExpense = null;
 
 function motoGroup(category) {
+  if (category === "Moto") return "fuel";
   if (S.gKinds && Object.hasOwn(S.gKinds, category)) return S.gKinds[category];
   if (category === "Gasolina") return "fuel";
   if (category === "Gastos fijos") return "fixed";
