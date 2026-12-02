@@ -1401,7 +1401,7 @@ function renderIni(){updateWeekLabels();const t=new Date();let period=rng(IP,"i"
 if(IP==="semana"){
   week=shiftWeek(currentWeek(t).start,weekOffset);
   period=selectedWeekDay?[selectedWeekDay,selectedWeekDay,1]:[week.start,weekOffset===0?iso(t):week.end,7];
-  const weekButton=$('#ichips button[data-p="semana"]');
+  const weekButton=document.querySelector('#ichips button[data-p="semana"]');
   weekButton.textContent="Semana "+week.number;
   weekButton.title=dmy(week.start)+" a "+week.end;
 }
