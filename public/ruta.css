@@ -1910,9 +1910,21 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
 }
 .running-cost-values strong { font-weight: 700; }
 .running-cost-values > span { color: var(--mute); }
-.running-cost-paid { display:inline-flex; align-items:center; gap:5px; margin:4px 0 0; color:var(--mute); font-size:11px; font-weight:500; text-transform:none; white-space:nowrap; }
-.running-cost-paid input { flex:0 0 14px; width:14px; height:14px; margin:0; padding:0; accent-color:var(--acc); }
-.running-cost-line .running-cost-paid { margin:0 0 0 8px; }
+.running-cost-open-value {
+  display:inline-flex;
+  align-items:baseline;
+  width:auto;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  line-height:inherit;
+  cursor:pointer;
+}
+.running-cost-open-value:hover { text-decoration:underline; }
 .balance-equation #balance-today.pos { color:var(--pos); }
 @media (max-width: 380px) {
   .running-cost-card { padding: 8px 10px; }
