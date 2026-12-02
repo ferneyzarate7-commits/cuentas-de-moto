@@ -1901,7 +1901,8 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
 }
 .running-cost-values {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  line-height: 1.2;
   justify-content: flex-end;
   gap: 7px;
   min-width: 0;
@@ -1912,7 +1913,7 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
 .running-cost-values > span { color: var(--mute); }
 .running-cost-open-value {
   display:inline-flex;
-  align-items:baseline;
+  align-items:center;
   width:auto;
   margin:0;
   padding:0;
@@ -1954,6 +1955,13 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   position: fixed;
   z-index: 8;
   left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-width: 0;
+  max-width: calc(100vw - 32px);
+  margin: 0;
   bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   border: 1px solid color-mix(in srgb,var(--acc) 30%,var(--line));
