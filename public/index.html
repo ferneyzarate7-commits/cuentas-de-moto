@@ -1383,7 +1383,7 @@ var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const today=calc([iso(t),iso(t),1]);
 const netToday=RunningCosts.evaluateDailyNet(today.ing,today.motoRegistrado,today.com,dailyBudgetGoal().fixed);
-const todayNet=netToday.net;
+const todayNet=today.cashMovement;
 $("balance-before").textContent=cop(Math.round(available)-Math.round(todayNet));
 $("balance-today").textContent=cop(todayNet);
 $("balance-today").classList.toggle("neg",todayNet<0);
