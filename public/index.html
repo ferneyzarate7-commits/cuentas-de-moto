@@ -728,7 +728,7 @@ $("bcat").onclick = function(event) {
     saveBudgetCategories("Categoría quitada. Se conservó el historial.");
   }
 };
-var IP="hoy",weekOffset=0,selectedWeekDay="",homeExpensesOpen=false,COMP=["Aceite y filtro","Filtro de aire","Bujía","Llantas","Kit de arrastre","Pastillas","Freno trasero","Batería","Líquido de frenos","Suspensión","Rodamientos","Guayas","Otro"],DOCS=["SOAT","Tecnomecánica","Seguro"];
+var IP="hoy",weekOffset=0,selectedWeekDay="",homeExpensesOpen=false,homePersonalOpen=false,COMP=["Aceite y filtro","Filtro de aire","Bujía","Llantas","Kit de arrastre","Pastillas","Freno trasero","Batería","Líquido de frenos","Suspensión","Rodamientos","Guayas","Otro"],DOCS=["SOAT","Tecnomecánica","Seguro"];
 function rng(p,q){var t=new Date(),e=iso(t),a=new Date(t);if(p=="cus")return[$(q+"c1").value||e,$(q+"c2").value||e,1];if(p=="ant")return[iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0)),1];if(p=="hoy")return[e,e,1];if(p=="semana"){const w=currentWeek(t);return[w.start,w.end,7]}if(p=="mes"){a.setDate(t.getDate()-29);return[iso(a),e,30]}return[iso(new Date(t.getFullYear(),t.getMonth(),1)),e,t.getDate()]}
 function bump(k){if(k>(S.mo.km||0))S.mo.km=k}
 function nextM(){var L={},r=[];S.m.forEach(function(x){if(x.int>0&&(!L[x.c]||x.km>=L[x.c].km))L[x.c]=x});Object.keys(L).forEach(function(c){var n=L[c].km+L[c].int;r.push({c:c,next:n,left:n-(S.mo.km||0)})});return r.sort(function(a,b){return a.left-b.left})}
@@ -1130,8 +1130,8 @@ function editMissingDay(f) {
   $("home-detail").close(); $("f").value=f; loadDay(); showTab("reg");
   ($("km").value ? $("h") : $("km")).focus();
 }
-function openHomeDetail(expenses) {
-  const period=rng(IP,"i"), body=$("detail-body");
+function openHomeDetail(expenses,selectedPeriod) {
+  const period=selectedPeriod||rng(IP,"i"), body=$("detail-body");
   if (expenses) {
     const items=[], totals=calc(period,undefined,items);
     for (const [type,records] of [["Moto",S.g],["Personal",S.b.e]]) {
@@ -1367,20 +1367,28 @@ $("wallet-toggle").onclick=()=>{
 function renderHomeExpenseDetails(period,o){
   const panel=$("home-expense-details");
   const label=period[0]===period[1]?dmy(period[0]):dmy(period[0])+" – "+dmy(period[1]);
-  const totals=[["Moto",o.motoRegistrado],["Personales",o.personal],["Comisiones",o.com]];
+  const totals=[["Moto",o.motoRegistrado],["Comisiones",o.com]];
   const rows=totals.map(item=>'<div class="home-expense-total"><span>'+item[0]+'</span><strong>'+cop(item[1])+'</strong></div>').join("");
   const personal=(S.b?.e||[]).filter(record=>record.f>=period[0]&&record.f<=period[1])
     .sort((a,b)=>b.f.localeCompare(a.f)||Number(b.id||0)-Number(a.id||0));
   const entries=personal.length?personal.map(record=>{
-    const note=(record.n||record.d||"").trim();
+    const note=String(record.n||record.d||"").trim();
     const description=note?'<span class="mute">'+esc(note)+'</span>':"";
     return '<div class="home-expense-personal"><div class="home-expense-copy"><strong>'+esc(record.c||"Personal")+'</strong>'+description+'<time class="mute" datetime="'+esc(record.f)+'">'+esc(dmy(record.f))+'</time></div><strong>'+cop(record.v)+'</strong></div>';
   }).join(""):'<p class="mute">No hay gastos personales en este periodo.</p>';
-  panel.innerHTML='<h2>Desglose de gastos</h2><p class="mute home-expense-period">Periodo: '+esc(label)+'</p>'+rows+
-    '<h3 class="home-expense-heading">Gastos personales del periodo</h3><div class="home-expense-personal-list">'+entries+'</div>'+
+  const personalToggle='<button type="button" class="home-expense-total home-expense-toggle" id="home-personal-toggle" aria-controls="home-personal-details" aria-expanded="'+String(homePersonalOpen)+'"><span>Personales</span><strong>'+cop(o.personal)+'</strong><span class="home-expense-chevron" aria-hidden="true">'+(homePersonalOpen?"⌃":"⌄")+'</span></button>';
+  panel.innerHTML='<h2>Desglose de gastos</h2><p class="mute home-expense-period">Periodo: '+esc(label)+'</p>'+
+    '<div class="home-expense-totals">'+rows+personalToggle+'</div>'+
+    '<div id="home-personal-details"'+(homePersonalOpen?"":" hidden")+'><h3 class="home-expense-heading">Gastos personales del periodo</h3><div class="home-expense-personal-list">'+entries+'</div></div>'+
     '<button type="button" class="tile-trigger" id="home-expense-movements">Ver movimientos</button>';
   panel.hidden=!homeExpensesOpen;
-  $("home-expense-movements").onclick=()=>openHomeDetail(true);
+  $("home-personal-toggle").onclick=function(){
+    homePersonalOpen=!homePersonalOpen;
+    $("home-personal-details").hidden=!homePersonalOpen;
+    this.setAttribute("aria-expanded",String(homePersonalOpen));
+    this.querySelector(".home-expense-chevron").textContent=homePersonalOpen?"⌃":"⌄";
+  };
+  $("home-expense-movements").onclick=()=>openHomeDetail(true,period);
 }
 function renderIni(){updateWeekLabels();const t=new Date();let period=rng(IP,"i"),week=null;
 if(IP==="semana"){
@@ -1392,6 +1400,9 @@ if(IP==="semana"){
 }
 renderWeekDayPicker(week||currentWeek(t),t);
 const o=calc(period);
+const operatingNet=o.ing-o.com-o.motoRegistrado;
+const operatingDailyThreshold=RunningCosts.evaluateDailyNet(0,0,0,dailyBudgetGoal().fixed).threshold;
+const operatingQualifies=operatingNet>operatingDailyThreshold*Math.max(o.dias,1);
 const operatingSpent=o.gs+o.ms;
 const operatingReserve=o.eg+o.em;
 $("finance-costs").innerHTML='<div class="running-cost-line" role="group" aria-label="Gasolina y mantenimiento. Gastado '+cop(operatingSpent)+'; reserva estimada '+cop(operatingReserve)+'">'+
@@ -1400,24 +1411,24 @@ $("finance-costs").innerHTML='<div class="running-cost-line" role="group" aria-l
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const today=calc([iso(t),iso(t),1]);
-const netToday=RunningCosts.evaluateDailyNet(today.ing,today.motoRegistrado,today.com,dailyBudgetGoal().fixed);
 const todayNet=today.cashMovement;
 $("balance-before").textContent=cop(Math.round(available)-Math.round(todayNet));
 $("balance-today").textContent=cop(todayNet);
-$("balance-today").classList.toggle("neg",todayNet<0);
-$("balance-today").classList.toggle("pos",netToday.qualifies);
+$("balance-today").className="big";
 $("in").textContent=cop(available);
 $("in").className="big "+(available>=0?"pos":"neg");
 renderWallet(available);
 renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("/km",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Neto operativo",cop(o.ing-o.com-o.motoRegistrado),""," net-tile"],["Gastos totales",cop(o.totalGastos),""," expense-tile"],["Jornada",Math.round(o.km)+" km · "+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("/km",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Neto operativo",cop(operatingNet),""," net-tile"],["Gastos totales",cop(o.totalGastos),""," expense-tile"],["Jornada",Math.round(o.km)+" km · "+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 const goalDays=elapsedGoalDays(IP,period,t), minimum=dailyBudgetGoal().gross;
 const incomeColor=dailyGoalColor(goalDays,o.ing,minimum,S.s.goalMaximum);
 const grossValue=$("imini").querySelector(".tile:first-child .num");
 if(incomeColor) grossValue.classList.add(incomeColor);
 if(incomeColor==="goal-missed") grossValue.insertAdjacentHTML("afterend",shortfallNote(goalDays*minimum-o.ing));
+const netOperatingValue=$("imini").querySelector(".net-tile .num");
+if(operatingQualifies) netOperatingValue.classList.add("pos");
 const gaps=missingDays(rng(IP,"i"));
 renderHomeExpenseDetails(period,o);
 const expenses=$("imini").querySelector(".expense-tile");
