@@ -47,7 +47,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:12.75px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
 \n.profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}\n</style>
-<link rel="stylesheet" href="/ruta.css?v=iphone-jornada-center-4-20261130"></head>
+<link rel="stylesheet" href="/ruta.css?v=home-net-expenses-20261203"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -101,7 +101,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </section>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div></div><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div id="imini"></div><section id="home-expense-details" class="card home-expense-details" hidden></section></div><section class="card running-cost-card" id="home-running-costs" aria-label="Resumen de gasolina y mantenimiento"><div id="finance-costs" class="running-cost-summary"></div></section><div class="actions home-actions">
   <button type="button" class="sec go" data-go="reg"><span aria-hidden="true">💵</span><span>REGISTRAR<br>JORNADA</span></button>
   <button type="button" class="sec go" data-go="gas" id="quick-expense"><span aria-hidden="true">🧾</span><span>AGREGAR<br>GASTO</span></button>
   <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false"><span aria-hidden="true">💰</span><span>CUADRE<br>DE SALDOS</span></button>
@@ -728,7 +728,7 @@ $("bcat").onclick = function(event) {
     saveBudgetCategories("Categoría quitada. Se conservó el historial.");
   }
 };
-var IP="hoy",weekOffset=0,selectedWeekDay="",COMP=["Aceite y filtro","Filtro de aire","Bujía","Llantas","Kit de arrastre","Pastillas","Freno trasero","Batería","Líquido de frenos","Suspensión","Rodamientos","Guayas","Otro"],DOCS=["SOAT","Tecnomecánica","Seguro"];
+var IP="hoy",weekOffset=0,selectedWeekDay="",homeExpensesOpen=false,COMP=["Aceite y filtro","Filtro de aire","Bujía","Llantas","Kit de arrastre","Pastillas","Freno trasero","Batería","Líquido de frenos","Suspensión","Rodamientos","Guayas","Otro"],DOCS=["SOAT","Tecnomecánica","Seguro"];
 function rng(p,q){var t=new Date(),e=iso(t),a=new Date(t);if(p=="cus")return[$(q+"c1").value||e,$(q+"c2").value||e,1];if(p=="ant")return[iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0)),1];if(p=="hoy")return[e,e,1];if(p=="semana"){const w=currentWeek(t);return[w.start,w.end,7]}if(p=="mes"){a.setDate(t.getDate()-29);return[iso(a),e,30]}return[iso(new Date(t.getFullYear(),t.getMonth(),1)),e,t.getDate()]}
 function bump(k){if(k>(S.mo.km||0))S.mo.km=k}
 function nextM(){var L={},r=[];S.m.forEach(function(x){if(x.int>0&&(!L[x.c]||x.km>=L[x.c].km))L[x.c]=x});Object.keys(L).forEach(function(c){var n=L[c].km+L[c].int;r.push({c:c,next:n,left:n-(S.mo.km||0)})});return r.sort(function(a,b){return a.left-b.left})}
@@ -1364,6 +1364,24 @@ $("wallet-toggle").onclick=()=>{
   panel.hidden=!panel.hidden;
   $("wallet-toggle").setAttribute("aria-expanded",String(!panel.hidden));
 };
+function renderHomeExpenseDetails(period,o){
+  const panel=$("home-expense-details");
+  const label=period[0]===period[1]?dmy(period[0]):dmy(period[0])+" – "+dmy(period[1]);
+  const totals=[["Moto",o.motoRegistrado],["Personales",o.personal],["Comisiones",o.com]];
+  const rows=totals.map(item=>'<div class="home-expense-total"><span>'+item[0]+'</span><strong>'+cop(item[1])+'</strong></div>').join("");
+  const personal=(S.b?.e||[]).filter(record=>record.f>=period[0]&&record.f<=period[1])
+    .sort((a,b)=>b.f.localeCompare(a.f)||Number(b.id||0)-Number(a.id||0));
+  const entries=personal.length?personal.map(record=>{
+    const note=(record.n||record.d||"").trim();
+    const description=note?'<span class="mute">'+esc(note)+'</span>':"";
+    return '<div class="home-expense-personal"><div class="home-expense-copy"><strong>'+esc(record.c||"Personal")+'</strong>'+description+'<time class="mute" datetime="'+esc(record.f)+'">'+esc(dmy(record.f))+'</time></div><strong>'+cop(record.v)+'</strong></div>';
+  }).join(""):'<p class="mute">No hay gastos personales en este periodo.</p>';
+  panel.innerHTML='<h2>Desglose de gastos</h2><p class="mute home-expense-period">Periodo: '+esc(label)+'</p>'+rows+
+    '<h3 class="home-expense-heading">Gastos personales del periodo</h3><div class="home-expense-personal-list">'+entries+'</div>'+
+    '<button type="button" class="tile-trigger" id="home-expense-movements">Ver movimientos</button>';
+  panel.hidden=!homeExpensesOpen;
+  $("home-expense-movements").onclick=()=>openHomeDetail(true);
+}
 function renderIni(){updateWeekLabels();const t=new Date();let period=rng(IP,"i"),week=null;
 if(IP==="semana"){
   week=shiftWeek(currentWeek(t).start,weekOffset);
@@ -1394,17 +1412,28 @@ renderWallet(available);
 renderNextPayment(t,available);
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("/km",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Gastos",cop(o.totalGastos),[["Moto",o.motoRegistrado],["Personales",o.personal],["Comisiones",o.com]].map(([label,value])=>"<span>"+label+" <b>"+cop(value)+"</b></span>").join("")," expense-tile"],["Jornada",Math.round(o.km)+" km · "+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("/km",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Neto operativo",cop(o.ing-o.com-o.motoRegistrado),""," net-tile"],["Gastos totales",cop(o.totalGastos),""," expense-tile"],["Jornada",Math.round(o.km)+" km · "+o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h",""," jornada-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 const goalDays=elapsedGoalDays(IP,period,t), minimum=dailyBudgetGoal().gross;
 const incomeColor=dailyGoalColor(goalDays,o.ing,minimum,S.s.goalMaximum);
 const grossValue=$("imini").querySelector(".tile:first-child .num");
 if(incomeColor) grossValue.classList.add(incomeColor);
 if(incomeColor==="goal-missed") grossValue.insertAdjacentHTML("afterend",shortfallNote(goalDays*minimum-o.ing));
 const gaps=missingDays(rng(IP,"i"));
+renderHomeExpenseDetails(period,o);
 const expenses=$("imini").querySelector(".expense-tile");
 const trigger=document.createElement("button");
-trigger.className="tile-trigger"; trigger.textContent="Ver movimientos";
-expenses.append(trigger); trigger.onclick=()=>openHomeDetail(true);
+trigger.type="button"; trigger.className="tile-trigger";
+trigger.setAttribute("aria-controls","home-expense-details");
+trigger.setAttribute("aria-expanded",String(homeExpensesOpen));
+trigger.textContent=homeExpensesOpen?"Ocultar gastos ▲":"Ver gastos ▼";
+expenses.append(trigger);
+trigger.onclick=function(){
+  homeExpensesOpen=!homeExpensesOpen;
+  const panel=$("home-expense-details");
+  panel.hidden=!homeExpensesOpen;
+  this.textContent=homeExpensesOpen?"Ocultar gastos ▲":"Ver gastos ▼";
+  this.setAttribute("aria-expanded",String(homeExpensesOpen));
+};
 if(gaps.length){
   const warning=document.createElement("button");
   warning.className="tile-trigger"; warning.textContent=gaps.length===1?gaps[0].label:gaps.length+" pendientes";
