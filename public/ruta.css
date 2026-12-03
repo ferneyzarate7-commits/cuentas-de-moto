@@ -2474,3 +2474,100 @@ h1, h2, h3, h4,
 .week-days button span { font-size:clamp(10px,2.8vw,13px); }
 .week-days button small { font-size:clamp(10px,2.6vw,12px); opacity:.8; }
 .week-days > .mute { text-align:center; }
+
+ 
+/* Resumen compacto: bruto, neto operativo y gastos en la misma fila. */
+@media (max-width: 560px) {
+  #t-ini.on .home-summary > #imini {
+    display:grid !important;
+    grid-column:1 / -1;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:6px;
+    width:100%;
+  }
+}
+#t-ini.on .home-summary > #imini {
+  display:grid !important;
+  grid-column:1 / -1;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:8px;
+  width:100%;
+}
+#t-ini.on #imini > .tile:not(.jornada-tile) {
+  grid-column:auto !important;
+  min-width:0;
+  min-height:0 !important;
+  margin:0;
+  padding:8px 4px !important;
+  align-content:center;
+  overflow:hidden;
+}
+#t-ini.on #imini > .jornada-tile { grid-column:1 / -1 !important; }
+#t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) .tile-title {
+  margin:0;
+  font-size:clamp(8px,2.55vw,11px);
+  line-height:1.15;
+  white-space:nowrap;
+}
+#t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) .num {
+  margin:4px 0;
+  font-size:clamp(15px,4.8vw,22px) !important;
+  line-height:1.1;
+  white-space:nowrap;
+}
+#t-ini.on #imini .gross-tile .gross-rate {
+  margin:1px 0;
+  font-size:clamp(8px,2.5vw,10px);
+  line-height:1.2;
+  white-space:nowrap;
+}
+#t-ini.on #imini .net-tile .num { color:#29bd70; }
+#t-ini.on #imini .expense-tile .tile-trigger {
+  display:block;
+  width:auto;
+  min-width:0;
+  margin:2px auto 0;
+  padding:3px 5px;
+  font-size:clamp(8px,2.45vw,10px);
+  line-height:1.2;
+  white-space:nowrap;
+}
+.home-expense-details {
+  grid-column:1 / -1;
+  margin:0;
+  padding:12px;
+}
+.home-expense-period { margin:0 0 6px; }
+.home-expense-total,
+.home-expense-personal {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
+  align-items:center;
+  gap:10px;
+  padding:7px 0;
+  border-bottom:1px solid var(--line);
+}
+.home-expense-total strong,
+.home-expense-personal > strong {
+  text-align:right;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.home-expense-heading { margin:12px 0 4px; font-size:12px; }
+.home-expense-personal-list { display:grid; }
+.home-expense-copy { display:grid; min-width:0; gap:1px; }
+.home-expense-copy time { font-size:10px; }
+#home-expense-details #home-expense-movements {
+  display:block;
+  width:auto;
+  margin:10px auto 0;
+  padding:6px 10px;
+}
+@media (max-width:389px) {
+  #t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) .tile-title {
+    font-size:clamp(7px,2.35vw,9px);
+  }
+  #t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) .num {
+    font-size:clamp(14px,4.3vw,17px) !important;
+  }
+}
