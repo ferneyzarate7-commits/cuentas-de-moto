@@ -1367,8 +1367,9 @@ $("wallet-toggle").onclick=()=>{
 function renderHomeExpenseDetails(period,o){
   const panel=$("home-expense-details");
   const label=period[0]===period[1]?dmy(period[0]):dmy(period[0])+" – "+dmy(period[1]);
-  const totals=[["Moto",o.motoRegistrado],["Comisiones",o.com]];
+  const totals=[["Moto",o.motoRegistrado]];
   const rows=totals.map(item=>'<div class="home-expense-total"><span>'+item[0]+'</span><strong>'+cop(item[1])+'</strong></div>').join("");
+  const commissionRow='<div class="home-expense-total"><span>Comisiones</span><strong>'+cop(o.com)+'</strong></div>';
   const personal=(S.b?.e||[]).filter(record=>record.f>=period[0]&&record.f<=period[1])
     .sort((a,b)=>b.f.localeCompare(a.f)||Number(b.id||0)-Number(a.id||0));
   const entries=personal.length?personal.map(record=>{
@@ -1378,7 +1379,7 @@ function renderHomeExpenseDetails(period,o){
   }).join(""):'<p class="mute">No hay gastos personales en este periodo.</p>';
   const personalToggle='<button type="button" class="home-expense-total home-expense-toggle" id="home-personal-toggle" aria-controls="home-personal-details" aria-expanded="'+String(homePersonalOpen)+'"><span>Personales</span><strong>'+cop(o.personal)+'</strong><span class="home-expense-chevron" aria-hidden="true">'+(homePersonalOpen?"⌃":"⌄")+'</span></button>';
   panel.innerHTML='<h2>Desglose de gastos</h2><p class="mute home-expense-period">Periodo: '+esc(label)+'</p>'+
-    '<div class="home-expense-totals">'+rows+personalToggle+'</div>'+
+    '<div class="home-expense-totals">'+rows+personalToggle+commissionRow+'</div>'+
     '<div id="home-personal-details"'+(homePersonalOpen?"":" hidden")+'><h3 class="home-expense-heading">Gastos personales del periodo</h3><div class="home-expense-personal-list">'+entries+'</div></div>'+
     '<button type="button" class="tile-trigger" id="home-expense-movements">Ver movimientos</button>';
   panel.hidden=!homeExpensesOpen;
