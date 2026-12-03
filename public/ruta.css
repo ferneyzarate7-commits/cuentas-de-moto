@@ -2521,7 +2521,7 @@ h1, h2, h3, h4,
   line-height:1.2;
   white-space:nowrap;
 }
-#t-ini.on #imini .net-tile .num { color:#29bd70; }
+#t-ini.on #imini .net-tile .num.pos { color:#29bd70; }
 #t-ini.on #imini .expense-tile .tile-trigger {
   display:block;
   width:auto;
@@ -2571,3 +2571,58 @@ h1, h2, h3, h4,
     font-size:clamp(14px,4.3vw,17px) !important;
   }
 }
+
+ 
+/* Alinea encabezados y valores en el resumen financiero. */
+#t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) {
+  display:grid;
+  grid-template-rows:minmax(1.2em,auto) minmax(1.1em,auto) minmax(2.4em,auto);
+  align-content:start;
+  align-items:center;
+}
+#t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) .tile-title {
+  grid-row:1;
+  align-self:center;
+  min-height:1.2em;
+}
+#t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) .num {
+  grid-row:2;
+  align-self:center;
+  margin-block:3px;
+}
+#t-ini.on #imini .gross-tile .sub {
+  grid-row:3;
+  align-self:center;
+  min-height:2.4em;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+#t-ini.on #imini .expense-tile .tile-trigger {
+  grid-row:3;
+  justify-self:center;
+  align-self:center;
+  margin:0;
+  padding:2px 4px;
+  font-size:clamp(7px,2.15vw,9px);
+  line-height:1.1;
+}
+.home-expense-total { grid-template-columns:minmax(0,1fr) max-content; }
+.home-expense-toggle {
+  width:100%;
+  margin:0;
+  padding:7px 0;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+  background:transparent;
+  color:var(--ink);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content 14px;
+  align-items:center;
+  gap:10px;
+  text-align:left;
+}
+.home-expense-toggle strong { text-align:right; white-space:nowrap; }
+.home-expense-chevron { color:var(--mute); text-align:right; }
+.home-expense-personal { border-bottom:1px solid var(--line); }
