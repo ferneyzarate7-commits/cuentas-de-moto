@@ -2668,6 +2668,7 @@ h1, h2, h3, h4,
 #t-ini.on #imini .expense-tile .expense-value-toggle {
   width:auto;
   min-width:0;
+  min-height:30px !important;
   height:30px;
   margin:0 auto;
   padding:0;
