@@ -1424,7 +1424,7 @@ const operatingQualifies=operatingNet>operatingDailyThreshold*Math.max(o.dias,1)
 const operatingSpent=o.gs+o.ms;
 const operatingReserve=o.eg+o.em;
 $("finance-costs").innerHTML='<div class="running-cost-line" role="group" aria-label="Gasolina y mantenimiento. Gastado '+cop(operatingSpent)+'; reserva estimada '+cop(operatingReserve)+'">'+
-  '<span class="running-cost-label">⛽ Gasolina y mantenimiento</span>'+
+  '<span class="running-cost-label">⛽ GASOLINA / MTTO</span>'+
   '<span class="running-cost-values"><strong>'+cop(operatingSpent)+'</strong><span aria-hidden="true">/</span><button type="button" class="running-cost-open-value" id="running-cost-open" aria-label="Abrir gastos para gasolina y mantenimiento, reserva '+cop(operatingReserve)+'"><strong>'+cop(operatingReserve)+'</strong></button></span></div>';
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
