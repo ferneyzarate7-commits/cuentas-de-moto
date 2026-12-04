@@ -485,7 +485,8 @@ function renderBud() {
   const alertThreshold=Number(S.b.alertThreshold||80);
   $("budget-alert-threshold").value=String(alertThreshold);
   const alerts=[...spentByCategory].map(([name,used])=>({name,used,limit:budgetCategoryAmount(name,month)}))
-    .filter(item=>item.limit>0&&item.used/item.limit*100>=alertThreshold)
+    .filter(item=>!Number(S.b.payDays?.[item.name])&&!S.b.cycles?.[item.name]&&
+      item.limit>0&&item.used/item.limit*100>=alertThreshold)
     .sort((a,b)=>b.used/b.limit-a.used/a.limit);
   $("budget-alerts").innerHTML=alerts.map(item=>{
     const percent=Math.round(item.used/item.limit*100);
