@@ -2901,3 +2901,18 @@ h1, h2, h3, h4,
   white-space: nowrap;
   overflow-wrap: normal;
 }
+
+/* La fecha conserva su ancho en todos los móviles; el estado de sincronización cede el espacio necesario. */
+.mast #cst {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.mast-actions #today {
+  flex: 0 0 auto;
+  min-width: max-content;
+  max-width: none;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+}
