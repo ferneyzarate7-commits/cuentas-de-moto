@@ -2719,3 +2719,109 @@ h1, h2, h3, h4,
   text-align:right;
 }
 #home-expense-details .home-expense-personal-list[hidden] { display:none !important; }
+
+ 
+/* Auditoría de desbordes: importes grandes y textos largos. */
+.card, .tile, .home-summary, .kv, .item, .wallet-account, .running-cost-line,
+.running-cost-values, .balance-equation > div, .vehicle-field, .home-expense-copy,
+.budget-totals, .budget-progress, .next-payment-entry {
+  min-width:0;
+}
+.card :is(button, summary, p, label, small, time),
+.card :is(.item, .kv, .wallet-account, .vehicle-field, .home-expense-copy) > * {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+:is(.big, .tile .num, .kv b, .kv strong, .expense-amount,
+    .vehicle-field strong, .close-totals output, #wallet-summary b,
+    .wallet-account b, .reserve-amount, .daily-value, .gross-rate > *,
+    .running-cost-values strong, .running-cost-open-value,
+    .home-expense-total strong, .home-expense-personal > strong,
+    #next-payment .kv > :last-child, #next-payment > .kv > :last-child,
+    #next-payment .payment-week-panel > summary > strong,
+    #next-payment .paid-week-group > summary > strong,
+    #bcat summary b, .month-end-card strong, .finance-overview .num) {
+  min-width:0;
+  max-width:100%;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  word-break:normal !important;
+  font-variant-numeric:tabular-nums;
+}
+.tile { container-type:inline-size; }
+.tile .num {
+  max-width:100%;
+  font-size:clamp(11px, 9cqi, 22px) !important;
+  line-height:1.15;
+}
+#t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) .num {
+  max-width:100%;
+  font-size:clamp(11px, 13.5cqi, 20px) !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+}
+#t-ini.on #imini .expense-value-toggle {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:30px !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+}
+#t-ini.on #imini .expense-value-toggle > span:first-child {
+  min-width:0;
+  max-width:100%;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+}
+#t-ini.on #imini .expense-value-toggle .expense-chevron {
+  flex:0 0 auto;
+}
+#t-ini.on #imini > .tile:not(.jornada-tile) { overflow:visible; }
+.running-cost-card { container-type:inline-size; }
+.running-cost-line { flex-wrap:wrap; }
+.running-cost-label { flex:1 1 120px; overflow-wrap:anywhere; }
+.running-cost-values {
+  flex:0 1 auto;
+  flex-wrap:wrap;
+  max-width:100%;
+  white-space:normal;
+  font-size:clamp(10px, 3cqi, 13px);
+}
+.running-cost-values > strong,
+.running-cost-open-value {
+  min-width:0;
+  max-width:100%;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+}
+.running-cost-open-value {
+  min-height:0 !important;
+  height:auto;
+}
+#t-ini.on > #home-running-costs {
+  height:auto !important;
+  min-height:42px;
+  overflow:visible;
+}
+.home-expense-total, .home-expense-personal,
+.home-expense-toggle, .home-expense-copy {
+  min-width:0;
+  max-width:100%;
+}
+#home-expense-details .home-expense-toggle {
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#imini .jornada-tile .num {
+  max-width:100%;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+}
+.balance-equation .big {
+  max-width:100%;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  word-break:normal !important;
+}
