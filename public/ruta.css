@@ -2855,3 +2855,12 @@ h1, h2, h3, h4,
   white-space:normal !important;
   overflow-wrap:anywhere;
 }
+
+ 
+/* Iguala la tipografía del gasto y la reserva estimada. */
+.running-cost-values > strong,
+.running-cost-values .running-cost-open-value,
+.running-cost-values .running-cost-open-value strong {
+  font-size:inherit !important;
+  line-height:inherit !important;
+}
