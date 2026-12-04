@@ -2825,3 +2825,33 @@ h1, h2, h3, h4,
   overflow-wrap:anywhere !important;
   word-break:normal !important;
 }
+
+ 
+/* Auditoría responsive: encabezado, tarifas y selectores compactos. */
+.mast, .mast-actions, .mast-title { min-width:0; }
+.mast-actions #today {
+  flex:1 1 auto;
+  min-width:0;
+  max-width:100%;
+  white-space:normal !important;
+  overflow-wrap:anywhere;
+  line-height:1.15;
+}
+.gross-rate > * { white-space:normal !important; overflow-wrap:anywhere; }
+#payment-week button {
+  min-width:0;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#bcat .brow.mute > :nth-child(2) { white-space:normal; overflow-wrap:anywhere; }
+#hist .expense-date { white-space:normal; overflow-wrap:anywhere; }
+#next-payment .payment-month-list > summary strong,
+#next-payment .paid-payments > summary strong,
+#next-payment .payment-week-panel > summary > strong,
+#next-payment .paid-week-group > summary > strong {
+  min-width:0;
+  max-width:100%;
+  white-space:normal !important;
+  overflow-wrap:anywhere;
+}
