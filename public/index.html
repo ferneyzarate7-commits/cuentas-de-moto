@@ -1124,17 +1124,24 @@ function openMotoPanel(opener=document.activeElement){
   motoTrigger.setAttribute("aria-expanded","true");
 }
 motoTrigger.onclick=()=>openMotoPanel(motoTrigger);
-$("moto-close").onclick=()=>motoPanel.close();
-motoPanel.addEventListener("close",()=>{
+function finishMotoClose(){
+  if(motoPanel.open || !motoOpener) return;
   motoTrigger.setAttribute("aria-expanded","false");
   const opener=motoOpener?.isConnected && motoOpener.getClientRects().length ? motoOpener : motoTrigger;
-  opener.focus({preventScroll:true});
   motoOpener=null;
-});
+  opener.focus({preventScroll:true});
+}
+function closeMotoPanel(){
+  motoPanel.close();
+  finishMotoClose();
+}
+$("moto-close").onclick=closeMotoPanel;
+motoPanel.addEventListener("close",finishMotoClose);
+motoPanel.addEventListener("cancel",event=>{event.preventDefault();closeMotoPanel();});
 motoPanel.addEventListener("click",event=>{
   if(event.target!==motoPanel) return;
   const {left,right,top,bottom}=motoPanel.getBoundingClientRect();
-  if(event.clientX<left || event.clientX>right || event.clientY<top || event.clientY>bottom) motoPanel.close();
+  if(event.clientX<left || event.clientX>right || event.clientY<top || event.clientY>bottom) closeMotoPanel();
 });
 function showTab(t){
   const settings=$("settings-menu"), target=$("t-"+t);
