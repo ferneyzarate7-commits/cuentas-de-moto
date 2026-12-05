@@ -3290,15 +3290,6 @@ html:has(#moto-panel[open]), body:has(#moto-panel[open]) { overflow:hidden; }
   }
 }
 
-/* Una escala y una familia para las siete tarjetas de Inicio. */
-#t-ini.on .home-summary {
-  --home-font:var(--sf, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
-  --home-title-size:clamp(9px, 2.5vw, 11px);
-  --home-main-size:clamp(11px, 3.55vw, 17px);
-  --home-secondary-size:calc(var(--home-main-size) * .7);
-  --home-note-size:max(7px, calc(var(--home-main-size) * .6));
-}
-
 /* Inicio: a single grid keeps the two rows equal without fixing their height. */
 #t-ini.on .home-card-grid {
   container-type:inline-size;

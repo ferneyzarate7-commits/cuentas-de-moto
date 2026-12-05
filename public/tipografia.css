@@ -1,0 +1,107 @@
+/* Roles tipográficos de Mi moto. La escala compacta se comparte entre todas las vistas. */
+:root {
+  --type-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --type-dialog: clamp(1.0625rem, 4.3vw, 1.1875rem);
+  --type-title: clamp(.8125rem, 3.35vw, .9375rem);
+  --type-subtitle: clamp(.75rem, 3.1vw, .8125rem);
+  --type-body: clamp(.8125rem, 3.2vw, .875rem);
+  --type-label: clamp(.6875rem, 2.8vw, .75rem);
+  --type-detail: clamp(.625rem, 2.6vw, .6875rem);
+  --type-metric-label: clamp(.5625rem, 2.5vw, .6875rem);
+  --type-metric: clamp(.6875rem, 3.55vw, 1.0625rem);
+  --type-metric-secondary: calc(var(--type-metric) * .7);
+  --type-metric-note: max(.4375rem, calc(var(--type-metric) * .6));
+  --type-table-label: clamp(.5625rem, 2.75vw, .75rem);
+  --type-table-data: clamp(.625rem, 2.85vw, .875rem);
+  --type-action: clamp(.75rem, 3.15vw, .875rem);
+  --type-input: 1rem;
+}
+
+/* Also overrides old inline font-family rules; emojis and icons keep their native fallback. */
+body, body * { font-family:var(--type-family) !important; }
+body { font-size:var(--type-body); line-height:1.4; font-weight:400; }
+body :is(h1,h2,h3,h4,summary,legend,label,p,dt,dd) {
+  overflow-wrap:anywhere;
+}
+
+/* Dialogue headings, section headings, and subordinate headings are distinct levels. */
+body :is(#t-set #settings-title,dialog > h2) {
+  font-size:var(--type-dialog) !important; font-weight:750; line-height:1.2; letter-spacing:.025em;
+}
+body :is(.sec-tab h2:not(.tile-title):not(#settings-title):not([id^="home-"]),
+         #cloud-login-heading,.sec-tab .card > summary,#t-set .settings-group > summary) {
+  font-size:var(--type-title) !important; font-weight:750; line-height:1.25; letter-spacing:.03em;
+}
+body :is(h3,h4,h5,h6,legend,.card details:not(.card) > summary,
+         #profile-management > summary,#income-date > summary,.budget-panel > summary) {
+  font-size:var(--type-subtitle) !important; font-weight:700; line-height:1.25; letter-spacing:.01em;
+}
+body :is(.sec-tab .card > summary,#t-set .settings-group > summary) {
+  font-size:var(--type-title) !important; font-weight:750; line-height:1.25; letter-spacing:.03em;
+}
+/* Text, captions and field labels stay legible even in expanded details. */
+body :is(p,li,dd,pre,#msg,.kv > span,.next-payment-entry .kv > span,.expense-table-detail) {
+  font-size:var(--type-body); line-height:1.4;
+}
+body :is(p.mute,.vehicle-field dt,.card label,dialog label,#cloud-login label,
+         #cloud-login-status,.income-field > span,.date-box > :is(span,small)) {
+  font-size:var(--type-label) !important; line-height:1.25; font-weight:600;
+}
+body :is(p.mute,#cloud-login-status) { font-weight:400; line-height:1.4; }
+body :is(small,time,.gross-share,.payment-month-tag,.expense-table-detail,
+         .daily-caption,.mast #today,.mast #cst) {
+  font-size:var(--type-detail) !important; line-height:1.25;
+}
+body :is(button:not(.num), input[type=button], input[type=submit]) {
+  font-size:var(--type-action); font-weight:650; line-height:1.2;
+}
+/* Keep icon-only controls and tiny navigation labels on their own scale. */
+body :is(#cloud-account-toggle,#moto-trigger,#settings-menu > summary,#moto-close,#settings-close) {
+  font-size:1.1875rem !important; line-height:1;
+}
+body nav .nav-label { font-size:var(--type-detail) !important; line-height:1.2; }
+body :is(.work-toggle button,.chips button,.home-actions button,#addD,#addG,
+         .journey-row-actions button,.expense-row-buttons button) {
+  font-size:var(--type-action) !important; line-height:1.2;
+}
+body :is(.chips button,.home-actions button,.work-toggle button) {
+  white-space:normal; overflow-wrap:anywhere;
+}
+/* At least 16 px for editable text prevents Safari from zooming on focus. */
+body :is(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea) {
+  font-size:var(--type-input) !important; font-weight:500; line-height:1.25;
+}
+body select { font-size:max(.75rem,var(--fit,var(--type-action))) !important; font-weight:550; line-height:1.25; }
+body :is(input[data-pesos],input[inputmode=numeric],input[inputmode=decimal],input[type=number],
+         input[type=date],input[type=month],input[type=time]) { font-variant-numeric:tabular-nums; }
+
+/* Tables share one scale regardless of their source (jornadas, gastos, finanzas). */
+body :is(#histI .jt,#hist .expense-movements-table,#apps table) :is(td,time) {
+  font-size:var(--type-table-data) !important; line-height:1.25; font-variant-numeric:tabular-nums;
+}
+body :is(#histI .jt,#hist .expense-movements-table,#apps table) th {
+  font-size:var(--type-table-label) !important; font-weight:750; line-height:1.15; letter-spacing:.02em;
+}
+body :is(.kv > b,.reserve-amount,.daily-value,.vehicle-field strong,.vehicle-field dd,
+         #wallet-summary b,.wallet-account b,.home-expense-total strong,
+         .home-expense-personal > strong,#next-payment summary > strong) {
+  font-size:var(--type-body); font-weight:750; line-height:1.25;
+  font-variant-numeric:tabular-nums; white-space:normal; overflow-wrap:anywhere;
+}
+
+/* The same metric styles serve the seven Inicio cards and all dashboard totals. */
+body #t-ini.on .home-summary {
+  --home-font:var(--type-family);
+  --home-title-size:var(--type-metric-label);
+  --home-main-size:var(--type-metric);
+  --home-secondary-size:var(--type-metric-secondary);
+  --home-note-size:var(--type-metric-note);
+}
+body :is(#finance-overview,#budget-totals) .tile > .mute {
+  font-size:var(--type-metric-label); font-weight:750; line-height:1.15; letter-spacing:.035em;
+  text-transform:uppercase; overflow-wrap:anywhere;
+}
+body :is(#finance-overview,#budget-totals) .tile .num,body #t-reg .close-totals output {
+  font-size:var(--type-metric) !important; font-weight:750; line-height:1.16; letter-spacing:-.015em;
+  font-variant-numeric:tabular-nums; white-space:normal; overflow-wrap:anywhere;
+}
