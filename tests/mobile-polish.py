@@ -55,6 +55,16 @@ with sync_playwright() as playwright:
                 Math.abs(s.bounds.height-x.height)<1 && Math.abs(s.bounds.width-x.width)<1) &&
                 Math.abs(cssSize(reserve) - main*.7)<.1;
         }"""), width
+        assert page.locator(".balance-equation").evaluate("""grid => {
+            const labels=[...grid.querySelectorAll(':scope > div > span')];
+            const vals=[...grid.querySelectorAll('.big')];
+            const size=e=>parseFloat(getComputedStyle(e).fontSize);
+            const bounds=vals.map(e=>e.getBoundingClientRect());
+            const center=r=>(r.top+r.bottom)/2;
+            return labels.length===3 && labels.every(e=>size(e)===size(labels[0]) && size(e)<=10) &&
+              bounds.every(r=>Math.abs(r.width-bounds[0].width)<1 && Math.abs(center(r)-center(bounds[0]))<1) &&
+              vals.every(e=>size(e)===size(vals[0]) && size(e)<=18);
+        }"""), width
         for selector in ("#imini .tile-title", "#imini .num", "#imini .gross-rate", ".balance-equation .big",
                          ".home-operation h2", ".home-operation-value", "#running-cost-open"):
             assert page.locator(selector).evaluate_all("""els => els.every(e => {

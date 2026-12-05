@@ -26,7 +26,7 @@ with sync_playwright() as w:
  print("Empty four weeks", head.all_inner_texts())
  assert [t.splitlines()[0] for t in head.all_inner_texts()]==['SEMANA 52','SEMANA 53','SEMANA 1','SEMANA 2']
  assert all('SIN PAGOS' in t for t in head.all_inner_texts())
- p.evaluate("""()=>{const cars=[['mora','Pago anterior','2026-12-24',30000],['actual','Actual','2026-12-27',60000],['sig','Siguiente','2026-12-28',40000],['paid','Ya pagado','2027-01-05',100000],['four','Cuarta semana','2027-01-11',80000],['later','Posterior','2027-01-18',125000]]; S.vehicleObligations=cars.map(([id,name,date,amount])=>({id,name,date,amount})); S.b.occurrenceMarks=[{kind:'vehicle',id:'paid',name:'Ya pagado',date:'2027-01-05',plate:S.mo.placa||''}];renderNextPayment(new Date(),120000);}""")
+ p.evaluate("""()=>{const cars=[['mora','Pago anterior','2026-12-24',30000],['actual','Actual','2026-12-27',60000],['sig','Siguiente','2026-12-28',40000],['paid','Ya pagado','2027-01-05',100000],['paid-now','Pagado este mes','2026-12-21',25000],['four','Cuarta semana','2027-01-11',80000],['later','Posterior','2027-01-18',125000]]; S.vehicleObligations=cars.map(([id,name,date,amount])=>({id,name,date,amount})); S.b.occurrenceMarks=[{kind:'vehicle',id:'paid',name:'Ya pagado',date:'2027-01-05',plate:S.mo.placa||''},{kind:'vehicle',id:'paid-now',name:'Pagado este mes',date:'2026-12-21',plate:S.mo.placa||''}];renderNextPayment(new Date(),120000);}""")
  panels=p.locator('#next-payment > .payment-week-panel')
  assert panels.count()==6
  lines=head.all_inner_texts()
@@ -42,8 +42,16 @@ with sync_playwright() as w:
  panels.nth(5).locator(':scope > details > summary').click()
  assert panels.nth(5).get_by_text('Posterior', exact=True).is_visible()
  paid=p.locator('#next-payment > .paid-payments')
+ assert paid.locator(':scope > summary').inner_text().splitlines()==['PAGADOS DEL MES','$25.000']
  paid.locator(':scope > summary').click()
- paid.locator(':scope > details > summary').click()
+ paid.locator(':scope > .paid-week-group:not(.paid-month-archive) > summary').click()
+ assert paid.get_by_text('Pagado este mes',exact=True).is_visible()
+ assert not paid.get_by_text('Ya pagado',exact=True).is_visible()
+ archive=paid.locator('.paid-month-archive')
+ archive.locator(':scope > summary').click()
+ month=archive.locator('.paid-month-group')
+ month.locator(':scope > summary').click()
+ month.locator(':scope > .paid-week-group > summary').click()
  assert paid.get_by_text('Ya pagado',exact=True).is_visible()
  assert p.evaluate("document.documentElement.scrollWidth===innerWidth") 
  paid.get_by_role('checkbox',name='Devolver a pendiente: Ya pagado').click()

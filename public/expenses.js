@@ -225,14 +225,26 @@ function renderHist() {
     .sort((a,b) => b.f.localeCompare(a.f) || b.id - a.id);
   const total = filtered.reduce((sum, record) => sum + record.v, 0);
   $("gsum").innerHTML = row("Total del filtro", cop(total));
-  $("hist").innerHTML = filtered.length ? filtered.map(record => {
-    const detail = [esc(walletAccounts().find(a=>walletKey(a.name)===record.wallet)?.name || ""), esc(expenseObservation(record))].filter(Boolean).join(" · ");
-    return '<div class="item expense-record"><div class="expense-detail"><strong>' + esc(record.c || "Sin categoría") +
-      '</strong>' + (detail ? '<div class="mute">' + detail + '</div>' : '') + '</div><strong class="expense-amount">' +
-      cop(record.v) + '</strong><time class="mute expense-date" datetime="' + esc(record.f) + '">' +
-      esc(dmy(record.f)) + '</time><span class="expense-actions"><button class="x" data-a="e" data-id="' + record.id +
-      '">Editar</button><button class="x" data-a="d" data-id="' + record.id + '">Borrar</button></span></div>';
-  }).join("") : '<p class="mute">Sin gastos para este filtro.</p>';
+  const wallets = new Map(walletAccounts().map(account => [walletKey(account.name), account.name]));
+  const rows = filtered.map(record => {
+    const detail = [wallets.get(record.wallet), expenseObservation(record)]
+      .filter(Boolean).map(esc).join(" · ");
+    const name = esc(record.c || "Sin categoría");
+    const date = esc(dmy(record.f));
+    return '<tr><td><time datetime="' + esc(record.f) + '">' + date + '</time></td>' +
+      '<td><strong>' + name + '</strong>' + (detail ? '<span class="mute expense-table-detail">' + detail + '</span>' : '') +
+      '</td><td class="expense-table-amount">' + cop(record.v) + '</td>' +
+      '<td class="expense-table-action"><details class="expense-row-menu"><summary aria-label="Acciones para ' + name +
+      ' del ' + date + '"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/>' +
+      '<circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>' +
+      '<div class="expense-row-buttons"><button type="button" class="sec" data-a="e" data-id="' + esc(record.id) +
+      '">Editar gasto</button><button type="button" class="sec" data-a="d" data-id="' + esc(record.id) +
+      '">Borrar gasto</button></div></details></td></tr>';
+  }).join("");
+  $("hist").innerHTML = rows ? '<table class="expense-movements-table" aria-label="Movimientos de gastos">' +
+    '<thead><tr><th scope="col">Fecha</th><th scope="col">Categoría</th><th scope="col">Valor</th>' +
+    '<th scope="col" aria-label="Acciones"></th></tr></thead><tbody>' + rows + '</tbody></table>'
+    : '<p class="mute">Sin gastos para este filtro.</p>';
 }
 
 const expenseAmountInput=$("gv");

@@ -58,6 +58,7 @@ with sync_playwright() as w:
         page.locator('#t-gas [data-work-switch=history]').click()
         expect(page.locator('#expense-register')).to_be_hidden()
         expect(page.locator('#hist')).to_be_visible()
+        page.locator('#hist .expense-row-menu summary').first.click()
         page.locator('#hist button[data-a=e]').first.click()
         expect(page.locator('#gv')).to_be_visible()
         page.locator('#cancel-expense').click()

@@ -95,9 +95,19 @@ with sync_playwright() as pw:
     stale=deepcopy(remote)
     sign_in(p)
     assert totals(p)==[] and not writes and remote==stale
+    profile=p.get_by_role("region",name="Mi perfil",exact=True)
+    assert profile.is_visible() and p.locator("#cloud-login-heading").is_hidden()
+    assert profile.get_by_text("Administrar perfil",exact=True).is_visible()
+    assert [b.inner_text() for b in profile.locator("button:visible").all()]==["Cerrar sesión"]
+    assert not profile.locator("#guest-import").count()
+    profile.get_by_text("Administrar perfil",exact=True).click()
+    assert profile.get_by_label("Nombre del perfil",exact=True).is_visible()
+    # Empty account import is explicit and copies, never moves, from Ajustes > Respaldo.
+    p.locator("#settings-menu > summary").click()
+    p.locator("#t-set").get_by_text("💾 Respaldo y exportación",exact=True).click()
     assert p.evaluate("!guestImportButton.hidden")
-    # Empty account import is explicit and copies, never moves.
-    p.evaluate("guestImportButton.click()")
+    p.get_by_role("button",name="Importar datos de este dispositivo",exact=True).click()
+    p.locator("#settings-close").click()
     p.wait_for_function("!busy && revision===1")
     assert totals(p)==[34567] and len(writes)==1 and remote["data"]["g"][0]["v"]==34567
     sign_out(p)

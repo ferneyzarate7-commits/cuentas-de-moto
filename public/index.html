@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-four-weeks">
+<meta name="release" content="moto-audit-20261205-compact-profile">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -48,7 +48,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:12.75px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
 \n.profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}\n</style>
-<link rel="stylesheet" href="/ruta.css?v=mi-moto-cuatro-semanas-20261205"></head>
+<link rel="stylesheet" href="/ruta.css?v=mi-moto-perfil-compacto-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -80,7 +80,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 <section class="card" id="cloud-login" hidden aria-label="Acceso a tu cuenta">
   <h2 id="cloud-login-heading">Accede a tu cuenta</h2>
-  <p class="mute" id="cloud-login-status">Inicia sesión o crea una cuenta para sincronizar tus datos. Cada cuenta conserva su propia información.</p>
+  <p class="mute" id="cloud-login-status" role="status">Inicia sesión o crea una cuenta para sincronizar tus datos. Cada cuenta conserva su propia información.</p>
   <label for="cloud-email">Correo electrónico</label>
   <input id="cloud-email" type="email" autocomplete="email" inputmode="email">
   <label for="cloud-password">Contraseña</label>
@@ -89,7 +89,6 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <button type="button" id="cloud-login-button">Iniciar sesión</button>
     <button type="button" class="sec" id="cloud-sign-up">Crear cuenta</button>
   </div>
-  <button type="button" class="sec" id="profile-moto">🏍️ Abrir mi moto</button>
   <details id="profile-management" class="profile-management">
     <summary>Administrar perfil</summary>
     <p class="mute" id="profile-account-state">El nombre de esta copia se guarda en este dispositivo. Para cambiar la contraseña, inicia sesión.</p>
@@ -1163,11 +1162,6 @@ function showTab(t){
   refreshDateWeekdays(target);
   window.scrollTo({top:0,left:0,behavior:"instant"});
 }
-$("profile-moto").onclick=()=>{
-  $("cloud-login").hidden=true;
-  $("cloud-account-toggle").setAttribute("aria-expanded","false");
-  openMotoPanel($("cloud-account-toggle"));
-};
 document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b){showTab(b.dataset.t)}});
 function syncApps(){APPS=["Didi","Picap","Uber","Yango","inDrive"].concat(S.ax||[])}
 function cn(n){return new Intl.NumberFormat("es-CO",{maximumFractionDigits:0}).format(Math.round(n||0))}
@@ -1616,24 +1610,36 @@ function renderNextPayment(today, available) {
   const uniqueHistory=[...new Map(history.map(payment=>[
     [payment.kind||"budget",payment.kind==="vehicle"?payment.id||payment.name:payment.name,payment.date].join("|"),payment
   ])).values()].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name));
-  const historyGroups=new Map();
+  const paidTotal=payments=>payments.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
+  const renderPaidWeeks=payments=>{
+    const groups=new Map();
+    for(const payment of payments){
+      const week=currentWeek(new Date(payment.date+"T12:00:00"));
+      if(!groups.has(week.start))groups.set(week.start,{week,entries:[]});
+      groups.get(week.start).entries.push(payment);
+    }
+    return [...groups.values()].map(({week,entries})=>{
+      const dates='<small class="payment-month-tag">'+shortDate(week.start)+' · '+shortDate(week.end)+'</small>';
+      return '<details class="paid-week-group"><summary><span class="payment-week-title"><strong>SEMANA '+week.number+'</strong>'+dates+'</span><strong class="pos">'+cop(paidTotal(entries))+'</strong></summary>'+
+        renderPaymentList(entries,"No hay pagos marcados esta semana.")+'</details>';
+    }).join("");
+  };
+  const paidByMonth=new Map();
   for(const payment of uniqueHistory){
-    const week=currentWeek(new Date(payment.date+"T12:00:00"));
-    const key=week.start;
-    if(!historyGroups.has(key))historyGroups.set(key,{week,entries:[]});
-    historyGroups.get(key).entries.push(payment);
+    const month=payment.date.slice(0,7);
+    if(!paidByMonth.has(month))paidByMonth.set(month,[]);
+    paidByMonth.get(month).push(payment);
   }
-  const historyTotal=uniqueHistory.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
-  const historyContent=uniqueHistory.length?[...historyGroups.values()].map(group=>{
-    const startMonth=new Date(group.week.start+"T12:00:00");
-    const endMonth=new Date(group.week.end+"T12:00:00");
-    const crossesMonth=startMonth.getMonth()!==endMonth.getMonth()||startMonth.getFullYear()!==endMonth.getFullYear();
-    const monthTag=crossesMonth?'<small class="payment-month-tag">'+monthName(group.week.start)+' → '+monthName(group.week.end)+'</small>':"";
-    const total=group.entries.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
-    return '<details class="paid-week-group"><summary><span class="payment-week-title"><strong>SEMANA '+group.week.number+'</strong>'+monthTag+'</span><strong class="pos">'+cop(total)+'</strong></summary>'+
-      renderPaymentList(group.entries,"No hay pagos marcados esta semana.")+'</details>';
-  }).join(""):'<p class="mute">Aún no hay pagos marcados como pagados.</p>';
-  const paidPanel='<details class="paid-payments"><summary><span>PAGADOS</span><strong class="pos">'+cop(historyTotal)+'</strong></summary>'+historyContent+'</details>';
+  const paidThisMonth=paidByMonth.get(currentMonth)||[];
+  paidByMonth.delete(currentMonth);
+  const monthLabel=new Intl.DateTimeFormat("es-CO",{month:"long",year:"numeric"});
+  const otherPaidMonths=[...paidByMonth.keys()].sort().reverse().map(month=>{
+    const entries=paidByMonth.get(month), label=monthLabel.format(new Date(month+"-01T12:00:00"));
+    return '<details class="paid-week-group paid-month-group"><summary><span>'+esc(label)+'</span><strong class="pos">'+cop(paidTotal(entries))+'</strong></summary>'+renderPaidWeeks(entries)+'</details>';
+  }).join("");
+  const paidArchive=otherPaidMonths?'<details class="paid-week-group paid-month-archive"><summary><span>Ver otros meses</span></summary>'+otherPaidMonths+'</details>':"";
+  const historyContent=paidThisMonth.length?renderPaidWeeks(paidThisMonth):'<p class="mute">No hay pagos marcados en este mes.</p>';
+  const paidPanel='<details class="paid-payments"><summary><span>PAGADOS DEL MES</span><strong class="pos">'+cop(paidTotal(paidThisMonth))+'</strong></summary>'+historyContent+paidArchive+'</details>';
 
   $("next-payment").innerHTML=weekPanels+paidPanel+
     row("Presupuesto del mes actual",cop(monthTotal))+
@@ -2247,7 +2253,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js"></script>
-<script src="/expenses.js?v=moto-audit-20261205-four-weeks"></script>
+<script src="/expenses.js?v=moto-audit-20261205-compact-profile"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2255,8 +2261,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-four-weeks"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-four-weeks"></script>
+<script src="/sync.js?v=moto-audit-20261205-compact-profile"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-compact-profile"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

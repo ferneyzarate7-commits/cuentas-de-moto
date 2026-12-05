@@ -150,7 +150,7 @@ guestExportButton.type = "button";
 guestExportButton.className = "sec";
 guestExportButton.textContent = "Descargar respaldo local";
 guestImportBox.append(guestImportText,guestImportButton,guestExportButton);
-$("cloud-login-status").after(guestImportBox);
+$("export-empty").parentElement.after(guestImportBox);
 function refreshGuestImport(remoteEmpty) {
   const available = !portable && !!cloudUser && guestHasWork(guestSnapshot());
   guestImportBox.hidden = !available;
@@ -284,7 +284,10 @@ function setupProfileManagement(user, localOnly) {
       : (email ? "Sesión activa: " + email : "Inicia sesión o crea una cuenta para continuar.");
     $("cloud-sign-out").hidden = !loggedIn;
     $("profile-management").hidden = !loggedIn;
-    $("profile-moto").hidden = !loggedIn;
+    $("cloud-login-heading").hidden = loggedIn;
+    $("cloud-login-status").hidden = loggedIn;
+    $("cloud-login").setAttribute("aria-label", loggedIn ? "Mi perfil" : "Acceso a tu cuenta");
+    $("profile-management").open = false;
     for (const id of ["cloud-email", "cloud-password", "cloud-login-button", "cloud-sign-up"]) {
       const field = $(id);
       field.hidden = loggedIn || (localOnly && id === "cloud-sign-up");
@@ -332,6 +335,10 @@ function setupCloudLogin() {
   const status = $("cloud-login-status"), loginButton = $("cloud-login-button");
   const signUpButton = $("cloud-sign-up"), signOutButton = $("cloud-sign-out");
   const accountToggle = $("cloud-account-toggle");
+  const profileNotice = message => {
+    status.textContent = message;
+    status.hidden = false;
+  };
   panel.hidden = true;
   email.value = storageGet("moto_cloud_email") || "";
   accountToggle.onclick = () => {
@@ -411,14 +418,14 @@ function setupCloudLogin() {
     finally { loginButton.disabled = false; signUpButton.disabled = false; }
   };
   signOutButton.onclick = () => {
-    if (busy) { status.textContent="Espera a que termine la sincronización antes de cerrar sesión."; return; }
+    if (busy) { profileNotice("Espera a que termine la sincronización antes de cerrar sesión."); return; }
     if (dirty && !persist()) {
-      status.textContent="No se pudo guardar una copia local de tus cambios. Descarga un respaldo antes de cerrar sesión.";
+      profileNotice("No se pudo guardar una copia local de tus cambios. Descarga un respaldo antes de cerrar sesión.");
       return;
     }
     ++authGeneration;
     try { MotoCloud.signOut(); } catch {
-      status.textContent="No se pudo cerrar la sesión en este dispositivo. Revisa el almacenamiento e inténtalo de nuevo.";
+      profileNotice("No se pudo cerrar la sesión en este dispositivo. Revisa el almacenamiento e inténtalo de nuevo.");
       return;
     }
     cloudUser = null; K = rootDataKey; cacheKey = K + "_cloud";

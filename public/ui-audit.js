@@ -85,7 +85,7 @@
       return;
     }
     if (event.key === "Escape") {
-      const menu = document.activeElement?.closest(".journey-row-menu[open]");
+      const menu = document.activeElement?.closest(".journey-row-menu[open],.expense-row-menu[open]");
       if (menu) { menu.open = false; menu.querySelector("summary")?.focus(); }
     }
   }, true);
@@ -93,7 +93,7 @@
     if (active && shell.open && !panel.contains(event.target)) closer.focus({preventScroll: true});
   });
   document.addEventListener("click", event => {
-    document.querySelectorAll(".journey-row-menu[open]").forEach(menu => {
+    document.querySelectorAll(".journey-row-menu[open],.expense-row-menu[open]").forEach(menu => {
       if (!menu.contains(event.target)) menu.open = false;
     });
   });

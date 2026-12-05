@@ -1658,7 +1658,9 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
 }
 
 /* Refinamientos solicitados: navegación compacta y accesos del perfil */
-#profile-moto { margin-top: 10px; }
+#cloud-login[aria-label="Mi perfil"] .profile-management { margin:0; padding:0; border:0; }
+#cloud-login[aria-label="Mi perfil"] > .row { display:none; }
+#guest-import { margin:12px 0; border-top:1px solid var(--line); padding-top:8px; }
 .home-running-costs > summary {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   list-style:none; cursor:pointer;
@@ -3297,10 +3299,10 @@ html:has(#moto-panel[open]), body:has(#moto-panel[open]) { overflow:hidden; }
   grid-auto-rows:1fr;
   gap:8px;
   min-width:0;
-  --home-title-size:clamp(9px, 2.7cqi, 12px);
-  --home-main-size:clamp(13px, 4.65cqi, 20px);
+  --home-title-size:clamp(9px, 2.5cqi, 11px);
+  --home-main-size:clamp(12px, 4cqi, 17px);
   --home-secondary-size:calc(var(--home-main-size) * .7);
-  --home-note-size:calc(var(--home-main-size) * .6);
+  --home-note-size:max(8px, calc(var(--home-main-size) * .6));
 }
 #t-ini.on .home-card-grid > :is(#imini,.home-operations) {
   display:grid;
@@ -3423,3 +3425,69 @@ html:has(#moto-panel[open]), body:has(#moto-panel[open]) { overflow:hidden; }
 
 body > .mast .mast-title { justify-content:start; }
 body > .mast #cst { font-size:clamp(10px, 2.75vw, 11px); }
+
+/* Gastos: tabla de movimientos con las mismas acciones compactas de Ingresos. */
+#hist .expense-movements-table {
+  width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse;
+  font-size:14px; font-variant-numeric:tabular-nums;
+}
+#hist .expense-movements-table :is(th,td) {
+  padding:7px 4px; border-bottom:1px solid var(--line);
+  text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere;
+}
+#hist .expense-movements-table th {
+  font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.02em;
+}
+#hist .expense-movements-table :is(th,td):first-child { width:26%; text-align:left; }
+#hist .expense-movements-table :is(th,td):nth-child(3) { width:26%; }
+#hist .expense-movements-table :is(th,td):last-child { width:48px; padding-inline:0; }
+#hist .expense-table-amount { font-weight:750; }
+#hist .expense-movements-table time { font-size:clamp(9px,2.65vw,12px); }
+#hist .expense-table-detail { display:block; margin-top:2px; font-size:.92em; line-height:1.25; }
+#hist .expense-row-menu { display:block; position:relative; width:44px; margin:0 auto; }
+#hist .expense-row-menu summary {
+  display:grid; place-items:center; position:relative; box-sizing:border-box;
+  width:44px; height:44px; margin:0; padding:0; border:0; border-radius:10px;
+  background:var(--audit-soft); cursor:pointer; list-style:none; touch-action:manipulation;
+}
+#hist .expense-row-menu summary::marker, #hist .expense-row-menu summary::-webkit-details-marker { display:none; }
+#hist .expense-row-menu summary::after { content:none; }
+#hist .expense-row-menu summary svg {
+  position:absolute; inset:11px; display:block; width:22px; height:22px; fill:currentColor; pointer-events:none;
+}
+#hist .expense-row-buttons {
+  position:absolute; z-index:4; inset-inline-end:0; top:calc(100% + 3px); min-width:135px;
+  display:grid; padding:5px; border:1px solid var(--audit-border); border-radius:12px;
+  background:var(--card); box-shadow:0 8px 20px #0004;
+}
+#hist .expense-row-buttons button { min-height:44px; margin:0; padding:5px 8px; }
+@media (max-width:560px) {
+  #hist .expense-movements-table { font-size:clamp(10px,2.85vw,12.5px); }
+  #hist .expense-movements-table th { font-size:clamp(9px,2.75vw,12px); }
+  #hist .expense-movements-table :is(th,td) { padding-inline:2px; }
+}
+
+/* Saldo principal: tres columnas iguales y una escala compacta para cifras largas. */
+#t-ini .balance-equation {
+  grid-template-columns:repeat(2,minmax(0,1fr) auto) minmax(0,1fr);
+  grid-template-rows:auto auto;
+  align-items:center;
+  gap:3px clamp(3px,1.2vw,10px);
+  padding-block:9px;
+}
+#t-ini .balance-equation > div { display:contents; }
+#t-ini .balance-equation > div:nth-of-type(1) > * { grid-column:1; }
+#t-ini .balance-equation > div:nth-of-type(2) > * { grid-column:3; }
+#t-ini .balance-equation > div:nth-of-type(3) > * { grid-column:5; }
+#t-ini .balance-equation > div > span {
+  grid-row:1; min-width:0; font-size:clamp(8.5px,2.35vw,10px);
+  font-weight:700; line-height:1.15; white-space:normal; overflow-wrap:anywhere;
+}
+#t-ini .balance-equation .big {
+  grid-row:2; min-width:0; width:100%; margin:0;
+  font-size:clamp(10px,3.15vw,18px) !important; line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+#t-ini .balance-equation > span { display:block; grid-row:2; font-size:clamp(10px,2.85vw,14px); }
+#t-ini .balance-equation > span:nth-of-type(1) { grid-column:2; }
+#t-ini .balance-equation > span:nth-of-type(2) { grid-column:4; }
