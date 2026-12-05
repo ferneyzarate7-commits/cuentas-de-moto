@@ -47,7 +47,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:12.75px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
 \n.profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}\n</style>
-<link rel="stylesheet" href="/ruta.css?v=odometer-settings-fullscreen-20261205"></head>
+<link rel="stylesheet" href="/ruta.css?v=odometer-settings-compact-table-icons-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -56,7 +56,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <summary class="settings-trigger" aria-label="Ajustes" title="Ajustes">⚙️</summary>
   <section id="t-set" class="sec-tab on" role="dialog" aria-modal="true" aria-label="Ajustes">
   <div class="settings-heading"><h2>Ajustes</h2><button type="button" class="sec settings-close" id="settings-close" aria-label="Cerrar ajustes">×</button></div>
-  <details class="settings-group"><summary>Costos, metas y comisiones</summary>
+  <details class="settings-group"><summary>🧮 Costos, metas y comisiones</summary>
     <label for="sg">Precio del galón (COP)</label><input data-pesos id="sg" inputmode="numeric">
     <label for="sk">Km por galón (Gixxer 150 en ciudad: 100 a 130)</label><input id="sk" inputmode="decimal">
     <label for="sm">Desgaste por km: aceite, llantas, kit de arrastre, frenos (COP)</label><input data-pesos id="sm" inputmode="numeric">
@@ -64,15 +64,15 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <h2 style="margin-top:16px">Comisión de cada app</h2><div id="comis" class="row"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="apn" placeholder="Otra aplicación"><button id="apa" class="x" style="color:var(--acc)">Agregar</button></div><div id="apl"></div><button id="saveS">Guardar ajustes</button>
     <p class="mute" id="cpk"></p>
   </details>
-  <details class="settings-group" id="moto-categories"><summary>Categorías de moto</summary><div id="gcl"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="gcn" placeholder="Nueva categoría"><button id="gca" class="x" style="color:var(--acc)">Agregar</button></div></details><button type="button" class="settings-link" id="settings-wallet"><span><strong>BILLETERAS</strong><small>Administra tus saldos y cuentas</small></span><span aria-hidden="true">›</span></button><details class="settings-group"><summary>Copia de seguridad</summary>
+  <details class="settings-group" id="moto-categories"><summary>🏍️ Categorías de moto</summary><div id="gcl"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="gcn" placeholder="Nueva categoría"><button id="gca" class="x" style="color:var(--acc)">Agregar</button></div></details><button type="button" class="settings-link" id="settings-odometer"><span><strong>🏍️ ODÓMETRO</strong><small>Lectura actual de la moto</small></span><strong id="settings-odometer-value">— km</strong></button><details class="settings-group"><summary>💾 Copia de seguridad</summary>
     <div class="html-exports"><button id="export-full" disabled>⬇ Descargar HTML con mis datos</button>
     <button id="export-empty" class="sec">⬇ Descargar HTML sin datos</button>
     <p class="mute">Cada archivo funciona sin conexión. La copia con datos incluye tus registros y ajustes actuales.</p></div>
-    <details><summary>Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="imp-paste" type="button" class="sec">Pegar desde el portapapeles</button><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV de ingresos y gastos</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
+    <details><summary>🗂️ Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="imp-paste" type="button" class="sec">Pegar desde el portapapeles</button><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV de ingresos y gastos</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
     <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
     <button id="impb" type="button" class="sec">Restaurar</button><p id="backup-import-status" class="mute" role="status" aria-live="polite"></p></details>
   </details>
-  <details class="settings-group"><summary>Limpiar datos</summary><label for="reset-scope">Qué quieres borrar</label><select id="reset-scope"><option value="activity">Ingresos y gastos</option><option value="vehicle">Información de la moto</option><option value="all">Todos los datos</option></select><button type="button" id="reset-data" class="sec">Revisar borrado</button><div id="reset-confirmation" hidden><p id="reset-warning"></p><label>Escribe BORRAR<input id="reset-word" autocomplete="off"></label><button type="button" class="sec" id="reset-cancel">Cancelar</button><button type="button" id="reset-confirm" disabled>Confirmar borrado</button></div><p id="reset-result" role="status" class="mute"></p>
+  <details class="settings-group"><summary>🧹 Limpiar datos</summary><label for="reset-scope">Qué quieres borrar</label><select id="reset-scope"><option value="activity">Ingresos y gastos</option><option value="vehicle">Información de la moto</option><option value="all">Todos los datos</option></select><button type="button" id="reset-data" class="sec">Revisar borrado</button><div id="reset-confirmation" hidden><p id="reset-warning"></p><label>Escribe BORRAR<input id="reset-word" autocomplete="off"></label><button type="button" class="sec" id="reset-cancel">Cancelar</button><button type="button" id="reset-confirm" disabled>Confirmar borrado</button></div><p id="reset-result" role="status" class="mute"></p>
   </details>
   </section>
 </details></div></header><h1 id="ttl">INICIO</h1>
@@ -532,7 +532,7 @@ function renderBud() {
 $("f").onchange=loadDay;
 $("settings-menu").addEventListener("toggle",()=>document.body.classList.toggle("settings-open",$("settings-menu").open));
 $("settings-close").onclick=()=>{$("settings-menu").open=false;$("settings-menu").querySelector("summary").focus()};
-$("settings-wallet").onclick=()=>{$("settings-menu").open=false;showTab("ini");if($("wallet-card").hidden)$("wallet-toggle").click();$("wallet-card").scrollIntoView({behavior:"smooth",block:"start"})};
+$("settings-odometer").onclick=()=>{$("settings-menu").open=false;showTab("ini");$("odometer-form").hidden=false;$("odometer-card").scrollIntoView({behavior:"smooth",block:"center"});$("odometer-input").focus()};
 fix();resetUndoBaseline();buildDay();loadDay();
 function csvField(value){
   let text=String(value??"");
@@ -1442,7 +1442,11 @@ function commitOdometer(){
   S.mo={...S.mo,km:value};S.odo={value,date,km:recordedKilometersFrom(date)};
 }
 function renderOdometerCard(){
-  const value=odometerValue();
+  const value=odometerValue(),display=value===null?"Sin configurar":cn(value)+" km";
+  const settingsValue=$("settings-odometer-value"),settingsLink=$("settings-odometer");
+  if(settingsValue)settingsValue.textContent=display;
+  if(settingsLink)settingsLink.setAttribute("aria-label",(value===null?"Configurar odómetro, ":"Corregir odómetro, ")+display);
+
   $("odometer-card").innerHTML='<div class="odometer-main"><small class="mute">ODÓMETRO</small><strong>'+(value===null?'Lectura sin configurar':cn(value)+' km')+'</strong></div><button type="button" class="sec" id="odometer-edit">'+(value===null?'Configurar':'Corregir')+'</button><form id="odometer-form" class="odometer-form"'+(value===null?'':' hidden')+'><label for="odometer-input">Lectura actual (km)</label><input id="odometer-input" data-pesos inputmode="numeric" value="'+(value===null?'':moneyField(value))+'" placeholder="Ej. 123.456" required><button type="submit">Guardar</button></form>';
   $("odometer-edit").onclick=()=>{$("odometer-form").hidden=false;$("odometer-input").focus()};
   $("odometer-form").onsubmit=event=>{
