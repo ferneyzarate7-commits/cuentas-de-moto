@@ -36,7 +36,7 @@ with sync_playwright() as w:
             btn = page.locator(f'nav [data-t={tab}]')
             btn.click()
             expect(btn).to_have_attribute('aria-current','page')
-            expect(page.locator('#ttl')).to_be_visible()
+            assert page.locator('#ttl').evaluate("(n) => n.getBoundingClientRect().height === 1")
             expect(page.locator('#ttl')).to_have_text(title)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (width,tab)
             if shots and width == 402: page.screenshot(path=Path(shots)/f'402-{tab}.png', animations='disabled')

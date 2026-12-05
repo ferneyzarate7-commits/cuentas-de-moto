@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205">
+<meta name="release" content="moto-audit-20261205-mobile">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -48,11 +48,11 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:12.75px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
 \n.profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}\n</style>
-<link rel="stylesheet" href="/ruta.css?v=revision-iphone-20261205"></head>
+<link rel="stylesheet" href="/ruta.css?v=simetria-iphone-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><span class="app-brand">MI MOTO</span><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
-  <button type="button" class="go mast-shortcut" data-go="mot" aria-label="Abrir Mi moto" title="Abrir Mi moto"><span aria-hidden="true">🏍️</span><span class="moto-shortcut-label">Mi moto</span></button>
+  <button type="button" class="go mast-shortcut" data-go="mot" aria-label="Abrir Mi moto" title="Abrir Mi moto"><span aria-hidden="true">🏍️</span></button>
   </div><button type="button" id="cloud-account-toggle" class="account-trigger" aria-label="Iniciar sesión" aria-expanded="false" title="Iniciar sesión">👤</button><details id="settings-menu">
   <summary class="settings-trigger" aria-label="Ajustes" aria-controls="t-set" aria-expanded="false" title="Ajustes">⚙️</summary>
   <section id="t-set" class="sec-tab on" role="dialog" aria-modal="true" aria-labelledby="settings-title">
@@ -1114,14 +1114,24 @@ function setTtl(t){
   });
 }
 function showTab(t){
-  $("settings-menu").open=t==="set";
-  if(t==="set") return;
-[].forEach.call(document.querySelectorAll(".sec-tab:not(#t-set)"),function(c){c.className="sec-tab"+(c.id=="t-"+t?" on":"")});document.querySelectorAll("nav button").forEach(c=>{
-  const active=c.dataset.t===t;
-  c.classList.toggle("on",active);
-  if(active)c.setAttribute("aria-current","page");else c.removeAttribute("aria-current");
-});
-setTtl(t);if(t==="res"){renderRes();renderIni2();}refreshDateWeekdays();window.scrollTo(0,0)}
+  const settings=$("settings-menu"), target=$("t-"+t);
+  if(!target) return;
+  if(t==="set"){settings.open=true;return;}
+  if(settings.open) settings.open=false;
+  if(target.classList.contains("on")) return;
+  document.querySelector(".sec-tab.on:not(#t-set)")?.classList.remove("on");
+  target.classList.add("on");
+  document.querySelectorAll("nav button").forEach(button=>{
+    const active=button.dataset.t===t;
+    button.classList.toggle("on",active);
+    if(active) button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  });
+  setTtl(t);
+  if(t==="res"){renderRes();renderIni2();}
+  refreshDateWeekdays(target);
+  window.scrollTo({top:0,left:0,behavior:"instant"});
+}
 $("profile-moto").onclick=()=>{$("cloud-login").hidden=true;$("cloud-account-toggle").setAttribute("aria-expanded","false");showTab("mot")};
 document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b){showTab(b.dataset.t)}});
 function syncApps(){APPS=["Didi","Picap","Uber","Yango","inDrive"].concat(S.ax||[])}
@@ -1318,8 +1328,8 @@ function setupDateWeekdays() {
     input.addEventListener("change", () => updateDateWeekday(input));
   });
 }
-function refreshDateWeekdays() {
-  document.querySelectorAll('input[type="date"]').forEach(updateDateWeekday);
+function refreshDateWeekdays(scope=document) {
+  scope.querySelectorAll('input[type="date"]').forEach(updateDateWeekday);
 }
 function dmy(f){return fd(f)}
 function rateRanges(settings) { return settings.rateRanges || [1000,2000,15000,20000]; }
@@ -1836,12 +1846,12 @@ renderWallet(available);
 renderNextPayment(t,available);renderOdometerCard();
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("/km",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Neto según gastos reales",cop(operatingNet),""," net-tile"],["Gastos totales",cop(o.totalGastos),""," expense-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num">'+x[1]+'</div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("/km",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Ingreso neto",cop(operatingNet),""," net-tile"],["Gastos totales",cop(o.totalGastos),""," expense-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num"><span class="amount-text">'+x[1]+'</span></div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 const goalDays=elapsedGoalDays(IP,period,t), minimum=dailyBudgetGoal().gross;
 const incomeColor=dailyGoalColor(goalDays,o.ing,minimum,S.s.goalMaximum);
 const grossValue=$("imini").querySelector(".tile:first-child .num");
 if(incomeColor) grossValue.classList.add(incomeColor);
-if(incomeColor==="goal-missed") grossValue.insertAdjacentHTML("afterend",shortfallNote(goalDays*minimum-o.ing));
+if(incomeColor==="goal-missed") grossValue.nextElementSibling.insertAdjacentHTML("beforeend",shortfallNote(goalDays*minimum-o.ing));
 const netOperatingValue=$("imini").querySelector(".net-tile .num");
 if(operatingQualifies) netOperatingValue.classList.add("pos");
 const gaps=missingDays(period);
@@ -1854,7 +1864,7 @@ expenseToggle.className="num expense-value-toggle";
 expenseToggle.setAttribute("aria-controls","home-expense-details");
 expenseToggle.setAttribute("aria-expanded",String(homeExpensesOpen));
 expenseToggle.setAttribute("aria-label",(homeExpensesOpen?"Ocultar":"Mostrar")+" desglose de gastos, "+cop(o.totalGastos));
-expenseToggle.innerHTML='<span>'+cop(o.totalGastos)+'</span><span class="expense-chevron" aria-hidden="true">'+(homeExpensesOpen?"⌃":"⌄")+'</span>';
+expenseToggle.innerHTML='<span class="amount-text">'+cop(o.totalGastos)+'</span><span class="expense-chevron" aria-hidden="true">'+(homeExpensesOpen?"⌃":"⌄")+'</span>';
 expenseNumber.replaceWith(expenseToggle);
 expenseToggle.onclick=function(){
   homeExpensesOpen=!homeExpensesOpen;
@@ -1930,7 +1940,7 @@ function monthlyComparison(today) {
 function renderRes(){updateWeekLabels();$("month-comparison").innerHTML=monthlyComparison(new Date());const period=range();renderWeekdayProfit(period);var o=calc(period),s=S.s,km=o.km,h=o.h,op=o.comb+o.mant+o.gas+o.fijos,pk=function(x){return km>0?cop(x/km):"—"};
 const share = new Intl.NumberFormat("es-CO", {style:"percent", maximumFractionDigits:1});
 const summary=[
-  ["Neto con gastos registrados",cop(o.netoRegistrado),"finance-net-tile",o.netoRegistrado>=0?"pos":"neg"],
+  ["Ingreso neto",cop(o.netoRegistrado),"finance-net-tile",o.netoRegistrado>=0?"pos":"neg"],
   ["Utilidad según ajustes",cop(o.neta),"finance-net-tile",o.neta>=0?"pos":"neg"],
   ["Ingreso bruto",cop(o.ing),"",""],
   ["Utilidad por km",km>0?cop((o.neta-o.bonus)/km):"—","",""],
@@ -2005,7 +2015,7 @@ function renderJ(){
     const attrs=' data-f="'+esc(date)+'"';
     return '<tr><td class="journey-date"><time datetime="'+esc(date)+'">'+esc(fd(date))+'</time></td>'+
       '<td class="journey-income">'+cop(net)+'</td><td>'+formatKm.format(km)+'</td><td>'+journeyHours(hours)+'</td>'+
-      '<td class="journey-actions"><details class="journey-row-menu"><summary aria-label="Acciones para la jornada del '+esc(fd(date))+'">⋯</summary>'+
+      '<td class="journey-actions"><details class="journey-row-menu"><summary aria-label="Acciones para la jornada del '+esc(fd(date))+'"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>'+
       '<div class="journey-row-actions"><button type="button" class="sec" data-a="e"'+attrs+'>Editar jornada</button>'+
       '<button type="button" class="sec" data-a="d"'+attrs+'>Borrar jornada</button></div></details></td></tr>';
   }).join("");
@@ -2205,7 +2215,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js"></script>
-<script src="/expenses.js?v=moto-audit-20261205"></script>
+<script src="/expenses.js?v=moto-audit-20261205-mobile"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2213,8 +2223,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205"></script>
+<script src="/sync.js?v=moto-audit-20261205-mobile"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-mobile"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

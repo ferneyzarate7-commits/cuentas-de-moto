@@ -3173,3 +3173,85 @@ nav[aria-label] .nav-icon svg { width:19px; height:19px; stroke:currentColor; st
   #t-ini .balance-equation { column-gap:4px; padding-inline:5px; }
   #t-ini .balance-equation .big { font-size:clamp(10px,3.48vw,17px)!important; white-space:normal!important; }
 }
+
+/* Small-screen polish: equal columns, flexible rows and no clipped values. */
+body > .mast .mast-shortcut[data-go="mot"] {
+  width:44px; height:44px; padding:0; font-size:19px; line-height:1;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+#t-mot.on { animation:none; }
+
+#t-ini.on #imini { container-type:inline-size; }
+#t-ini.on #imini > .tile { container-type:normal; }
+#t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) {
+  grid-template-rows:minmax(18px,auto) minmax(30px,auto) minmax(28px,auto);
+  justify-items:stretch;
+  align-items:center;
+}
+@supports (grid-template-rows:subgrid) {
+  #t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) {
+    grid-row:span 3; grid-template-rows:subgrid; row-gap:0;
+    align-self:stretch;
+  }
+}
+#t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) .tile-title {
+  display:block; height:auto; line-height:1.15; text-align:center;
+  white-space:normal; overflow-wrap:anywhere;
+}
+#t-ini.on #imini :is(.gross-tile,.net-tile,.expense-tile) .num {
+  display:grid; justify-items:center; height:auto; min-height:30px; line-height:1.16;
+  font-size:clamp(11px, 4cqi, 20px) !important; text-align:center;
+}
+#t-ini.on #imini .amount-text {
+  display:block; min-width:0; max-width:100%;
+  white-space:normal; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+}
+#t-ini.on #imini .expense-tile .expense-value-toggle { position:relative; padding-inline:0; }
+#t-ini.on #imini .expense-value-toggle .expense-chevron {
+  position:absolute; inset-block-start:100%; inset-inline:0;
+}
+#t-ini.on #imini .gross-tile .sub {
+  height:auto; min-width:0; max-width:100%;
+}
+#t-ini.on #imini .gross-tile .gross-rate, #t-ini.on #imini .goal-shortfall {
+  max-width:100%; white-space:normal; overflow-wrap:anywhere;
+}
+#t-ini.on .home-operations > .home-operation {
+  grid-template-rows:minmax(14px,auto) minmax(18px,auto) minmax(20px,auto);
+}
+@supports (grid-template-rows:subgrid) {
+  #t-ini.on .home-operations > .home-operation {
+    grid-row:span 3; grid-template-rows:subgrid; row-gap:2px;
+  }
+}
+#t-ini.on .home-operation :is(h2,.home-operation-value,.home-operation-link,.home-operation-warning) {
+  min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere;
+}
+#t-ini .balance-equation .big, #t-ini .balance-equation > div > span {
+  overflow-wrap:anywhere; max-width:100%;
+}
+#t-ini #home-expense-details :is(.home-expense-total,.home-expense-personal) {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+}
+#t-ini #home-expense-details .home-expense-toggle {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 14px;
+}
+
+#histI .jt :is(th,td):first-child { width:27%; }
+#histI .jt :is(th,td):nth-child(2) { width:29%; }
+#histI .jt :is(th,td):nth-child(3), #histI .jt :is(th,td):nth-child(4) { width:auto; }
+#histI .jt :is(th,td):last-child { width:48px; padding-inline:0; }
+#histI .jt .journey-row-menu { display:block; width:44px; margin-inline:auto; }
+#histI .jt .journey-row-menu summary {
+  position:relative; box-sizing:border-box; width:44px; height:44px; padding:0; touch-action:manipulation;
+}
+#histI .jt .journey-row-menu summary svg {
+  position:absolute; inset:11px; display:block; width:22px; height:22px; fill:currentColor; pointer-events:none;
+}
+
+/* The active navigation item already names the view; retain its accessible heading. */
+body > h1#ttl {
+  position:absolute; inset:auto; width:1px; height:1px; margin:-1px; padding:0;
+  white-space:nowrap; overflow:hidden; clip-path:inset(50%);
+}
+body > .mast { margin-bottom:12px; }
