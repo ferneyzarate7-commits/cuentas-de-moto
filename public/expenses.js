@@ -18,8 +18,15 @@ function expenseRecords(type) {
   return type === "personal" ? S.b.e : S.g;
 }
 
-function expenseCategories(type) {
-  return type === "personal" ? Object.keys(S.b.cat) : S.gc;
+function expenseCategories(type,month=null) {
+  if(type!=="personal") return S.gc;
+  const names=Object.keys(S.b.cat);
+  if(!month || typeof budgetCategoryArchived!=="function") return names;
+  return names.filter(name=>!budgetCategoryArchived(name,month));
+}
+function personalExpenseFormMonth() {
+  const day = $("gf").value || iso(new Date());
+  return $("expense-budget-next").checked ? nextExpenseBudgetMonth(day) : day.slice(0,7);
 }
 
 function expenseOption(category) {
@@ -52,14 +59,14 @@ function showCategoryBalance() {
   output.textContent = remaining < 0 ? "Excedido por " + cop(-remaining) : "Quedan " + cop(remaining);
 }
 $("gc").addEventListener("change", showCategoryBalance);
-$("expense-budget-next").addEventListener("change", showCategoryBalance);
-$("gf").addEventListener("input", showCategoryBalance);
-$("gf").addEventListener("change", showCategoryBalance);
+$("expense-budget-next").addEventListener("change", () => refreshExpenseFields());
+$("gf").addEventListener("input", () => refreshExpenseFields());
+$("gf").addEventListener("change", () => refreshExpenseFields());
 
 function refreshExpenseFields(preferred = $("gc").value) {
   const type = $("gt").value;
   $("expense-budget-field").hidden = type !== "personal";
-  const categories = [...expenseCategories(type)];
+  const categories = [...expenseCategories(type,type==="personal"?personalExpenseFormMonth():null)];
   if (editingExpense?.type === type) {
     const previous = expenseRecords(type).find(record => record.id === editingExpense.id)?.c;
     if (previous && !categories.includes(previous)) categories.push(previous);
@@ -148,6 +155,7 @@ function clearExpenseForm(type=$("gt").value) {
   $("gt").disabled = false;
   $("expense-budget-next").checked = false;
   ["gv", "expense-note"].forEach(id => { $(id).value = ""; });
+  setExpenseAmountError("");
   $("addG").textContent = "Guardar gasto";
   $("cancel-expense").hidden = true;
   const recent=latestExpenseFor(type);
@@ -175,6 +183,7 @@ function openExpense(type, record = null) {
   refreshExpenseFields(record?.c);
   renderHist();
   showTab("gas");
+  window.MotoTabs?.select("gas","form");
 }
 
 function openRunningCostExpense(amount) {
@@ -226,12 +235,41 @@ function renderHist() {
   }).join("") : '<p class="mute">Sin gastos para este filtro.</p>';
 }
 
+const expenseAmountInput=$("gv");
+const expenseAmountError=document.createElement("p");
+expenseAmountError.id="expense-amount-error";
+expenseAmountError.className="neg";
+expenseAmountError.hidden=true;
+expenseAmountError.setAttribute("aria-live","polite");
+expenseAmountInput.after(expenseAmountError);
+function setExpenseAmountError(message) {
+  expenseAmountError.textContent=message;
+  expenseAmountError.hidden=!message;
+  if(message) {
+    expenseAmountInput.setAttribute("aria-invalid","true");
+    expenseAmountInput.setAttribute("aria-errormessage","expense-amount-error");
+  } else {
+    expenseAmountInput.removeAttribute("aria-invalid");
+    expenseAmountInput.removeAttribute("aria-errormessage");
+  }
+}
+function parseExpenseAmount(raw) {
+  const text=String(raw).trim().replace(/^\$\s*/,"");
+  if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(text)) return null;
+  const amount=Number(text.replaceAll(".",""));
+  return Number.isSafeInteger(amount) && amount>0 ? amount : null;
+}
+expenseAmountInput.addEventListener("input",()=>setExpenseAmountError(""));
 $("addG").onclick = function() {
   const type = $("gt").value;
   const category = $("gc").value;
-  const value = money($("gv").value);
+  const value = parseExpenseAmount(expenseAmountInput.value);
   if (!category) return msg("Agrega o selecciona una categoría");
-  if (!Number.isSafeInteger(value) || value<=0) return msg("Escribe un valor positivo y válido");
+  if (value===null) {
+    setExpenseAmountError("Escribe un valor entero positivo, por ejemplo $25.000. No se admiten valores negativos.");
+    expenseAmountInput.focus();
+    return;
+  }
   const day = $("gf").value || iso(new Date());
   if (!validISODate(day)) return msg("Elige una fecha válida para el gasto");
   const id = editingExpense?.id ?? uid();
@@ -244,29 +282,37 @@ $("addG").onclick = function() {
     record.wallet=accountKey;
   }
   const note = $("expense-note").value.trim();
+  let linkedFlag = null;
   if (type === "personal") {
     record.n = note;
     if ($("expense-budget-next").checked) record.budgetMonth = nextExpenseBudgetMonth(day);
-    $("bm").value = expenseBudgetMonth(record);
   } else {
     record.d = note;
     if (previous?.km != null) record.km = previous.km;
     if (previous?.m || previous?.t) {
-      const flag = previous.m ? "m" : "t";
-      record[flag] = 1;
-      S[flag] = S[flag].map(entry => entry.id === id ? {...entry, f:day, v:value} : entry);
+      linkedFlag = previous.m ? "m" : "t";
+      record[linkedFlag] = 1;
     }
   }
   const duplicate=expenseRecords(type).find(item=>item.id!==id && item.f===record.f &&
     item.c===record.c && item.v===record.v && expenseObservation(item)===note &&
     walletKey(item.wallet||"")===walletKey(record.wallet||""));
   if(duplicate && !window.confirm("Ya existe un gasto igual en esta fecha. ¿Quieres guardar otro de todos modos?")) return;
-  if (previous) {
-    const collection = expenseRecords(editingExpense.type);
-    collection.splice(collection.indexOf(previous), 1);
-  }
-  expenseRecords(type).push(record);
-  applyExpenseWalletChange(previous,record);
+
+  // Only commit the entire linked change once all validation and confirmation finish.
+  const balances=walletAccounts().map(account=>{
+    const key=walletKey(account.name);
+    return {...account,balance:account.balance+(previous?.wallet===key ? previous.v:0)-
+      (record.wallet===key ? record.v:0)};
+  });
+  if(balances.some(account=>!Number.isSafeInteger(account.balance))) return msg("Revisa el saldo de la cuenta de pago.");
+  const moto=S.g.filter(item=>!previous || editingExpense.type!=="moto" || item!==previous);
+  const personal=S.b.e.filter(item=>!previous || editingExpense.type!=="personal" || item!==previous);
+  (type==="personal"?personal:moto).push(record);
+  const linked=linkedFlag ? S[linkedFlag].map(entry=>entry.id===id?{...entry,f:day,v:value}:entry) : null;
+  S.g=moto; S.b.e=personal; S.wallets=balances;
+  if(linkedFlag) S[linkedFlag]=linked;
+  if(type==="personal") $("bm").value=expenseBudgetMonth(record);
   $("gft").value = type;
   $("gfm").value = day.slice(0,7);
   $("gfc").value = "";

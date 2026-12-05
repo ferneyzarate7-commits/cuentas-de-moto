@@ -1,6 +1,38 @@
 const rootDataKey = K;
 let cacheKey = K + "_cloud";
 let revision = 0, dirty = false, busy = false, conflict = false, cloudUser = null;
+let authGeneration = 0, localSaveFailed = false;
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key,value); return true; } catch { return false; }
+}
+function storedJSON(key) {
+  try { return JSON.parse(storageGet(key) || "null"); } catch { return null; }
+}
+function validStoredData(data) {
+  return !!data?.s && Array.isArray(data.d) && Array.isArray(data.g);
+}
+function guestSnapshot() {
+  const cache = storedJSON(rootDataKey + "_cloud");
+  if (validStoredData(cache?.data)) return cache.data;
+  const legacy = storedJSON(rootDataKey);
+  return validStoredData(legacy) ? legacy : null;
+}
+function guestHasWork(data) {
+  return validStoredData(data) && Boolean(data.ts || data.d.length || data.g.length || data.m?.length ||
+    data.t?.length || data.b?.e?.length || data.b?.credits?.length || data.odo ||
+    data.wallets?.length || data.vehicleObligations?.length || Object.keys(data.mo || {}).length ||
+    Object.keys(data.b?.monthlyCat || {}).length);
+}
+function localStatus(cached=true, hasWork=true) {
+  if (!cached) return statusText("No se pudo guardar en este dispositivo. Copia tus datos antes de cerrar.");
+  if (portable) return statusText(hasWork ? "Guardado en este archivo local. Los movimientos no se sincronizan." :
+    "Archivo local. Los movimientos se guardan en este dispositivo y no se sincronizan.");
+  statusText(hasWork ? "Guardado en este dispositivo; no sincronizado." :
+    "Sin sesión. Puedes guardar en este dispositivo o iniciar sesión para sincronizar.");
+}
 function lastSyncInfo() {
   try {
     const value=localStorage.getItem(K+"_last_synced");
@@ -17,23 +49,27 @@ const statusText = text => {
   const indicator = $("cst");
   const lower = text.toLowerCase();
   const state = text.includes("Sincronizado") ? "synced"
+    : lower.includes("no se pudo") ? "error"
     : lower.includes("sin conexión") ? "offline"
+    : lower.includes("archivo local") ? "portable"
+    : lower.includes("no sincronizado") ? "local"
     : lower.includes("pendiente") ? "pending"
     : lower.includes("guardando") ? "saving"
-    : lower.includes("no se pudo") ? "error"
-    : lower.includes("inicia sesión") || lower.includes("sincronizar.") ? "signed-out"
+    : lower.includes("sin sesión") || lower.includes("inicia sesión") ? "signed-out"
     : "info";
   const label = {
     synced: "Sincronizado",
     pending: "Pendiente",
     offline: "Sin conexión",
     saving: "Guardando",
+    local: "Guardado aquí",
+    portable: "Archivo local",
     error: "Error",
     "signed-out": "Sin sesión",
     info: "Estado actualizado",
   }[state];
   const last=lastSyncInfo();
-  indicator.textContent = "☁️ " + label + (last ? " · " + last.time : "");
+  indicator.textContent = (state === "local" || state === "portable" ? "💾 " : "☁️ ") + label + (last ? " · " + last.time : "");
   indicator.dataset.syncState = state;
   indicator.title = text + (last ? " · Última sincronización: " + last.full : "");
   indicator.setAttribute("aria-label", "Estado de sincronización: " + text + (last ? ". Última sincronización: " + last.full : ""));
@@ -41,8 +77,8 @@ const statusText = text => {
 function persist() {
   try {
     localStorage.setItem(cacheKey, JSON.stringify({ revision, dirty, data:S }));
-    return true;
-  } catch { return false; }
+    localSaveFailed=false; return true;
+  } catch { localSaveFailed=true; return false; }
 }
 function migrateLegacyCreditQuotes(data) {
   const budget=data?.b;
@@ -82,31 +118,115 @@ function displayData(data) {
   if(migrated) dirty=true;
 }
 if (portable) {
-  try {
-    const cached = JSON.parse(localStorage.getItem(cacheKey));
-    if (cached) {
-      $("export-full").disabled = false;
-      revision = cached.revision; dirty = cached.dirty; displayData(cached.data);
-    } else dirty = Boolean(_raw);
-  } catch {}
+  const cached = storedJSON(cacheKey);
+  if (validStoredData(cached?.data)) {
+    revision = Number(cached.revision) || 0;
+    dirty = Boolean(cached.dirty);
+    displayData(cached.data);
+  } else dirty = Boolean(_raw);
+  $("export-full").disabled = false;
+} else {
+  const local = guestSnapshot();
+  if (local) displayData(local);
+  dirty = false;
+  $("export-full").disabled = false;
 }
 $("today").textContent = fd(iso(new Date()));
 const resolveButton = document.createElement("button");
 resolveButton.className = "sec"; resolveButton.hidden = true;
 resolveButton.textContent = "Revisar versiones";
 $("cst").after(resolveButton);
-function markConflict() {
-  conflict = true; resolveButton.hidden = false;
-  statusText("Hay cambios en dos dispositivos. Tu copia local está pendiente.");
+const guestImportBox = document.createElement("div");
+guestImportBox.id = "guest-import";
+guestImportBox.hidden = true;
+const guestImportText = document.createElement("p");
+guestImportText.className = "mute";
+const guestImportButton = document.createElement("button");
+guestImportButton.type = "button";
+guestImportButton.className = "sec";
+guestImportButton.textContent = "Importar datos de este dispositivo";
+const guestExportButton = document.createElement("button");
+guestExportButton.type = "button";
+guestExportButton.className = "sec";
+guestExportButton.textContent = "Descargar respaldo local";
+guestImportBox.append(guestImportText,guestImportButton,guestExportButton);
+$("cloud-login-status").after(guestImportBox);
+function refreshGuestImport(remoteEmpty) {
+  const available = !portable && !!cloudUser && guestHasWork(guestSnapshot());
+  guestImportBox.hidden = !available;
+  guestImportButton.hidden = !available || remoteEmpty !== true;
+  guestExportButton.hidden = !available;
+  guestImportText.textContent = !available ? "" : remoteEmpty === true ?
+    "Hay datos guardados sin sesión. Puedes importarlos a esta cuenta vacía o conservarlos separados." :
+    "Hay datos guardados sin sesión. Se conservan por separado y no reemplazarán los de tu cuenta.";
 }
-resolveButton.onclick = async () => {
+guestExportButton.onclick = () => {
+  const snapshot = guestSnapshot();
+  if (snapshot) downloadPortable(true,snapshot);
+};
+guestImportButton.onclick = async () => {
+  if (!cloudUser || busy || conflict || dirty) return;
+  const guest = guestSnapshot();
+  if (!guestHasWork(guest)) return refreshGuestImport(false);
+  if (!confirm("¿Copiar los datos guardados sin sesión a esta cuenta vacía? La copia del dispositivo se conservará.")) return;
+  busy=true;
+  document.body.inert=true;
+  guestImportButton.disabled=true;
   try {
     const remote = await readAccount();
-    const choice = prompt("Escribe NUBE para cargar la versión de tu cuenta o LOCAL para enviar la de este dispositivo. Primero puedes copiar tus registros en Ajustes.");
-    if (!choice || !["NUBE","LOCAL"].includes(choice.trim().toUpperCase())) return;
-    if (choice.trim().toUpperCase() === "NUBE" && remote.data) { displayData(remote.data); dirty=false; }
-    revision=remote.version; conflict=false; resolveButton.hidden=true; persist(); synchronize();
+    if (remote.data != null || dirty) {
+      refreshGuestImport(false);
+      guestImportText.textContent = "La cuenta ya tiene datos o cambios pendientes. No se importó ni reemplazó nada.";
+      return;
+    }
+    const result = await MotoCloud.writeAccount(cloudUser.id,remote.version,guest);
+    if (!result) {
+      refreshGuestImport(false);
+      guestImportText.textContent = "La cuenta cambió mientras se importaba. No se reemplazó ningún dato.";
+      return;
+    }
+    revision=result.version;
+    displayData(guest);
+    dirty=false;
+    persist();
+    storageSet(K+"_last_synced",new Date().toISOString());
+    statusText("✓ Sincronizado con tu cuenta");
+    refreshGuestImport(false);
+    guestImportText.textContent="Importación completa. La copia del dispositivo se conservó.";
+  } catch {
+    guestImportText.textContent="No se pudo importar ahora. Tu copia local sigue intacta.";
+  } finally {
+    guestImportButton.disabled=false;
+    document.body.inert=false;
+    busy=false;
+  }
+};
+function markConflict() {
+  conflict = true; resolveButton.hidden = false;
+  statusText(persist() ? "Hay cambios en dos dispositivos. Tu copia local está pendiente." :
+    "No se pudo guardar esta versión en el dispositivo. Copia tus datos antes de cerrar.");
+}
+resolveButton.onclick = async () => {
+  if (!cloudUser || busy || !conflict) return;
+  busy=true;
+  resolveButton.disabled=true;
+  try {
+    const remote = await readAccount();
+    const choice = prompt("Escribe NUBE para conservar la versión de tu cuenta o LOCAL para enviar la de este dispositivo. Primero puedes descargar un respaldo con tus cambios en Ajustes.");
+    const selected = choice?.trim().toUpperCase();
+    if (selected !== "NUBE" && selected !== "LOCAL") return;
+    if (selected === "NUBE") {
+      if (!confirm("¿Cargar la versión de la nube y descartar los cambios locales no sincronizados?")) return;
+      displayData(remote.data || blankAccountData());
+      dirty=false;
+    } else if (!confirm("¿Reemplazar la versión de la nube con los cambios de este dispositivo?")) return;
+    revision=remote.version;
+    conflict=false;
+    resolveButton.hidden=true;
+    persist();
   } catch { statusText("Sin conexión. Vuelve a intentar."); }
+  finally { busy=false; resolveButton.disabled=false; }
+  if (!conflict) synchronize();
 };
 async function readAccount() {
   if (!cloudUser) throw Error("sign-in required");
@@ -119,59 +239,31 @@ async function writeAccount(data) {
 function blankAccountData() {
   return {s:{galon:16500,kmgal:110,mant:130,fijos:0,dias:24,meta:1000},d:[],g:[]};
 }
+function clearIdentityDrafts() {
+  // A draft belongs to the account that opened it, not its successor.
+  clearExpenseForm("moto");
+  selectWallet();
+  for (const id of ["cloud-password","profile-new-password","profile-confirm-password"]) {
+    const field=$(id);
+    if (field) field.value="";
+  }
+  document.querySelectorAll("dialog[open]").forEach(dialog=>dialog.close());
+}
 function activateCloudUser(user) {
   if (cloudUser?.id === user.id) return;
   cloudUser = user;
+  refreshGuestImport(false);
   K = rootDataKey + "_user_" + user.id;
   cacheKey = K + "_cloud";
   revision = 0; dirty = false; conflict = false; resolveButton.hidden = true;
-  let cached = null;
-  try { cached = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch {}
-  if (cached?.data?.s) {
+  localSaveFailed=false;
+  const cached = storedJSON(cacheKey);
+  if (validStoredData(cached?.data)) {
     revision = Number(cached.revision) || 0;
     dirty = Boolean(cached.dirty);
     displayData(cached.data);
-  } else {
-    S = blankAccountData();
-    fix(); resetUndoBaseline(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
-  }
-}
-function setAccountUI(user) {
-  const accountToggle = $("cloud-account-toggle");
-  const status = $("cloud-login-status");
-  const heading = $("cloud-login-heading");
-  const signOutButton = $("cloud-sign-out");
-  const loggedIn = Boolean(user?.id);
-  const name = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "Cuenta activa";
-  const picture = user?.user_metadata?.avatar_url || user?.user_metadata?.picture || user?.user_metadata?.avatar || "";
-  for (const id of ["cloud-email", "cloud-password", "cloud-login-button", "cloud-sign-up"]) {
-    const field = $(id);
-    const label = id === "cloud-email" ? document.querySelector('label[for="cloud-email"]')
-      : id === "cloud-password" ? document.querySelector('label[for="cloud-password"]') : null;
-    field.hidden = loggedIn;
-    if (label) label.hidden = loggedIn;
-  }
-  heading.textContent = loggedIn ? "Tu cuenta" : "Accede a tu cuenta";
-  status.textContent = loggedIn
-    ? "Sesión activa para " + name + "."
-    : "Inicia sesión o crea una cuenta para sincronizar tus datos. Cada cuenta conserva su propia información.";
-  signOutButton.hidden = !loggedIn;
-  accountToggle.replaceChildren();
-  if (loggedIn && picture) {
-    const image = document.createElement("img");
-    image.src = picture;
-    image.alt = "";
-    image.referrerPolicy = "no-referrer";
-    image.onerror = () => { image.remove(); accountToggle.textContent = (name.trim()[0] || "👤").toUpperCase(); };
-    accountToggle.append(image);
-  } else {
-    const mark = document.createElement("span");
-    mark.textContent = loggedIn ? (name.trim()[0] || "👤").toUpperCase() : "👤";
-    mark.setAttribute("aria-hidden", "true");
-    accountToggle.append(mark);
-  }
-  accountToggle.title = loggedIn ? "Cuenta de " + (user.email || name) : "Iniciar sesión";
-  accountToggle.setAttribute("aria-label", loggedIn ? "Cuenta de " + (user.email || name) : "Iniciar sesión");
+  } else displayData(blankAccountData());
+  clearIdentityDrafts();
 }
 function setupProfileManagement(user, localOnly) {
   let profileUser = user || null;
@@ -182,7 +274,7 @@ function setupProfileManagement(user, localOnly) {
   const confirmPassword = $("profile-confirm-password");
   const savePassword = $("profile-password-save");
   if (!nameInput || !state) return;
-  const savedName = localStorage.getItem("moto_profile_name") || "";
+  const savedName = storageGet("moto_profile_name") || "";
   nameInput.value = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || savedName;
   const render = () => {
     const loggedIn = Boolean(profileUser?.id);
@@ -200,7 +292,7 @@ function setupProfileManagement(user, localOnly) {
         : id === "cloud-password" ? document.querySelector('label[for="cloud-password"]') : null;
       if (label) label.hidden = loggedIn;
     }
-    const display = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || localStorage.getItem("moto_profile_name") || profileUser?.email || "";
+    const display = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || storageGet("moto_profile_name") || profileUser?.email || "";
     const trigger = $("cloud-account-toggle");
     trigger.textContent = loggedIn && display ? display.slice(0,1).toUpperCase() : "👤";
     trigger.title = loggedIn ? "Abrir perfil" : "Iniciar sesión";
@@ -215,7 +307,7 @@ function setupProfileManagement(user, localOnly) {
       try { profileUser = await MotoCloud.updateUser({data:{full_name:name}}); }
       catch (error) { state.textContent = error.message || "No se pudo guardar el nombre."; return; }
     }
-    localStorage.setItem("moto_profile_name", name);
+    storageSet("moto_profile_name", name);
     state.textContent = profileUser ? "Nombre del perfil guardado." : "Nombre guardado en este dispositivo.";
     $("cloud-account-toggle").textContent = name.slice(0,1).toUpperCase();
   };
@@ -237,16 +329,8 @@ function setupProfileManagement(user, localOnly) {
     $("cloud-account-toggle").setAttribute("aria-expanded", "false");
     showTab("mot");
   };
-  $("cloud-sign-out").onclick = () => {
-    MotoCloud.signOut();
-    profileUser = null;
-    $("cloud-password").value = "";
-    $("cloud-account-toggle").textContent = localStorage.getItem("moto_profile_name")?.slice(0,1).toUpperCase() || "👤";
-    render();
-    state.textContent = localOnly ? "Sesión cerrada. Los datos de esta copia siguen guardados en este dispositivo." : "Sesión cerrada.";
-  };
   render();
-  return { setUser(next) { profileUser = next || null; $("profile-name").value = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || localStorage.getItem("moto_profile_name") || ""; render(); }, getUser() { return profileUser; } };
+  return { setUser(next) { profileUser = next || null; $("profile-name").value = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || storageGet("moto_profile_name") || ""; render(); }, getUser() { return profileUser; } };
 }
 function setupCloudLogin() {
   const panel = $("cloud-login"), email = $("cloud-email"), password = $("cloud-password");
@@ -254,7 +338,7 @@ function setupCloudLogin() {
   const signUpButton = $("cloud-sign-up"), signOutButton = $("cloud-sign-out");
   const accountToggle = $("cloud-account-toggle");
   panel.hidden = true;
-  email.value = localStorage.getItem("moto_cloud_email") || "";
+  email.value = storageGet("moto_cloud_email") || "";
   accountToggle.onclick = () => {
     panel.hidden = !panel.hidden;
     accountToggle.setAttribute("aria-expanded", String(!panel.hidden));
@@ -271,7 +355,7 @@ function setupCloudLogin() {
       loginButton.disabled = true;
       try {
         const user = await MotoCloud.signIn(address, password.value);
-        localStorage.setItem("moto_cloud_email", address);
+        storageSet("moto_cloud_email", address);
         password.value = ""; profile.setUser(user);
         status.textContent = "Sesión activa para administrar la cuenta. Los registros de la copia siguen locales.";
       } catch (error) { status.textContent = error.message || "No se pudo iniciar sesión."; }
@@ -281,9 +365,8 @@ function setupCloudLogin() {
     MotoCloud.currentUser().then(user => { if (user) profile.setUser(user); }).catch(() => {});
     return;
   }
-  statusText(previewIsolated
-    ? "Copia provisional · inicia sesión con la misma cuenta de la app original para compartir datos."
-    : "Inicia sesión o crea una cuenta para sincronizar.");
+  localStatus(true,guestHasWork(guestSnapshot()));
+  status.textContent = "Sin sesión, tus movimientos se guardan solo en este dispositivo. Inicia sesión para sincronizar los de tu cuenta.";
   if (previewIsolated) {
     $("cloud-login-heading").textContent = "Sincronizar con mi cuenta";
     status.textContent = "Usa el mismo correo de la app original. Los movimientos y presupuestos se compartirán entre ambas apps.";
@@ -292,10 +375,20 @@ function setupCloudLogin() {
   loginButton.onclick = async () => {
     const address = email.value.trim().toLowerCase();
     if (!address || !password.value) { status.textContent = "Escribe tu correo y contraseña."; return; }
+    if (localSaveFailed && !persist()) {
+      status.textContent="No se pudo guardar la copia local. Descarga un respaldo antes de iniciar sesión.";
+      return;
+    }
+    ++authGeneration;
     loginButton.disabled = true; signUpButton.disabled = true;
     try {
       const user = await MotoCloud.signIn(address, password.value);
-      localStorage.setItem("moto_cloud_email", address); activateCloudUser(user); profile.setUser(user);
+      if (localSaveFailed && !persist()) {
+        MotoCloud.signOut();
+        status.textContent="La copia local no se pudo guardar. Descarga un respaldo de tus cambios antes de iniciar sesión.";
+        return;
+      }
+      storageSet("moto_cloud_email", address); activateCloudUser(user); profile.setUser(user);
       password.value = "";
       if (previewIsolated) status.textContent = "Conectando con los datos de la app original…";
       synchronize();
@@ -305,82 +398,120 @@ function setupCloudLogin() {
   signUpButton.onclick = async () => {
     const address = email.value.trim().toLowerCase();
     if (!address || password.value.length < 8) { status.textContent = "Escribe tu correo y una contraseña de al menos 8 caracteres."; return; }
+    if (localSaveFailed && !persist()) {
+      status.textContent="No se pudo guardar la copia local. Descarga un respaldo antes de crear una cuenta.";
+      return;
+    }
+    ++authGeneration;
     loginButton.disabled = true; signUpButton.disabled = true;
     try {
       const result = await MotoCloud.signUp(address, password.value);
-      localStorage.setItem("moto_cloud_email", address); password.value = "";
+      storageSet("moto_cloud_email", address); password.value = "";
       if (result.needsConfirmation) status.textContent = "Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.";
-      else { activateCloudUser(result.user); profile.setUser(result.user); synchronize(); }
+      else if(localSaveFailed && !persist()) {
+        MotoCloud.signOut();
+        status.textContent="Cuenta creada. Descarga un respaldo de tus cambios locales antes de iniciar sesión.";
+      } else { activateCloudUser(result.user); profile.setUser(result.user); synchronize(); }
     } catch (error) { status.textContent = error.message || "No se pudo crear la cuenta."; }
     finally { loginButton.disabled = false; signUpButton.disabled = false; }
   };
   signOutButton.onclick = () => {
-    MotoCloud.signOut(); cloudUser = null; K = rootDataKey; cacheKey = K + "_cloud";
-    revision = 0; dirty = false; conflict = false; resolveButton.hidden = true; S = blankAccountData();
-    fix(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote(); profile.setUser(null);
-    status.textContent = "Sesión cerrada.";
+    if (busy) { status.textContent="Espera a que termine la sincronización antes de cerrar sesión."; return; }
+    if (dirty && !persist()) {
+      status.textContent="No se pudo guardar una copia local de tus cambios. Descarga un respaldo antes de cerrar sesión.";
+      return;
+    }
+    ++authGeneration;
+    try { MotoCloud.signOut(); } catch {
+      status.textContent="No se pudo cerrar la sesión en este dispositivo. Revisa el almacenamiento e inténtalo de nuevo.";
+      return;
+    }
+    cloudUser = null; K = rootDataKey; cacheKey = K + "_cloud";
+    revision=0; dirty=false; conflict=false; localSaveFailed=false; resolveButton.hidden=true;
+    const local = guestSnapshot();
+    displayData(local || blankAccountData());
+    clearIdentityDrafts();
+    profile.setUser(null); refreshGuestImport(false);
+    localStatus(true,guestHasWork(local));
+    status.textContent = "Sesión cerrada. Los cambios pendientes quedan en este dispositivo hasta que vuelvas a entrar a esa cuenta.";
   };
+  const openingGeneration = authGeneration;
   MotoCloud.currentUser().then(user => {
-    if (user) { activateCloudUser(user); profile.setUser(user); synchronize(); }
-  }).catch(() => { status.textContent = "El enlace de acceso no es válido. Inicia sesión de nuevo."; });
+    if (openingGeneration === authGeneration && user && (!localSaveFailed || persist())) {
+      activateCloudUser(user); profile.setUser(user); synchronize();
+    }
+  }).catch(() => {
+    if (openingGeneration === authGeneration) status.textContent = "No se pudo comprobar la sesión. Tus datos locales siguen en este dispositivo.";
+  });
 }
 function queueSave() {
-  dirty = true; const cached = persist();
-  if (portable) { statusText(cached ? "Guardado en este dispositivo" : "No se pudo guardar en este dispositivo"); return; }
+  dirty = !portable && !!cloudUser;
+  const cached = persist();
+  if (portable || !cloudUser) {
+    localStatus(cached);
+    return cached;
+  }
   statusText(!navigator.onLine
-    ? "Sin conexión · cambios guardados en este dispositivo"
-    : cached ? "Cambios pendientes de sincronizar…" : "Guardando en la nube…");
-  if(conflict) markConflict(); else synchronize();
+    ? cached ? "Sin conexión · cambios guardados en este dispositivo"
+      : "No se pudo guardar en este dispositivo y no hay conexión. Copia tus datos antes de cerrar."
+    : cached ? "Cambios pendientes de sincronizar…"
+      : "Guardando en la nube; no hay respaldo local todavía.");
+  if (conflict) markConflict(); else synchronize();
+  return cached;
 }
 async function synchronize() {
-  if (portable) { statusText("Archivo local · sin sincronización"); return; }
-  if (!cloudUser) { statusText("Inicia sesión o crea una cuenta para sincronizar."); return; }
+  if (portable || !cloudUser) return;
   if (busy || conflict) return;
-  busy = true;
+  busy=true;
   try {
+    let remoteEmpty=false;
     if (!dirty) {
       const remote = await readAccount();
       if (dirty && revision !== remote.version) return markConflict();
-      if (!dirty && !remote.data) {
-        let legacy = null;
-        try { legacy = JSON.parse(localStorage.getItem(rootDataKey) || "null"); } catch {}
-        const hasLegacyRecords = Boolean(legacy?.s && Array.isArray(legacy.d) && Array.isArray(legacy.g) &&
-          (legacy.d.length || legacy.g.length || legacy.m?.length || legacy.t?.length ||
-           legacy.b?.e?.length || legacy.b?.credits?.length || legacy.mo && Object.keys(legacy.mo).length));
-        if (hasLegacyRecords) {
-          displayData(legacy);
-          dirty = true;
-        }
-      }
       if (!dirty && remote.version !== revision && remote.data) displayData(remote.data);
-      revision = remote.version; persist();
+      revision = remote.version;
+      remoteEmpty=remote.data == null && !dirty;
+      persist();
     }
     while (dirty) {
       const snapshot = JSON.stringify(S);
-      const result = await writeAccount(JSON.parse(snapshot));
+      let result;
+      try {
+        result = await writeAccount(JSON.parse(snapshot));
+      } catch (error) {
+        // An insert race can be signaled as an HTTP error rather than an empty CAS result.
+        const latest = navigator.onLine ? await readAccount().catch(()=>null) : null;
+        if (latest && latest.version !== revision) return markConflict();
+        throw error;
+      }
       if (!result) return markConflict();
       revision = result.version;
+      remoteEmpty=false;
       dirty = JSON.stringify(S) !== snapshot;
       persist();
     }
+    refreshGuestImport(remoteEmpty);
     $("export-full").disabled = false;
-    try { localStorage.setItem(K+"_last_synced",new Date().toISOString()); } catch {}
+    storageSet(K+"_last_synced",new Date().toISOString());
     statusText("✓ Sincronizado con tu cuenta");
   } catch {
-    statusText(!navigator.onLine
-      ? (dirty && persist() ? "Sin conexión · cambios guardados en este dispositivo" : "Sin conexión con la nube")
-      : dirty ? (persist() ? "Guardado en este dispositivo · nube pendiente" : "Pendiente de guardar · mantén esta página abierta")
-      : "Sin conexión con la nube");
+    statusText(dirty && !persist()
+      ? "No se pudo guardar en el dispositivo. Copia tus datos antes de cerrar."
+      : !navigator.onLine ? (dirty ? "Sin conexión · cambios guardados en este dispositivo" : "Sin conexión con la nube")
+      : dirty ? "Guardado en este dispositivo · nube pendiente" : "Sin conexión con la nube");
   } finally { busy=false; }
 }
 window.addEventListener("online",synchronize);
-window.addEventListener("offline",()=>statusText(dirty
-  ? "Sin conexión · cambios pendientes guardados en este dispositivo"
-  : "Sin conexión con la nube"));
+window.addEventListener("offline",()=>{
+  if (!cloudUser) return;
+  statusText(dirty && localSaveFailed
+    ? "No se pudo guardar en el dispositivo y no hay conexión. Copia tus datos antes de cerrar."
+    : dirty ? "Sin conexión · cambios pendientes guardados en este dispositivo" : "Sin conexión con la nube");
+});
 window.addEventListener("focus",synchronize);
 setInterval(()=>{if(dirty && !document.hidden) synchronize()},15000);
 setupCloudLogin();
-if (portable) synchronize();
+if (portable) localStatus(true,guestHasWork(S));
 // Measure the rendered glyphs so the fit also respects the active system font.
 const measureText = document.createElement("canvas").getContext("2d");
 function fitAmounts() {
@@ -443,13 +574,12 @@ document.fonts.ready.then(scheduleFit);
 scheduleFit();
 
 function clearLegacyCopies() {
-  localStorage.removeItem(K);
-  localStorage.removeItem(K + "_bak");
+  try { localStorage.removeItem(K); localStorage.removeItem(K + "_bak"); } catch {}
 }
 const resetPanel=$("reset-confirmation"), resetWord=$("reset-word"), confirmReset=$("reset-confirm");
 const resetDescriptions={
   activity:"Borrarás las jornadas, ingresos y gastos de moto y personales. Conservarás saldos, presupuesto, pagos marcados y ficha de la moto.",
-  vehicle:"Borrarás la ficha, documentos, obligaciones, mantenimientos y repuestos. Conservarás los movimientos y saldos.",
+  vehicle:"Borrarás la ficha, el odómetro, los documentos, las obligaciones, los mantenimientos y los repuestos. Conservarás los movimientos y saldos.",
   all:"Borrarás todos los movimientos, saldos, presupuestos, datos de la moto y ajustes."
 };
 $("reset-scope").onchange=()=>{
@@ -458,13 +588,21 @@ $("reset-scope").onchange=()=>{
   confirmReset.disabled=true;
   $("reset-result").textContent="";
 };
-function resetSnapshot(scope,current){
+function resetSnapshot(scope,current,reading=null){
   const clearedAt=Date.now();
   const zero={soat:0,tec:0,imp:0,seg:0};
   if(scope==="all") return {s:{},d:[],g:[],p27:zero,clearedAt};
-  if(scope==="activity") return {...current,d:[],g:[],k:{},x:{},b:{...current.b,e:[]}};
+  if(scope==="activity") {
+    const next={...current,d:[],g:[],k:{},x:{},b:{...current.b,e:[]}};
+    if(Number.isFinite(reading)) {
+      next.mo={...current.mo,km:reading};
+      next.odo={value:reading,date:iso(new Date()),km:0};
+    }
+    return next;
+  }
   if(scope!=="vehicle") throw Error("Selección inválida");
   const next={...current,clearedAt,mo:{},doc:{},ob:{...zero},p27:zero,m:[],t:[],iv:{},cx:[],pc:{},dp:{}};
+  delete next.odo;
   for(const key of Object.keys(next)) if(key.startsWith("vehicle")) delete next[key];
   next.b={...current.b,occurrenceMarks:(current.b?.occurrenceMarks||[]).filter(mark=>mark.kind!=="vehicle")};
   return next;
@@ -472,7 +610,7 @@ function resetSnapshot(scope,current){
 $("reset-data").onclick=()=>{
   $("reset-result").textContent="";
   const scope=$("reset-scope").value;
-  $("reset-warning").textContent=resetDescriptions[scope]+" Se aplicará a "+(portable?"este archivo en este dispositivo.":"tu cuenta y sus dispositivos sincronizados.");
+  $("reset-warning").textContent=resetDescriptions[scope]+" Se aplicará a "+(cloudUser&&!portable?"tu cuenta y sus dispositivos sincronizados.":"los datos de este dispositivo.");
   resetWord.value="";
   confirmReset.disabled=true;
   resetPanel.hidden=false;
@@ -492,21 +630,30 @@ confirmReset.onclick = async () => {
     result.textContent = conflict ? "Revisa las versiones antes de limpiar los datos." : "Espera a que termine la sincronización.";
     return;
   }
-  const empty = resetSnapshot($("reset-scope").value,S);
+  const scope=$("reset-scope").value;
+  const empty = resetSnapshot(scope,S,scope==="activity"?odometerValue():null);
   busy = true;
   document.body.inert = true;
   try {
-    if (!portable) {
+    if (!portable && cloudUser) {
       const saved = await writeAccount(empty);
       if (!saved) { markConflict(); result.textContent = "Revisa las versiones antes de limpiar los datos."; return; }
       revision = saved.version;
+      // The confirmed write is authoritative even when this browser cannot cache it.
+      dirty=false;
+      displayData(empty);
+      if (!persist()) statusText("Datos borrados en la nube. No se pudo guardar la copia en este dispositivo.");
+    } else {
+      // Never delete the only prior copy before confirming that its replacement can be saved.
+      if (!storageSet(cacheKey,JSON.stringify({revision:0,dirty:false,data:empty}))) throw Error("storage");
+      dirty=false;
+      displayData(empty);
+      localStatus();
     }
-    S = empty;
-    dirty = false;
-    localStorage.removeItem(cacheKey);
-    clearLegacyCopies();
-    if (!persist()) throw Error("storage");
-    location.reload();
+    resetPanel.hidden = true;
+    resetWord.value = "";
+    confirmReset.disabled = true;
+    result.textContent="Datos limpiados según el alcance elegido.";
   } catch {
     result.textContent = "No se pudo confirmar la limpieza. Revisa la conexión y el almacenamiento del navegador.";
   } finally {
@@ -515,8 +662,8 @@ confirmReset.onclick = async () => {
   }
 };
 
-async function downloadPortable(includeData) {
-  const json = includeData ? JSON.stringify(S).replace(/</g, "\\u003c") : "null";
+async function downloadPortable(includeData,data=S) {
+  const json = includeData ? JSON.stringify(data).replace(/</g, "\\u003c") : "null";
   try {
     const response = await fetch("/cuentas-portatil.html", {cache:"no-store"});
     if (!response.ok) throw Error("template");

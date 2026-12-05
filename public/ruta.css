@@ -2028,11 +2028,8 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   .vehicle-obligation-actions { gap:8px; }
 }
 
-/* Resumen Acumulado + Hoy: negro uniforme, sin ilustración de marca */
-#t-ini .hero {
-  background:#000 !important;
-  border-color:rgba(255,255,255,.14);
-}
+/* Resumen Acumulado + Hoy, sin ilustración de marca. */
+#t-ini .hero { background:var(--card); border-color:var(--line); }
 #t-ini .hero .bike-art { display:none !important; }
 
 /* Semanas pendientes en acordeones separados */
@@ -3036,3 +3033,143 @@ h1, h2, h3, h4,
 #t-ini.on .home-operation #running-cost-open:hover { color:var(--acc); text-decoration:underline; }
 #t-ini.on .home-operation-warning { color:var(--neg); }
 #t-ini.on > .card > h2 { text-align:center; }
+
+/* Design audit: shared hierarchy, phone-first layouts, and keyboard-safe controls. */
+:root {
+  --audit-soft: color-mix(in srgb, var(--acc) 12%, var(--card));
+  --audit-border: color-mix(in srgb, var(--acc) 25%, var(--line));
+}
+body > .mast { margin-bottom:0; }
+.mast-title { display:grid; justify-items:start; align-content:center; gap:2px; }
+.app-brand { color:var(--acc); font-size:13px; line-height:1.05; font-weight:800; letter-spacing:.075em; white-space:nowrap; }
+body > .mast .mast-shortcut[data-go="mot"] {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; margin:0;
+  min-height:44px; min-width:44px; width:auto; padding:0 9px; color:var(--ink); font-size:12px;
+  white-space:nowrap; border-color:var(--audit-border); background:var(--audit-soft);
+}
+body > .mast .mast-shortcut[data-go="mot"][aria-current] { outline:2px solid var(--acc); outline-offset:1px; }
+body > .mast :is(.account-trigger,.settings-trigger) { min-height:44px; min-width:44px; }
+body > h1#ttl { display:block; text-align:center; margin:12px auto 17px; font-size:clamp(24px,6.7vw,34px); font-weight:760; letter-spacing:.005em; line-height:1.12; }
+main :focus-visible, body :is(button,summary,a):focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+.sec-tab:not(#t-set) .card > h2 { text-align:center; text-transform:uppercase; letter-spacing:.04em; font-size:clamp(12px,3.5vw,15px); font-weight:760; }
+.sec-tab:not(#t-set) .card > h2#home-journey-title,
+.sec-tab:not(#t-set) .card > h2#home-running-title,
+.sec-tab:not(#t-set) .card > h2#home-odometer-title { font-size:clamp(8px,2.58vw,11px); }
+#t-ini .balance-equation { background:var(--audit-soft); border:1px solid var(--audit-border); border-radius:14px; padding:12px 8px; }
+#t-ini .home-operations .home-operation { position:relative; background:var(--audit-soft); }
+#t-ini .home-operations .home-operation-link,
+#t-ini .home-operations #running-cost-open { position:relative; isolation:isolate; }
+#t-ini .home-operations :is(.home-operation-link,#running-cost-open)::before {
+  content:""; position:absolute; inset-inline:0; top:50%; min-width:44px; height:44px; transform:translateY(-50%);
+}
+#t-ini .home-operations .home-operation-warning { position:relative; }
+
+.work-toggle {
+  width:min(100%, 540px); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin:0 auto 12px;
+  padding:4px; border:1px solid var(--audit-border); border-radius:15px; background:var(--audit-soft);
+}
+.work-toggle button { margin:0; border-radius:11px; min-height:44px; padding:6px; font-size:clamp(12px,3.6vw,14px); font-weight:730; }
+.work-toggle button.sec { border-color:transparent; background:transparent; color:var(--ink); box-shadow:none; }
+.work-toggle button[aria-pressed="true"] { background:var(--acc); color:var(--accink); }
+.expense-register-heading { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; margin-bottom:8px; }
+.expense-register-heading h2 { text-align:center; text-transform:uppercase; letter-spacing:.04em; font-size:clamp(12px,3.5vw,15px); margin:0; }
+.expense-register-heading button { margin:0; width:auto; min-height:44px; padding:4px 10px; font-size:12px; }
+#dictation-result:empty { display:none; }
+#t-gas .expense-value-source { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+#t-gas .expense-value-source > div { min-width:0; }
+#t-gas .expense-value-source select { padding-right:20px; }
+#t-gas .expense-value-source label { white-space:normal; }
+
+#histI .tbl { overflow:visible; }
+#histI .jt { width:100%; table-layout:fixed; }
+#histI .jt :is(th,td) { padding:7px 4px; text-align:center; white-space:normal; min-width:0; font-variant-numeric:tabular-nums; }
+#histI .jt th { font-size:12px; font-weight:800; position:static; text-transform:uppercase; letter-spacing:.02em; }
+#histI .jt td { font-size:14px; }
+#histI .jt :is(th,td):first-child { width:29%; text-align:left; overflow-wrap:anywhere; }
+#histI .jt :is(th,td):nth-child(2) { width:29%; }
+#histI .jt :is(th,td):nth-child(3), #histI .jt :is(th,td):nth-child(4) { width:13%; }
+#histI .jt :is(th,td):last-child { width:16%; text-align:center; position:relative; }
+#histI .jt :is(td:nth-child(n+2),.journey-income) { overflow-wrap:anywhere; }
+#histI .jt .journey-row-menu { position:relative; display:inline-block; margin:0; }
+#histI .jt .journey-row-menu summary {
+  display:grid; place-items:center; min-height:44px; min-width:44px; margin:0; border:0; border-radius:10px; padding:0;
+  background:var(--audit-soft); cursor:pointer; list-style:none; font-size:18px; line-height:1;
+}
+#histI .jt .journey-row-menu summary::marker, #histI .jt .journey-row-menu summary::-webkit-details-marker { display:none; }
+#histI .jt .journey-row-menu summary::after { content:none; }
+#histI .jt .journey-row-actions {
+  position:absolute; z-index:4; right:0; top:calc(100% + 3px); min-width:135px;
+  display:grid; padding:5px; background:var(--card); border:1px solid var(--audit-border);
+  border-radius:12px; box-shadow:0 8px 20px #0004;
+}
+#histI .jt .journey-row-actions button { min-height:44px; margin:0; padding:5px 8px; }
+#t-res .finance-reserve { border-color:var(--audit-border); background:var(--audit-soft); }
+#t-res .finance-overview { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#t-res .finance-summary-tile,#t-res .finance-net-tile { min-width:0; }
+#t-res .finance-net-tile { background:var(--audit-soft); border-color:var(--audit-border); }
+#t-res .finance-overview .num { overflow-wrap:anywhere; white-space:normal; }
+#t-res #apps { overflow:visible; }
+#t-res #apps table { table-layout:fixed; }
+#t-res #apps :is(td,th) { white-space:normal; overflow-wrap:anywhere; }
+
+#t-bud .budget-overview .budget-toolbar { align-items:end; }
+#t-bud .budget-totals { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#t-bud .budget-totals > .tile:last-child { border-color:var(--audit-border); background:var(--audit-soft); }
+#t-bud .budget-totals .num { overflow-wrap:anywhere; white-space:normal; font-variant-numeric:tabular-nums; }
+#t-bud .budget-tools { color:var(--ink); }
+#t-bud .budget-tools .budget-alert-setting { justify-content:flex-start; }
+#t-mot .vehicle-privacy-option { display:flex; align-items:start; gap:8px; }
+#t-mot .vehicle-privacy-option input { width:auto; }
+
+body.settings-open { overflow:hidden; }
+body.settings-open > .mast { position:static; -webkit-backdrop-filter:none; backdrop-filter:none; }
+body.settings-open #settings-menu[open] {
+  position:fixed; inset:0; width:auto; height:auto; margin:0; z-index:10000;
+  background:color-mix(in srgb, #000 52%, transparent);
+}
+body.settings-open #settings-menu[open] > .settings-trigger { display:none; }
+body.settings-open #settings-menu[open] #t-set {
+  position:fixed; inset:clamp(10px,4vh,38px) auto auto 50%; transform:translateX(-50%);
+  width:min(560px,calc(100% - 24px)); max-width:none; height:auto; max-height:calc(100dvh - 2 * clamp(10px,4vh,38px));
+  padding:12px; z-index:1; border:1px solid var(--line); box-shadow:0 12px 36px #0005; border-radius:20px;
+  box-sizing:border-box; color:var(--ink); background:var(--bg); overflow-y:auto; overscroll-behavior:contain;
+}
+.settings-heading h2 { text-transform:uppercase; letter-spacing:.05em; font-weight:760; }
+
+@media (max-width:560px) {
+  body { padding-inline:max(11px, env(safe-area-inset-left,0px)) max(11px, env(safe-area-inset-right,0px)); }
+  body > .mast { gap:6px; }
+  body > .mast #cst { display:block; font-size:8px; max-width:100%; }
+  .mast-actions { gap:5px; }
+  .mast-actions #today { display:none; }
+  body > .mast .mast-shortcut[data-go="mot"] { min-height:44px; }
+  .sec-tab:not(#t-set).on { gap:8px; }
+  .work-toggle { width:100%; }
+  #t-gas .field-pair { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  #histI .jt th { font-size:clamp(9px,2.75vw,12px); }
+  #histI .jt td { font-size:clamp(10px,2.85vw,12.5px); }
+  #histI .jt :is(th,td) { padding-inline:2px; }
+  #histI .jt :is(th,td):first-child { width:28%; }
+  #histI .jt :is(th,td):nth-child(2) { width:28%; }
+  #histI .jt :is(th,td):nth-child(3),#histI .jt :is(th,td):nth-child(4) { width:13%; }
+  #histI .jt :is(th,td):last-child { width:18%; }
+  #t-bud .budget-toolbar { display:grid; grid-template-columns:1.05fr 1fr; gap:7px; }
+  #t-bud .budget-toolbar-actions { display:block; }
+  #t-bud .budget-toolbar-actions button { min-height:44px; padding:4px; margin:0; font-size:12px; }
+  #t-bud .budget-totals .num { font-size:clamp(10px,3.5vw,15px)!important; }
+  body.settings-open #settings-menu[open] #t-set {
+    inset:auto 0 0; transform:none; width:100%; height:auto;
+    max-height:calc(100dvh - max(20px,env(safe-area-inset-top,0px)));
+    border-radius:20px 20px 0 0; padding:12px 12px max(16px,env(safe-area-inset-bottom,0px));
+  }
+  nav[aria-label] button { min-height:44px; }
+}
+
+nav[aria-label] .nav-icon { display:grid; place-items:center; }
+nav[aria-label] .nav-icon svg { width:19px; height:19px; stroke:currentColor; stroke-width:1.8; fill:none; }
+#t-bud #budget-plan-dialog { max-height:90dvh; width:min(470px,calc(100vw - 24px)); }
+@media (max-width:560px) {
+  #t-ini.on .home-summary > .hero { padding:5px; }
+  #t-ini .balance-equation { column-gap:4px; padding-inline:5px; }
+  #t-ini .balance-equation .big { font-size:clamp(10px,3.48vw,17px)!important; white-space:normal!important; }
+}
