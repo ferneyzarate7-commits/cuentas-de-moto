@@ -41,6 +41,8 @@ with sync_playwright() as playwright:
     page.locator("#mfs").click()
     assert page.evaluate("odometerValue()") == 38500
 
+    page.locator("#moto-close").click()
+
     fixture = page.evaluate('''() => {
       const today=iso(new Date()), now=today.slice(0,7), future=nextPlanMonth(now), past=iso(new Date(new Date().getFullYear(),new Date().getMonth()-1,1)).slice(0,7);
       S.b={...S.b,cat:{"Alimentación":100000,"Transporte":50000,"Servicios":80000},
