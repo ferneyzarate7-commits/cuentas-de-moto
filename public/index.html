@@ -156,7 +156,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <div class="row close-totals">
       <div><label for="km">Km</label><input id="km" inputmode="decimal" placeholder="45"></div>
       <div><label for="h">Horas</label><input id="h" inputmode="decimal" placeholder="4,5"></div>
-      <div><label for="day-value">Valor total</label><output id="day-value" class="field-output"></output></div>
+      <div class="income-total-preview"><label>Ingreso bruto</label><output id="day-value" class="field-output"></output><small class="mute">Neto tras comisión · <b id="day-net-value"></b></small></div>
     </div>
     <label class="shift-toggle"><input type="checkbox" id="shift-mode"> Calcular horas por turnos</label><div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span></label></div><label class="shift-toggle"><input type="checkbox" id="shift-second"> Segundo turno</label><div id="shift-extra"><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span></label></div></div><small id="shift-total" aria-live="polite"></small></div><button id="addD">Guardar jornada</button>
   </div><div class="card"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div id="histI"></div></div></section><section id="t-gas" class="sec-tab">
@@ -595,7 +595,7 @@ $("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=()=>{
     const name=entry.dataset.name,month=$("bm").value||iso(new Date()).slice(0,7);
     const info=categorySchedule(name,month);
     entry.dataset.day=info.day;
-    entry.querySelector("summary small").textContent=info.frequency;
+    entry.querySelector("summary small").innerHTML='<span class="budget-kind '+(info.fixed?"fixed":"flexible")+'">'+(info.fixed?"Fijo":"Flexible")+'</span> · '+esc(info.frequency);
     entry.querySelector("summary b").textContent=cop(budgetCategoryAmount(name,month));
     const monthValues=S.b.monthlyCat?.[month]||{},hasMonthValue=Object.prototype.hasOwnProperty.call(monthValues,name);
     const amountField=entry.querySelector('input[id^="ba_"]'),modeField=entry.querySelector('select[id^="bv_"]');
@@ -626,7 +626,7 @@ function categorySchedule(name,month){
   const lastDay=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
   const day=cycle?(first?Number(first.slice(8)):99):(payDay?Math.min(payDay,lastDay):99);
   const frequency=cycle?"Cada "+cycle.days+" días"+(first?" · "+first.slice(8)+"/"+first.slice(5,7):""):payDay?"Día "+payDay:"Sin fecha";
-  return {day,frequency};
+  return {day,frequency,fixed:Boolean(cycle||payDay)};
 }
 function buildBud(){
   fix();
@@ -642,8 +642,8 @@ function buildBud(){
       const day=dayIndex+1;
       return '<option value="'+day+'"'+(day===payDay?' selected':'')+'>Día '+day+'</option>';
     }).join("");
-    const {day,frequency}=categorySchedule(name,month);
-    return '<details class="budget-entry" data-day="'+day+'" data-name="'+esc(name)+'"><summary><span>'+esc(name)+'<small>'+frequency+'</small></span><b>'+cop(budgetCategoryAmount(name,month))+'</b></summary>'+
+    const {day,frequency,fixed}=categorySchedule(name,month);
+    return '<details class="budget-entry" data-day="'+day+'" data-name="'+esc(name)+'"><summary><span>'+esc(name)+'<small><span class="budget-kind '+(fixed?"fixed":"flexible")+'">'+(fixed?"Fijo":"Flexible")+'</span> · '+frequency+'</small></span><b>'+cop(budgetCategoryAmount(name,month))+'</b></summary>'+
       '<label>Nombre<input id="bn_'+index+'" value="'+esc(name)+'"></label>'+
       '<div class="row"><label>Valor de este mes<input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(entryValue)+'"></label>'+
       '<label>Frecuencia<select id="bd_'+index+'"><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label></div>'+
@@ -973,9 +973,23 @@ function buildDay() {
     ?'<details class="more-platforms"><summary>Más plataformas</summary><div class="row income-grid">'+render(inactive)+'</div></details>'
     :"");
 }
+function dayIncomeTotals(){
+  const date=$("f").value||iso(new Date());
+  let gross=money($("xb").value)+(Number(S.x?.[date]?.otr)||0),commission=0;
+  APPS.forEach(app=>{
+    const value=money($("i_"+app)?.value);gross+=value;if(!value)return;
+    const saved=S.d.filter(item=>item.f===date&&item.app===app);
+    const savedValue=saved.reduce((sum,item)=>sum+item.ing,0);
+    if(saved.length&&saved.every(item=>item.com!=null)&&savedValue===value) commission+=saved.reduce((sum,item)=>sum+item.com,0);
+    else commission+=S.s.cm?.[app]==="fix"?Number(S.s.cf?.[app]||0):value*(Number(S.s.com?.[app])||0)/100;
+  });
+  return {gross,commission};
+}
 function updateDayValue() {
-  const total = (S.x?.[$("f").value]?.otr||0) + Array.from($("approws").querySelectorAll("input")).reduce((sum, input) => sum + money(input.value), 0);
-  $("day-value").textContent = cop(total);
+  const {gross,commission}=dayIncomeTotals();
+  $("day-value").textContent=cop(gross);
+  $("day-net-value").textContent=cop(gross-commission);
+  $("addD").textContent=S.d.some(item=>item.f===($("f").value||iso(new Date())))?"Actualizar jornada":"Guardar jornada";
 }
 $("approws").oninput = updateDayValue;
 function shiftPairs(){
@@ -1024,7 +1038,7 @@ function loadDay(){ $("income-date").open=Boolean($("f").value && $("f").value!=
 $("addD").onclick=function(){const shifts=$("shift-mode").checked?shiftPairs():null;const minutes=shifts?shiftMinutes(shifts):null;if(shifts && minutes===null)return msg("Revisa los horarios de los turnos");var f=$("f").value||iso(new Date());if(!validISODate(f))return msg("Elige una fecha válida para la jornada");const kmValue=num($("km").value),hoursValue=num($("h").value);if(!Number.isFinite(kmValue)||kmValue<0||(!shifts&&(!Number.isFinite(hoursValue)||hoursValue<0||hoursValue>24)))return msg("Los kilómetros deben ser positivos y las horas deben estar entre 0 y 24");var rows=[];APPS.forEach(function(a){var v=money($("i_"+a).value);if(!v)return;var old=S.d.filter(function(x){return x.f==f&&x.app==a}),si=0,sc=0,ac=old.length>0;old.forEach(function(x){si+=x.ing;if(x.com==null)ac=false;else sc+=x.com});rows.push({id:uid(),f:f,app:a,ing:v,com:(ac&&si==v)?sc:null,km:0,h:0,day:1})});if(!rows.length && !money($("xb").value) && !S.x[f]?.otr){msg("Ingresa un valor para guardar la jornada");return}S.d=S.d.filter(function(x){return x.f!=f}).concat(rows);S.k[f]={km:kmValue,h:shifts?minutes/60:hoursValue,...(shifts?{shifts}:{})};S.x[f]={bon:money($("xb").value),otr:S.x[f]?.otr||0};save();all();msg("Jornada guardada")};
 function renderJ(){var fs=Object.keys(S.x||{}).filter(f=>S.x[f].bon||S.x[f].prop||S.x[f].otr);S.d.forEach(function(x){if(fs.indexOf(x.f)<0)fs.push(x.f)});fs.sort().reverse();if(!fs.length){$("histI").innerHTML='<p class="mute">Sin jornadas registradas.</p>';return}
 var T={b:0,p:0,c:0,n:0,k:0,h:0},h='<div class="tbl"><table class="jt"><tr><th>Fecha</th><th>Bruto</th><th>Bonos y otros</th><th>Com.</th><th>Neto</th><th>Km</th><th>H</th><th></th></tr>';
-fs.slice(0,31).forEach(function(f){var o=calc([f,f,1]),xx=S.x[f]||{},p=(xx.bon||0)+(xx.prop||0)+(xx.otr||0),b=o.ing-p,n=o.ing-o.com;T.b+=b;T.p+=p;T.c+=o.com;T.n+=n;T.k+=o.km;T.h+=o.h;h+='<tr><td>'+f.slice(8)+'/'+f.slice(5,7)+'/'+f.slice(2,4)+'</td><td>'+cn(b)+'</td><td>'+cn(p)+'</td><td>'+cn(o.com)+'</td><td>'+cn(n)+'</td><td>'+Math.round(o.km)+'</td><td>'+Math.round(o.h)+'</td><td><button class="x ic" data-a="e" data-f="'+f+'" aria-label="Editar jornada">✏️</button><button class="x ic" data-f="'+f+'" aria-label="Borrar jornada">🗑️</button></td></tr>'});
+fs.slice(0,31).forEach(function(f){var o=calc([f,f,1]),xx=S.x[f]||{},p=(xx.bon||0)+(xx.prop||0)+(xx.otr||0),b=o.ing-p,n=o.ing-o.com;T.b+=b;T.p+=p;T.c+=o.com;T.n+=n;T.k+=o.km;T.h+=o.h;h+='<tr><td data-label="Fecha">'+f.slice(8)+'/'+f.slice(5,7)+'/'+f.slice(2,4)+'</td><td data-label="Bruto">'+cn(b)+'</td><td data-label="Bonos y otros">'+cn(p)+'</td><td data-label="Comisión">'+cn(o.com)+'</td><td data-label="Neto">'+cn(n)+'</td><td data-label="Km">'+Math.round(o.km)+'</td><td data-label="Horas">'+Math.round(o.h)+'</td><td data-label="Acciones"><button class="x ic" data-a="e" data-f="'+f+'" aria-label="Editar jornada">✏️</button><button class="x ic" data-f="'+f+'" aria-label="Borrar jornada">🗑️</button></td></tr>'});
 $("histI").innerHTML=h+'<tr class="tot"><td>Total</td><td>'+cn(T.b)+'</td><td>'+cn(T.p)+'</td><td>'+cn(T.c)+'</td><td>'+cn(T.n)+'</td><td>'+Math.round(T.k)+'</td><td>'+Math.round(T.h)+'</td><td></td></tr></table></div><p class="mute">Valores en COP. Los bonos y otros ingresos se suman al bruto; Com. = comisiones.'+(fs.length>31?' Se muestran las 31 jornadas más recientes.':'')+'</p>'}
 $("histI").onclick=function(e){var b=e.target.closest("button");if(!b)return;var f=b.dataset.f;if(b.dataset.a=="e"){$("f").value=f;loadDay();window.scrollTo(0,0);msg("Jornada cargada: edite y guarde");return}cdel(b,function(){S.d=S.d.filter(function(y){return y.f!=f});delete S.k[f];delete S.x[f];save();all();msg("Jornada borrada")})};
 function renderAx(){$("apl").innerHTML=(S.ax||[]).map(function(a){var u=S.d.some(function(x){return x.app==a});return'<div class="item"><span>'+esc(a)+'</span>'+(u?'<span class="mute">con registros</span>':'<button class="x" data-a="'+esc(a)+'">Borrar</button>')+'</div>'}).join("")}
@@ -1253,7 +1267,7 @@ function renderNextPayment(today, available) {
     const endMonth=new Date(week.end+"T12:00:00");
     const crossesMonth=startMonth.getMonth()!==endMonth.getMonth()||startMonth.getFullYear()!==endMonth.getFullYear();
     const monthTag=crossesMonth?'<small class="payment-month-tag">'+monthName(week.start)+' → '+monthName(week.end)+'</small>':"";
-    return '<details class="payment-week-panel" '+(index===0?"open":"")+'>'+
+    return '<details class="payment-week-panel" '+(index===0&&due.length?"open":"")+'>'+
       '<summary><span class="payment-week-title"><strong>SEMANA '+week.number+'</strong>'+monthTag+'</span>'+
       '<strong class="'+(total?"neg":"mute")+'">'+cop(total)+'</strong></summary>'+
       '<div class="payment-week-content">'+renderPaymentList(due,"No hay pagos pendientes esta semana.")+'</div></details>';
