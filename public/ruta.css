@@ -2931,7 +2931,7 @@ h1, h2, h3, h4,
   #histI .jt { display:block; width:100%; border-collapse:separate; border-spacing:0; }
   #histI .jt tr:first-child { display:none; }
   #histI .jt tr:not(.tot) {
-    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 10px;
+    display:grid; width:100%; box-sizing:border-box; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 10px;
     margin-bottom:8px; padding:7px 9px; border:1px solid var(--line);
     border-radius:12px; background:var(--card);
   }
