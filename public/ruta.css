@@ -2921,7 +2921,7 @@ h1, h2, h3, h4,
 
 /* Readable income table on every screen size. */
 #histI .tbl { width:100%; max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; }
-#histI .jt { width:max-content; min-width:100%; border-collapse:collapse; table-layout:auto; }
+#histI .jt { width:max-content; min-width:0; border-collapse:collapse; table-layout:auto; }
 #histI .jt td { font-size:80%; }
 #histI .jt th, #histI .jt td {
   padding:7px 5px;
