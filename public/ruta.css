@@ -2921,9 +2921,10 @@ h1, h2, h3, h4,
 
 /* Readable income table on every screen size. */
 #histI .tbl { width:100%; max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; }
-#histI .jt { width:100%; min-width:760px; border-collapse:collapse; }
+#histI .jt { width:max-content; min-width:100%; border-collapse:collapse; table-layout:auto; }
+#histI .jt td { font-size:80%; }
 #histI .jt th, #histI .jt td {
-  padding:9px 8px;
+  padding:7px 5px;
   border-bottom:1px solid var(--line);
   text-align:right;
   white-space:nowrap;
@@ -2941,13 +2942,13 @@ h1, h2, h3, h4,
 .settings-close { flex:0 0 44px; width:44px; height:44px; margin:0; padding:0; border-radius:50%; font-size:22px; }
 .settings-link {
   display:flex; align-items:center; justify-content:space-between; gap:14px;
-  width:100%; min-height:82px; margin-top:8px; padding:14px;
+  width:100%; min-height:0; margin-top:8px; padding:9px 13px;
   border:1px solid var(--line); border-radius:15px; background:var(--card); color:var(--ink); text-align:left;
 }
 .settings-link > span:first-child { display:grid; gap:5px; }
 .settings-link strong { font-size:14px; }
 .settings-link small { color:var(--mute); font-size:12px; font-weight:400; }
-.settings-link > span:last-child { color:var(--acc); font-size:28px; }
+.settings-link #settings-odometer-value { color:var(--acc); font-size:15px; white-space:nowrap; }
 .odometer-card { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 14px; }
 .odometer-main { display:grid; min-width:0; gap:4px; }
 .odometer-main small { font-size:10px; font-weight:750; letter-spacing:.04em; }
