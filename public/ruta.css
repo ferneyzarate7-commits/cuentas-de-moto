@@ -2982,3 +2982,57 @@ h1, h2, h3, h4,
     box-sizing:border-box; overflow-y:auto;
   }
 }
+
+/* Inicio: una segunda fila de tres tarjetas operativas más bajas. */
+#t-ini.on .home-operations {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:8px;
+  margin:8px 0 0;
+  width:100%;
+}
+#t-ini.on .home-operations > .home-operation {
+  display:grid;
+  grid-template-rows:14px 18px minmax(20px,auto);
+  align-content:center;
+  align-items:center;
+  justify-items:center;
+  gap:2px;
+  min-width:0;
+  min-height:76px;
+  margin:0;
+  padding:6px 3px;
+  border-radius:18px;
+  text-align:center;
+}
+#t-ini.on .home-operation h2 {
+  margin:0;
+  color:var(--mute);
+  font-size:clamp(8px,2.55vw,11px);
+  line-height:1.15;
+  font-weight:750;
+  white-space:nowrap;
+}
+#t-ini.on .home-operation-value {
+  font-size:clamp(12px,3.5vw,16px);
+  font-variant-numeric:tabular-nums;
+  line-height:1.15;
+  font-weight:750;
+  white-space:nowrap;
+}
+#t-ini.on .home-operation :is(.home-operation-link,.home-operation-warning) {
+  width:auto;
+  max-width:100%;
+  min-height:20px;
+  margin:0;
+  padding:2px 5px;
+  border-radius:7px;
+  line-height:1.15;
+  font-size:clamp(8px,2.55vw,11px);
+  font-variant-numeric:tabular-nums;
+}
+#t-ini.on .home-operation #running-cost-open { border-color:transparent; padding-inline:0; color:var(--mute); }
+#t-ini.on .home-operation #running-cost-open:hover { color:var(--acc); text-decoration:underline; }
+#t-ini.on .home-operation-warning { color:var(--neg); }
+#t-ini.on > .card > h2 { text-align:center; }
