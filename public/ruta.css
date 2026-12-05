@@ -2927,8 +2927,8 @@ h1, h2, h3, h4,
 .budget-kind.fixed { color:var(--acc); background:color-mix(in srgb,var(--acc) 13%,transparent); }
 .budget-kind.flexible { color:var(--mute); background:color-mix(in srgb,var(--mute) 12%,transparent); }
 @media (max-width:779px) {
-  #histI .tbl { width:100%; overflow:visible; }
-  #histI .tbl table { width:100%; }
+  #histI .tbl, #histI .tbl table, #histI .jt { width:100% !important; min-width:100%; }
+  #histI .tbl { overflow:visible; }
   #histI .jt { display:block; width:100%; border-collapse:separate; border-spacing:0; }
   #histI .jt tr:first-child { display:none; }
   #histI .jt tr:not(.tot) {
