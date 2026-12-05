@@ -3255,3 +3255,171 @@ body > h1#ttl {
   white-space:nowrap; overflow:hidden; clip-path:inset(50%);
 }
 body > .mast { margin-bottom:12px; }
+
+/* Use the same sheet footprint and close control as Ajustes, without changing tabs. */
+body > .mast #cst {
+  display:block !important; justify-self:start; text-align:left; margin:0 auto 0 0;
+  width:fit-content; min-height:0; overflow:visible; white-space:normal; overflow-wrap:anywhere;
+}
+body > .mast #moto-trigger {
+  display:grid; place-items:center; width:44px; height:44px; min-width:44px; min-height:44px;
+  margin:0; padding:0; line-height:1; font-size:19px; border-radius:50%;
+  touch-action:manipulation;
+}
+html:has(#moto-panel[open]), body:has(#moto-panel[open]) { overflow:hidden; }
+#moto-panel {
+  position:fixed; inset:clamp(10px,4vh,38px) 0 auto; width:min(560px,calc(100% - 24px));
+  max-width:none; max-height:calc(100dvh - 2 * clamp(10px,4vh,38px)); padding:0 12px 12px;
+  margin:0 auto; border:1px solid var(--line); border-radius:20px;
+  background:var(--bg); color:var(--ink); box-shadow:0 12px 36px #0005;
+  overscroll-behavior:contain; overflow:auto;
+}
+#moto-panel::backdrop { background:#0008; }
+#moto-panel .moto-panel-bar {
+  position:sticky; top:0; z-index:3; display:flex; justify-content:flex-end;
+  padding:8px 2px 10px; background:var(--bg);
+}
+#moto-panel #t-mot { margin:0; }
+#moto-panel #t-mot :is(input,button,summary) { scroll-margin-top:66px; }
+@media (max-width:560px) {
+  #moto-panel {
+    inset:auto 0 0; width:100%; max-height:calc(100dvh - max(20px,env(safe-area-inset-top,0px)));
+    padding:0 12px max(16px,env(safe-area-inset-bottom,0px)); border-radius:20px 20px 0 0;
+  }
+}
+
+/* Inicio: a single grid keeps the two rows equal without fixing their height. */
+#t-ini.on .home-card-grid {
+  container-type:inline-size;
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-auto-rows:1fr;
+  gap:8px;
+  min-width:0;
+  --home-title-size:clamp(9px, 2.7cqi, 12px);
+  --home-main-size:clamp(13px, 4.65cqi, 20px);
+  --home-secondary-size:calc(var(--home-main-size) * .7);
+  --home-note-size:calc(var(--home-main-size) * .6);
+}
+#t-ini.on .home-card-grid > :is(#imini,.home-operations) {
+  display:grid;
+  grid-column:auto;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  align-content:stretch;
+  margin:0;
+  gap:2px 8px;
+  width:100%;
+  min-width:0;
+  container-type:normal;
+}
+#t-ini.on :is(.home-card-grid #imini > .tile:not(.jornada-tile), .home-card-grid .home-operations > .home-operation) {
+  box-sizing:border-box;
+  display:grid;
+  grid-template-rows:minmax(2.3em,auto) minmax(1.5em,auto) minmax(2.3em,auto);
+  justify-items:stretch;
+  align-content:start;
+  align-items:center;
+  align-self:stretch;
+  min-width:0;
+  min-height:94px !important;
+  margin:0;
+  padding:6px 4px !important;
+  gap:2px;
+  text-align:center;
+  font-size:var(--home-title-size);
+}
+@supports (grid-template-rows:subgrid) {
+  #t-ini.on :is(.home-card-grid #imini > .tile:not(.jornada-tile), .home-card-grid .home-operations > .home-operation) {
+    grid-row:span 3;
+    grid-template-rows:subgrid;
+    row-gap:2px;
+  }
+}
+#t-ini.on :is(.home-card-grid #imini > .tile h2.tile-title, .home-card-grid .home-operation > h2) {
+  grid-row:1;
+  display:block;
+  justify-self:center;
+  width:100%;
+  min-height:0;
+  height:auto;
+  margin:0;
+  font:750 var(--home-title-size)/1.15 var(--sf, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  letter-spacing:.035em;
+  text-align:center;
+  text-transform:uppercase;
+  color:var(--mute);
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#t-ini.on :is(.home-card-grid #imini > .tile .num,.home-card-grid .home-operation .home-operation-value) {
+  grid-row:2;
+  display:block;
+  text-align:center;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:0;
+  height:auto;
+  margin:0;
+  font-size:var(--home-main-size) !important;
+  font-family:inherit;
+  font-weight:750;
+  font-variant-numeric:tabular-nums;
+  line-height:1.16;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#t-ini.on .home-card-grid #imini .expense-tile .expense-value-toggle {
+  min-height:0 !important;
+  height:auto;
+  line-height:1.16;
+}
+#t-ini.on .home-card-grid #imini .expense-tile .expense-value-toggle .expense-chevron {
+  font-size:var(--home-secondary-size);
+}
+#t-ini.on .home-card-grid #imini .gross-tile .sub {
+  grid-row:3;
+  height:auto;
+  min-height:0;
+  display:block;
+  align-self:start;
+}
+#t-ini.on :is(.home-card-grid #imini .gross-tile .gross-rate,.home-card-grid #imini .gross-tile .gross-rate > *,
+  .home-card-grid .home-operation .home-operation-link,.home-card-grid .home-operation .home-operation-warning,
+  .home-card-grid #home-journey-hours) {
+  font-size:var(--home-secondary-size) !important;
+  line-height:1.2;
+  min-width:0;
+  max-width:100%;
+}
+#t-ini.on .home-card-grid #imini .goal-shortfall {
+  display:block;
+  font-size:var(--home-note-size) !important;
+  font-style:italic;
+  line-height:1.2;
+}
+#t-ini.on .home-card-grid .home-operation > :is(.home-operation-link,.home-operation-secondary) {
+  grid-row:3;
+  grid-column:1;
+  justify-self:center;
+  align-self:start;
+}
+#t-ini.on .home-card-grid .home-operation-secondary {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:0;
+  max-width:100%;
+  gap:3px;
+}
+#t-ini.on .home-card-grid .home-operation #home-journey-hours {
+  font-size:var(--home-secondary-size) !important;
+}
+#t-ini.on .home-card-grid .home-operation #home-journey-warning {
+  max-width:100%;
+}
+
+body > .mast .mast-title { justify-content:start; }
+body > .mast #cst { font-size:clamp(10px, 2.75vw, 11px); }

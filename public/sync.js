@@ -324,11 +324,6 @@ function setupProfileManagement(user, localOnly) {
     } catch (error) { state.textContent = error.message || "No se pudo cambiar la contraseña."; }
     finally { savePassword.disabled = false; }
   };
-  $("profile-moto").onclick = () => {
-    $("cloud-login").hidden = true;
-    $("cloud-account-toggle").setAttribute("aria-expanded", "false");
-    showTab("mot");
-  };
   render();
   return { setUser(next) { profileUser = next || null; $("profile-name").value = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || storageGet("moto_profile_name") || ""; render(); }, getUser() { return profileUser; } };
 }

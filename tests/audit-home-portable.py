@@ -34,6 +34,7 @@ with sync_playwright() as pw:
     p.locator('#running-cost-open').click()
     expect(p.locator('#home-detail')).to_be_visible()
     expect(p.locator('#detail-body')).to_contain_text('Esta estimación no modifica tus gastos')
+    expect(p.locator('#detail-body')).not_to_contain_text('Diferencia por reservar')
     assert p.evaluate('S.g.length')==0
     p.locator('#register-actual-running').click()
     expect(p.locator('#gv')).to_be_visible()
@@ -43,6 +44,9 @@ with sync_playwright() as pw:
     assert p.locator('#next-payment .next-payment-entry').filter(has_text='SOAT').count()==1
     p.locator('#plan-vehicle').click()
     expect(p.locator('#ob-editor')).to_be_visible()
+    p.locator('#moto-close').click()
+    p.locator('#odometer-edit').click()
+    expect(p.locator('#mk')).to_be_focused()
     assert not errors, errors
     # The portable export must boot without fetching any assets or touching account state.
     portable_requests=[]

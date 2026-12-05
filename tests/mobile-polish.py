@@ -40,6 +40,21 @@ with sync_playwright() as playwright:
             return rects.every(r => Math.abs(r.width-rects[0].width)<1 && r.height===rects[0].height)
               && amounts.every(a => Math.abs(a.top+a.height/2-amounts[0].top-amounts[0].height/2)<2);
         }"""), width
+        assert page.locator(".home-card-grid").evaluate("""grid => {
+            const cards = [...grid.querySelectorAll('#imini > .tile,.home-operations > .home-operation')];
+            const x = cards[0].getBoundingClientRect();
+            const cssSize = e => parseFloat(getComputedStyle(e).fontSize);
+            const sizes = cards.map(c => ({
+                title: cssSize(c.querySelector('h2')),
+                main: cssSize(c.querySelector('.num,.home-operation-value')),
+                bounds:c.getBoundingClientRect()
+            }));
+            const main = sizes[0].main;
+            const reserve = grid.querySelector('#running-cost-open');
+            return sizes.length === 6 && sizes.every(s => s.title === sizes[0].title && s.main === main &&
+                Math.abs(s.bounds.height-x.height)<1 && Math.abs(s.bounds.width-x.width)<1) &&
+                Math.abs(cssSize(reserve) - main*.7)<.1;
+        }"""), width
         for selector in ("#imini .tile-title", "#imini .num", "#imini .gross-rate", ".balance-equation .big",
                          ".home-operation h2", ".home-operation-value", "#running-cost-open"):
             assert page.locator(selector).evaluate_all("""els => els.every(e => {
@@ -62,18 +77,32 @@ with sync_playwright() as playwright:
                    e.closest('td').getBoundingClientRect().width>=a.width;
         }"""), width
         page.locator("nav [data-t=ini]").click()
+        page.evaluate('statusText("✓ Sincronizado con tu cuenta")')
+        expect(page.locator("#cst")).to_contain_text("Sincronizado")
+        assert page.locator(".mast .app-brand").count()==0
+        sync_alignment = page.locator("#cst").evaluate("""n => {
+            const header = n.closest('header');
+            return [getComputedStyle(n).textAlign, n.getBoundingClientRect().left,
+               header.getBoundingClientRect().left, getComputedStyle(header).paddingLeft];
+        }""")
+        assert sync_alignment[0]=='left' and abs(sync_alignment[1]-sync_alignment[2]-float(sync_alignment[3][:-2])) < 2, sync_alignment
         moto = page.get_by_role("button", name="Abrir Mi moto")
         expect(moto).to_have_text("🏍️")
         page.evaluate("window.scrollTo({top: 900, behavior: 'instant'})")
+        before_scroll = page.evaluate("window.scrollY")
         moto.tap()
-        expect(page.locator("#ttl")).to_have_text("MI MOTO")
-        assert page.locator("#ttl").evaluate("n => n.getBoundingClientRect().height === 1 && getComputedStyle(n).clipPath !== 'none'")
-        expect(moto).to_have_attribute("aria-current", "page")
-        assert page.evaluate("""() => window.scrollY === 0 &&
-            getComputedStyle(document.getElementById('t-mot')).animationName === 'none'"""), width
+        expect(page.get_by_role("dialog", name="Mi moto", exact=True)).to_be_visible()
+        expect(page.locator("#moto-close")).to_be_focused()
+        expect(moto).to_have_attribute("aria-expanded", "true")
+        expect(page.locator("#ttl")).to_have_text("INICIO")
+        expect(page.locator("nav [data-t=ini]")).to_have_attribute("aria-current","page")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), width
-        moto.tap()
         expect(page.locator("#t-mot")).to_be_visible()
-        print(f"{width}px: aligned cards, full values, centered menu and instant motorcycle tab")
+        page.keyboard.press("Escape")
+        expect(page.locator("#moto-panel")).to_be_hidden()
+        expect(moto).to_have_attribute("aria-expanded", "false")
+        expect(moto).to_be_focused()
+        assert page.evaluate("window.scrollY") == before_scroll
+        print(f"{width}px: textos completos, botón centrado y panel de Mi moto")
     assert not errors, errors
     browser.close()
