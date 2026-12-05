@@ -2918,30 +2918,52 @@ h1, h2, h3, h4,
 }
 
 
-/* Compact, readable income cards on narrow screens. */
-.income-total-preview { grid-template-rows:auto auto auto; }
-.income-total-preview .field-output { min-width:0; min-height:36px; }
-.income-total-preview > small { font-size:10px; line-height:1.25; overflow-wrap:anywhere; }
-.income-total-preview > small b { color:var(--ink); font-variant-numeric:tabular-nums; }
-.budget-kind { display:inline-block; padding:1px 6px; border-radius:999px; font-size:9px; font-weight:750; }
-.budget-kind.fixed { color:var(--acc); background:color-mix(in srgb,var(--acc) 13%,transparent); }
-.budget-kind.flexible { color:var(--mute); background:color-mix(in srgb,var(--mute) 12%,transparent); }
+
+/* Readable income table on every screen size. */
+#histI .tbl { width:100%; max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; }
+#histI .jt { width:100%; min-width:760px; border-collapse:collapse; }
+#histI .jt th, #histI .jt td {
+  padding:9px 8px;
+  border-bottom:1px solid var(--line);
+  text-align:right;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+#histI .jt th:first-child, #histI .jt td:first-child { text-align:left; }
+#histI .jt th:last-child, #histI .jt td:last-child { text-align:right; }
+#histI .jt th { position:sticky; top:0; z-index:1; background:var(--card); color:var(--mute); font-size:10px; }
+#histI .jt tr.tot { font-weight:750; background:color-mix(in srgb,var(--card) 75%,transparent); }
+#histI .jt tr.tot td { border-top:2px solid var(--line); }
+
+/* Full-screen mobile settings panel. */
+.settings-heading { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 2px 14px; background:var(--bg); }
+.settings-heading h2 { margin:0; }
+.settings-close { flex:0 0 44px; width:44px; height:44px; margin:0; padding:0; border-radius:50%; font-size:22px; }
+.settings-link {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  width:100%; min-height:82px; margin-top:8px; padding:14px;
+  border:1px solid var(--line); border-radius:15px; background:var(--card); color:var(--ink); text-align:left;
+}
+.settings-link > span:first-child { display:grid; gap:5px; }
+.settings-link strong { font-size:14px; }
+.settings-link small { color:var(--mute); font-size:12px; font-weight:400; }
+.settings-link > span:last-child { color:var(--acc); font-size:28px; }
+.odometer-card { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 14px; }
+.odometer-main { display:grid; min-width:0; gap:4px; }
+.odometer-main small { font-size:10px; font-weight:750; letter-spacing:.04em; }
+.odometer-main strong { overflow-wrap:anywhere; font-size:clamp(16px,4vw,19px); font-variant-numeric:tabular-nums; }
+.odometer-card > button { flex:0 0 auto; width:auto; margin:0; padding:7px 11px; }
+.odometer-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:6px 10px; width:100%; }
+.odometer-form label { grid-column:1/-1; margin:0; }
+.odometer-form input { min-width:0; }
+.odometer-form button { margin:0; padding-inline:14px; }
 @media (max-width:779px) {
-  #histI .tbl, #histI .tbl table, #histI .jt { width:100% !important; min-width:100%; }
-  #histI .tbl { overflow:visible; }
-  #histI .jt { display:block; width:100%; border-collapse:separate; border-spacing:0; }
-  #histI .jt tr:first-child { display:none; }
-  #histI .jt tr:not(.tot) {
-    display:grid; width:100%; box-sizing:border-box; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 10px;
-    margin-bottom:8px; padding:7px 9px; border:1px solid var(--line);
-    border-radius:12px; background:var(--card);
+  body.settings-open { overflow:hidden; }
+  #settings-menu[open] #t-set {
+    position:fixed; inset:0; z-index:1000;
+    width:100vw; max-width:none; height:100dvh; max-height:100dvh;
+    overflow-y:auto; overscroll-behavior:contain;
+    padding:max(12px,env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+    border:0; border-radius:0; box-shadow:none; background:var(--bg);
   }
-  #histI .jt td { min-width:0; display:flex; align-items:baseline; justify-content:space-between; gap:5px; padding:4px 0; text-align:right; font-size:11px; overflow-wrap:anywhere; }
-  #histI .jt td::before { content:attr(data-label); color:var(--mute); font-size:9px; white-space:nowrap; }
-  #histI .jt td:last-child { grid-column:1 / -1; justify-content:flex-end; }
-  #histI .jt tr.tot { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 10px; margin-top:8px; padding:7px 9px; border-top:1px solid var(--line); }
-  #histI .jt tr.tot td { min-width:0; display:flex; justify-content:space-between; gap:5px; padding:4px 0; font-size:10px; overflow-wrap:anywhere; }
-  #histI .jt tr.tot td:first-child { grid-column:1 / -1; font-size:12px; font-weight:750; }
-  #histI .jt tr.tot td:first-child::before { content:none; }
-  #histI .jt tr.tot td:last-child { display:none; }
 }
