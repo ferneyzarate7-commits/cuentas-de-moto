@@ -61,10 +61,20 @@ with sync_playwright() as playwright:
             const size=e=>parseFloat(getComputedStyle(e).fontSize);
             const bounds=vals.map(e=>e.getBoundingClientRect());
             const center=r=>(r.top+r.bottom)/2;
-            return labels.length===3 && labels.every(e=>size(e)===size(labels[0]) && size(e)<=10) &&
+            return labels.length===3 && labels.every(e=>size(e)===size(labels[0]) && size(e)<=11) &&
               bounds.every(r=>Math.abs(r.width-bounds[0].width)<1 && Math.abs(center(r)-center(bounds[0]))<1) &&
-              vals.every(e=>size(e)===size(vals[0]) && size(e)<=18);
+              vals.every(e=>size(e)===size(vals[0]) && size(e)<=17);
         }"""), width
+        fonts=page.locator(".home-summary").evaluate("""root => {
+            const signature=e=>{
+                const s=getComputedStyle(e);
+                return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing,s.fontVariantNumeric].join('|');
+            };
+            const titles=[...root.querySelectorAll('.balance-equation > div > span,.home-card-grid h2')];
+            const values=[...root.querySelectorAll('.balance-equation .big,#imini .num,.home-operation > .home-operation-value')];
+            return [titles.map(signature),values.map(signature)];
+        }""")
+        assert all(len(group)==9 and len(set(group))==1 for group in fonts), (width,fonts)
         for selector in ("#imini .tile-title", "#imini .num", "#imini .gross-rate", ".balance-equation .big",
                          ".home-operation h2", ".home-operation-value", "#running-cost-open"):
             assert page.locator(selector).evaluate_all("""els => els.every(e => {

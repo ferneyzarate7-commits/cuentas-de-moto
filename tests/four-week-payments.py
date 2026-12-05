@@ -28,19 +28,18 @@ with sync_playwright() as w:
  assert all('SIN PAGOS' in t for t in head.all_inner_texts())
  p.evaluate("""()=>{const cars=[['mora','Pago anterior','2026-12-24',30000],['actual','Actual','2026-12-27',60000],['sig','Siguiente','2026-12-28',40000],['paid','Ya pagado','2027-01-05',100000],['paid-now','Pagado este mes','2026-12-21',25000],['four','Cuarta semana','2027-01-11',80000],['later','Posterior','2027-01-18',125000]]; S.vehicleObligations=cars.map(([id,name,date,amount])=>({id,name,date,amount})); S.b.occurrenceMarks=[{kind:'vehicle',id:'paid',name:'Ya pagado',date:'2027-01-05',plate:S.mo.placa||''},{kind:'vehicle',id:'paid-now',name:'Pagado este mes',date:'2026-12-21',plate:S.mo.placa||''}];renderNextPayment(new Date(),120000);}""")
  panels=p.locator('#next-payment > .payment-week-panel')
- assert panels.count()==6
+ assert panels.count()==5
  lines=head.all_inner_texts()
  print("Mixed weeks",lines)
- assert [t.splitlines()[0] for t in lines]==['VENCIDOS','SEMANA 52','SEMANA 53','SEMANA 1','SEMANA 2','VER PRÓXIMAS SEMANAS CON PAGOS']
- assert ['SIN PAGOS' in t for t in lines]==[False,False,False,True,False,False]
+ assert [t.splitlines()[0] for t in lines]==['VENCIDOS','SEMANA 52','SEMANA 53','SEMANA 1','SEMANA 2']
+ assert ['SIN PAGOS' in t for t in lines]==[False,False,False,True,False]
  assert panels.nth(1).locator('.payment-week-content .kv').last.inner_text()=='Falta para cubrir\n$0'
  panels.nth(2).locator(':scope > summary').click()
  assert panels.nth(2).locator('.payment-week-content .kv').last.inner_text()=='Falta para cubrir\n$10.000'
  panels.nth(4).locator(':scope > summary').click()
  assert panels.nth(4).locator('.payment-week-content .kv').last.inner_text()=='Falta para cubrir\n$80.000'
- panels.nth(5).locator(':scope > summary').click()
- panels.nth(5).locator(':scope > details > summary').click()
- assert panels.nth(5).get_by_text('Posterior', exact=True).is_visible()
+ assert p.get_by_text('Ver próximas semanas con pagos',exact=True).count()==0
+ assert p.locator('#next-payment').get_by_text('Posterior',exact=True).count()==0
  paid=p.locator('#next-payment > .paid-payments')
  assert paid.locator(':scope > summary').inner_text().splitlines()==['PAGADOS DEL MES','$25.000']
  paid.locator(':scope > summary').click()
@@ -56,6 +55,8 @@ with sync_playwright() as w:
  assert p.evaluate("document.documentElement.scrollWidth===innerWidth") 
  paid.get_by_role('checkbox',name='Devolver a pendiente: Ya pagado').click()
  assert 'SIN PAGOS' not in p.locator('#next-payment > .payment-week-panel > summary').nth(3).inner_text()
+ p.evaluate("renderNextPayment(new Date(2027,0,3,12),120000)")
+ assert p.locator('#next-payment').get_by_text('Posterior',exact=True).count()==1
  assert not errors, errors
- print('Validated spillover, negative remainder, overdue, paid, toggling paid, future navigation, width 320 px, no JS errors')
+ print('Validated spillover, negative remainder, overdue, paid, toggling paid, future payments appear only when within range, width 320 px, no JS errors')
  b.close()

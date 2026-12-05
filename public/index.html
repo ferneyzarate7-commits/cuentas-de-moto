@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-compact-profile">
+<meta name="release" content="moto-audit-20261205-uniforme">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -48,7 +48,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:12.75px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
 \n.profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}\n</style>
-<link rel="stylesheet" href="/ruta.css?v=mi-moto-perfil-compacto-20261205"></head>
+<link rel="stylesheet" href="/ruta.css?v=mi-moto-tipografia-uniforme-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -1529,7 +1529,6 @@ function renderNextPayment(today, available) {
   const todayKey=iso(today);
   const currentWeekData=currentWeek(today);
   const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
-  const monthName=date=>new Intl.DateTimeFormat("es-CO",{month:"short"}).format(new Date(date+"T12:00:00")).replace(".","");
 
   const renderPaymentList=(entries,empty)=>entries.length?entries.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)).map(payment=>{
     const paid=Boolean(payment.paid||isMarked(payment));
@@ -1539,7 +1538,7 @@ function renderNextPayment(today, available) {
       paymentCheck(payment.name,payment.date.slice(0,7),paid,(paid?"Devolver a pendiente: ":"Marcar como pagado: ")+payment.name,payment)+'</div></div>';
   }).join(""):'<p class="mute">'+empty+'</p>';
 
-  const weeksToShow=new Map(),laterWeeks=new Map();
+  const weeksToShow=new Map();
   for(let offset=0;offset<4;offset++){
     const monday=new Date(currentWeekData.start+"T12:00:00");
     monday.setDate(monday.getDate()+offset*7);
@@ -1553,9 +1552,7 @@ function renderNextPayment(today, available) {
     seen.add(key);
     if(payment.date<todayKey){overdue.push(payment);continue;}
     const week=currentWeek(new Date(payment.date+"T12:00:00"));
-    const groups=weeksToShow.has(week.start)?weeksToShow:laterWeeks;
-    if(!groups.has(week.start))groups.set(week.start,{week,due:[]});
-    groups.get(week.start).due.push(payment);
+    weeksToShow.get(week.start)?.due.push(payment);
   }
   const panel=(week,due,label,open=false,shortfall=null)=>{
     const total=due.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
@@ -1573,10 +1570,7 @@ function renderNextPayment(today, available) {
     fundsRemaining=Math.max(0,fundsRemaining-total);
     return panel(week,due,"SEMANA "+week.number,index===0&&due.length>0,due.length?shortfall:null);
   }).join("");
-  const later=[...laterWeeks.values()].sort((a,b)=>a.week.start.localeCompare(b.week.start));
-  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",true):"")+visibleWeeks+
-      (later.length?'<details class="payment-week-panel"><summary>Ver próximas semanas con pagos</summary>'+
-        later.map(({week,due})=>panel(week,due,"SEMANA "+week.number)).join("")+'</details>':"");
+  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",true):"")+visibleWeeks;
 
   const currentMonth=todayKey.slice(0,7);
   const monthlySpecial=scheduled.filter(payment=>payment.kind&&payment.date.startsWith(currentMonth));
@@ -2253,7 +2247,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js"></script>
-<script src="/expenses.js?v=moto-audit-20261205-compact-profile"></script>
+<script src="/expenses.js?v=moto-audit-20261205-uniforme"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2261,8 +2255,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-compact-profile"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-compact-profile"></script>
+<script src="/sync.js?v=moto-audit-20261205-uniforme"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-uniforme"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
