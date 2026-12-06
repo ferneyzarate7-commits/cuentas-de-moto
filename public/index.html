@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-saldos-directos">
+<meta name="release" content="moto-audit-20261205-saldos-tres">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -50,7 +50,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 .profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}
 </style>
 <link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
-<link rel="stylesheet" href="/tipografia.css?v=saldos-directos-20261205"></head>
+<link rel="stylesheet" href="/tipografia.css?v=saldos-tres-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -2259,8 +2259,8 @@ $("exp").onclick=function(){var t=JSON.stringify(S);
 $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.readText();if(!t)return msg("No hay datos copiados");$("imp").value=t;msg("Respaldo listo para restaurar")}catch(e){msg("No se pudo leer el portapapeles; pega la copia en el campo")}};
 $("impb").onclick=null;
 </script>
-<script src="/wallet.js?v=saldos-directos-20261205"></script>
-<script src="/expenses.js?v=moto-audit-20261205-saldos-directos"></script>
+<script src="/wallet.js?v=saldos-tres-20261205"></script>
+<script src="/expenses.js?v=moto-audit-20261205-saldos-tres"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2268,8 +2268,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-saldos-directos"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-saldos-directos"></script>
+<script src="/sync.js?v=moto-audit-20261205-saldos-tres"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-saldos-tres"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

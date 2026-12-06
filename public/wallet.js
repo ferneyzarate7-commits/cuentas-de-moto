@@ -51,12 +51,10 @@ function renderWallet(available) {
       '<li class="wallet-account"><label for="wallet-balance-' + i + '">' + esc(a.name) + '</label>' +
       '<input id="wallet-balance-' + i + '" class="wallet-inline-amount" data-wallet-key="' + esc(walletKey(a.name)) +
       '" inputmode="numeric" enterkeyhint="done" aria-describedby="wallet-inline-note" value="' + cop(a.balance) + '">' +
-      '<details class="wallet-row-menu" name="wallet-account-actions"><summary aria-label="Acciones para '+esc(a.name)+'">' +
-      '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="4" cy="10" r="1.55"/>' +
-      '<circle cx="10" cy="10" r="1.55"/><circle cx="16" cy="10" r="1.55"/></svg></summary>' +
-      '<div class="wallet-row-actions"><button type="button" class="sec" data-edit="' + i + '">Editar saldo</button>' +
-      '<button type="button" class="sec" data-remove="' + i + '">Eliminar saldo</button></div></details></li>').join("")+'</ul>' :
-      '<p class="mute wallet-empty">Aún no hay cuentas con saldo registrado.</p>';
+      '<button type="button" class="sec wallet-remove" data-remove="' + i + '" aria-label="Eliminar saldo de ' + esc(a.name) + '">' +
+      '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></li>').join("")+'</ul>' :
+    '<p class="mute wallet-empty">Aún no hay cuentas con saldo registrado.</p>';
   }
   walletList.querySelectorAll(".wallet-inline-amount").forEach((field,i)=>{
     if (field !== document.activeElement) field.value = cop(accounts[i].balance);
@@ -74,6 +72,7 @@ function renderWallet(available) {
   }), new Option("Otra cuenta o app…", ""));
   if (!initial && [...walletSource.options].some(o => o.value === previous)) walletSource.value = previous;
   if (!walletDraft || initial || walletSource.value !== previous) selectWallet();
+  requestAnimationFrame(() => { if (typeof scheduleFit === "function") scheduleFit(); });
 }
 
 walletSource.onchange = selectWallet;
@@ -133,6 +132,7 @@ walletList.addEventListener("focusout", event => {
   const magnitude=positivePesos(raw.replace(/^-/,""));
   const balance=magnitude===null ? null : (raw.startsWith("-") ? -magnitude : magnitude);
   field.value=cop(account.balance);
+  requestAnimationFrame(() => { if (typeof scheduleFit === "function") scheduleFit(); });
   if(!raw || raw==="$" || raw==="-" || raw==="-$"){return;}
   if(balance===null){msg("Escribe un saldo en pesos enteros.");return;}
   if(balance===account.balance || balance===original) return;
@@ -146,25 +146,17 @@ walletList.addEventListener("focusout", event => {
   if(saved) msg("Saldo actualizado");
 });
 
-$("wallet-list").onclick = event => {
-  const button = event.target.closest("button");
+walletList.onclick = event => {
+  const button = event.target.closest("button[data-remove]");
   if (!button) return;
-  const editing = button.hasAttribute("data-edit");
-  const index = Number(editing ? button.dataset.edit : button.dataset.remove);
+  const index = Number(button.dataset.remove);
   const account = walletAccounts()[index];
   if (!account) return;
-  if (editing) {
-    const field=button.closest(".wallet-account").querySelector(".wallet-inline-amount");
-    button.closest(".wallet-row-menu").open = false;
-    field.focus();
-    field.select();
-  } else {
-    const key=walletKey(account.name);
-    if ([...S.g,...S.b.e].some(record=>record.wallet===key)) return msg("Esta cuenta está vinculada a gastos. Cambia su cuenta de pago antes de quitarla.");
-    if (!confirm("¿Eliminar el saldo de " + account.name + " del cuadre?")) return;
-    S.wallets.splice(index, 1);
-    save(); renderIni(); selectWallet();
-  }
+  const key=walletKey(account.name);
+  if ([...S.g,...S.b.e].some(record=>record.wallet===key)) return msg("Esta cuenta está vinculada a gastos. Cambia su cuenta de pago antes de quitarla.");
+  if (!confirm("¿Eliminar el saldo de " + account.name + " del cuadre?")) return;
+  S.wallets.splice(index, 1);
+  save(); renderIni(); selectWallet();
 };
 
 function refreshOpening() {

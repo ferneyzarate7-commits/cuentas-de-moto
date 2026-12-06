@@ -35,7 +35,7 @@ with sync_playwright() as w:
     expect(p.locator('#wallet-list')).to_contain_text('Aún no hay cuentas')
     expect(p.locator('#wallet-summary b')).to_have_text(['$123.456.789','—','—'])
     p.evaluate("""() => {
-      S.wallets=[{name:'BBVA',balance:120000000},{name:'Nombre de una billetera muy larga',balance:3000000}];
+      S.wallets=[{name:'BBVA',balance:120000000},{name:'Nombre de una billetera muy larga',balance:3000000},{name:'Efectivo',balance:0},{name:'Nequi',balance:0}];
       all();
     }""")
     expect(p.locator('#wallet-summary b')).to_have_text(['$123.456.789','$123.000.000','$456.789'])
@@ -55,14 +55,17 @@ with sync_playwright() as w:
               const box=metrics.getBoundingClientRect();
               const headings=[...document.querySelectorAll('#t-ini .home-card-grid :is(.tile-title,.home-operation > h2)')];
               const offsets=headings.map(e=>e.getBoundingClientRect().top-e.closest('.card').getBoundingClientRect().top);
-              const icon=document.querySelector('.wallet-row-menu svg').getBoundingClientRect();
-              const menu=document.querySelector('.wallet-row-menu summary').getBoundingClientRect();
+              const icon=document.querySelector('.wallet-remove svg').getBoundingClientRect();
+              const menu=document.querySelector('.wallet-remove').getBoundingClientRect();
+              const balances=[...document.querySelectorAll('.wallet-account')].map(x=>x.getBoundingClientRect());
               const wallet=document.querySelector('#wallet-card');
               return [cards.length===6 && new Set(cards).size===1 && cards[0]!==buttons[0] && buttons[0]===buttons[1],
                 ranges.every(rr=>rr.left>=box.left-.6 && rr.right<=box.right+.6) && Math.abs(ranges[0].top-ranges[1].top)<1,
                 Math.max(...offsets)-Math.min(...offsets)<1,
                 Math.abs(icon.x+icon.width/2-menu.x-menu.width/2)<.5 &&
                 Math.abs(icon.y+icon.height/2-menu.y-menu.height/2)<.5,
+                balances[0].top===balances[1].top && balances[1].top===balances[2].top &&
+                balances[3].top>balances[2].top && Math.abs(balances[0].width-balances[2].width)<.1,
                 wallet.scrollWidth<=wallet.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1];
             }""")
             assert all(result),(width,scheme,result)
@@ -85,9 +88,6 @@ with sync_playwright() as w:
     field.fill('140000000')
     field.press('Escape')
     expect(field).to_have_value('$120.000.100')
-    p.get_by_label('Acciones para BBVA').click()
-    p.get_by_role('button',name='Editar saldo',exact=True).click()
-    expect(field).to_be_focused()
     field.fill('123456789')
     p.locator('#wallet-title').click()
     expect(field).to_have_value('$123.456.789')
@@ -96,12 +96,15 @@ with sync_playwright() as w:
     p.locator('#opening-amount').fill('126456789')
     p.get_by_role('button',name='Confirmar saldo inicial').click()
     expect(p.locator('#wallet-summary b')).to_have_text(['$126.456.789','$126.456.789','$0'])
-    p.get_by_label('Acciones para BBVA').click()
+    p.evaluate("""() => { const f=iso(new Date()); S.g.push({id:444,f,c:'Gasolina',v:10,wallet:'bbva'}); }""")
+    p.get_by_role('button',name='Eliminar saldo de BBVA',exact=True).click()
+    expect(p.locator('#msg')).to_contain_text('vinculada a gastos')
+    p.evaluate("() => { S.g=S.g.filter(x=>x.id!==444); }")
     p.once('dialog',lambda d:d.dismiss())
-    p.get_by_role('button',name='Eliminar saldo').click()
+    p.get_by_role('button',name='Eliminar saldo de BBVA',exact=True).click()
     expect(p.locator('#wallet-list')).to_contain_text('BBVA')
     p.once('dialog',lambda d:d.accept())
-    p.get_by_role('button',name='Eliminar saldo').click()
+    p.get_by_role('button',name='Eliminar saldo de BBVA',exact=True).click()
     expect(p.locator('#wallet-list')).not_to_contain_text('BBVA')
     btn.click()
     expect(btn).to_have_attribute('aria-expanded','false')
