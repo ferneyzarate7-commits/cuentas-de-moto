@@ -53,7 +53,7 @@ with sync_playwright() as w:
  month.locator(':scope > .paid-week-group > summary').click()
  assert paid.get_by_text('Ya pagado',exact=True).is_visible()
  assert p.evaluate("document.documentElement.scrollWidth===innerWidth") 
- paid.get_by_role('checkbox',name='Devolver a pendiente: Ya pagado').click()
+ paid.get_by_role('button',name='Desmarcar pago de Ya pagado').click()
  assert 'SIN PAGOS' not in p.locator('#next-payment > .payment-week-panel > summary').nth(3).inner_text()
  p.evaluate("renderNextPayment(new Date(2027,0,3,12),120000)")
  assert p.locator('#next-payment').get_by_text('Posterior',exact=True).count()==1

@@ -38,7 +38,7 @@ with sync_playwright() as playwright:
           all();
         }""")
         unpaid = page.locator('#next-payment .payment-week-panel input[data-name="SOAT"]')
-        history = page.locator('#next-payment .paid-payments input[data-plate="ZZZ99Z"][data-date="2026-12-04"]')
+        history = page.locator('#next-payment .paid-payments button[data-plate="ZZZ99Z"][data-date="2026-12-04"]')
         soat = page.locator('#obl [data-obligation-id=soat-fixture]')
 
         page.locator('#moto-trigger').click()
@@ -49,7 +49,7 @@ with sync_playwright() as playwright:
 
         unpaid.click()
         expect(unpaid).to_have_count(0)
-        expect(history).to_be_checked()
+        expect(history).to_be_visible()
         page.locator('#moto-trigger').click()
         expect(soat).not_to_contain_text('Vencida')
         expect(soat).to_contain_text('Vencimiento original · 04/12/26')
@@ -60,7 +60,6 @@ with sync_playwright() as playwright:
         assert page.locator('#obl').evaluate('el => el.scrollWidth <= el.clientWidth')
         page.locator('#moto-close').click()
 
-        history.locator('xpath=ancestor::details[contains(@class,"paid-week-group")][1]/summary').click()
         history.click()
         expect(unpaid).not_to_be_checked()
         expect(history).to_have_count(0)

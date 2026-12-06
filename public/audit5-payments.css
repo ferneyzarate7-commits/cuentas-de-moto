@@ -1,0 +1,82 @@
+/* Paid is a status, not a checkbox. Only an actual mark offers an action. */
+#next-payment .paid-payments {
+  margin-block:8px 12px;
+  padding:1px 11px 9px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--card);
+}
+#next-payment .paid-payments > summary {
+  min-height:48px; margin:0; gap:8px;
+  overflow-wrap:anywhere;
+}
+#next-payment .paid-month-intro { margin:0 0 9px; line-height:1.4; }
+#next-payment .paid-week-group[data-payment-panel^="week-"] {
+  padding:0 8px 3px;
+  margin-block:6px;
+  background:var(--bg);
+  border:0;
+  border-radius:10px;
+}
+#next-payment .paid-week-group > summary { min-height:44px; gap:6px; }
+#next-payment .paid-week-group > summary > strong,
+#next-payment .paid-payments > summary > strong,
+#next-payment .payment-week-panel > summary > strong {
+  max-width:100%;
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+#next-payment .paid-week-group > summary,
+#next-payment .payment-week-panel > summary {
+  grid-template-columns:minmax(0,1fr) minmax(0,43%) 18px;
+}
+#next-payment .paid-week-group .payment-week-title { flex-wrap:wrap; gap:3px 5px; }
+#next-payment .paid-payment-entry {
+  padding:8px 1px;
+  border-top:1px solid var(--line);
+}
+#next-payment .paid-payment-entry .kv {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,48%);
+  gap:6px;
+  margin:0 0 5px;
+  padding:0;
+  border:0;
+}
+#next-payment .paid-payment-entry .kv > * {
+  min-width:0;
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+#next-payment .paid-payment-entry .next-payment-meta {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:4px 7px;
+}
+#next-payment .payment-paid-status {
+  display:inline-flex; gap:4px; align-items:center;
+  border-radius:7px; padding:4px 6px;
+  background:color-mix(in srgb,var(--pos) 12%,var(--card));
+  color:var(--pos);
+  font-size:12px; line-height:1.2; font-weight:700;
+}
+#next-payment .paid-payment-entry time { white-space:nowrap; }
+#next-payment button.payment-unmark {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:44px; width:100%; margin:2px 0 0; padding:5px 8px; color:var(--acc);
+  background:transparent; border:0; box-shadow:none; text-transform:none;
+}
+#next-payment .payment-transaction-error { margin:7px 0 0; line-height:1.35; }
+#next-payment :is(.payment-check,button.payment-unmark,summary):focus-visible,
+#next-payment .payment-transaction-error:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+/* A themed foreground protects overdue labels and amounts in light mode. */
+:root[data-theme="light"] #t-ini #next-payment .neg { color:#b42318; }
+@media (prefers-color-scheme:light) {
+  :root:not([data-theme="dark"]) #t-ini #next-payment .neg { color:#b42318; }
+}
+:root[data-theme="light"] #next-payment .payment-paid-status {
+  color:#166450; background:#e8f3ee;
+}
+@media (prefers-color-scheme:light) {
+  :root:not([data-theme="dark"]) #next-payment .payment-paid-status {
+    color:#166450; background:#e8f3ee;
+  }
+}

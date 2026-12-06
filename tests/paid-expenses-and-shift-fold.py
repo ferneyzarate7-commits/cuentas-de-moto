@@ -57,8 +57,8 @@ with sync_playwright() as w:
     assert p.evaluate("S.b.paidOutside.find(x=>x.name==='Arriendo').paidAt")=='2026-12-05'
     assert p.evaluate("S.b.e.filter(x=>x.c==='Arriendo'&&x.f==='2026-12-05').length")==1
     week=paid.locator(':scope > .paid-week-group:not(.paid-month-archive)')
-    week.locator(':scope > summary').click()
-    paid.get_by_role('checkbox',name='Devolver a pendiente: Arriendo').click()
+    assert week.evaluate('(e)=>e.open')
+    paid.get_by_role('button',name='Desmarcar pago de Arriendo').click()
     expect(paid.locator(':scope > summary')).to_contain_text('$575.000')
     assert p.evaluate("S.b.e.filter(x=>x.c==='Arriendo'&&x.f==='2026-12-05').length")==1
     p.locator('nav [data-t=reg]').click()

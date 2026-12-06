@@ -1,6 +1,7 @@
 let editingExpense = null;
 let expenseDraftBaseline = null;
 let pendingExpenseReplacement = null;
+let expenseSyncConflict = null;
 
 function expenseFormSnapshot() {
   const amount = $("gv").value;
@@ -70,6 +71,138 @@ $("expense-draft-discard").onclick = () => {
   action?.();
   if (document.activeElement === document.body) $("gv").focus();
 };
+
+// Compare the source the form was opened against, not just the newest local
+// collection: a standalone Safari resume can replace S while this form is open.
+const expenseFormFieldIds=["gt","gf","gc","expense-wallet","gv","expense-note","expense-budget-next"];
+function expenseFormFields(){
+  return Object.fromEntries(expenseFormFieldIds.map(id=>[id,id==="expense-budget-next"?$(id).checked:$(id).value]));
+}
+function expenseFieldValue(id,value){
+  return id==="gv" ? (parseExpenseAmount(value) ?? value) : value;
+}
+function expenseEditSource(type,record){
+  if(!record) return null;
+  const ordered = value=>value && typeof value==="object"
+    ? Object.fromEntries(Object.keys(value).sort().map(key=>[key,value[key]])) : value;
+  const flag=type==="moto" && (record.m?"m":record.t?"t":"");
+  return JSON.stringify([ordered(record),flag?ordered(S[flag].find(item=>item.id===record.id)):""]);
+}
+const expenseSyncPanel=document.createElement("div");
+expenseSyncPanel.id="expense-sync-conflict";
+expenseSyncPanel.className="expense-draft-prompt";
+expenseSyncPanel.hidden=true;
+expenseSyncPanel.setAttribute("role","group");
+expenseSyncPanel.setAttribute("aria-labelledby","expense-sync-title");
+expenseSyncPanel.setAttribute("aria-describedby","expense-sync-detail");
+expenseSyncPanel.innerHTML='<strong id="expense-sync-title">El gasto cambió en otro dispositivo</strong>'+
+  '<p id="expense-sync-detail" role="status"></p>'+
+  '<div class="expense-draft-actions"><button type="button" class="sec" id="expense-sync-load"></button>'+
+  '<button type="button" class="sec" id="expense-sync-review"></button></div>';
+expenseDraftPrompt.before(expenseSyncPanel);
+function clearExpenseConflict(){
+  expenseSyncConflict=null;
+  expenseSyncPanel.hidden=true;
+}
+function matchingExpense(type,id){
+  const expected=expenseRecords(type).find(item=>item.id===id);
+  if(expected) return {type,record:expected};
+  const other=type==="moto"?"personal":"moto";
+  const moved=expenseRecords(other).find(item=>item.id===id);
+  return {type:moved?other:type,record:moved||null};
+}
+function captureExpenseRefresh(){
+  if (!editingExpense && !expenseFormHasDraft()) return null;
+  return {edit:editingExpense, fields:expenseFormFields(),edited:expenseFormHasDraft()};
+}
+function restoreExpenseChoices(fields){
+  // Keep the entered date first; it controls which category choices are available.
+  $("gt").value=fields.gt;
+  $("gf").value=fields.gf;
+  $("expense-budget-next").checked=fields["expense-budget-next"];
+  refreshExpenseFields(fields.gc);
+  const category=$("gc");
+  if(fields.gc && category.value!==fields.gc){
+    const unavailable=new Option(fields.gc+" · no disponible",fields.gc);
+    unavailable.dataset.unavailable="true";
+    category.add(unavailable);
+    category.value=fields.gc;
+  }
+  updateExpenseWallets(fields["expense-wallet"]);
+  const account=$("expense-wallet");
+  if(fields["expense-wallet"] && account.value!==fields["expense-wallet"]){
+    account.add(new Option(fields["expense-wallet"]+" · no disponible",fields["expense-wallet"]));
+    account.value=fields["expense-wallet"];
+  }
+  $("gv").value=fields.gv;
+  $("expense-note").value=fields["expense-note"];
+  setExpenseAmountError(fields.gv.trim() && parseExpenseAmount(fields.gv)===null ? invalidExpenseAmount : "");
+  showCategoryBalance();
+  updateExpensePaymentFields();
+}
+function showExpenseConflict(type,record){
+  expenseSyncConflict={type,record};
+  $("expense-sync-title").textContent=record?"El gasto cambió en otro dispositivo":"El gasto se borró en otro dispositivo";
+  const summary=record?cop(record.v)+" · "+record.c+" · "+dmy(record.f) : "";
+  $("expense-sync-detail").textContent=record
+    ?"Versión sincronizada: "+summary+". Tu borrador sigue aquí. Conserva los campos que editaste y actualiza los demás, o carga la versión sincronizada completa."
+    :"Tu borrador sigue aquí. Descártalo o prepáralo como gasto nuevo; no se guardará ni se descontará nada hasta que lo confirmes.";
+  $("expense-sync-load").textContent=record?"Cargar versión sincronizada":"Descartar borrador";
+  $("expense-sync-review").textContent=record?"Revisar mis cambios":"Preparar un gasto nuevo";
+  expenseSyncPanel.hidden=false;
+}
+function refreshOpenExpense(snapshot){
+  if(!snapshot || editingExpense!==snapshot.edit) return;
+  if(!snapshot.edit){
+    restoreExpenseChoices(snapshot.fields);
+    return;
+  }
+  const {type,record}=matchingExpense(snapshot.edit.type,snapshot.edit.id);
+  const changed=type!==snapshot.edit.type || expenseEditSource(type,record)!==snapshot.edit.signature;
+  if(changed && !snapshot.edited && !expenseSyncConflict){
+    showExpenseRecord(type,record,{reveal:false});
+    return;
+  }
+  if(snapshot.edited || expenseSyncConflict) restoreExpenseChoices(snapshot.fields);
+  if(changed) showExpenseConflict(type,record);
+  else if(expenseSyncConflict) clearExpenseConflict();
+}
+function checkEditedExpenseSource(){
+  if(!editingExpense) return true;
+  const {type,record}=matchingExpense(editingExpense.type,editingExpense.id);
+  if(type===editingExpense.type && expenseEditSource(type,record)===editingExpense.signature) return true;
+  showExpenseConflict(type,record);
+  expenseSyncPanel.scrollIntoView({block:"nearest"});
+  $("expense-sync-review").focus({preventScroll:true});
+  return false;
+}
+$("expense-sync-load").onclick=()=>{
+  if (!editingExpense || !expenseSyncConflict) return;
+  const {type,record}=matchingExpense(editingExpense.type,editingExpense.id);
+  showExpenseRecord(type,record);
+  $("gv").focus({preventScroll:true});
+};
+$("expense-sync-review").onclick=()=>{
+  if (!editingExpense || !expenseSyncConflict) return;
+  const draft=expenseFormFields(), original=editingExpense.fields;
+  const {type,record}=matchingExpense(editingExpense.type,editingExpense.id);
+  showExpenseRecord(type,record);
+  if(record){
+    const merged=expenseFormFields();
+    for(const id of expenseFormFieldIds){
+      if ((id==="gt" && $("gt").disabled) || (id==="gv" && $("gv").readOnly) ||
+          ((id==="expense-wallet" || id==="expense-budget-next") && $(id).disabled)) continue;
+      if(expenseFieldValue(id,draft[id])!==expenseFieldValue(id,original[id])) merged[id]=draft[id];
+    }
+    restoreExpenseChoices(merged);
+    msg("Revisa el gasto combinado antes de guardar.");
+  }else{
+    restoreExpenseChoices(draft);
+    msg("Borrador preparado. Verifica los datos antes de guardar como otro gasto.");
+  }
+  $("gv").focus({preventScroll:true});
+};
+window.MotoExpenseRefresh={capture:captureExpenseRefresh,restore:refreshOpenExpense};
 
 function motoGroup(category) {
   if (category === "Moto") return "fuel";
@@ -315,6 +448,7 @@ function latestExpenseFor(type) {
 }
 function clearExpenseForm(type=$("gt").value) {
   closeExpenseDraftPrompt();
+  clearExpenseConflict();
   editingExpense = null;
   $("gt").value = type;
   $("gft").value = type;
@@ -346,12 +480,13 @@ function openExpense(type, record = null) {
   });
 }
 
-function showExpenseRecord(type, record) {
+function showExpenseRecord(type, record, {reveal=true}={}) {
+  const historyFields=reveal?{}:Object.fromEntries(["gft","gfm","gfc"].map(id=>[id,$(id).value]));
   clearExpenseForm(type);
   $("gt").value = type;
   $("gft").value = type;
   if (record) {
-    editingExpense = {type, id:record.id};
+    editingExpense = {type,id:record.id,signature:expenseEditSource(type,record)};
     $("gt").disabled = Boolean(record.t || record.m);
     $("gf").value = record.f;
     $("expense-budget-next").checked = expenseBudgetMonth(record)!==(record.scheduledFor||record.f).slice(0,7);
@@ -365,8 +500,13 @@ function showExpenseRecord(type, record) {
   updateExpenseWallets(record ? (record.wallet||"") : $("expense-wallet").value);
   refreshExpenseFields(record?.c);
   markExpenseFormClean();
-  renderHist();
-  showExpenseForm();
+  if(editingExpense) editingExpense.fields=expenseFormFields();
+  if(reveal){
+    renderHist();
+    showExpenseForm();
+  }else{
+    for(const [id,value] of Object.entries(historyFields)) $(id).value=value;
+  }
 }
 
 function openRunningCostExpense(amount) {
@@ -518,10 +658,13 @@ expenseAmountInput.addEventListener("input",()=>setExpenseAmountError(
   expenseAmountInput.value.trim() && parseExpenseAmount(expenseAmountInput.value)===null?invalidExpenseAmount:""
 ));
 $("addG").onclick = function() {
+  if(!checkEditedExpenseSource()) return;
   const type = $("gt").value;
   const category = $("gc").value;
   const value = parseExpenseAmount(expenseAmountInput.value);
   if (!category) return msg("Agrega o selecciona una categoría");
+  if($("gc").selectedOptions[0]?.dataset.unavailable)
+    return msg("La categoría ya no está disponible. Elige otra categoría.");
   if (value===null) {
     setExpenseAmountError(invalidExpenseAmount);
     expenseAmountInput.focus();

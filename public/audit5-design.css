@@ -1,0 +1,230 @@
+/* Dark-first app surfaces. Use the app theme tokens instead of forcing a setting. */
+:root,
+:root[data-theme="light"] {
+  --audit5-soft:#eef4fc;
+  --audit5-field:#f5f7fb;
+  --audit5-edge:#d7e3f2;
+  --audit5-accent:#174da7;
+  --audit5-on-accent:#fff;
+  --audit5-focus:#174da7;
+  --audit5-pending:#6c4914;
+  --audit5-pending-bg:#fff4dd;
+  --neg:#b42318;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --audit5-soft:#15233a;
+    --audit5-field:#222a35;
+    --audit5-edge:#304864;
+    --audit5-accent:#a9caff;
+    --audit5-on-accent:#101c31;
+    --audit5-focus:#8db8ff;
+    --audit5-pending:#ffdc92;
+    --audit5-pending-bg:#332916;
+    --neg:#ff776d;
+  }
+}
+:root[data-theme="dark"] {
+  --audit5-soft:#15233a;
+  --audit5-field:#222a35;
+  --audit5-edge:#304864;
+  --audit5-accent:#a9caff;
+  --audit5-on-accent:#101c31;
+  --audit5-focus:#8db8ff;
+  --audit5-pending:#ffdc92;
+  --audit5-pending-bg:#332916;
+  --neg:#ff776d;
+}
+
+/* Group selection is independent from the monthly balance below it. */
+#t-ini #ichips,#t-res #chips,#t-reg .work-toggle {
+  border:1px solid var(--audit5-edge);
+  background:var(--audit5-soft);
+  padding:4px;
+  border-radius:14px;
+  gap:3px;
+}
+#t-ini #ichips > button,#t-res #chips > button,#t-reg .work-toggle > button {
+  min-width:0;
+  min-height:44px !important;
+  border:1px solid transparent;
+  border-radius:10px;
+  background:transparent;
+  color:var(--ink);
+  box-shadow:none;
+  font-weight:650;
+  white-space:normal;
+  line-height:1.12;
+  margin:0;
+}
+#t-ini #ichips > [aria-pressed="true"],#t-res #chips > [aria-pressed="true"],#t-reg .work-toggle > [aria-pressed="true"] {
+  background:var(--card);
+  color:var(--audit5-accent);
+  border-color:var(--audit5-edge);
+  font-weight:750;
+}
+#t-ini #ichips button:focus-visible,#t-res #chips button:focus-visible,#t-reg .work-toggle button:focus-visible {
+  outline:2px solid var(--audit5-focus);
+  outline-offset:-2px;
+}
+#t-ini.on .home-summary>.hero {
+  display:block;
+  grid-column:1/-1;
+  margin:0;
+  padding:8px !important;
+  min-height:0;
+  background:var(--audit5-soft);
+  border:1px solid var(--audit5-edge);
+  box-shadow:none;
+}
+#t-ini .home-month-title,#t-ini .home-activity-heading > h2,.journey-section-tag {
+  margin:0;
+  color:var(--audit5-accent);
+  font-size:var(--type-label);
+  font-weight:750;
+  letter-spacing:.05em;
+  line-height:1.25;
+  text-transform:uppercase;
+}
+#t-ini .home-month-title { padding:1px 0 5px; text-align:center; }
+#t-ini .balance-equation {
+  background:transparent;
+  border:0;
+  padding:6px 1px;
+}
+#t-ini.on .home-summary .balance-equation .big {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere !important;
+  word-break:normal !important;
+  white-space:normal !important;
+}
+#t-ini .home-activity-heading {
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:8px;
+  align-items:center;
+  padding:2px 2px 0;
+  min-width:0;
+}
+#t-ini .home-activity-heading > h2 { text-align:start;overflow-wrap:anywhere; }
+#t-ini .home-activity-heading > span {
+  color:var(--mute);
+  font-size:var(--type-label);
+  line-height:1.25;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  max-width:42vw;
+  overflow-wrap:anywhere;
+  text-align:end;
+}
+#t-ini.on .home-card-grid #imini .expense-tile .expense-value-toggle,
+#t-ini.on .home-card-grid .home-operation :is(.home-operation-link,.home-operation-warning) {
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#t-ini.on .home-card-grid .home-operation .home-operation-link {
+  color:var(--audit5-accent);
+  font-weight:750;
+}
+#t-ini > .home-actions { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+#t-ini.on > .home-actions > button {
+  grid-column:auto;
+  min-width:0;
+  min-height:58px;
+  background:var(--audit5-soft);
+  color:var(--audit5-accent);
+  border-color:var(--audit5-edge);
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#t-ini.on > .home-actions > button[aria-expanded="true"] {
+  border-color:var(--audit5-focus);
+  background:var(--audit5-field);
+}
+nav[aria-label] button[aria-current="page"] {
+  background:var(--audit5-soft);
+  color:var(--audit5-accent);
+}
+#journey-register :is(.journey-edit-date,.journey-shift-control,.journey-date-control > svg,.journey-date-control .date-weekday) {
+  color:var(--audit5-accent);
+}
+#journey-register .journey-date-control .date-box {
+  background:var(--audit5-soft);
+  border-color:var(--audit5-edge);
+}
+/* Recorrido + ingresos: one consistent field shape and centered numeric values. */
+#journey-register .journey-section-tag {
+  text-align:start;
+  margin:0 0 6px;
+}
+#journey-register :is(.journey-meta,.journey-app-card,.journey-save) {
+  border:1px solid var(--audit5-edge);
+  padding-inline:10px;
+}
+#journey-register :is(.journey-pair,.journey-app-fields) input {
+  min-height:44px;
+  background:var(--audit5-field);
+  border-color:var(--audit5-edge);
+  color:var(--ink);
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+#journey-register .journey-app-fields input { text-align:center !important; }
+#journey-register :is(.journey-pair,.journey-app-fields) input:focus {
+  border-color:var(--audit5-focus);
+  outline:2px solid var(--audit5-focus);
+  outline-offset:1px;
+}
+#journey-register .journey-app-card h2 { margin-bottom:7px; }
+#journey-register .journey-app-fields { gap:5px 8px; }
+#journey-register .journey-live-total :is(label,output) { min-width:0; overflow-wrap:anywhere; }
+#journey-register .journey-save #addD {
+  min-height:44px;
+  color:var(--audit5-on-accent);
+  background:var(--audit5-accent);
+}
+
+/* Cuadre: the two inputs to the comparison remain peers, delta is separate. */
+#wallet-card #wallet-summary {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  min-width:0;
+}
+#wallet-card #wallet-summary .wallet-metric {
+  min-width:0;
+  border:1px solid var(--audit5-edge);
+  background:var(--audit5-field);
+}
+#wallet-card #wallet-summary .wallet-metric > b {
+  min-width:0;
+  max-width:100%;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  font-variant-numeric:tabular-nums;
+}
+#wallet-card #wallet-summary .wallet-metric:last-child {
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);
+  align-items:center;
+  min-height:44px;
+  gap:8px;
+  text-align:start;
+}
+#wallet-card #wallet-summary .wallet-metric:last-child > b { text-align:center; }
+#wallet-card #wallet-summary .wallet-metric:is(.wallet-short,.wallet-over).outside-margin {
+  color:var(--audit5-pending);
+  background:var(--audit5-pending-bg);
+  box-shadow:none;
+}
+#wallet-card #wallet-summary .wallet-metric > strong {
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+#wallet-card :is(.wallet-caption,#wallet-inline-note) { text-align:center; }
+#wallet-card .wallet-caption { max-width:360px; margin:0 auto 8px; }
+#wallet-card #wallet-inline-note { margin:0 0 5px; }

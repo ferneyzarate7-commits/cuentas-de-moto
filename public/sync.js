@@ -211,9 +211,10 @@ function restoreJourneyForm(draft) {
   updateDayValue();
   if(draft.focus && $(draft.focus) && document.activeElement!==$(draft.focus)) $(draft.focus).focus({preventScroll:true});
 }
-function displayData(data,{preserveJourney=false}={}) {
+function displayData(data,{preserveJourney=false,preserveExpense=preserveJourney}={}) {
   if (data.clearedAt) clearLegacyCopies();
   const draft=preserveJourney?captureJourneyForm():null;
+  const expenseDraft=preserveExpense?window.MotoExpenseRefresh?.capture():null;
   const pending=draft?journeyConflict:null;
   const migrated=migrateLegacyCreditQuotes(data);
   const appFieldsBefore=APPS.join("\u0000");
@@ -264,7 +265,9 @@ function displayData(data,{preserveJourney=false}={}) {
       journeySyncPanel.hidden=false;
     } else clearJourneyConflict();
   }
-  all(); loadPartQuote();
+  all();
+  window.MotoExpenseRefresh?.restore(expenseDraft);
+  loadPartQuote();
   if(migrated) dirty=true;
 }
 if (portable) {
@@ -367,7 +370,7 @@ resolveButton.onclick = async () => {
     if (selected !== "NUBE" && selected !== "LOCAL") return;
     if (selected === "NUBE") {
       if (!confirm("¿Cargar la versión de la nube y descartar los cambios locales no sincronizados?")) return;
-      displayData(remote.data || blankAccountData());
+      displayData(remote.data || blankAccountData(),{preserveExpense:true});
       dirty=false;
     } else if (!confirm("¿Reemplazar la versión de la nube con los cambios de este dispositivo?")) return;
     revision=remote.version;
@@ -625,10 +628,13 @@ async function synchronize() {
   if (portable || !cloudUser) return;
   if (busy || conflict) return;
   busy=true;
+  const owner=cloudUser.id, generation=authGeneration;
+  const sameOwner=()=>cloudUser?.id===owner && authGeneration===generation;
   try {
     let remoteEmpty=false;
     if (!dirty) {
       const remote = await readAccount();
+      if (!sameOwner()) return;
       if (dirty && revision !== remote.version) return markConflict();
       if (!dirty && remote.version !== revision) displayData(remote.data || blankAccountData(),{preserveJourney:true});
       revision = remote.version;
@@ -640,9 +646,12 @@ async function synchronize() {
       let result;
       try {
         result = await writeAccount(JSON.parse(snapshot));
+        if (!sameOwner()) return;
       } catch (error) {
+        if (!sameOwner()) return;
         // An insert race can be signaled as an HTTP error rather than an empty CAS result.
         const latest = navigator.onLine ? await readAccount().catch(()=>null) : null;
+        if (!sameOwner()) return;
         if (latest && latest.version !== revision) return markConflict();
         throw error;
       }
@@ -657,11 +666,16 @@ async function synchronize() {
     storageSet(K+"_last_synced",new Date().toISOString());
     statusText("✓ Sincronizado con tu cuenta");
   } catch {
+    if (!sameOwner()) return;
     statusText(dirty && !persist()
       ? "No se pudo guardar en el dispositivo. Copia tus datos antes de cerrar."
       : !navigator.onLine ? (dirty ? "Sin conexión · cambios guardados en este dispositivo" : "Sin conexión con la nube")
       : dirty ? "Guardado en este dispositivo · nube pendiente" : "Sin conexión con la nube");
-  } finally { busy=false; }
+  } finally {
+    busy=false;
+    // A switched account should never receive a response from its predecessor.
+    if (!sameOwner() && cloudUser) void synchronize();
+  }
 }
 window.addEventListener("online",synchronize);
 window.addEventListener("offline",()=>{

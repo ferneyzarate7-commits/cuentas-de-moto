@@ -41,7 +41,8 @@ with sync_playwright() as pw:
     paid=page.locator(".paid-payments")
     expect(paid.locator(":scope > summary")).to_contain_text("$230.000")
     assert paid.locator(".next-payment-entry").filter(has_text="Servicio").count()==1
-    expect(paid.get_by_text("Pagado · SÁB 05/12")).to_have_count(2)
+    expect(paid.locator("time",has_text="SÁB 05/12")).to_have_count(2)
+    expect(paid.locator(".payment-paid-status")).to_have_count(4)
     assert page.evaluate("snap()===before")
     page.evaluate("save();")
     page.reload()
