@@ -38,7 +38,7 @@ with sync_playwright() as w:
         expect(panel).to_be_visible()
         expect(close).to_be_focused()
         expect(p.get_by_role("heading",name="Ajustes",exact=True)).to_be_visible()
-        assert p.locator("[data-settings-route]").filter(visible=True).count()==6
+        assert p.locator("[data-settings-route]").filter(visible=True).count()==7
         def go(name):
             if back.is_visible():
                 back.click()

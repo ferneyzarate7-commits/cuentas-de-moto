@@ -402,7 +402,12 @@ function clearIdentityDrafts() {
     const field=$(id);
     if (field) field.value="";
   }
-  document.querySelectorAll("dialog[open]").forEach(dialog=>dialog.close());
+  document.querySelectorAll("dialog[open]").forEach(dialog=>{
+    // Keep the account page visible through login/logout. Other dialogs can
+    // contain forms belonging to the previous account and must close.
+    if(dialog.id==="settings-dialog" && dialog.contains($("cloud-login")) && !$("cloud-login").hidden) return;
+    dialog.close();
+  });
 }
 function activateCloudUser(user) {
   if (cloudUser?.id === user.id) return;
@@ -452,6 +457,7 @@ function setupProfileManagement(user, localOnly) {
     }
     const display = profileUser?.user_metadata?.full_name || profileUser?.user_metadata?.name || storageGet("moto_profile_name") || profileUser?.email || "";
     const trigger = $("cloud-account-toggle");
+    trigger.dataset.session = loggedIn ? "active" : "signed-out";
     trigger.textContent = loggedIn && display ? display.slice(0,1).toUpperCase() : "👤";
     trigger.title = loggedIn ? "Abrir perfil" : "Iniciar sesión";
     trigger.setAttribute("aria-label", loggedIn ? "Abrir perfil" : "Iniciar sesión");

@@ -26,7 +26,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("http://"+host)
-        assert p.locator('meta[name=release]').get_attribute('content')=="moto-vencimientos-formulario-20261206"
+        assert p.locator('meta[name=release]').get_attribute('content')=="moto-perfil-en-ajustes-20261206"
         p.evaluate("""()=>{
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',anio:'2024',color:'Azul',placa:'ABC00X',cilindraje:155,combustible:'Gasolina',servicio:'Particular'};
           S.odo={value:38000,date:'2026-12-06',km:0};
@@ -54,6 +54,7 @@ with sync_playwright() as w:
         expect(p.locator("[data-settings-route=costos]")).to_be_in_viewport(ratio=.9)
         expect(p.locator(".d-row[data-settings-route=respaldo]")).to_be_in_viewport(ratio=.9)
         expect(p.locator("#settings-title")).to_be_visible()
+        expect(p.locator("[data-settings-route=cuenta]")).to_contain_text("Sin sesión")
         assert sheet.evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
         expect(p.locator("#settings-close")).to_be_focused()
         if shots and width==390: p.screenshot(path=Path(shots)/f"Ajustes-{engine}-{theme}.png",animations="disabled")

@@ -98,3 +98,26 @@ body #settings-dialog #t-set #settings-title {
   padding:1px 15px 25px; border:0; border-radius:0; box-shadow:none;
   background:transparent; animation:none; transform:none;
 }
+
+/* One settings entry, with a distinguishable session glyph and accessible label. */
+.mast #cloud-account-toggle[hidden] { display:none !important; }
+.mast .settings-trigger.settings-with-session { position:relative; }
+.mast .settings-session-badge {
+  position:absolute; top:0; right:0; width:16px; height:16px; border-radius:50%;
+  border:1px solid var(--line); background:var(--card); color:var(--mute);
+  display:grid; place-items:center; pointer-events:none;
+}
+.mast .settings-session-badge svg {width:10px;height:10px;}
+.mast .settings-with-session[data-session=active] .settings-session-badge {background:var(--pos);color:var(--bg);}
+#settings-dialog [data-settings-route=cuenta][data-session=active] .d-badge {
+  background:color-mix(in srgb,var(--pos) 16%,var(--d-panel));color:var(--pos);
+}
+#settings-dialog #cloud-login {
+  border:1px solid var(--d-edge);border-radius:15px;background:var(--d-panel);
+  color:var(--d-ink);margin:13px 0 3px;padding:12px;box-shadow:none;
+}
+#settings-dialog #cloud-login .row {margin-top:9px;}
+#settings-dialog #cloud-login :is(#cloud-password,#profile-new-password,#profile-confirm-password) {font-size:16px;}
+#settings-dialog #cloud-login :is(#profile-account-state,#cloud-login-status) {overflow-wrap:anywhere;}
+#settings-dialog #cloud-login #profile-management > summary {min-height:44px;display:flex;align-items:center;cursor:pointer;}
+#settings-dialog #cloud-login #cloud-sign-out {width:100%;min-height:44px;margin-top:9px;}

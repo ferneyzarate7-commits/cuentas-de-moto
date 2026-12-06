@@ -4,6 +4,10 @@
   const design = window.MotoPanelDesign;
   if (!trigger || !panel || !closeButton || !design || !HTMLDialogElement.prototype.showModal) return;
   const icon = design.icon;
+  const accountToggle = $("cloud-account-toggle"), accountPanel = $("cloud-login");
+  const accountIcon = (active, cls="d-icon") => '<svg class="'+cls+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+
+    (active?'<path d="m5 12 4 4L19 6"/>':'<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>')+'</svg>';
+  const hasAccount = !!(accountToggle && accountPanel);
   const $node = (tag, cls, text) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -39,6 +43,7 @@
   const originalSave = $("saveS");
 
   const routes = {
+    cuenta: ["Cuenta y perfil","Administra el acceso a tus datos.","card","Sin sesión"],
     costos: ["Costos de la moto","Define las referencias y cómo se calculan tus costos.","coin","Gasolina, desgaste y gastos fijos"],
     metas: ["Metas","Define los rangos de ingreso bruto para comparar tus jornadas.","trend","Ingreso bruto por km y por hora","green"],
     apps: ["Apps y comisiones","Consulta y cambia el cobro de cada plataforma.","bolt","Tarifa fija o porcentaje por app","violet"],
@@ -98,11 +103,47 @@
     node.append(...children);
     return node;
   };
+  const accountRoute = hasAccount ? item("cuenta") : null;
+  if (hasAccount) {
+    const view = routeView("cuenta", accountPanel);
+    panel.append(view);
+    accountToggle.hidden = true;
+    accountToggle.setAttribute("aria-hidden","true");
+    const badge = $node("span","settings-session-badge");
+    badge.setAttribute("aria-hidden","true");
+    trigger.classList.add("settings-with-session");
+    trigger.append(badge);
+    let lastActive;
+    const renderSession = () => {
+      const active = accountToggle.dataset.session === "active";
+      const status = active ? "Sesión iniciada" : "Sin sesión";
+      const label = "Ajustes · "+status;
+      trigger.dataset.session = active ? "active" : "signed-out";
+      trigger.setAttribute("aria-label",label);
+      trigger.title = label;
+      badge.innerHTML = accountIcon(active);
+      accountRoute.dataset.session = trigger.dataset.session;
+      accountRoute.querySelector(".d-badge").innerHTML = active ? icon("shield") : accountIcon(false);
+      accountRoute.querySelector(".d-row-text small").textContent = status;
+      if (current === "cuenta") {
+        subtitle.textContent = status;
+        if (dialog.open && lastActive!==undefined && active!==lastActive &&
+            !accountPanel.contains(document.activeElement)) {
+          const target = active ? $("profile-management").querySelector("summary") : $("cloud-email");
+          target.focus({preventScroll:true});
+        }
+      }
+      lastActive=active;
+    };
+    new MutationObserver(renderSession).observe(accountToggle,{attributes:true,attributeFilter:["data-session"]});
+    // Delay initialization until the route state has been declared below.
+    queueMicrotask(renderSession);
+    index.append(caption("Cuenta"),list(accountRoute));
+  }
   index.append(
     caption("Operación"),list(...["costos","metas","apps","categorias"].map(item)),
     caption("Datos"),list(item("respaldo")),
-    caption("Zona de riesgo"),list(item("limpiar")),
-    $node("p","d-footer","El perfil y el cierre de sesión siguen en el botón de cuenta.")
+    caption("Zona de riesgo"),list(item("limpiar"))
   );
 
   const costs=routeView("costos"), metas=routeView("metas"), apps=routeView("apps");
@@ -178,6 +219,10 @@
   function navigate(key,{focus=true}={}){
     if (!views.has(key)) key="index";
     if(current==="limpiar"&&key!==current) disarmReset();
+    if(current==="cuenta" && key!==current){
+      for(const id of ["cloud-password","profile-new-password","profile-confirm-password"]) $(id).value="";
+      $("profile-management").open=false;
+    }
     current=key;
     const selected=views.get(key);
     for(const [route,node] of views){
@@ -188,9 +233,11 @@
     config.hidden=!["costos","metas","apps"].includes(key);
     if(!config.hidden) config.open=true;
     title.textContent=routes[key]?.[0] || "Ajustes";
-    subtitle.textContent=routes[key]?.[1] || "Configura cómo calculas la operación y administras tus datos.";
+    subtitle.textContent=key==="cuenta"
+      ? (accountToggle.dataset.session==="active" ? "Sesión iniciada" : "Sin sesión")
+      : routes[key]?.[1] || "Configura cómo calculas la operación y administras tus datos.";
     eyebrow.textContent=key==="index"?"CONFIGURACIÓN":
-      "AJUSTES / "+(key==="respaldo"?"DATOS":key==="limpiar"?"ZONA DE RIESGO":"OPERACIÓN");
+      "AJUSTES / "+(key==="cuenta"?"CUENTA":key==="respaldo"?"DATOS":key==="limpiar"?"ZONA DE RIESGO":"OPERACIÓN");
     back.hidden=key==="index";
     dialog.scrollTop=0;
     if(focus && dialog.open) title.focus({preventScroll:true});

@@ -69,7 +69,10 @@ with sync_playwright() as pw:
         p.evaluate("showTab('gas'); window.MotoTabs?.select('gas','form')")
         p.locator("#gv").fill(str(value))
         p.locator("#addG").click()
-    def sign_in(p):
+    def sign_in(p, show_profile=False):
+        if show_profile:
+            p.locator("#settings-menu > summary").click()
+            p.locator("[data-settings-route=cuenta]").click()
         p.evaluate("""() => {
           $('cloud-login').hidden=false;
           $('cloud-email').value='prueba@example.invalid';
@@ -93,7 +96,7 @@ with sync_playwright() as pw:
     print("PASS: rechaza negativos y recupera borrador local tras recargar")
 
     stale=deepcopy(remote)
-    sign_in(p)
+    sign_in(p, show_profile=True)
     assert totals(p)==[] and not writes and remote==stale
     profile=p.get_by_role("region",name="Mi perfil",exact=True)
     assert profile.is_visible() and p.locator("#cloud-login-heading").is_hidden()
@@ -103,7 +106,7 @@ with sync_playwright() as pw:
     profile.get_by_text("Administrar perfil",exact=True).click()
     assert profile.get_by_label("Nombre del perfil",exact=True).is_visible()
     # Empty account import is explicit and copies, never moves, from Ajustes > Respaldo.
-    p.locator("#settings-menu > summary").click()
+    p.locator("#settings-dialog .d-back").click()
     p.locator(".d-row[data-settings-route=respaldo]").click()
     assert p.evaluate("!guestImportButton.hidden")
     p.get_by_role("button",name="Importar datos de este dispositivo",exact=True).click()
