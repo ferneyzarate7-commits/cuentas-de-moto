@@ -231,7 +231,7 @@ function renderHist() {
       .filter(Boolean).map(esc).join(" · ");
     const name = esc(record.c || "Sin categoría");
     const date = esc(dmy(record.f));
-    return '<tr><td><time datetime="' + esc(record.f) + '">' + date + '</time></td>' +
+    return '<tr><td><time datetime="' + esc(record.f) + '">' + esc(tableDate(record.f)) + '</time></td>' +
       '<td><strong>' + name + '</strong>' + (detail ? '<span class="mute expense-table-detail">' + detail + '</span>' : '') +
       '</td><td class="expense-table-amount">' + cop(record.v) + '</td>' +
       '<td class="expense-table-action"><details class="expense-row-menu"><summary aria-label="Acciones para ' + name +

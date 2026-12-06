@@ -1,0 +1,70 @@
+"""Check uninterrupted dates and finance app summaries with synthetic amounts."""
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+import os
+from playwright.sync_api import sync_playwright, expect
+
+public = Path(__file__).resolve().parents[1] / 'public'
+host = 'moto-layout.test'
+def route(request):
+    url = urlsplit(request.request.url)
+    if url.netloc != host:
+        return request.abort()
+    file = public / (url.path[1:] or 'index.html')
+    if file.parent == public and file.is_file():
+        return request.fulfill(path=file)
+    return request.fulfill(status=404)
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
+    page = browser.new_page(viewport={'width':320,'height':840}, is_mobile=True, has_touch=True, timezone_id='America/Bogota')
+    page.clock.set_fixed_time(datetime(2026,12,5,17,tzinfo=timezone.utc))
+    page.route('**/*', route)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(f'http://{host}')
+    page.evaluate("""() => {
+      const f='2026-12-05';
+      S.ax=['Aplicación de transporte con nombre muy largo'];
+      S.d=[{id:21,f,app:'Didi',ing:123502764,com:12000000,day:1},{id:22,f,app:S.ax[0],ing:400000,com:30000,day:1}];
+      S.k={[f]:{km:194.3,h:4.5}};
+      S.g=[{id:23,f,c:'Gasolina',v:123502764,d:'Nota del movimiento'}];
+      all();
+    }""")
+    date_fits = """e => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const fragments = [...range.getClientRects()];
+        const cell = e.closest('td').getBoundingClientRect();
+        return fragments.length === 1 && fragments[0].left >= cell.left-.5 &&
+            fragments[0].right <= cell.right+.5 && getComputedStyle(e).whiteSpace === 'nowrap';
+    }"""
+    for width in (320,375,402,430,1440):
+        page.set_viewport_size({'width':width,'height':840})
+        for tab, root in [('reg','#histI'),('gas','#hist')]:
+            page.locator(f'nav [data-t={tab}]').click()
+            page.locator(f'#t-{tab} [data-work-switch=history]').click()
+            time = page.locator(f'{root} tbody time').first
+            expect(time).to_have_text('SÁB | 05-12-26')
+            expect(time).to_have_attribute('datetime','2026-12-05')
+            assert time.evaluate(date_fits), (width,tab)
+            assert page.locator(f'{root} table').evaluate('e => e.scrollWidth <= e.clientWidth+1')
+        page.locator('nav [data-t=res]').click()
+        detail=page.locator(".finance-details")
+        if detail.get_attribute("open") is None:
+            detail.locator(":scope > summary").click()
+        apps=page.get_by_role('list', name='Ingresos por app')
+        expect(apps.get_by_role('heading').first).to_have_text('Didi')
+        expect(apps.locator('li').first.locator('dd')).to_have_text(['$123.502.764','$12.000.000','$111.502.764'])
+        expect(apps.get_by_role('heading').last).to_have_text('Aplicación de transporte con nombre muy largo')
+        assert apps.evaluate("""e => [...e.querySelectorAll('dl')].every(dl => {
+          const widths = [...dl.children].map(x=>x.getBoundingClientRect().width);
+          return Math.max(...widths)-Math.min(...widths)<.1 && dl.scrollWidth <= dl.clientWidth+1;
+        })"""), width
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+        print(width,'px: both dates fit on one line; per-app columns equally sized')
+    page.evaluate('() => {S.d=[];all()}')
+    expect(page.locator('#apps')).to_contain_text('Sin ingresos')
+    assert not errors, errors
+    browser.close()

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-jerarquia">
+<meta name="release" content="moto-audit-20261205-fechas-apps">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -49,8 +49,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 #msg.show{opacity:1}
 .profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}
 </style>
-<link rel="stylesheet" href="/ruta.css?v=mi-moto-jerarquia-20261205">
-<link rel="stylesheet" href="/tipografia.css?v=jerarquia-20261205"></head>
+<link rel="stylesheet" href="/ruta.css?v=mi-moto-fechas-20261205">
+<link rel="stylesheet" href="/tipografia.css?v=fechas-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -220,7 +220,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div>
 <div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>📅 Rentabilidad por día de la semana</h2><div id="weekday-profit"></div></div><details class="card budget-panel"><summary>Distribución de costos</summary><div id="fcat"></div></details>
   <div class="card"><h2>📈 Utilidad de la moto por mes</h2><div id="month-comparison"></div></div>
-  <div class="card"><h2 id="chart-title">Resultado estimado diario</h2><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
+  <div class="card"><h2 id="chart-title">Resultado estimado diario</h2><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button></div><div class="card"><h2 id="finance-apps-title">Ingresos por app</h2><div id="apps"></div></div>
   </details>
 </section>
 
@@ -1326,6 +1326,8 @@ function fd(f) {
   return weekdaysShort[weekdayIndex(f)] + " | " + day + " - " + month + " - " + year.slice(2);
 }
 
+function tableDate(f) {return fd(f).replaceAll(" - ", "-")}
+
 function updateDateWeekday(input) {
   const hint = $(input.id + "-weekday");
   if (!hint) return;
@@ -2008,8 +2010,13 @@ $("fnota").innerHTML=
   reserveLine("Obligaciones de la moto",o.ob,"Provisión estimada · confirma pagos en Mi moto")+
   reserveLine("Reserva total estimada",totalReserve,km>0?cop(totalReserve/km)+" por km":"")+
   reserveLine("Pendiente para gasolina y mantenimiento",remainingReserve,"No incluye obligaciones");
-var ks=Object.keys(o.apps).sort(function(a,b){return(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com)});
-$("apps").innerHTML=ks.length?'<table class="finance-app-table"><thead><tr><th scope="col">App</th><th scope="col">Bruto</th><th scope="col">Comisión</th><th scope="col">Tras comisión</th></tr></thead><tbody>'+ks.map(function(n){var a=o.apps[n];return'<tr><th scope="row">'+esc(n)+'</th><td>'+cop(a.ing)+'</td><td>'+cop(a.com)+'</td><td>'+cop(a.ing-a.com)+'</td></tr>'}).join("")+'</tbody></table>':'<p class="mute">Sin ingresos en este período.</p>'}
+const apps=Object.keys(o.apps).sort((a,b)=>(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com));
+$("apps").innerHTML=apps.length?'<ul class="finance-app-list" role="list" aria-labelledby="finance-apps-title">'+apps.map(name=>{
+  const {ing,com}=o.apps[name];
+  const metric=(label,value,highlight=false)=>'<div'+(highlight?' class="finance-app-net"':'')+'><dt>'+label+'</dt><dd>'+cop(value)+'</dd></div>';
+  return '<li><h3>'+esc(name)+'</h3><dl>'+metric('Bruto',ing)+metric('Comisión',com)+
+    metric('Tras comisión',ing-com,true)+'</dl></li>';
+}).join("")+'</ul>':'<p class="mute">Sin ingresos en este período.</p>'}
 function journeyHours(value){
   const minutes=Math.round((Number(value)||0)*60);
   return minutes%60?Math.floor(minutes/60)+":"+String(minutes%60).padStart(2,"0"):String(minutes/60);
@@ -2047,7 +2054,7 @@ function renderJ(){
   const html=shown.map(({date,net,km,hours})=>{
     totals.net+=net;totals.km+=km;totals.hours+=hours;
     const attrs=' data-f="'+esc(date)+'"';
-    return '<tr><td class="journey-date"><time datetime="'+esc(date)+'">'+esc(fd(date))+'</time></td>'+
+    return '<tr><td class="journey-date"><time datetime="'+esc(date)+'">'+esc(tableDate(date))+'</time></td>'+
       '<td class="journey-income">'+cop(net)+'</td><td>'+formatKm.format(km)+'</td><td>'+journeyHours(hours)+'</td>'+
       '<td class="journey-actions"><details class="journey-row-menu"><summary aria-label="Acciones para la jornada del '+esc(fd(date))+'"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>'+
       '<div class="journey-row-actions"><button type="button" class="sec" data-a="e"'+attrs+'>Editar jornada</button>'+
@@ -2249,7 +2256,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js"></script>
-<script src="/expenses.js?v=moto-audit-20261205-jerarquia"></script>
+<script src="/expenses.js?v=moto-audit-20261205-fechas-apps"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2257,8 +2264,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-jerarquia"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-jerarquia"></script>
+<script src="/sync.js?v=moto-audit-20261205-fechas-apps"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-fechas-apps"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

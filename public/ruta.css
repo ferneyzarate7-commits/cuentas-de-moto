@@ -3110,9 +3110,6 @@ main :focus-visible, body :is(button,summary,a):focus-visible { outline:2px soli
 #t-res .finance-summary-tile,#t-res .finance-net-tile { min-width:0; }
 #t-res .finance-net-tile { background:var(--audit-soft); border-color:var(--audit-border); }
 #t-res .finance-overview .num { overflow-wrap:anywhere; white-space:normal; }
-#t-res #apps { overflow:visible; }
-#t-res #apps table { table-layout:fixed; }
-#t-res #apps :is(td,th) { white-space:normal; overflow-wrap:anywhere; }
 
 #t-bud .budget-overview .budget-toolbar { align-items:end; }
 #t-bud .budget-totals { grid-template-columns:repeat(3,minmax(0,1fr)); }
