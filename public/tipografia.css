@@ -145,3 +145,72 @@ body #t-reg .journey-pair { grid-template-columns:repeat(2,minmax(0,1fr)) minmax
   min-width:0; width:100%; min-height:44px; margin:0; padding:5px;
   text-align:center; justify-content:center; overflow-wrap:anywhere;
 }
+
+/* Inicio: las seis tarjetas comparten superficie; el azul identifica acciones. */
+#t-ini.on .home-summary .home-card-grid :is(#imini > .tile,.home-operations > .home-operation) {
+  background:var(--card);
+}
+#t-ini.on > .home-actions > button {
+  background:var(--audit-soft); border-color:var(--audit-border); color:var(--acc);
+}
+#t-ini.on > .home-actions > button[aria-expanded="true"] {
+  border-color:var(--acc); background:color-mix(in srgb,var(--acc) 20%,var(--card));
+}
+#t-ini .home-journey { container-type:inline-size; }
+#t-ini.on .home-summary .home-card-grid .home-journey > #home-journey-metrics {
+  white-space:nowrap; overflow-wrap:normal;
+  font-size:min(var(--type-metric),calc(100cqi / var(--journey-fit, 8))) !important;
+}
+
+/* Cuadre: resumen, cuentas y editores con los roles de la app. */
+#wallet-card :is(h2,h3,.wallet-caption) { text-align:center; }
+#wallet-card h2 { margin:0; }
+#wallet-card .wallet-caption { margin:4px 0 8px; }
+#wallet-card #wallet-summary {
+  grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:0;
+}
+#wallet-card #wallet-summary .wallet-metric {
+  display:grid; grid-template-rows:1fr auto; align-items:center; gap:3px;
+  padding:6px 3px; min-height:56px;
+}
+#wallet-card #wallet-summary strong {
+  text-align:center; font-size:var(--type-metric-label); font-weight:750;
+  line-height:1.15; color:var(--mute); overflow-wrap:anywhere;
+}
+#wallet-card #wallet-summary b {
+  font-size:var(--type-metric); color:inherit; white-space:normal; overflow-wrap:anywhere; min-width:0;
+}
+#wallet-card .wallet-section { margin-top:12px; padding-top:8px; border-top:1px solid var(--line); }
+#wallet-card .wallet-section h3 { margin:0 0 4px; }
+#wallet-card .wallet-empty { text-align:center; margin-block:7px 0; }
+#wallet-card .wallet-accounts { list-style:none; margin:0; padding:0; }
+#wallet-card .wallet-account {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;
+  gap:4px; min-height:48px; padding:2px 0; align-items:center;
+}
+#wallet-card .wallet-account:last-child { border-bottom:0; }
+#wallet-card .wallet-account b {
+  text-align:right; font-size:var(--type-body); white-space:normal; overflow-wrap:anywhere;
+}
+#wallet-card .wallet-row-menu { justify-self:end; }
+#wallet-card .wallet-row-menu summary {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:9px;
+  background:var(--audit-soft); color:var(--acc); cursor:pointer; list-style:none;
+  font-size:1.1rem !important; line-height:1;
+}
+#wallet-card .wallet-row-menu summary::-webkit-details-marker { display:none; }
+#wallet-card .wallet-row-menu summary::after { content:none; }
+#wallet-card .wallet-account:has(.wallet-row-menu[open]) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+#wallet-card .wallet-row-menu[open] { grid-column:1/-1; justify-self:stretch; }
+#wallet-card .wallet-row-menu[open] summary { margin-left:auto; }
+#wallet-card .wallet-row-actions { display:flex; gap:6px; }
+#wallet-card .wallet-row-actions button {
+  min-height:44px; margin:0; border:1px solid var(--line); padding:4px;
+}
+#wallet-card .wallet-row-actions [data-remove] { color:var(--neg); }
+#wallet-card .wallet-management details { margin-top:5px; }
+#wallet-card .wallet-management details > summary {
+  display:flex; justify-content:space-between; align-items:center; min-height:44px;
+}
+#wallet-card .wallet-management details > summary::after { content:"+"; }
+#wallet-card .wallet-management details[open] > summary::after { content:"−"; }

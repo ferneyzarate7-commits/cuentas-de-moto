@@ -1,0 +1,84 @@
+"""Mobile and desktop sanity checks for Inicio and Cuadre, using synthetic balances."""
+from datetime import datetime, timezone
+from pathlib import Path
+import os
+from urllib.parse import urlsplit
+from playwright.sync_api import expect, sync_playwright
+
+ROOT=Path(__file__).resolve().parents[1]/'public'
+ORIGIN='http://wallet-layout.test'
+
+def route(r):
+    url=urlsplit(r.request.url)
+    if url.netloc != 'wallet-layout.test':
+        return r.abort()
+    file=ROOT/(url.path[1:] or 'index.html')
+    return r.fulfill(path=file) if file.parent == ROOT and file.is_file() else r.fulfill(status=404)
+
+with sync_playwright() as w:
+    b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
+    p=b.new_page(viewport={'width':320,'height':840},is_mobile=True,has_touch=True,timezone_id='America/Bogota')
+    p.clock.set_fixed_time(datetime(2026,12,5,19,tzinfo=timezone.utc))
+    p.route('**/*',route)
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.goto(ORIGIN)
+    p.evaluate("""() => {
+      const f=iso(new Date());
+      S.k={[f]:{km:50,h:4.5}};
+      S.openingBalances={'2026-12':123456789};
+      all();
+    }""")
+    btn=p.locator('#wallet-toggle')
+    btn.click()
+    expect(btn).to_have_attribute('aria-expanded','true')
+    expect(p.locator('#wallet-list')).to_contain_text('Aún no hay cuentas')
+    expect(p.locator('#wallet-summary b')).to_have_text(['$123.456.789','—','—'])
+    p.evaluate("""() => {
+      S.wallets=[{name:'BBVA',balance:120000000},{name:'Nombre de una billetera muy larga',balance:3000000}];
+      all();
+    }""")
+    expect(p.locator('#wallet-summary b')).to_have_text(['$123.456.789','$123.000.000','$456.789'])
+    expect(p.locator('#wallet-summary .wallet-short')).to_contain_text('Falta dinero')
+    for width in [320,375,402,430,1440]:
+        p.set_viewport_size({'width':width,'height':840})
+        for scheme in ['light','dark']:
+            p.emulate_media(color_scheme=scheme)
+            metric=p.locator('#home-journey-metrics')
+            expect(metric).to_have_text('50 Km | 4.5 Hr')
+            result=p.evaluate("""() => {
+              const bg=x=>getComputedStyle(x).backgroundColor;
+              const cards=[...document.querySelectorAll('#imini > .tile,.home-operations > .home-operation')].map(bg);
+              const buttons=[...document.querySelectorAll('.home-actions > button')].slice(0,2).map(bg);
+              const metrics=document.querySelector('#home-journey-metrics');
+              const range=document.createRange();range.selectNodeContents(metrics);
+              const rr=range.getBoundingClientRect(),box=metrics.getBoundingClientRect();
+              const wallet=document.querySelector('#wallet-card');
+              return [cards.length===6 && new Set(cards).size===1 && cards[0]!==buttons[0] && buttons[0]===buttons[1],
+                rr.left>=box.left-.6 && rr.right<=box.right+.6 && range.getClientRects().length===1,
+                wallet.scrollWidth<=wallet.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1];
+            }""")
+            assert all(result),(width,scheme,result)
+        print(width,'px: jornada intacta, superficies uniformes y cuadre sin desbordes en claro/oscuro')
+    p.get_by_label('Acciones para BBVA').click()
+    p.get_by_role('button',name='Editar saldo',exact=True).click()
+    expect(p.locator('#wallet-amount')).to_be_focused()
+    p.locator('#wallet-amount').fill('123456789')
+    p.get_by_role('button',name='Guardar saldo',exact=True).click()
+    expect(p.locator('#wallet-summary .wallet-over')).to_contain_text('$3.000.000')
+    p.locator('#opening-editor summary').click()
+    p.locator('#opening-amount').fill('126456789')
+    p.get_by_role('button',name='Confirmar saldo inicial').click()
+    expect(p.locator('#wallet-summary b')).to_have_text(['$126.456.789','$126.456.789','$0'])
+    p.get_by_label('Acciones para BBVA').click()
+    p.once('dialog',lambda d:d.dismiss())
+    p.get_by_role('button',name='Eliminar saldo').click()
+    expect(p.locator('#wallet-list')).to_contain_text('BBVA')
+    p.once('dialog',lambda d:d.accept())
+    p.get_by_role('button',name='Eliminar saldo').click()
+    expect(p.locator('#wallet-list')).not_to_contain_text('BBVA')
+    btn.click()
+    expect(btn).to_have_attribute('aria-expanded','false')
+    expect(p.locator('#wallet-card')).to_be_hidden()
+    assert not errors,errors
+    b.close()

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-registro-compacto">
+<meta name="release" content="moto-audit-20261205-inicio-saldos">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -50,7 +50,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 .profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}
 </style>
 <link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
-<link rel="stylesheet" href="/tipografia.css?v=registro-compacto-20261205"></head>
+<link rel="stylesheet" href="/tipografia.css?v=inicio-saldos-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -105,11 +105,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 
 <section id="t-ini" class="sec-tab on"><div class="chips" id="ichips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="cus" class="sec">Rango</button></div><div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><div class="card hero"><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></div><div class="home-card-grid"><div id="imini"></div><div class="home-operations" aria-label="Resumen de operación">
-  <section class="card home-operation" aria-labelledby="home-journey-title">
+  <section class="card home-operation home-journey" aria-labelledby="home-journey-title">
     <h2 id="home-journey-title">JORNADA</h2>
-    <div class="home-operation-value" id="home-journey-km"></div>
+    <div class="home-operation-value" id="home-journey-metrics"></div>
     <div class="home-operation-secondary">
-      <div class="home-operation-value" id="home-journey-hours"></div>
       <button type="button" class="sec home-operation-warning" id="home-journey-warning" hidden></button>
     </div>
   </section>
@@ -119,18 +118,23 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <button type="button" class="sec go" data-go="reg"><span aria-hidden="true">💵</span><span>REGISTRAR<br>JORNADA</span></button>
   <button type="button" class="sec go" data-go="gas" id="quick-expense"><span aria-hidden="true">🧾</span><span>AGREGAR<br>GASTO</span></button>
   <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false"><span aria-hidden="true">💰</span><span>CUADRE<br>DE SALDOS</span></button>
-</div><div class="card" id="wallet-card" hidden><h2>💵 Cuadre de saldos</h2>
-
-<div id="wallet-summary" aria-live="polite"></div><details id="wallet-detail"><summary>Ver cuentas y saldos</summary><div id="wallet-list"></div>
-<details id="opening-editor"><summary>Saldo inicial del mes</summary>
-<form id="opening-form"><label for="opening-month">Mes de apertura</label><span class="date-box month-box"><input type="month" id="opening-month" required><span id="opening-month-text" aria-hidden="true"></span></span>
-<label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="text" required placeholder="$0">
-<small class="mute" id="opening-origin"></small><button>Confirmar saldo inicial</button><button type="button" class="sec" id="opening-auto" hidden>Usar cierre anterior</button></form></details>
+</div><section class="card" id="wallet-card" aria-labelledby="wallet-title" hidden>
+<h2 id="wallet-title">Cuadre de saldos</h2>
+<p class="mute wallet-caption">Compara el disponible del mes con lo que tienes en tus cuentas.</p>
+<div id="wallet-summary" aria-live="polite" aria-atomic="true"></div>
+<section class="wallet-section" aria-labelledby="wallet-accounts-title"><h3 id="wallet-accounts-title">Saldos por cuenta</h3><div id="wallet-list"></div></section>
+<section class="wallet-section wallet-management" aria-labelledby="wallet-edit-title"><h3 id="wallet-edit-title">Administrar saldos</h3>
 <details id="wallet-editor"><summary>Registrar saldo</summary><form id="wallet-form">
 <label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
 <div id="wallet-custom" hidden><label for="wallet-name">Nombre de la cuenta</label><input id="wallet-name" maxlength="60" placeholder="Nombre del banco, billetera o app"></div>
 <label for="wallet-amount">Saldo actual en pesos</label><input data-pesos id="wallet-amount" inputmode="numeric" required placeholder="$12.000.000">
-<button>Guardar saldo</button></form></details></details></div><div class="card"><h2>📅 PRÓXIMOS PAGOS</h2><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
+<button>Guardar saldo</button></form></details>
+<details id="opening-editor"><summary>Saldo inicial del mes</summary>
+<form id="opening-form"><label for="opening-month">Mes de apertura</label><span class="date-box month-box"><input type="month" id="opening-month" required><span id="opening-month-text" aria-hidden="true"></span></span>
+<label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="text" required placeholder="$0">
+<small class="mute" id="opening-origin"></small><button>Confirmar saldo inicial</button><button type="button" class="sec" id="opening-auto" hidden>Usar cierre anterior</button></form></details>
+
+</section></section><div class="card"><h2>📅 PRÓXIMOS PAGOS</h2><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
   <div class="moto-panel-bar"><button type="button" class="sec settings-close" id="moto-close" aria-label="Cerrar Mi moto" autofocus>×</button></div>
   <section id="t-mot" class="sec-tab on"><div class="card"><h2>Datos de la moto</h2><div id="vehicle-profile"></div><details class="vehicle-editor" id="vehicle-technical" hidden><summary>Datos técnicos y registro</summary><div id="vehicle-technical-fields"></div></details><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></div><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden>
   <label for="obn">Selecciona una obligación</label><select id="obn"></select>
@@ -1868,8 +1872,10 @@ const operatingReserve=o.eg+o.em;
 $("finance-costs").innerHTML='<h2 id="home-running-title">GASOLINA / MTTO</h2>'+
   '<div class="home-operation-value">'+cop(operatingSpent)+'</div>'+
   '<button type="button" class="sec home-operation-link" id="running-cost-open" aria-haspopup="dialog" aria-label="Ver reserva de gasolina y mantenimiento, '+cop(operatingReserve)+'">Reserva '+cop(operatingReserve)+'</button>';
-$("home-journey-km").textContent=cn(o.km)+" km";
-$("home-journey-hours").textContent=o.h.toLocaleString("es-CO",{maximumFractionDigits:1})+" h";
+const journeyMetrics=$("home-journey-metrics");
+const journeyHoursLabel=o.h.toLocaleString("en-US",{maximumFractionDigits:1,useGrouping:false});
+journeyMetrics.textContent=cn(o.km)+" Km | "+journeyHoursLabel+" Hr";
+journeyMetrics.style.setProperty("--journey-fit",Math.max(8,journeyMetrics.textContent.length*.57));
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const today=calc([iso(t),iso(t),1]);
@@ -2250,8 +2256,8 @@ $("exp").onclick=function(){var t=JSON.stringify(S);
 $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.readText();if(!t)return msg("No hay datos copiados");$("imp").value=t;msg("Respaldo listo para restaurar")}catch(e){msg("No se pudo leer el portapapeles; pega la copia en el campo")}};
 $("impb").onclick=null;
 </script>
-<script src="/wallet.js"></script>
-<script src="/expenses.js?v=moto-audit-20261205-registro-compacto"></script>
+<script src="/wallet.js?v=inicio-saldos-20261205"></script>
+<script src="/expenses.js?v=moto-audit-20261205-inicio-saldos"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2259,8 +2265,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-registro-compacto"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-registro-compacto"></script>
+<script src="/sync.js?v=moto-audit-20261205-inicio-saldos"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-inicio-saldos"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

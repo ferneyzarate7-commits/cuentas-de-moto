@@ -27,14 +27,18 @@ function renderWallet(available) {
   const gap = Math.abs(difference);
   const label = difference < 0 ? "Falta dinero" : difference > 0 ? "Sobra dinero" : "Diferencia";
   const direction = difference < 0 ? "wallet-short" : difference > 0 ? "wallet-over" : "";
-  $("wallet-summary").innerHTML = '<div class="wallet-total"><strong>Total real</strong><b>' + (accounts.length ? cop(total) : "—") + '</b></div>' +
-    (accounts.length ? '<div class="wallet-difference ' + direction + (gap > 5000 ? ' outside-margin' : '') +
-      '"><strong>' + label + '</strong><b>' + cop(gap) + '</b></div>' : "");
+  const metric=(title,value,style="")=>'<div class="wallet-metric '+style+'"><strong>'+title+'</strong><b>'+value+'</b></div>';
+  $("wallet-summary").innerHTML =
+    metric("Según la app",cop(expected)) +
+    metric("Total real",accounts.length ? cop(total) : "—") +
+    metric(label,accounts.length ? cop(gap) : "—",direction+(accounts.length && gap>5000 ? " outside-margin" : ""));
 
-  $("wallet-list").innerHTML = accounts.map((a, i) =>
-    '<div class="wallet-account"><strong>' + esc(a.name) + '</strong><b>' + cop(a.balance) +
-    '</b><div><button type="button" class="x" data-edit="' + i + '">Editar</button> ' +
-    '<button type="button" class="x" data-remove="' + i + '">Eliminar</button></div></div>').join("");
+  $("wallet-list").innerHTML = accounts.length ? '<ul class="wallet-accounts" role="list">'+accounts.map((a, i) =>
+    '<li class="wallet-account"><strong>' + esc(a.name) + '</strong><b>' + cop(a.balance) +
+    '</b><details class="wallet-row-menu"><summary aria-label="Acciones para '+esc(a.name)+'">⋯</summary>'+
+    '<div class="wallet-row-actions"><button type="button" class="sec" data-edit="' + i + '">Editar saldo</button>' +
+    '<button type="button" class="sec" data-remove="' + i + '">Eliminar saldo</button></div></details></li>').join("")+'</ul>' :
+    '<p class="mute wallet-empty">Aún no hay cuentas con saldo registrado.</p>';
 
   updateExpenseWallets();
   const previous = walletSource.value;
@@ -86,6 +90,7 @@ $("wallet-list").onclick = event => {
   const account = walletAccounts()[index];
   if (!account) return;
   if (editing) {
+    button.closest(".wallet-row-menu").open = false;
     walletSource.value = account.name;
     selectWallet();
     $("wallet-editor").open = true;
