@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             secondary = float(font(page.locator("#running-cost-open"))[1][:-2])
             assert abs(secondary - float(metric[1][:-2])*.7)<.11
             go("reg")
-            assert font(page.locator("#journey-register > h2")) == card_title
+            assert font(page.locator("#journey-app-title")) == card_title
             assert float(font(page.locator("#i_Didi"))[1][:-2]) >= 16
             page.locator("#t-reg [data-work-switch=history]").click()
             income_title = font(page.locator("#histI th").first)

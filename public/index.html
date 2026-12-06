@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-saldos-tres">
+<meta name="release" content="moto-audit-20261205-registro-lista">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -50,7 +50,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 .profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}
 </style>
 <link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
-<link rel="stylesheet" href="/tipografia.css?v=saldos-tres-20261205"></head>
+<link rel="stylesheet" href="/tipografia.css?v=registro-lista-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -174,16 +174,33 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
    <button type="button" data-work-switch="register" aria-pressed="true" aria-controls="journey-register">Registrar</button>
    <button type="button" data-work-switch="history" aria-pressed="false" aria-controls="journey-history" class="sec">Historial</button>
  </div>
-  <div class="card" id="journey-register" data-work-pane="register">
-    <h2>Ingresos por aplicación</h2>
-    <details id="income-date"><summary>Fecha de la jornada</summary><div class="close-heading"><label for="f">Fecha</label><input id="f" type="date"></div></details>
-    <div id="approws"></div>
-    <div class="row close-totals journey-pair">
-      <div><label for="km">Km</label><input id="km" inputmode="decimal" placeholder="45"></div>
-      <div><label for="h">Horas</label><input id="h" inputmode="decimal" placeholder="4,5"></div>
-      <div><label for="day-value">Ingreso bruto</label><output id="day-value" class="field-output"></output></div>
+  <div id="journey-register" data-work-pane="register">
+    <section class="card journey-meta" aria-labelledby="journey-meta-title">
+      <div class="journey-meta-top">
+        <h2 id="journey-meta-title">Datos de la jornada</h2>
+        <div class="journey-date-control">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+          <input id="f" type="date" aria-label="Fecha de la jornada">
+        </div>
+      </div>
+      <div class="journey-pair">
+        <label for="km">Km recorridos<input id="km" inputmode="decimal" placeholder="0"></label>
+        <label for="h">Horas trabajadas<input id="h" inputmode="decimal" placeholder="0"></label>
+      </div>
+      <label class="shift-toggle journey-shift-control">
+        <input type="checkbox" id="shift-mode" aria-controls="shift-fields">Calcular horas por turnos
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </label>
+      <div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span></label></div><label class="shift-toggle"><input type="checkbox" id="shift-second"> Segundo turno</label><div id="shift-extra"><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span></label></div></div><small id="shift-total" aria-live="polite"></small></div>
+    </section>
+    <section class="card journey-app-card" aria-labelledby="journey-app-title">
+      <h2 id="journey-app-title">Ingresos por app</h2>
+      <div id="approws"></div>
+    </section>
+    <div class="card journey-save">
+      <div class="journey-live-total"><label for="day-value">Ingreso bruto</label><output id="day-value"></output></div>
+      <button type="button" id="addD">Guardar jornada</button>
     </div>
-    <label class="shift-toggle"><input type="checkbox" id="shift-mode"> Calcular horas por turnos</label><div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span></label></div><label class="shift-toggle"><input type="checkbox" id="shift-second"> Segundo turno</label><div id="shift-extra"><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span></label></div></div><small id="shift-total" aria-live="polite"></small></div><button id="addD">Guardar jornada</button>
   </div><div class="card" id="journey-history" data-work-pane="history"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div id="histI"></div></div></section><section id="t-gas" class="sec-tab">
   <div class="work-toggle" role="group" aria-label="Vistas de gastos">
    <button type="button" data-work-switch="register" aria-pressed="true" aria-controls="expense-register">Registrar</button>
@@ -1179,8 +1196,8 @@ function buildDay() {
   const render=items=>items.map(({id,name})=>
     '<label class="income-field"><span>'+esc(name)+'</span><input id="'+esc(id)+
     '" data-pesos inputmode="numeric" placeholder="$0"></label>').join("");
-  $("approws").innerHTML='<div class="journey-app-grid">'+render([...active,{id:"xb",name:"Bono"}])+'</div>'+(inactive.length
-    ?'<details class="more-platforms"><summary>Más plataformas</summary><div class="journey-app-grid">'+render(inactive)+'</div></details>'
+  $("approws").innerHTML='<div class="journey-app-list">'+render([...active,{id:"xb",name:"Bono"}])+'</div>'+(inactive.length
+    ?'<details class="more-platforms"><summary>Más plataformas</summary><div class="journey-app-list">'+render(inactive)+'</div></details>'
     :"");
 }
 function updateDayValue() {
@@ -1241,7 +1258,7 @@ $("shift-mode").onchange=refreshShifts;
 $("shift-fields").oninput=refreshShifts;
 function loadDay(){
   const date=$("f").value, stats=S.k[date]||{}, extra=S.x[date]||{};
-  $("income-date").open=Boolean(date && date!==iso(new Date()));
+  updateDateWeekday($("f"));
   const incomes=new Map();let km=0,hours=0;
   for(const entry of S.d){
     if(entry.f!==date) continue;
@@ -1335,7 +1352,7 @@ function tableDate(f) {return fd(f).replaceAll(" - ", "-")}
 function updateDateWeekday(input) {
   const hint = $(input.id + "-weekday");
   if (!hint) return;
-  hint.textContent = input.value ? fd(input.value) : "Elegir fecha";
+  hint.textContent = input.value ? (input.id === "f" ? tableDate(input.value) : fd(input.value)) : "Elegir fecha";
 }
 function renderMonthCaption(id, month) {
   $(id).textContent = new Intl.DateTimeFormat("es-CO", {
@@ -2260,7 +2277,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=saldos-tres-20261205"></script>
-<script src="/expenses.js?v=moto-audit-20261205-saldos-tres"></script>
+<script src="/expenses.js?v=moto-audit-20261205-registro-lista"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2268,8 +2285,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-saldos-tres"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-saldos-tres"></script>
+<script src="/sync.js?v=moto-audit-20261205-registro-lista"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-registro-lista"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

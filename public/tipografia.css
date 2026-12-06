@@ -119,32 +119,74 @@ body :is(#histI .jt,#hist .expense-movements-table) time {
 }
 
 
-/* Registro compacto: aprovecha el ancho sin achicar las zonas táctiles. */
-#journey-register { container-type:inline-size; }
-body #t-reg :is(.journey-app-grid,.journey-pair) {
-  display:grid; gap:4px 6px; margin-block:5px; align-items:stretch;
+/* Registrar jornada: datos, lista de importes y cierre. */
+#journey-register { display:grid; gap:12px; margin:12px 0 0; }
+#journey-register > .card { margin:0; padding:12px; }
+#journey-register :is(h2,label,.journey-date-control) { min-width:0; }
+#journey-register h2 { margin:0; text-transform:uppercase; text-align:center; }
+#journey-register .journey-meta-top {
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  padding-bottom:8px; border-bottom:1px solid var(--line);
 }
-body #t-reg .journey-app-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-#t-reg .journey-app-grid > :last-child:nth-child(odd) { grid-column:span 2; }
-body #t-reg .journey-pair { grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.7fr); }
-
-@container (min-width:325px) {
-  body #t-reg .journey-app-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
-  #t-reg .journey-app-grid > * { grid-column:span 2; }
-  #t-reg .journey-app-grid > :last-child:nth-child(3n+1) { grid-column:span 6; }
-  #t-reg .journey-app-grid > :nth-last-child(2):nth-child(3n+1),
-  #t-reg .journey-app-grid > :last-child:nth-child(3n+2) { grid-column:span 3; }
+#journey-register .journey-meta-top h2 { text-align:left; }
+#journey-register .journey-date-control { position:relative; flex:0 0 auto; max-width:100%; }
+#journey-register .journey-date-control > svg {
+  position:absolute; left:8px; top:50%; transform:translateY(-50%); z-index:1;
+  width:16px; height:16px; pointer-events:none; color:var(--acc);
 }
-#t-reg :is(.journey-app-grid,.journey-pair) > * {
-  display:grid; grid-template-rows:1fr auto; gap:2px; min-width:0; margin:0;
+#journey-register svg { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+#journey-register .journey-date-control .date-box {
+  display:grid; place-items:center; min-height:44px; margin:0; padding:4px 8px 4px 30px;
+  background:var(--audit-soft); border:1px solid var(--audit-border); border-radius:10px;
 }
-#t-reg :is(.journey-app-grid,.journey-pair) :is(label,span) {
-  margin:0; text-align:center; align-self:center;
+#journey-register .journey-date-control .date-weekday {
+  color:var(--acc); font-size:var(--type-label) !important; font-weight:750; white-space:nowrap;
 }
-#t-reg :is(.journey-app-grid,.journey-pair) :is(input,output) {
-  min-width:0; width:100%; min-height:44px; margin:0; padding:5px;
-  text-align:center; justify-content:center; overflow-wrap:anywhere;
+#journey-register .journey-pair {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px;
 }
+#journey-register .journey-pair label {
+  display:grid; gap:4px; margin:0; text-align:center; text-transform:uppercase; letter-spacing:.03em;
+}
+#journey-register :is(.journey-pair,.journey-app-list) input {
+  min-width:0; width:100%; min-height:44px; margin:0; padding:4px 7px;
+  border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--ink);
+}
+#journey-register .journey-pair input { text-align:center; }
+#journey-register .journey-shift-control {
+  position:relative; justify-content:center; min-height:44px; margin:4px 0 0;
+  border-radius:8px; color:var(--acc); cursor:pointer;
+}
+#journey-register .journey-shift-control input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+#journey-register .journey-shift-control svg { width:14px; height:14px; }
+#journey-register .journey-shift-control:has(input:checked) svg { transform:rotate(90deg); }
+#journey-register .journey-shift-control:focus-within { outline:2px solid var(--acc); outline-offset:1px; }
+#journey-register .journey-app-card { padding-bottom:4px; }
+#journey-register .journey-app-card h2 { margin-bottom:6px; }
+#journey-register .journey-app-list .income-field {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(min(44%,100px),43%);
+  align-items:center; gap:8px; margin:0; padding:5px 0; border-bottom:1px solid var(--line);
+}
+#journey-register .journey-app-list .income-field span {
+  min-width:0; overflow-wrap:anywhere; font-size:var(--type-body) !important; color:var(--ink);
+}
+#journey-register .journey-app-list input { text-align:right; }
+#journey-register .journey-app-list input[data-fit]:not(:focus) { font-size:max(.625rem,var(--fit)) !important; }
+#journey-register .more-platforms > summary { min-height:44px; padding-inline:2px; }
+#journey-register .more-platforms[open] { padding-top:0; }
+#journey-register .journey-save { border-color:var(--audit-border); padding:10px; }
+#journey-register .journey-live-total {
+  display:grid; grid-template-columns:minmax(5rem,1fr) minmax(0,1.65fr);
+  align-items:center; gap:8px; padding:0 2px;
+}
+#journey-register .journey-live-total label {
+  color:var(--mute); margin:0; text-transform:uppercase; letter-spacing:.04em;
+}
+#journey-register .journey-live-total output {
+  min-width:0; text-align:right; font-size:clamp(1.125rem,5.4vw,1.4375rem);
+  line-height:1.15; font-weight:750; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+#journey-register #addD { min-height:44px; margin:8px 0 0; background:var(--acc); color:var(--accink); }
 
 /* Inicio: las seis tarjetas comparten superficie; el azul identifica acciones. */
 #t-ini.on .home-summary .home-card-grid :is(#imini > .tile,.home-operations > .home-operation) {
