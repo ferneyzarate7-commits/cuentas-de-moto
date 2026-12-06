@@ -2,6 +2,10 @@ const walletSource = $("wallet-source");
 const walletAmount = $("wallet-amount");
 const walletName = $("wallet-name");
 const walletForm = $("wallet-form");
+const walletList = $("wallet-list");
+const walletEdits = new WeakMap();
+let walletListSignature;
+let walletAvailable = 0;
 let walletDraft = false;
 const walletKey = name => name.trim().toLocaleLowerCase("es-CO");
 const walletAccounts = () => Array.isArray(S.wallets) ? S.wallets : [];
@@ -19,7 +23,7 @@ function selectWallet() {
   walletName.setCustomValidity("");
 }
 
-function renderWallet(available) {
+function renderWalletSummary(available) {
   const accounts = walletAccounts();
   const total = accounts.reduce((sum, a) => sum + a.balance, 0);
   const expected = Math.round(available);
@@ -33,12 +37,30 @@ function renderWallet(available) {
     metric("Total real",accounts.length ? cop(total) : "—") +
     metric(label,accounts.length ? cop(gap) : "—",direction+(accounts.length && gap>5000 ? " outside-margin" : ""));
 
-  $("wallet-list").innerHTML = accounts.length ? '<ul class="wallet-accounts" role="list">'+accounts.map((a, i) =>
-    '<li class="wallet-account"><strong>' + esc(a.name) + '</strong><b>' + cop(a.balance) +
-    '</b><details class="wallet-row-menu"><summary aria-label="Acciones para '+esc(a.name)+'">⋯</summary>'+
-    '<div class="wallet-row-actions"><button type="button" class="sec" data-edit="' + i + '">Editar saldo</button>' +
-    '<button type="button" class="sec" data-remove="' + i + '">Eliminar saldo</button></div></details></li>').join("")+'</ul>' :
-    '<p class="mute wallet-empty">Aún no hay cuentas con saldo registrado.</p>';
+}
+
+function renderWallet(available) {
+  walletAvailable = available;
+  renderWalletSummary(available);
+  const accounts = walletAccounts();
+  const signature = JSON.stringify(accounts.map(a=>a.name));
+  $("wallet-inline-note").hidden = !accounts.length;
+  if (signature !== walletListSignature) {
+    walletListSignature = signature;
+    walletList.innerHTML = accounts.length ? '<ul class="wallet-accounts" role="list">'+accounts.map((a, i) =>
+      '<li class="wallet-account"><label for="wallet-balance-' + i + '">' + esc(a.name) + '</label>' +
+      '<input id="wallet-balance-' + i + '" class="wallet-inline-amount" data-wallet-key="' + esc(walletKey(a.name)) +
+      '" inputmode="numeric" enterkeyhint="done" aria-describedby="wallet-inline-note" value="' + cop(a.balance) + '">' +
+      '<details class="wallet-row-menu" name="wallet-account-actions"><summary aria-label="Acciones para '+esc(a.name)+'">' +
+      '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="4" cy="10" r="1.55"/>' +
+      '<circle cx="10" cy="10" r="1.55"/><circle cx="16" cy="10" r="1.55"/></svg></summary>' +
+      '<div class="wallet-row-actions"><button type="button" class="sec" data-edit="' + i + '">Editar saldo</button>' +
+      '<button type="button" class="sec" data-remove="' + i + '">Eliminar saldo</button></div></details></li>').join("")+'</ul>' :
+      '<p class="mute wallet-empty">Aún no hay cuentas con saldo registrado.</p>';
+  }
+  walletList.querySelectorAll(".wallet-inline-amount").forEach((field,i)=>{
+    if (field !== document.activeElement) field.value = cop(accounts[i].balance);
+  });
 
   updateExpenseWallets();
   const previous = walletSource.value;
@@ -82,6 +104,48 @@ walletForm.onsubmit = event => {
   msg("Saldo guardado");
 };
 
+const inlineAccount = field => walletAccounts().find(a => walletKey(a.name) === field.dataset.walletKey);
+walletList.addEventListener("focusin", event => {
+  const field=event.target;
+  if(!field.matches(".wallet-inline-amount")) return;
+  walletEdits.set(field,inlineAccount(field)?.balance);
+});
+walletList.addEventListener("keydown", event => {
+  const field=event.target;
+  if(!field.matches(".wallet-inline-amount") || event.isComposing) return;
+  if(event.key==="Enter"){
+    event.preventDefault();
+    field.blur();
+  } else if(event.key==="Escape"){
+    event.preventDefault();
+    field.value=cop(inlineAccount(field)?.balance);
+    walletEdits.delete(field);
+    field.blur();
+  }
+});
+walletList.addEventListener("focusout", event => {
+  const field=event.target;
+  if(!field.matches(".wallet-inline-amount")) return;
+  const account=inlineAccount(field), original=walletEdits.get(field);
+  walletEdits.delete(field);
+  if(!account) return;
+  const raw=field.value.trim();
+  const magnitude=positivePesos(raw.replace(/^-/,""));
+  const balance=magnitude===null ? null : (raw.startsWith("-") ? -magnitude : magnitude);
+  field.value=cop(account.balance);
+  if(!raw || raw==="$" || raw==="-" || raw==="-$"){return;}
+  if(balance===null){msg("Escribe un saldo en pesos enteros.");return;}
+  if(balance===account.balance || balance===original) return;
+  if(account.balance!==original){msg("El saldo cambió mientras editabas. Vuelve a escribirlo.");return;}
+  account.balance=balance;
+  field.value=cop(balance);
+  const saved=save();
+  renderWalletSummary(walletAvailable);
+  updateExpenseWallets();
+  if(!walletDraft && walletKey(walletSource.value)===field.dataset.walletKey) walletAmount.value=cop(balance);
+  if(saved) msg("Saldo actualizado");
+});
+
 $("wallet-list").onclick = event => {
   const button = event.target.closest("button");
   if (!button) return;
@@ -90,12 +154,10 @@ $("wallet-list").onclick = event => {
   const account = walletAccounts()[index];
   if (!account) return;
   if (editing) {
+    const field=button.closest(".wallet-account").querySelector(".wallet-inline-amount");
     button.closest(".wallet-row-menu").open = false;
-    walletSource.value = account.name;
-    selectWallet();
-    $("wallet-editor").open = true;
-    walletAmount.focus();
-    walletAmount.select();
+    field.focus();
+    field.select();
   } else {
     const key=walletKey(account.name);
     if ([...S.g,...S.b.e].some(record=>record.wallet===key)) return msg("Esta cuenta está vinculada a gastos. Cambia su cuenta de pago antes de quitarla.");

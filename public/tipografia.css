@@ -156,11 +156,17 @@ body #t-reg .journey-pair { grid-template-columns:repeat(2,minmax(0,1fr)) minmax
 #t-ini.on > .home-actions > button[aria-expanded="true"] {
   border-color:var(--acc); background:color-mix(in srgb,var(--acc) 20%,var(--card));
 }
-#t-ini .home-journey { container-type:inline-size; }
-#t-ini.on .home-summary .home-card-grid .home-journey > #home-journey-metrics {
-  white-space:nowrap; overflow-wrap:normal;
-  font-size:min(var(--type-metric),calc(100cqi / var(--journey-fit, 8))) !important;
+#t-ini.on .home-summary .home-card-grid :is(#imini,.home-operations) {
+  grid-template-rows:calc(2.3 * var(--home-title-size)) minmax(1.5em,auto) minmax(2.3em,auto);
 }
+#t-ini.on .home-summary .home-card-grid :is(#imini > .tile h2.tile-title,.home-operation > h2) {
+  align-self:stretch; display:grid; place-items:center; margin:0;
+}
+#t-ini.on .home-summary .home-card-grid .home-journey > #home-journey-metrics {
+  white-space:normal; overflow-wrap:anywhere;
+  font-size:clamp(.625rem,calc((100vw - 62px) / 3 / var(--journey-fit, 8)),var(--type-metric)) !important;
+}
+#home-journey-metrics span { display:inline-block; max-width:100%; }
 
 /* Cuadre: resumen, cuentas y editores con los roles de la app. */
 #wallet-card :is(h2,h3,.wallet-caption) { text-align:center; }
@@ -183,27 +189,37 @@ body #t-reg .journey-pair { grid-template-columns:repeat(2,minmax(0,1fr)) minmax
 #wallet-card .wallet-section { margin-top:12px; padding-top:8px; border-top:1px solid var(--line); }
 #wallet-card .wallet-section h3 { margin:0 0 4px; }
 #wallet-card .wallet-empty { text-align:center; margin-block:7px 0; }
-#wallet-card .wallet-accounts { list-style:none; margin:0; padding:0; }
+#wallet-card #wallet-inline-note { text-align:center; margin:2px 0 7px; }
+#wallet-card .wallet-accounts {
+  list-style:none; margin:0; padding:0; display:grid; gap:6px;
+  grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start;
+}
 #wallet-card .wallet-account {
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;
-  gap:4px; min-height:48px; padding:2px 0; align-items:center;
+  position:relative; display:grid; grid-template-columns:minmax(0,1fr) 44px;
+  gap:2px 3px; min-width:0; align-items:center;
+  padding:4px; border:1px solid var(--line); border-radius:10px;
 }
-#wallet-card .wallet-account:last-child { border-bottom:0; }
-#wallet-card .wallet-account b {
-  text-align:right; font-size:var(--type-body); white-space:normal; overflow-wrap:anywhere;
+#wallet-card .wallet-account label {
+  grid-area:1/1; margin:0; min-width:0; text-align:center;
 }
-#wallet-card .wallet-row-menu { justify-self:end; }
+#wallet-card .wallet-inline-amount {
+  grid-area:2/1/3/-1; width:100%; margin:0; min-width:0; min-height:44px; padding:5px;
+  text-align:center; font-variant-numeric:tabular-nums;
+}
+#wallet-card .wallet-row-menu { grid-area:1/2; justify-self:end; }
 #wallet-card .wallet-row-menu summary {
-  display:grid; place-items:center; width:44px; height:44px; border-radius:9px;
-  background:var(--audit-soft); color:var(--acc); cursor:pointer; list-style:none;
-  font-size:1.1rem !important; line-height:1;
+  display:flex; justify-content:center; align-items:center; width:44px; height:44px; min-height:44px;
+  padding:0; margin:0; border-radius:9px; background:var(--audit-soft);
+  color:var(--acc); cursor:pointer; list-style:none;
 }
+#wallet-card .wallet-row-menu summary svg { display:block; margin:0; fill:currentColor; }
 #wallet-card .wallet-row-menu summary::-webkit-details-marker { display:none; }
 #wallet-card .wallet-row-menu summary::after { content:none; }
-#wallet-card .wallet-account:has(.wallet-row-menu[open]) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-#wallet-card .wallet-row-menu[open] { grid-column:1/-1; justify-self:stretch; }
-#wallet-card .wallet-row-menu[open] summary { margin-left:auto; }
-#wallet-card .wallet-row-actions { display:flex; gap:6px; }
+#wallet-card .wallet-row-actions {
+  position:absolute; inset:48px 4px auto; z-index:2;
+  display:grid; gap:4px; padding:4px; border-radius:9px;
+  border:1px solid var(--line); background:var(--card); box-shadow:0 4px 14px #0003;
+}
 #wallet-card .wallet-row-actions button {
   min-height:44px; margin:0; border:1px solid var(--line); padding:4px;
 }

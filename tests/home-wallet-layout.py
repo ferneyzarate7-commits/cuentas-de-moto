@@ -51,20 +51,46 @@ with sync_playwright() as w:
               const cards=[...document.querySelectorAll('#imini > .tile,.home-operations > .home-operation')].map(bg);
               const buttons=[...document.querySelectorAll('.home-actions > button')].slice(0,2).map(bg);
               const metrics=document.querySelector('#home-journey-metrics');
-              const range=document.createRange();range.selectNodeContents(metrics);
-              const rr=range.getBoundingClientRect(),box=metrics.getBoundingClientRect();
+              const ranges=[...metrics.children].map(el=>{const r=document.createRange(); r.selectNodeContents(el);return r.getBoundingClientRect()});
+              const box=metrics.getBoundingClientRect();
+              const headings=[...document.querySelectorAll('#t-ini .home-card-grid :is(.tile-title,.home-operation > h2)')];
+              const offsets=headings.map(e=>e.getBoundingClientRect().top-e.closest('.card').getBoundingClientRect().top);
+              const icon=document.querySelector('.wallet-row-menu svg').getBoundingClientRect();
+              const menu=document.querySelector('.wallet-row-menu summary').getBoundingClientRect();
               const wallet=document.querySelector('#wallet-card');
               return [cards.length===6 && new Set(cards).size===1 && cards[0]!==buttons[0] && buttons[0]===buttons[1],
-                rr.left>=box.left-.6 && rr.right<=box.right+.6 && range.getClientRects().length===1,
+                ranges.every(rr=>rr.left>=box.left-.6 && rr.right<=box.right+.6) && Math.abs(ranges[0].top-ranges[1].top)<1,
+                Math.max(...offsets)-Math.min(...offsets)<1,
+                Math.abs(icon.x+icon.width/2-menu.x-menu.width/2)<.5 &&
+                Math.abs(icon.y+icon.height/2-menu.y-menu.height/2)<.5,
                 wallet.scrollWidth<=wallet.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth+1];
             }""")
             assert all(result),(width,scheme,result)
         print(width,'px: jornada intacta, superficies uniformes y cuadre sin desbordes en claro/oscuro')
+    p.evaluate("""() => {S.k[iso(new Date())]={km:9876543210,h:123456789.5};renderIni()}""")
+    for width in [320,375,402,430]:
+        p.set_viewport_size({'width':width,'height':840})
+        assert p.locator('#home-journey-metrics').evaluate("""e=>{
+          const b=e.getBoundingClientRect();
+          return [...e.children].flatMap(el=>{const r=document.createRange();r.selectNodeContents(el);return [...r.getClientRects()];})
+            .every(r=>r.left>=b.left-.5 && r.right<=b.right+.5);
+        }"""),width
+    field=p.get_by_role('textbox',name='BBVA',exact=True)
+    field.fill('120000100')
+    field.press('Enter')
+    expect(field).to_have_value('$120.000.100')
+    field.fill('')
+    field.press('Tab')
+    expect(field).to_have_value('$120.000.100')
+    field.fill('140000000')
+    field.press('Escape')
+    expect(field).to_have_value('$120.000.100')
     p.get_by_label('Acciones para BBVA').click()
     p.get_by_role('button',name='Editar saldo',exact=True).click()
-    expect(p.locator('#wallet-amount')).to_be_focused()
-    p.locator('#wallet-amount').fill('123456789')
-    p.get_by_role('button',name='Guardar saldo',exact=True).click()
+    expect(field).to_be_focused()
+    field.fill('123456789')
+    p.locator('#wallet-title').click()
+    expect(field).to_have_value('$123.456.789')
     expect(p.locator('#wallet-summary .wallet-over')).to_contain_text('$3.000.000')
     p.locator('#opening-editor summary').click()
     p.locator('#opening-amount').fill('126456789')

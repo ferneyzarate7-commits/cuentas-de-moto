@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-inicio-saldos">
+<meta name="release" content="moto-audit-20261205-saldos-directos">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -50,7 +50,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 .profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}
 </style>
 <link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
-<link rel="stylesheet" href="/tipografia.css?v=inicio-saldos-20261205"></head>
+<link rel="stylesheet" href="/tipografia.css?v=saldos-directos-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -122,7 +122,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <h2 id="wallet-title">Cuadre de saldos</h2>
 <p class="mute wallet-caption">Compara el disponible del mes con lo que tienes en tus cuentas.</p>
 <div id="wallet-summary" aria-live="polite" aria-atomic="true"></div>
-<section class="wallet-section" aria-labelledby="wallet-accounts-title"><h3 id="wallet-accounts-title">Saldos por cuenta</h3><div id="wallet-list"></div></section>
+<section class="wallet-section" aria-labelledby="wallet-accounts-title"><h3 id="wallet-accounts-title">Saldos por cuenta</h3><p id="wallet-inline-note" class="mute">Toca un saldo para editarlo. Se guarda al salir del campo.</p><div id="wallet-list"></div></section>
 <section class="wallet-section wallet-management" aria-labelledby="wallet-edit-title"><h3 id="wallet-edit-title">Administrar saldos</h3>
 <details id="wallet-editor"><summary>Registrar saldo</summary><form id="wallet-form">
 <label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
@@ -1874,8 +1874,11 @@ $("finance-costs").innerHTML='<h2 id="home-running-title">GASOLINA / MTTO</h2>'+
   '<button type="button" class="sec home-operation-link" id="running-cost-open" aria-haspopup="dialog" aria-label="Ver reserva de gasolina y mantenimiento, '+cop(operatingReserve)+'">Reserva '+cop(operatingReserve)+'</button>';
 const journeyMetrics=$("home-journey-metrics");
 const journeyHoursLabel=o.h.toLocaleString("en-US",{maximumFractionDigits:1,useGrouping:false});
-journeyMetrics.textContent=cn(o.km)+" Km | "+journeyHoursLabel+" Hr";
-journeyMetrics.style.setProperty("--journey-fit",Math.max(8,journeyMetrics.textContent.length*.57));
+const distance=document.createElement("span"),duration=document.createElement("span");
+distance.textContent=cn(o.km)+" Km";
+duration.textContent="| "+journeyHoursLabel+" Hr";
+journeyMetrics.replaceChildren(distance," ",duration);
+journeyMetrics.style.setProperty("--journey-fit",Math.max(8,(distance.textContent.length+duration.textContent.length+3)*.61));
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const today=calc([iso(t),iso(t),1]);
@@ -2256,8 +2259,8 @@ $("exp").onclick=function(){var t=JSON.stringify(S);
 $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.readText();if(!t)return msg("No hay datos copiados");$("imp").value=t;msg("Respaldo listo para restaurar")}catch(e){msg("No se pudo leer el portapapeles; pega la copia en el campo")}};
 $("impb").onclick=null;
 </script>
-<script src="/wallet.js?v=inicio-saldos-20261205"></script>
-<script src="/expenses.js?v=moto-audit-20261205-inicio-saldos"></script>
+<script src="/wallet.js?v=saldos-directos-20261205"></script>
+<script src="/expenses.js?v=moto-audit-20261205-saldos-directos"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2265,8 +2268,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-inicio-saldos"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-inicio-saldos"></script>
+<script src="/sync.js?v=moto-audit-20261205-saldos-directos"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-saldos-directos"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
