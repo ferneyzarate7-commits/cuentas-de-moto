@@ -61,11 +61,15 @@ with sync_playwright() as pw:
         page.locator('#xb').fill('50000')
         expect(page.locator('#day-value')).to_have_text('$123.952.764')
         page.locator('#xb').fill('')
+        apps=page.locator('#approws > .journey-app-grid')
+        row=page.locator('.close-totals')
+        expect(apps.locator('label').last).to_have_text('Bono')
+        assert row.evaluate("""e => new Set([...e.children].map(x => x.offsetTop)).size === 1""")
+        cols=apps.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length")
+        assert cols==(6 if width>=402 else 2), (width,cols)
         for group in page.locator('#t-reg :is(.journey-pair,.journey-app-grid)').all():
-            assert group.evaluate('''e => {
-                const entries=[...e.children].map(x=>x.getBoundingClientRect());
-                return entries.every(x=>Math.abs(x.width-entries[0].width)<.1) && e.scrollWidth<=e.clientWidth+1;
-            }'''), (width,group)
+            assert group.evaluate('e => e.scrollWidth<=e.clientWidth+1'), (width,group)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
-        print(width,'px: complete dates and equal-width journey fields')
+        print(width,'px: complete dates, no overflow and Bono in the app grid')
+    assert not errors, errors
     browser.close()

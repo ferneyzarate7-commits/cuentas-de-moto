@@ -101,7 +101,7 @@ body :is(#finance-overview,#budget-totals) .tile > .mute {
   font-size:var(--type-metric-label); font-weight:750; line-height:1.15; letter-spacing:.035em;
   text-transform:uppercase; overflow-wrap:anywhere;
 }
-body :is(#finance-overview,#budget-totals) .tile .num,body #t-reg .journey-amounts output {
+body :is(#finance-overview,#budget-totals) .tile .num,body #t-reg .close-totals output {
   font-size:var(--type-metric) !important; font-weight:750; line-height:1.16; letter-spacing:-.015em;
   font-variant-numeric:tabular-nums; white-space:normal; overflow-wrap:anywhere;
 }
@@ -119,17 +119,24 @@ body :is(#histI .jt,#hist .expense-movements-table) time {
 }
 
 
-/* Registro de ingresos: pares simétricos y montos con espacio para crecer. */
+/* Registro compacto: aprovecha el ancho sin achicar las zonas táctiles. */
+#journey-register { container-type:inline-size; }
 body #t-reg :is(.journey-app-grid,.journey-pair) {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
-  margin-block:8px; align-items:stretch;
+  display:grid; gap:4px 6px; margin-block:5px; align-items:stretch;
 }
-#t-reg .journey-app-grid > :last-child:nth-child(odd) {
-  grid-column:1/-1; justify-self:center; width:calc((100% - 8px)/2);
+body #t-reg .journey-app-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#t-reg .journey-app-grid > :last-child:nth-child(odd) { grid-column:span 2; }
+body #t-reg .journey-pair { grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.7fr); }
+
+@container (min-width:325px) {
+  body #t-reg .journey-app-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  #t-reg .journey-app-grid > * { grid-column:span 2; }
+  #t-reg .journey-app-grid > :last-child:nth-child(3n+1) { grid-column:span 6; }
+  #t-reg .journey-app-grid > :nth-last-child(2):nth-child(3n+1),
+  #t-reg .journey-app-grid > :last-child:nth-child(3n+2) { grid-column:span 3; }
 }
-#t-reg .journey-app-grid:empty { display:none; }
 #t-reg :is(.journey-app-grid,.journey-pair) > * {
-  display:grid; grid-template-rows:1fr auto; gap:3px; min-width:0; margin:0;
+  display:grid; grid-template-rows:1fr auto; gap:2px; min-width:0; margin:0;
 }
 #t-reg :is(.journey-app-grid,.journey-pair) :is(label,span) {
   margin:0; text-align:center; align-self:center;
