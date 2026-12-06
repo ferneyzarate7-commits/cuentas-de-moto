@@ -1,4 +1,75 @@
 let editingExpense = null;
+let expenseDraftBaseline = null;
+let pendingExpenseReplacement = null;
+
+function expenseFormSnapshot() {
+  const amount = $("gv").value;
+  // Formatting a valid amount (e.g. 25000 -> $25.000) is not an edit.
+  return JSON.stringify([
+    $("gt").value, $("gf").value, $("gc").value, $("expense-wallet").value,
+    parseExpenseAmount(amount) ?? amount, $("expense-note").value,
+    $("gt").value === "personal" && $("expense-budget-next").checked
+  ]);
+}
+
+function expenseFormHasDraft() {
+  return expenseDraftBaseline !== null && expenseFormSnapshot() !== expenseDraftBaseline;
+}
+
+function markExpenseFormClean() {
+  expenseDraftBaseline = expenseFormSnapshot();
+}
+
+const expenseDraftPrompt = document.createElement("div");
+expenseDraftPrompt.id = "expense-draft-prompt";
+expenseDraftPrompt.className = "expense-draft-prompt";
+expenseDraftPrompt.hidden = true;
+expenseDraftPrompt.setAttribute("role", "group");
+expenseDraftPrompt.setAttribute("aria-labelledby", "expense-draft-heading");
+expenseDraftPrompt.setAttribute("aria-describedby", "expense-draft-message");
+expenseDraftPrompt.innerHTML =
+  '<strong id="expense-draft-heading">Tienes un gasto sin guardar</strong>' +
+  '<p id="expense-draft-message" aria-live="polite"></p>' +
+  '<div class="expense-draft-actions"><button type="button" class="sec" id="expense-draft-keep">Seguir editando</button>' +
+  '<button type="button" class="sec" id="expense-draft-discard">Descartar gasto</button></div>';
+$("gv").closest(".expense-value-source").before(expenseDraftPrompt);
+
+function closeExpenseDraftPrompt() {
+  pendingExpenseReplacement = null;
+  expenseDraftPrompt.hidden = true;
+}
+
+function showExpenseForm() {
+  showTab("gas");
+  window.MotoTabs?.select("gas", "register");
+}
+
+function replaceExpenseDraft(action, message = "Si abres otro gasto, perderás este borrador.") {
+  if (expenseFormHasDraft()) {
+    pendingExpenseReplacement = action;
+    $("expense-draft-message").textContent = message;
+    showExpenseForm();
+    expenseDraftPrompt.hidden = false;
+    $("expense-draft-keep").focus();
+    return false;
+  }
+  closeExpenseDraftPrompt();
+  action();
+  return true;
+}
+
+$("expense-draft-keep").onclick = () => {
+  closeExpenseDraftPrompt();
+  const form = $("expense-register");
+  const active = form.querySelector("[aria-invalid=true]") || $("gv");
+  active.focus();
+};
+$("expense-draft-discard").onclick = () => {
+  const action = pendingExpenseReplacement;
+  closeExpenseDraftPrompt();
+  action?.();
+  if (document.activeElement === document.body) $("gv").focus();
+};
 
 function motoGroup(category) {
   if (category === "Moto") return "fuel";
@@ -78,9 +149,11 @@ function refreshExpenseFields(preferred = $("gc").value) {
 
 function updateExpenseWallets(selected = $("expense-wallet").value) {
   const field=$("expense-wallet");
+  const unchanged=!expenseFormHasDraft() && field.value===selected;
   field.replaceChildren(new Option("Sin asignar", ""), ...walletAccounts().map(account=>
     new Option(account.name+" · "+cop(account.balance),walletKey(account.name))));
   if ([...field.options].some(option=>option.value===selected)) field.value=selected;
+  if(unchanged && expenseDraftBaseline!==null) markExpenseFormClean();
 }
 
 function applyExpenseWalletChange(previous, next) {
@@ -102,7 +175,9 @@ function removeLinkedMotoExpense(id, flag) {
 }
 
 function renderGC() {
+  const pristine = !expenseFormHasDraft();
   refreshExpenseFields();
+  if (pristine) markExpenseFormClean();
   $("gcl").innerHTML = S.gc.map((name, index) =>
     '<div class="brow category-row"><input value="' + esc(name) + '" aria-label="Categoría ' + esc(name) + '">' +
     '<button class="x" data-index="' + index + '" data-action="save">Guardar</button>' +
@@ -148,6 +223,7 @@ function latestExpenseFor(type) {
   return expenseRecords(type).slice().sort((a,b)=>b.f.localeCompare(a.f)||Number(b.id)-Number(a.id))[0]||null;
 }
 function clearExpenseForm(type=$("gt").value) {
+  closeExpenseDraftPrompt();
   editingExpense = null;
   $("gt").value = type;
   $("gft").value = type;
@@ -156,14 +232,30 @@ function clearExpenseForm(type=$("gt").value) {
   $("expense-budget-next").checked = false;
   ["gv", "expense-note"].forEach(id => { $(id).value = ""; });
   setExpenseAmountError("");
+  setExpenseStorageError(false);
   $("addG").textContent = "Guardar gasto";
   $("cancel-expense").hidden = true;
   const recent=latestExpenseFor(type);
   refreshExpenseFields(recent?.c||"");
   updateExpenseWallets(recent?.wallet||"");
+  markExpenseFormClean();
 }
 
 function openExpense(type, record = null) {
+  if (record && editingExpense?.type === type && editingExpense.id === record.id && expenseFormHasDraft()) {
+    closeExpenseDraftPrompt();
+    showExpenseForm();
+    return true;
+  }
+  const id = record?.id;
+  return replaceExpenseDraft(() => {
+    const current = record ? expenseRecords(type).find(item => item.id === id) : null;
+    if (record && !current) return msg("El gasto ya no está disponible.");
+    showExpenseRecord(type, current);
+  });
+}
+
+function showExpenseRecord(type, record) {
   clearExpenseForm(type);
   $("gt").value = type;
   $("gft").value = type;
@@ -181,18 +273,22 @@ function openExpense(type, record = null) {
   }
   updateExpenseWallets(record ? (record.wallet||"") : $("expense-wallet").value);
   refreshExpenseFields(record?.c);
+  markExpenseFormClean();
   renderHist();
-  showTab("gas");
-  window.MotoTabs?.select("gas","form");
+  showExpenseForm();
 }
 
 function openRunningCostExpense(amount) {
   const date=iso(new Date());
   const existing=RunningCosts.findTodayExpense(S.g,date);
   if(existing) {
-    openExpense("moto",existing);
-    return;
+    return openExpense("moto",existing);
   }
+  return replaceExpenseDraft(() => presetRunningCostExpense(amount));
+}
+
+function presetRunningCostExpense(amount) {
+  const date=iso(new Date());
   clearExpenseForm("moto");
   const preferredCategory=S.gc.includes("Gasolina")?"Gasolina":(S.gc[0]||"");
   refreshExpenseFields(preferredCategory);
@@ -204,7 +300,7 @@ function openRunningCostExpense(amount) {
   const nequi=walletAccounts().find(account=>account.name.trim().toLocaleLowerCase("es-CO")==="nequi");
   updateExpenseWallets(nequi?walletKey(nequi.name):"");
   renderHist();
-  showTab("gas");
+  showExpenseForm();
 }
 
 function expenseObservation(record) {
@@ -261,19 +357,30 @@ function renderHist() {
 const expenseAmountInput=$("gv");
 const expenseAmountError=document.createElement("p");
 expenseAmountError.id="expense-amount-error";
-expenseAmountError.className="neg";
+expenseAmountError.className="audit2-field-error";
 expenseAmountError.hidden=true;
 expenseAmountError.setAttribute("aria-live","polite");
-expenseAmountInput.after(expenseAmountError);
+expenseAmountInput.closest(".expense-value-source").after(expenseAmountError);
+const expenseStorageError=document.createElement("div");
+expenseStorageError.id="expense-storage-error";
+expenseStorageError.className="audit2-storage-error";
+expenseStorageError.setAttribute("role","status");
+expenseStorageError.hidden=true;
+expenseStorageError.innerHTML="<strong>No se guardó el gasto</strong><p>Conservamos lo que escribiste. Reintenta antes de cerrar.</p>";
+$("addG").before(expenseStorageError);
+function setExpenseStorageError(failed) {
+  expenseStorageError.hidden=!failed;
+  $("addG").textContent=failed?"Reintentar guardado":editingExpense?"Guardar cambios":"Guardar gasto";
+}
 function setExpenseAmountError(message) {
   expenseAmountError.textContent=message;
   expenseAmountError.hidden=!message;
   if(message) {
     expenseAmountInput.setAttribute("aria-invalid","true");
-    expenseAmountInput.setAttribute("aria-errormessage","expense-amount-error");
+    expenseAmountInput.setAttribute("aria-describedby","expense-amount-error");
   } else {
     expenseAmountInput.removeAttribute("aria-invalid");
-    expenseAmountInput.removeAttribute("aria-errormessage");
+    expenseAmountInput.removeAttribute("aria-describedby");
   }
 }
 function parseExpenseAmount(raw) {
@@ -282,14 +389,17 @@ function parseExpenseAmount(raw) {
   const amount=Number(text.replaceAll(".",""));
   return Number.isSafeInteger(amount) && amount>0 ? amount : null;
 }
-expenseAmountInput.addEventListener("input",()=>setExpenseAmountError(""));
+const invalidExpenseAmount="Usa pesos enteros mayores que cero: escribe 2550 o 2.550.";
+expenseAmountInput.addEventListener("input",()=>setExpenseAmountError(
+  expenseAmountInput.value.trim() && parseExpenseAmount(expenseAmountInput.value)===null?invalidExpenseAmount:""
+));
 $("addG").onclick = function() {
   const type = $("gt").value;
   const category = $("gc").value;
   const value = parseExpenseAmount(expenseAmountInput.value);
   if (!category) return msg("Agrega o selecciona una categoría");
   if (value===null) {
-    setExpenseAmountError("Escribe un valor entero positivo, por ejemplo $25.000. No se admiten valores negativos.");
+    setExpenseAmountError(invalidExpenseAmount);
     expenseAmountInput.focus();
     return;
   }
@@ -336,14 +446,21 @@ $("addG").onclick = function() {
   const personal=S.b.e.filter(item=>!previous || editingExpense.type!=="personal" || item!==previous);
   (type==="personal"?personal:moto).push(record);
   const linked=linkedFlag ? S[linkedFlag].map(entry=>entry.id===id?{...entry,f:day,v:value}:entry) : null;
+  const rollback={g:S.g,e:S.b.e,wallets:S.wallets,linked:linkedFlag?S[linkedFlag]:null};
   S.g=moto; S.b.e=personal; S.wallets=balances;
   if(linkedFlag) S[linkedFlag]=linked;
+  if(!save({requireLocal:true})){
+    S.g=rollback.g; S.b.e=rollback.e; S.wallets=rollback.wallets;
+    if(linkedFlag) S[linkedFlag]=rollback.linked;
+    setExpenseStorageError(true);
+    return;
+  }
   if(type==="personal") $("bm").value=expenseBudgetMonth(record);
   $("gft").value = type;
   $("gfm").value = day.slice(0,7);
   $("gfc").value = "";
   clearExpenseForm(type);
-  save();
+  setExpenseStorageError(false);
   all();
   msg(previous ? "Gasto actualizado" : "Gasto guardado");
 };
@@ -356,17 +473,24 @@ $("hist").onclick = function(event) {
   const record = collection.find(item => item.id === Number(button.dataset.id));
   if (!record) return;
   if (button.dataset.a === "e") return openExpense(type, record);
+  const id = record.id;
   cdel(button, () => {
-    const index = collection.indexOf(record);
-    if (index < 0) return;
-    collection.splice(index,1);
-    applyExpenseWalletChange(record);
-    if (record.t) S.t = S.t.filter(entry => entry.id !== record.id);
-    if (record.m) S.m = S.m.filter(entry => entry.id !== record.id);
-    if (editingExpense?.id === record.id && editingExpense.type === type) clearExpenseForm(type);
-    save();
-    all();
-    msg("Gasto borrado");
+    const remove = () => {
+      const current = expenseRecords(type);
+      const index = current.findIndex(item => item.id === id);
+      if (index < 0) return;
+      const [deleted] = current.splice(index,1);
+      applyExpenseWalletChange(deleted);
+      if (deleted.t) S.t = S.t.filter(entry => entry.id !== id);
+      if (deleted.m) S.m = S.m.filter(entry => entry.id !== id);
+      if (editingExpense?.id === id && editingExpense.type === type) clearExpenseForm(type);
+      save();
+      all();
+      msg("Gasto borrado");
+    };
+    if (editingExpense?.id === id && editingExpense.type === type) {
+      replaceExpenseDraft(remove, "Al borrar este gasto también se perderán los cambios de la edición.");
+    } else remove();
   });
 };
 
@@ -382,7 +506,9 @@ $("edit-categories").onclick = function() {
   if (!personal) $("moto-categories").open = true;
   $(personal ? "personal-categories" : "moto-categories").scrollIntoView({block:"start"});
 };
-$("cancel-expense").onclick = () => clearExpenseForm();
+$("cancel-expense").onclick = () => replaceExpenseDraft(
+  () => clearExpenseForm(), "Si cancelas la edición, perderás los cambios sin guardar."
+);
 $("gt").onchange = function() {
   const recent=latestExpenseFor($("gt").value);
   refreshExpenseFields(recent?.c||"");
@@ -440,6 +566,11 @@ $("parse-expense").onclick = () => {
   }
   const text = normalizeDictation($("expense-dictation").value.trim());
   if (!text) { status.textContent = "Dicta o escribe el gasto."; return; }
+  replaceExpenseDraft(() => completeExpenseDictation(text, status),
+    "Completar el formulario con el dictado reemplazará lo que escribiste.");
+};
+
+function completeExpenseDictation(text, status) {
   const words = value => normalizeDictation(value).replace(/[^a-z0-9]+/g, " ").trim();
   const sentence = " " + words(text) + " ";
   const contains = name => Boolean(words(name)) && sentence.includes(" " + words(name) + " ");
@@ -469,7 +600,7 @@ $("parse-expense").onclick = () => {
   showCategoryBalance();
   const missing = [!category && "categoría", !amount && "valor", accounts.length!==1 && "cuenta"].filter(Boolean);
   status.textContent = missing.length ? "Revisa el formulario. Por completar · " + missing.join(", ") + "." : "Revisa el formulario y toca Guardar gasto.";
-};
+}
 
 let expenseRecognition;
 $("dictate-expense").onclick = () => {

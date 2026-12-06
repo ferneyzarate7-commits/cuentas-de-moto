@@ -1,0 +1,21 @@
+.audit2-field-error {
+  color:var(--neg);
+  font-size:var(--type-label);
+  line-height:1.4;
+  font-weight:700;
+  margin:4px 0 8px;
+  overflow-wrap:anywhere;
+}
+.audit2-storage-error {
+  margin:8px 0;
+  padding:9px 11px;
+  border-radius:11px;
+  border:1px solid var(--line);
+  background:color-mix(in srgb, var(--card) 88%, #dba251);
+  font-size:var(--type-label);
+  line-height:1.4;
+}
+.audit2-storage-error p {margin:3px 0 0}
+#approws input[aria-invalid="true"], #gv[aria-invalid="true"] {
+  border-color:var(--neg);
+}

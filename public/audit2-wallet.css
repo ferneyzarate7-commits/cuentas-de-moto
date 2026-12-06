@@ -1,0 +1,12 @@
+#wallet-card #wallet-amount-hint {
+  display:block;
+  margin:0 0 4px;
+}
+#wallet-card #wallet-amount-sign {
+  width:100%;
+  min-height:44px;
+  margin:3px 0 7px;
+}
+#wallet-card .wallet-account[data-negative] .wallet-inline-amount:not(:focus) {
+  color:var(--neg);
+}

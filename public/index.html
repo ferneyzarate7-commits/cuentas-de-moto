@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261206-mejoras">
+<meta name="release" content="moto-audit-20261206-ronda-2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -47,13 +47,17 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 .brow{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin:8px 0;align-items:center}.brow input{min-width:0;padding:9px 10px;font-size:13.6px}#mini,#imini,#fmini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.tile{margin:0;text-align:center;padding:10px}.tile .num{font:700 23.8px/1.1 "Barlow Condensed",system-ui,sans-serif}input[type=date],input[type=month]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;height:48px;line-height:1.2;text-align:left}input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0}[hidden]{display:none!important}.nota{border-left:4px solid var(--acc)}.al{padding:10px 0;border-bottom:1px solid var(--line)}.al:last-child{border:0}.al>div{margin-top:2px;overflow-wrap:anywhere}.alh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.alh span{font-weight:600}.fil{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}.fil input,.fil select{width:100%;max-width:100%;min-width:0;font-size:12.75px;padding:9px 10px;height:46px;overflow:hidden;text-overflow:ellipsis;-webkit-appearance:none;appearance:none}.tile{min-width:0}.tile .mute{font-size:11.05px;line-height:1.2}.tile .sub{font-size:10.2px;margin-top:4px}.tile .num{font-size:clamp(12.75px,4.25vw,18.7px)!important;line-height:1.15;overflow-wrap:anywhere}.kv{gap:10px}.kv span{min-width:0;overflow-wrap:anywhere}.kv b{text-align:right;overflow-wrap:anywhere}.item>div{min-width:0;overflow-wrap:anywhere}.row>*{min-width:0}.chips{flex-wrap:wrap}.chips button{flex:1 1 0;min-width:0;white-space:nowrap;font-size:11.05px;padding:8px 4px}.jt{font-size:10.2px}.jt th,.jt td{padding:6px 3px}.jt .ic{padding:2px 5px;margin-left:2px;font-size:11.9px}.jt tr.tot td{font-weight:700}nav button span{display:block;font-size:16.15px;line-height:1.25}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.bar>div{height:100%}.sec-tab{display:none}.sec-tab.on{display:block}
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:12.75px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #msg.show{opacity:1}
+.vehicle-obligation .vehicle-paid-badge{justify-self:start;border-radius:999px;padding:3px 8px;background:#e4f4e9;background:color-mix(in srgb,var(--card) 89%,var(--pos));color:var(--pos);font-weight:700;line-height:1.3}
 .profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}
 </style>
 <link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
 <link rel="stylesheet" href="/tipografia.css?v=mejoras-auditoria-20261206">
 <link rel="stylesheet" href="/audit-budget-improvements.css?v=1">
 <link rel="stylesheet" href="/journey-audit.css?v=1">
-<link rel="stylesheet" href="/finance-expense.css?v=1"></head>
+<link rel="stylesheet" href="/finance-expense.css?v=1">
+<link rel="stylesheet" href="/audit2-forms.css?v=1">
+<link rel="stylesheet" href="/audit2-draft.css?v=1">
+<link rel="stylesheet" href="/audit2-wallet.css?v=1"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -203,6 +207,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <section class="card journey-app-card" aria-labelledby="journey-app-title">
       <h2 id="journey-app-title">Ingresos por app</h2>
       <div id="approws"></div>
+      <p id="journey-amount-error" class="audit2-field-error" role="status" hidden></p>
     </section>
     <div class="card journey-save">
       <div class="journey-live-total"><label for="day-value">Ingreso bruto</label><output id="day-value"></output></div>
@@ -337,14 +342,30 @@ function resetUndoBaseline(){
 }
 function undoLastChange(){
   if(!undoSnapshot || Date.now()>undoExpiresAt){resetUndoBaseline();return msg("Ya no hay cambios disponibles para deshacer");}
-  const previous=undoSnapshot;
-  undoSnapshot=null; undoExpiresAt=0; clearTimeout(undoTimer);
-  S=JSON.parse(previous); undoing=true; save(); undoing=false;
-  const button=$("undo-last-change"); if(button) button.hidden=true;
-  all(); loadDay(); loadPartQuote(); msg("Último cambio deshecho");
+  const current=S;
+  const keepJourneyDraft=journeyFormSnapshot()!==journeyFormBaseline;
+  S=JSON.parse(undoSnapshot); undoing=true;
+  const saved=save({requireLocal:true});
+  undoing=false;
+  if(!saved){S=current;return msg("No se pudo deshacer el cambio. Intenta de nuevo antes de cerrar.");}
+  resetUndoBaseline();
+  all();
+  if(keepJourneyDraft) updateDayValue();
+  else loadDay();
+  if(!motoPanel.open) loadPartQuote();
+  msg("Último cambio deshecho");
 }
-function save(){
+function save({requireLocal=false}={}){
   const current=JSON.stringify(S);
+  const beforeTimestamp=S.ts;
+  S.ts=Date.now();
+  const persisted=queueSave({requireLocal});
+  lastPersistFailed=persisted===false;
+  if(requireLocal && lastPersistFailed){
+    if(beforeTimestamp===undefined) delete S.ts;
+    else S.ts=beforeTimestamp;
+    return false;
+  }
   if(!undoing && lastSavedSnapshot && current!==lastSavedSnapshot){
     undoSnapshot=lastSavedSnapshot; undoExpiresAt=Date.now()+10000;
     const button=$("undo-last-change");
@@ -353,9 +374,7 @@ function save(){
       undoTimer=setTimeout(()=>{button.hidden=true;undoSnapshot=null;},10000);
     }
   }
-  S.ts=Date.now();
   lastSavedSnapshot=JSON.stringify(S);
-  lastPersistFailed=queueSave()===false;
   return !lastPersistFailed;
 }
 $("undo-last-change").onclick=undoLastChange;
@@ -366,9 +385,33 @@ function cop(n) {
   return (value < 0 ? "-$" : "$") + pesos.format(Math.abs(value));
 }
 function moneyField(value) { return value === "" || value == null ? "" : cop(value); }
+const strictMoneyField=field=>field.matches?.('#gv, #approws input[data-pesos]');
+document.addEventListener("beforeinput",event=>{
+  const field=event.target;
+  if(!strictMoneyField(field) || !event.cancelable || event.isComposing ||
+    !/^\$/.test(field.value) || positivePesos(field.value)===null) return;
+  const isDigit=event.inputType==="insertText" && /^\d$/.test(event.data||"");
+  const backward=event.inputType==="deleteContentBackward";
+  const forward=event.inputType==="deleteContentForward";
+  if(!isDigit && !backward && !forward) return;
+  const digits=value=>value.replace(/\D/g,"");
+  let start=digits(field.value.slice(0,field.selectionStart)).length;
+  let end=digits(field.value.slice(0,field.selectionEnd)).length;
+  if(start===end && backward) start=Math.max(0,start-1);
+  else if(start===end && forward) end++;
+  event.preventDefault();
+  field.value=digits(field.value);
+  field.setRangeText(isDigit?event.data:"",start,end,"end");
+  field.dispatchEvent(new Event("input",{bubbles:true}));
+});
+document.addEventListener("focusout",({target:field})=>{
+  if(!strictMoneyField(field) || !field.value.trim()) return;
+  const value=positivePesos(field.value);
+  if(value!==null) field.value=cop(value);
+});
 document.addEventListener("input", event => {
   const field = event.target;
-  if (!field.matches("input[data-pesos]") || event.isComposing) return;
+  if (!field.matches("input[data-pesos]") || event.isComposing || strictMoneyField(field)) return;
   const signed = field.id === "opening-amount" && field.value.startsWith("-");
   const raw = signed ? field.value.slice(1) : field.value;
   if (!/^[$\s.\d]*$/.test(raw)) return;
@@ -1081,8 +1124,9 @@ function bindDateRange(prefix, render) {
   end.onchange = () => update(end, start);
 }
 function positivePesos(value) {
-  let raw=String(value??"").trim().replace(/^\$\s*/, "");
-  if(!raw) return 0;
+  const text=String(value??"").trim();
+  if(!text) return 0;
+  const raw=text.replace(/^\$\s*/, "");
   if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(raw)) return null;
   const amount=Number(raw.replaceAll(".",""));
   return Number.isSafeInteger(amount)?amount:null;
@@ -1309,6 +1353,25 @@ function updateDayValue() {
   indicator.hidden=!editing;
   const label=editing?"Editando jornada del "+fd(date):"";
   if(indicator.textContent!==label) indicator.textContent=label;
+  updateJourneyAmountErrors();
+}
+function updateJourneyAmountErrors(){
+  const error=$("journey-amount-error");
+  const invalid=[];
+  for(const field of $("approws").querySelectorAll("input[data-pesos]")){
+    if(positivePesos(field.value)===null){
+      field.setAttribute("aria-invalid","true");
+      field.setAttribute("aria-describedby",error.id);
+      invalid.push(field);
+    }else{
+      field.removeAttribute("aria-invalid");
+      field.removeAttribute("aria-describedby");
+    }
+  }
+  const message=invalid.length?"Usa pesos enteros en los campos marcados: escribe 2550 o 2.550.":"";
+  if(error.textContent!==message) error.textContent=message;
+  error.hidden=!invalid.length;
+  return invalid;
 }
 $("approws").oninput = updateDayValue;
 function shiftPairs(){
@@ -1429,7 +1492,14 @@ $("addD").onclick=function(){
   const fields=[...APPS.map(app=>[$("i_"+app),app]),[$("xb"),null]];
   const values=fields.map(([field])=>positivePesos(field.value));
   const invalid=values.indexOf(null);
-  if(invalid>=0){fields[invalid][0].focus();return msg("Escribe un monto entero y no negativo");}
+  if(invalid>=0){
+    const field=fields[invalid][0];
+    const platformGroup=field.closest("details");
+    if(platformGroup) platformGroup.open=true;
+    updateJourneyAmountErrors();
+    field.focus();
+    return;
+  }
   const oldRows=S.d.filter(entry=>entry.f===f),resolved=resolvedCommissions(oldRows),oldByApp=new Map();
   oldRows.forEach((entry,i)=>{
     if(!oldByApp.has(entry.app)) oldByApp.set(entry.app,{rows:[],resolved:[]});
@@ -1636,11 +1706,13 @@ function budgetCategoryAmount(name,month){
 function monthPlan(month){
   return Object.keys(S.b.cat).reduce((sum,name)=>sum+categoryPlan(name,month),0);
 }
-function isMarked(payment){
+function matchesOccurrenceMark(mark,payment){
   const legacyId=String(payment.id||"").startsWith("legacy-");
-  return (S.b.occurrenceMarks||[]).some(m=>m.kind===payment.kind && m.name===payment.name && m.date===payment.date && m.plate===payment.plate &&
-    (m.id===payment.id || (legacyId&&!m.id)));
+  return mark.kind===payment.kind && mark.name===payment.name && mark.date===payment.date && mark.plate===payment.plate &&
+    (String(mark.id||"")===String(payment.id||"") || (legacyId&&!mark.id));
 }
+function occurrenceMark(payment){return (S.b.occurrenceMarks||[]).find(mark=>matchesOccurrenceMark(mark,payment))}
+function isMarked(payment){return Boolean(occurrenceMark(payment))}
 function budgetPaymentRemaining(name, month, todayKey) {
   if (typeof budgetCategoryArchived==="function" && budgetCategoryArchived(name,month)) return 0;
   if ((S.b.paidOutside || []).some(payment=>payment.name===name && payment.month===month)) return 0;
@@ -1701,8 +1773,8 @@ function nextBudgetPayment(today, onlyMonth) {
     }
   }
   for(const item of onlyMonth?[]:vehicleObligationRecords()){
-    const date=item.date||"",amount=Number(item.amount)||0;
-    if(date && amount>0) pending.push({kind:"vehicle",plate:S.mo?.placa||"",name:item.name,date,amount,id:item.id});
+    const payment=vehiclePaymentOccurrence(item);
+    if(payment.date && payment.amount>0) pending.push(payment);
   }
   return pending.sort((a,b)=>a.date.localeCompare(b.date));
 }
@@ -1784,7 +1856,7 @@ function renderNextPayment(today, available) {
     if(!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month||"")) continue;
     if(mark.kind!=="vehicle" && !paymentWasFixed(mark,mark.name,month)) continue;
     const date=validISODate(mark.date)?mark.date:budgetDueDate(mark.name,month);
-    const key=[mark.kind||"budget",mark.kind==="vehicle"?mark.id||mark.name:mark.name,mark.kind?date:month].join("|");
+    const key=[mark.kind||"budget",mark.kind==="vehicle"?mark.plate||"":"",mark.kind==="vehicle"?mark.id||mark.name:mark.name,mark.kind?date:month].join("|");
     if(usedMarks.has(key)) continue;
     usedMarks.add(key);
     const obligation=mark.kind==="vehicle"?vehicleObligationRecords().find(item=>{
@@ -1854,8 +1926,7 @@ $("next-payment").onchange=event=>{
   const amount=Number(checkbox.dataset.amount)||0;
   if(kind){
     const occurrence={kind,name,date,...(kind==="vehicle"?{plate,id}:{})};
-    S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate &&
-      (String(m.id||"")===String(occurrence.id||"") || (String(id||"").startsWith("legacy-")&&!m.id))));
+    S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!matchesOccurrenceMark(m,occurrence));
     if(marked){
       const record={...occurrence,paidAt,amount,...(kind==="cycle"?{budgetFixed:true}:{})};
       if(kind==="cycle"){
@@ -1875,6 +1946,7 @@ $("next-payment").onchange=event=>{
     S.b.paidOutside=records;
   }
   save(); renderBud(); renderIni();
+  if(kind==="vehicle") renderVehicleObligationCards();
   const paidList=$("next-payment").querySelector(".paid-payments");
   if(paidList) paidList.open=true;
   msg(marked?"Pago marcado como pagado":"Marca retirada. Los gastos registrados se conservan.");
@@ -2328,6 +2400,9 @@ function vehicleObligationRecords(){
   if(Array.isArray(S.vehicleObligations)) return S.vehicleObligations;
   return OBL.map(name=>({id:"legacy-"+OK[name],name,date:S.doc?.[name]||"",amount:Number(projectedValue(OK[name]))||0}));
 }
+function vehiclePaymentOccurrence(item){
+  return {kind:"vehicle",plate:S.mo?.placa||"",name:item.name,date:item.date||"",amount:Number(item.amount)||0,id:item.id};
+}
 function syncVehicleObligationLegacy(records){
   S.doc ||= {}; S.p27 ||= {}; S.ob ||= {};
   for(const name of OBL){
@@ -2363,30 +2438,42 @@ function renderOb() {
   $("obn").replaceChildren(...records.map(item=>new Option(obligationLabel(item.name),item.id)));
   $("obn").value=records.some(item=>item.id===selected)?selected:(records[0]?.id||"");
   $("vehicle-obligation-heading").textContent="Obligaciones vehiculares"+(S.vehiclePlanYear || S.vehiclePlan2027 ? " "+(S.vehiclePlanYear || 2027) : "");
-  $("obl").innerHTML=vehicleObligationCards({ countdown: true, documents: true })||'<p class="mute">Sin obligaciones vehiculares. Usa “Editar obligaciones” para agregar una.</p>';
+  renderVehicleObligationCards();
   $("obt").innerHTML=vehicleObligationTotal();
   loadOb();
+}
+function renderVehicleObligationCards(){
+  $("obl").innerHTML=vehicleObligationCards()||'<p class="mute">Sin obligaciones vehiculares. Usa “Editar obligaciones” para agregar una.</p>';
 }
 function vehicleObligationTotal(){
   return row("Total proyectado",cop(vehicleObligationRecords().reduce((sum,item)=>sum+(Number(item.amount)||0),0)));
 }
-function vehicleObligationCards({ countdown=false, documents=false }={}){
-  const showDocuments=documents && (!S.vehicleDocumentPlate || S.vehicleDocumentPlate===normalizedVehiclePlate(S.mo?.placa));
-  return [...vehicleObligationRecords()].sort((a,b)=>(a.date||"9999-12-31").localeCompare(b.date||"9999-12-31")||a.name.localeCompare(b.name,"es")).map(item=>{
+function vehicleObligationCards(){
+  const showDocuments=!S.vehicleDocumentPlate || S.vehicleDocumentPlate===normalizedVehiclePlate(S.mo?.placa);
+  const compactDate=value=>value.slice(2).split("-").reverse().join("/");
+  return vehicleObligationRecords().map(item=>({item,mark:occurrenceMark(vehiclePaymentOccurrence(item))}))
+    .sort((a,b)=>Number(Boolean(a.mark))-Number(Boolean(b.mark)) ||
+      (a.item.date||"9999-12-31").localeCompare(b.item.date||"9999-12-31") ||
+      a.item.name.localeCompare(b.item.name,"es")).map(({item,mark})=>{
     const {name,date,amount,id}=item;
-    const days=countdown && date ? dd(date) : null;
+    const days=date ? dd(date) : null;
     let due="";
-    if(days!==null){
+    let detail=obligationDetail(name,date);
+    if(mark){
+      const dateLabel=validISODate(mark.paidAt) ? ' · <time datetime="'+esc(mark.paidAt)+'">'+compactDate(mark.paidAt)+'</time>' : "";
+      due='<small class="vehicle-paid-badge">Pagado'+dateLabel+'</small>';
+      if(validISODate(date)) detail="Vencimiento original · "+compactDate(date);
+    }else if(days!==null){
       const distance=Math.abs(days),unit=distance===1?" día":" días";
       const text=days===0?"Vence hoy":days<0?"Vencida hace "+distance+unit:distance===1?"Falta 1 día":"Faltan "+distance+unit;
       due='<small class="'+(days<=30?"neg":"mute")+'">'+text+'</small>';
     }
     return '<div class="vehicle-field vehicle-obligation" data-obligation-id="'+esc(id)+'"><h3>'+esc(name==="Seguro"?"Seguro voluntario":name)+'</h3>'+
       '<strong>'+cop(Number(amount)||0)+'</strong>'+
-      '<small class="mute">'+esc(obligationDetail(name,date))+'</small>'+due+
-      (documents && name==="Impuesto vehicular" && S.vehicleTax2026Paid && (S.vehiclePlanYear ?? 2027)===2027
+      '<small class="mute">'+esc(detail)+'</small>'+due+
+      (name==="Impuesto vehicular" && S.vehicleTax2026Paid && (S.vehiclePlanYear ?? 2027)===2027
         ? '<small class="mute">Base pagada en 2026 · '+cop(S.vehicleTax2026Paid)+'</small>' : '')+
-      (documents && S.vehicleInsurance?.[name] ? '<small class="mute">'+esc(S.vehicleInsurance[name])+'</small>' : '')+
+      (S.vehicleInsurance?.[name] ? '<small class="mute">'+esc(S.vehicleInsurance[name])+'</small>' : '')+
       (showDocuments && S.vehicleNotes?.[name] ? '<details><summary>Texto de la captura</summary><pre class="vehicle-notes">'+esc(S.vehicleNotes[name])+'</pre></details>' : '')+
       (showDocuments && S.vehiclePdfs?.[name] ? '<button type="button" class="sec view-vehicle-pdf" data-pdf="'+esc(name)+'">Ver PDF</button>' : '')+
       '</div>';
@@ -2512,8 +2599,8 @@ $("exp").onclick=function(){var t=JSON.stringify(S);
 $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.readText();if(!t)return msg("No hay datos copiados");$("imp").value=t;msg("Respaldo listo para restaurar")}catch(e){msg("No se pudo leer el portapapeles; pega la copia en el campo")}};
 $("impb").onclick=null;
 </script>
-<script src="/wallet.js?v=mejoras-auditoria-20261206"></script>
-<script src="/expenses.js?v=moto-audit-20261206-mejoras"></script>
+<script src="/wallet.js?v=moto-audit-20261206-ronda-2"></script>
+<script src="/expenses.js?v=moto-audit-20261206-ronda-2"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2521,7 +2608,7 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261206-mejoras"></script>
+<script src="/sync.js?v=moto-audit-20261206-ronda-2"></script>
 <script src="/ui-audit.js?v=moto-audit-20261206-mejoras"></script>
 <script>
 (() => {

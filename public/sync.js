@@ -453,9 +453,17 @@ function setupCloudLogin() {
     if (openingGeneration === authGeneration) status.textContent = "No se pudo comprobar la sesión. Tus datos locales siguen en este dispositivo.";
   });
 }
-function queueSave() {
+function queueSave({requireLocal=false}={}) {
+  const previousDirty=dirty, previousLocalSaveFailed=localSaveFailed;
   dirty = !portable && !!cloudUser;
   const cached = persist();
+  // A transaction that did not reach durable storage must not enter the cloud queue.
+  if(!cached && requireLocal) {
+    dirty=previousDirty;
+    localSaveFailed=previousLocalSaveFailed;
+    statusText("No se pudo guardar este cambio en el dispositivo. Reintenta antes de cerrar.");
+    return false;
+  }
   if (portable || !cloudUser) {
     localStatus(cached);
     return cached;
