@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-paneles-20261206">
+<meta name="release" content="moto-vencimientos-formulario-20261206">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -171,7 +171,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <textarea id="vehicle-prompt-text" rows="7" readonly></textarea>
     <button type="button" class="sec" id="vehicle-prompt-copy">Copiar prompt</button>
   </div>
-  <p class="mute">Genera el prompt y pega aquí el formulario que recibas. Si el formulario tiene otra placa, verás una vista previa antes de guardarlo.</p>
+  <p class="mute">Genera el prompt, pega la respuesta y toca «Aplicar formulario». Pegar el texto no guarda nada. Si trae otra placa, podrás revisar la ficha antes de reemplazarla.</p>
   <button type="button" class="sec" id="copy-plate">Copiar placa</button>
   <ul id="official-links">
     <li><a href="https://portalpublico.runt.gov.co/" rel="noreferrer">RUNT · Ficha, SOAT y tecnomecánica</a><button type="button" class="sec x" aria-label="Copiar enlace del RUNT">Copiar enlace</button></li>
@@ -180,7 +180,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   </ul>
   <label id="official-link-copy" hidden>Enlace para pegar en Safari<input id="official-link-value" type="url" readonly></label>
   <label for="vehicle-form-text">Pegar formulario de la moto</label>
-  <textarea id="vehicle-form-text" rows="6" maxlength="30000" aria-describedby="vehicle-form-status" placeholder="Pega desde DATOS DE LA MOTO hasta la última obligación"></textarea>
+  <textarea id="vehicle-form-text" rows="6" maxlength="30000" aria-describedby="vehicle-form-status" placeholder="Pega las secciones DATOS DE LA MOTO y OBLIGACIONES VEHICULARES"></textarea>
   <button type="button" class="sec" id="apply-vehicle-form">Aplicar formulario</button>
   <p id="vehicle-form-status" role="status" class="mute"></p>
   <div id="vehicle-form-review" hidden>
@@ -2994,7 +2994,7 @@ $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=moto-audit-20261206-ronda-5"></script>
 <script src="/expenses.js?v=moto-auditoria06-20261206"></script>
-<script src="/vehicleform.js"></script>
+<script src="/vehicleform.js?v=moto-vencimientos-formulario-20261206"></script>
 <script>
 setupDateWeekdays();
 all();
@@ -3003,7 +3003,7 @@ loadPartQuote();
 <script src="/supabase.js"></script>
 <script src="/sync.js?v=moto-audit-20261206-ronda-5"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
-<script src="/redesign-moto.js?v=moto-paneles-20261206"></script>
+<script src="/redesign-moto.js?v=moto-vencimientos-formulario-20261206"></script>
 <script src="/redesign-settings.js?v=moto-paneles-20261206"></script>
 <script src="/ui-audit.js?v=moto-paneles-20261206"></script>
 <script>

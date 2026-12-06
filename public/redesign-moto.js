@@ -170,22 +170,23 @@
       '<p class="d-sub moto-empty">Aún no hay servicios registrados.</p>';
 
     const records=vehicleObligationRecords();
-    const upcoming=records.filter(item=>(validISODate(item.date)||Number(item.amount)>0) && !occurrenceMark(vehiclePaymentOccurrence(item)))
-      .sort((a,b)=>(a.date||"9999-12-31").localeCompare(b.date||"9999-12-31")||a.name.localeCompare(b.name,"es"));
-    const byDate=new Map();
-    for(const item of upcoming){
-      // Dateless obligations remain distinct rather than implying they share a due day.
-      const key=item.date||"@"+item.id;
-      if(!byDate.has(key))byDate.set(key,[]);
-      byDate.get(key).push(item);
-    }
-    const summaries=[...byDate.values()].slice(0,2);
-    setHTML("moto-summary-dates",summaries.length?summaries.map((items,index)=>{
-      const date=items[0].date;
+    const explicitlyConfigured=Array.isArray(S.vehicleObligations);
+    const dateKey=item=>validISODate(item.date)?item.date:"9999-12-31";
+    // Older storage upgrades seeded p27 estimates even on an empty account;
+    // do not turn those defaults into obligations without a real plan or date.
+    const legacyPlan=Boolean(S.vehiclePlanYear||S.vehiclePlan2027);
+    const dueRows=records.filter(item=>explicitlyConfigured || validISODate(item.date) ||
+      (Number(item.amount)>0 && (legacyPlan || Number(S.ob?.[OK[item.name]])>0)))
+      .sort((a,b)=>dateKey(a).localeCompare(dateKey(b))||a.name.localeCompare(b.name,"es"));
+    setHTML("moto-summary-dates",dueRows.length?dueRows.map((item,index)=>{
+      const date=item.date;
       const due=validISODate(date)?dd(date):null;
-      const hint=due===null?"Fecha por confirmar":due<0?"Vencido · "+dateLabel(date):due===0?"Vence hoy · "+dateLabel(date):dateLabel(date);
-      return routeRow(index===0?"shield":"calendar","",items.map(item=>item.name==="Seguro"?"Seguro voluntario":item.name).join(" y "),hint,"obligations");
-    }).join(""):'<p class="d-sub moto-empty">'+(records.length?"No hay vencimientos pendientes con fecha o valor.":"Aún no hay obligaciones registradas.")+'</p>');
+      const mark=occurrenceMark(vehiclePaymentOccurrence(item));
+      const hint=mark
+        ? "Pagado"+(validISODate(mark.paidAt)?" · "+dateLabel(mark.paidAt):due!==null?" · Vencimiento: "+dateLabel(date):"")
+        : due===null?"Fecha por confirmar":due<0?"Vencido · "+dateLabel(date):due===0?"Vence hoy · "+dateLabel(date):dateLabel(date);
+      return routeRow(index===0?"shield":"calendar","",item.name==="Seguro"?"Seguro voluntario":item.name,hint,"obligations");
+    }).join(""):'<p class="d-sub moto-empty">Aún no hay obligaciones registradas.</p>');
     const annual=records.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
     const year=S.vehiclePlanYear||(S.vehiclePlan2027?2027:null);
     $("moto-obligation-info").textContent="Vencimientos y costos proyectados"+(year?" para "+year:" de la moto")+".";

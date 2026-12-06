@@ -20,7 +20,10 @@ def serve(route):
 with sync_playwright() as w:
     engine = os.environ.get('MOTO_ENGINE', 'webkit')
     browser = w.webkit.launch() if engine == 'webkit' else w.chromium.launch(executable_path=os.environ['CHROMIUM'])
-    for width, color in [(320,'dark'),(390,'dark'),(430,'dark'),(390,'light')]:
+    scenarios=[(320,'dark'),(390,'dark'),(430,'dark'),(390,'light')]
+    if os.getenv('MOTO_TEST_NARROW')=='1':
+        scenarios=scenarios[:1]
+    for width, color in scenarios:
         p=browser.new_page(viewport={'width':width,'height':844},device_scale_factor=2,is_mobile=True,
            has_touch=True,color_scheme=color,timezone_id='America/Bogota')
         p.set_default_timeout(6500)
@@ -56,7 +59,10 @@ with sync_playwright() as w:
         expect(p.locator('#moto-view-summary')).to_be_visible()
         expect(p.locator('#moto-summary-odometer')).to_contain_text('38.000')
         expect(p.locator('#moto-summary-service')).to_contain_text('1.000')
-        expect(p.locator('#moto-summary-dates')).to_contain_text('SOAT y Tecnomecánica')
+        due_rows=p.locator('#moto-summary-dates button')
+        expect(due_rows).to_have_count(3)
+        expect(due_rows.locator('strong')).to_have_text(['SOAT','Tecnomecánica','Impuesto vehicular'])
+        assert due_rows.nth(0).locator('small').inner_text()==due_rows.nth(1).locator('small').inner_text()
         expect(p.locator('#moto-summary-reserve')).to_contain_text('$65.000')
         assert p.locator('#moto-hero-title').evaluate("(e)=>parseFloat(getComputedStyle(e).fontSize)") >= (25 if width>=390 else 24)
         assert panel.evaluate("(e)=>getComputedStyle(e).backgroundColor")==("rgb(12, 17, 27)" if color=="dark" else "rgb(244, 247, 252)")
@@ -111,13 +117,31 @@ with sync_playwright() as w:
         close.click()
 
         p.evaluate("""()=>{
-          S.vehicleObligations.push({id:'long',name:'Obligación con nombre excepcionalmente largo XYZXYZXYZXYZXYZXYZ',date:'',amount:1234567890});all();
+          S.vehicleObligations[0].date='2026-12-01';
+          S.vehicleObligations[1].date='2026-12-01';
+          S.vehicleObligations.push({id:'long',name:'Obligación con nombre excepcionalmente largo XYZXYZXYZXYZXYZXYZ',date:'',amount:1234567890});
+          const soat=S.vehicleObligations[0];
+          S.b.occurrenceMarks=[{...vehiclePaymentOccurrence(soat),paidAt:'2026-12-02'}];all();
         }""")
         open_button.click()
         bounded()
         expect(p.locator('#moto-view-summary')).to_be_visible()
-        p.locator('.moto-cta [data-moto-action=obligations]').click()
+        expect(due_rows).to_have_count(4)
+        expect(due_rows.nth(0)).to_contain_text('Pagado')
+        expect(due_rows.nth(1)).to_contain_text('Vencido')
+        expect(due_rows.nth(3)).to_contain_text('Fecha por confirmar')
+        due_rows.nth(2).click()
+        expect(p.locator('#moto-view-obligations')).to_be_visible()
         bounded()
+        close.click()
+        p.evaluate("""()=>{
+          delete S.vehicleObligations; delete S.vehiclePlanYear; delete S.vehiclePlan2027;
+          delete S.p27; S.ob={soat:0,tec:0,imp:0,seg:0};
+          S.doc={SOAT:'2027-01-26'};all();
+        }""")
+        open_button.click()
+        expect(due_rows).to_have_count(1)
+        expect(due_rows.first).to_contain_text('SOAT')
         assert not errors,errors
         p.close()
         print(engine, width, color, ': datos reales de prueba, subpantallas, accesos, foco y ancho correctos')
