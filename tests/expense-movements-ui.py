@@ -25,7 +25,7 @@ with sync_playwright() as w:
           {id:702,f,c:"Mantenimiento",v:34500,m:1,d:"Filtro de aceite"}
         ];
         S.m = [{id:702,f,v:34500,c:"Filtro"}];
-        S.b.e = [{id:703,f,c:"Compras",v:9900,n:"Observación personal visible"}];
+        S.b.e = [{id:703,f,c:"Compras",v:9900,n:"Observación personal visible",budgetMonth:nextExpenseBudgetMonth(f)}];
         S.wallets = [{name:"Nequi",balance:200000}];
         all();
     }''')
@@ -53,8 +53,23 @@ with sync_playwright() as w:
     page.locator('#gfc').select_option('Gasolina')
     expect(table.locator('tbody tr')).to_have_count(1)
     expect(page.locator('#gsum')).to_contain_text('$123.502.764')
+    page.locator('#expense-search').fill('REVISION')
+    expect(table.locator('tbody tr')).to_have_count(1)
+    page.locator('#expense-search').fill('repuesto que no existe')
+    expect(page.locator('#hist')).to_contain_text('No hay observaciones')
+    page.locator('#expense-clear-filters').click()
+    expect(page.locator('#expense-search')).to_have_value('')
+    expect(page.locator('#gfc')).to_have_value('')
+    expect(table.locator('tbody tr')).to_have_count(2)
     page.locator('#gft').select_option('personal')
     expect(table).to_contain_text('Observación personal visible')
+    expect(table).to_contain_text('Presupuesto:')
+    assert table.locator('time').get_attribute('datetime') == page.evaluate('iso(new Date())')
+    page.locator('#gfm').fill(page.evaluate('nextExpenseBudgetMonth(iso(new Date()))'))
+    expect(page.locator('#hist')).to_contain_text('Sin gastos para este filtro')
+    page.locator('#expense-clear-filters').click()
+    expect(page.locator('#gft')).to_have_value('personal')
+    expect(table).to_contain_text('Presupuesto:')
     page.locator('#gft').select_option('moto')
     page.locator('#gfc').select_option('')
     edit=table.locator('tr').filter(has_text='Tanqueada')

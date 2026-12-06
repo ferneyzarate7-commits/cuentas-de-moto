@@ -211,6 +211,7 @@ function expenseObservation(record) {
   return record.d || record.n || "";
 }
 
+const expenseBudgetMonthFormat = new Intl.DateTimeFormat("es-CO", {month:"short", year:"numeric"});
 function renderHist() {
   const type = $("gft").value;
   const records = expenseRecords(type);
@@ -221,7 +222,12 @@ function renderHist() {
   const categories = [...new Set([...expenseCategories(type), ...monthly.map(record => record.c)])].filter(Boolean);
   $("gfc").innerHTML = '<option value="">Todas las categorías</option>' + categories.map(expenseOption).join("");
   if (categories.includes(category)) $("gfc").value = category;
-  const filtered = monthly.filter(record => !$("gfc").value || record.c === $("gfc").value)
+  const selectedCategory = $("gfc").value;
+  const query = normalizeDictation($("expense-search").value.trim());
+  $("expense-clear-filters").disabled = !(query || selectedCategory || month !== iso(new Date()).slice(0,7));
+  const filtered = monthly.filter(record =>
+    (!selectedCategory || record.c === selectedCategory) &&
+    (!query || normalizeDictation(String(expenseObservation(record))).includes(query)))
     .sort((a,b) => b.f.localeCompare(a.f) || b.id - a.id);
   const total = filtered.reduce((sum, record) => sum + record.v, 0);
   $("gsum").innerHTML = row("Total del filtro", cop(total));
@@ -231,9 +237,13 @@ function renderHist() {
       .filter(Boolean).map(esc).join(" · ");
     const name = esc(record.c || "Sin categoría");
     const date = esc(dmy(record.f));
+    const budgetMonth = type === "personal" ? expenseBudgetMonth(record) : month;
+    const assignedBudget = budgetMonth !== month && /^\d{4}-(0[1-9]|1[0-2])$/.test(budgetMonth)
+      ? '<span class="mute expense-table-detail">Presupuesto: ' +
+        esc(expenseBudgetMonthFormat.format(new Date(budgetMonth+"-01T12:00:00"))) + '</span>' : '';
     return '<tr><td><time datetime="' + esc(record.f) + '">' + esc(tableDate(record.f)) + '</time></td>' +
       '<td><strong>' + name + '</strong>' + (detail ? '<span class="mute expense-table-detail">' + detail + '</span>' : '') +
-      '</td><td class="expense-table-amount">' + cop(record.v) + '</td>' +
+      assignedBudget + '</td><td class="expense-table-amount">' + cop(record.v) + '</td>' +
       '<td class="expense-table-action"><details class="expense-row-menu"><summary aria-label="Acciones para ' + name +
       ' del ' + date + '"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/>' +
       '<circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>' +
@@ -244,7 +254,8 @@ function renderHist() {
   $("hist").innerHTML = rows ? '<table class="expense-movements-table" aria-label="Movimientos de gastos">' +
     '<thead><tr><th scope="col">Fecha</th><th scope="col">Categoría</th><th scope="col">Valor</th>' +
     '<th scope="col" aria-label="Acciones"></th></tr></thead><tbody>' + rows + '</tbody></table>'
-    : '<p class="mute">Sin gastos para este filtro.</p>';
+    : '<p class="mute" role="status">' + (query ? 'No hay observaciones que coincidan con la búsqueda en este filtro.' :
+      'Sin gastos para este filtro.') + '</p>';
 }
 
 const expenseAmountInput=$("gv");
@@ -298,6 +309,9 @@ $("addG").onclick = function() {
   if (type === "personal") {
     record.n = note;
     if ($("expense-budget-next").checked) record.budgetMonth = nextExpenseBudgetMonth(day);
+    record.budgetFixed = editingExpense?.type==="personal" && previous?.c===category ?
+      paymentWasFixed(previous,category,expenseBudgetMonth(previous)) :
+      categorySchedule(category,expenseBudgetMonth(record)).fixed;
   } else {
     record.d = note;
     if (previous?.km != null) record.km = previous.km;
@@ -381,6 +395,15 @@ $("quick-expense").onclick=()=>openExpense("moto");
 $("gf").value = iso(new Date());
 $("gfm").value = $("gf").value.slice(0,7);
 $("gft").onchange = $("gfm").onchange = $("gfc").onchange = renderHist;
+$("expense-search").addEventListener("input", renderHist);
+$("expense-clear-filters").onclick = () => {
+  // Clear the filters within the selected expense type (Moto or Personal).
+  $("gfm").value = iso(new Date()).slice(0,7);
+  $("gfc").value = "";
+  $("expense-search").value = "";
+  renderHist();
+  $("expense-search").focus();
+};
 
 function normalizeDictation(text) {
   return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");

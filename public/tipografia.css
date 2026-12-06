@@ -266,3 +266,18 @@ body :is(#histI .jt,#hist .expense-movements-table) time {
 }
 #wallet-card .wallet-management details > summary::after { content:"+"; }
 #wallet-card .wallet-management details[open] > summary::after { content:"−"; }
+
+/* Inicio: jerarquía sin cambiar los tamaños de las cifras y semanas vacías más bajas. */
+#t-ini .balance-equation > div:last-child {
+  background:var(--card); border-radius:8px; outline:1px solid var(--audit-border);
+  outline-offset:2px;
+}
+#next-payment .payment-week-panel:not([open]):has(> summary > strong.mute) > summary {
+  min-height:44px; padding-block:3px; gap:5px;
+}
+#next-payment .payment-week-panel:not([open]):has(> summary > strong.mute) .payment-month-tag {
+  margin:0;
+}
+#wallet-save-status:not([hidden]) { margin:7px 0 0; text-align:center; }
+#wallet-save-status[data-state="error"] { color:var(--neg); }
+#wallet-save-status[data-state="synced"] { color:var(--pos); }

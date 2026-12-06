@@ -1,0 +1,12 @@
+#t-bud .budget-progress-group + .budget-progress-group {
+  border-block-start: 1px solid var(--line);
+  margin-block-start: 12px;
+  padding-block-start: 10px;
+}
+#t-bud .budget-progress-group h3 { margin: 0 0 4px; }
+#t-bud .budget-overdue { display: block; }
+#t-bud .budget-plan-secondary {
+  background: transparent;
+  border-color: transparent;
+  color: var(--acc);
+}

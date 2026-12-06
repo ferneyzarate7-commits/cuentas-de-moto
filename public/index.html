@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-pagados-fijos">
+<meta name="release" content="moto-audit-20261206-mejoras">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -50,7 +50,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 .profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}
 </style>
 <link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
-<link rel="stylesheet" href="/tipografia.css?v=pagados-turnos-20261205"></head>
+<link rel="stylesheet" href="/tipografia.css?v=mejoras-auditoria-20261206">
+<link rel="stylesheet" href="/audit-budget-improvements.css?v=1">
+<link rel="stylesheet" href="/journey-audit.css?v=1">
+<link rel="stylesheet" href="/finance-expense.css?v=1"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -70,12 +73,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <details class="settings-group" id="moto-categories"><summary>🏍️ Categorías de moto</summary><div id="gcl"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="gcn" placeholder="Nueva categoría"><button id="gca" class="x" style="color:var(--acc)">Agregar</button></div></details><details class="settings-group"><summary>💾 Respaldo y exportación</summary>
     <div class="html-exports"><button id="export-full" disabled>⬇ Descargar HTML con mis datos</button>
     <button id="export-empty" class="sec">⬇ Descargar HTML sin datos</button>
-    <p class="mute">Cada archivo funciona sin conexión. La copia con datos incluye tus registros y ajustes actuales.</p></div>
+    <p class="mute">Solo la copia con datos incluye tus registros. Ambos archivos funcionan sin conexión.</p></div>
     <details><summary>🗂️ Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="imp-paste" type="button" class="sec">Pegar desde el portapapeles</button><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV de movimientos</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
     <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
     <button id="impb" type="button" class="sec">Restaurar</button><p id="backup-import-status" class="mute" role="status" aria-live="polite"></p></details>
   </details>
-  <details class="settings-group"><summary>🧹 Limpiar datos</summary><label for="reset-scope">Qué quieres borrar</label><select id="reset-scope"><option value="activity">Ingresos y gastos</option><option value="vehicle">Información de la moto</option><option value="all">Todos los datos</option></select><button type="button" id="reset-data" class="sec">Revisar borrado</button><div id="reset-confirmation" hidden><p id="reset-warning"></p><label>Escribe BORRAR<input id="reset-word" autocomplete="off"></label><button type="button" class="sec" id="reset-cancel">Cancelar</button><button type="button" id="reset-confirm" disabled>Confirmar borrado</button></div><p id="reset-result" role="status" class="mute"></p>
+  <details class="settings-group"><summary>🧹 Limpiar datos</summary><p class="mute">Esta opción elimina datos. Descarga un respaldo primero si quieres conservarlos.</p><label for="reset-scope">Qué quieres borrar</label><select id="reset-scope"><option value="activity">Ingresos y gastos</option><option value="vehicle">Información de la moto</option><option value="all">Todos los datos</option></select><button type="button" id="reset-data" class="sec">Revisar borrado</button><div id="reset-confirmation" hidden><p id="reset-warning"></p><label>Escribe BORRAR<input id="reset-word" autocomplete="off"></label><button type="button" class="sec" id="reset-cancel">Cancelar</button><button type="button" id="reset-confirm" disabled>Confirmar borrado</button></div><p id="reset-result" role="status" class="mute"></p>
   </details>
   </section>
 </details></div></header><h1 id="ttl" tabindex="-1">INICIO</h1>
@@ -122,6 +125,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <h2 id="wallet-title">Cuadre de saldos</h2>
 <p class="mute wallet-caption">Compara el disponible del mes con lo que tienes en tus cuentas.</p>
 <div id="wallet-summary" aria-live="polite" aria-atomic="true"></div>
+<p id="wallet-save-status" class="mute" role="status" hidden></p>
 <section class="wallet-section" aria-labelledby="wallet-accounts-title"><h3 id="wallet-accounts-title">Saldos por cuenta</h3><p id="wallet-inline-note" class="mute">Toca un saldo para editarlo. Se guarda al salir del campo.</p><div id="wallet-list"></div></section>
 <section class="wallet-section wallet-management" aria-labelledby="wallet-edit-title"><h3 id="wallet-edit-title">Administrar saldos</h3>
 <details id="wallet-editor"><summary>Registrar saldo</summary><form id="wallet-form">
@@ -136,14 +140,14 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 </section></section><div class="card"><h2>📅 PRÓXIMOS PAGOS</h2><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
   <div class="moto-panel-bar"><button type="button" class="sec settings-close" id="moto-close" aria-label="Cerrar Mi moto" autofocus>×</button></div>
-  <section id="t-mot" class="sec-tab on"><div class="card"><h2>Datos de la moto</h2><div id="vehicle-profile"></div><details class="vehicle-editor" id="vehicle-technical" hidden><summary>Datos técnicos y registro</summary><div id="vehicle-technical-fields"></div></details><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></div><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden>
+  <section id="t-mot" class="sec-tab on"><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden>
   <label for="obn">Selecciona una obligación</label><select id="obn"></select>
   <label for="ob-name">Nombre</label><input id="ob-name" maxlength="48" placeholder="Ej. Seguro voluntario">
   <div class="row"><label for="obv">Fecha de vencimiento</label><input id="obv" type="date"><label for="obb">Valor anual estimado (COP)</label><input data-pesos id="obb" inputmode="numeric"></div>
   <div class="row vehicle-obligation-actions"><button type="button" id="obs">Guardar cambios</button><button type="button" class="sec" id="delete-obligation">Eliminar</button></div>
   <button type="button" class="sec" id="add-obligation">＋ Agregar obligación</button>
   <button type="button" class="sec" id="cancel-add-obligation" hidden>Cancelar nueva obligación</button>
-</div></div><details class="card official-lookups budget-panel">
+</div></div><details class="card budget-panel" id="moto-ficha"><summary>Datos de la moto</summary><div id="vehicle-profile"></div><details class="vehicle-editor" id="vehicle-technical" hidden><summary>Datos técnicos y registro</summary><div id="vehicle-technical-fields"></div></details><details class="vehicle-editor"><summary>Editar ficha</summary><div class="row"><div><label for="mp">Placa</label><input id="mp"></div><div><label for="ma">Año</label><input id="ma" inputmode="numeric"></div></div><div class="row"><div><label for="mc">Color</label><input id="mc"></div><div><label for="mk">Km actual</label><input id="mk" inputmode="numeric"></div></div><button id="mfs">Guardar ficha</button></details></details><details class="card official-lookups budget-panel">
   <summary>Consultas oficiales y formulario</summary>
   <button type="button" class="sec" id="vehicle-prompt">Generar prompt del formulario</button>
   <div id="vehicle-prompt-box" hidden>
@@ -183,6 +187,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
           <input id="f" type="date" aria-label="Fecha de la jornada">
         </div>
       </div>
+      <p id="journey-edit-date" class="journey-edit-date" role="status" hidden></p>
       <div class="journey-pair">
         <label for="km"><span>Km recorridos</span><input id="km" inputmode="decimal" placeholder="0"></label>
         <label for="h"><span>Horas trabajadas</span><input id="h" inputmode="decimal" placeholder="0"></label>
@@ -203,7 +208,16 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <div class="journey-live-total"><label for="day-value">Ingreso bruto</label><output id="day-value"></output></div>
       <button type="button" id="addD">Guardar jornada</button>
     </div>
-  </div><div class="card" id="journey-history" data-work-pane="history"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div id="histI"></div></div></section><section id="t-gas" class="sec-tab">
+  </div><div class="card" id="journey-history" data-work-pane="history"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div class="journey-history-filter">
+    <label for="journey-history-month">Mes</label>
+    <select id="journey-history-month"><option value="">Todos los meses</option></select>
+  </div>
+  <div class="journey-history-pagination" id="journey-history-pagination" hidden>
+    <button type="button" class="sec" id="journey-history-prev">Anterior</button>
+    <span id="journey-history-page" role="status"></span>
+    <button type="button" class="sec" id="journey-history-next">Siguiente</button>
+  </div>
+  <div id="histI"></div></div></section><section id="t-gas" class="sec-tab">
   <div class="work-toggle" role="group" aria-label="Vistas de gastos">
    <button type="button" data-work-switch="register" aria-pressed="true" aria-controls="expense-register">Registrar</button>
    <button type="button" data-work-switch="history" aria-pressed="false" aria-controls="expense-history" class="sec">Movimientos</button>
@@ -233,18 +247,31 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <button id="addG">Guardar gasto</button><button id="cancel-expense" class="sec" hidden>Cancelar edición</button>
 
   </div>
-  <div class="card" id="expense-history" data-work-pane="history"><h2><span aria-hidden="true">🧾</span> Gastos registrados</h2><div class="fil"><select id="gft" aria-label="Tipo de gasto en historial"><option value="moto">Moto</option><option value="personal">Personal</option></select><span class="date-box month-box"><input id="gfm" type="month" aria-label="Mes"><span id="expense-month-text" aria-hidden="true"></span></span><select id="gfc" aria-label="Categoría"></select></div><div id="gsum"></div><div id="hist"></div></div>
+  <div class="card" id="expense-history" data-work-pane="history"><h2><span aria-hidden="true">🧾</span> Gastos registrados</h2><div class="fil"><select id="gft" aria-label="Tipo de gasto en historial"><option value="moto">Moto</option><option value="personal">Personal</option></select><span class="date-box month-box"><input id="gfm" type="month" aria-label="Mes de registro de gastos"><span id="expense-month-text" aria-hidden="true"></span></span><select id="gfc" aria-label="Categoría"></select></div><div class="expense-search-tools">
+      <input id="expense-search" type="search" aria-label="Buscar en observaciones" placeholder="Buscar en observaciones" maxlength="160">
+      <button class="sec" id="expense-clear-filters" type="button">Limpiar filtros</button>
+    </div><div id="gsum" aria-live="polite"></div><div id="hist"></div></div>
 </section>
 
 <section id="t-res" class="sec-tab">
   <div class="chips" id="chips"><button data-p="hoy">Hoy</button><button data-p="semana" class="sec">Semana</button><button data-p="cal" class="sec">Este mes</button><button data-p="ant" class="sec">Mes ant.</button><button data-p="cus" class="sec">Rango</button></div><div class="row date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div></div>
-  <div id="finance-overview" class="finance-overview" aria-label="Resumen financiero"></div><div class="card finance-reserve"><h2><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div></div>
-  <details class="card budget-panel finance-details"><summary>Detalle financiero</summary>
-  <div class="card"><h2><span aria-hidden="true">📊</span> Estado de resultados</h2><div id="kv"></div></div>
-<div class="card"><h2>Rentabilidad de la moto</h2><div id="frent"></div></div><div class="card"><h2>📅 Rentabilidad por día de la semana</h2><div id="weekday-profit"></div></div><details class="card budget-panel"><summary>Distribución de costos</summary><div id="fcat"></div></details>
-  <div class="card"><h2>📈 Utilidad de la moto por mes</h2><div id="month-comparison"></div></div>
-  <div class="card"><h2 id="chart-title">Resultado estimado diario</h2><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button></div><div class="card"><h2>Por aplicación</h2><div class="tbl" id="apps"></div></div>
+  <div id="finance-overview" aria-label="Resumen financiero"></div>
+  <section class="card finance-section" aria-labelledby="finance-rates-title">
+    <h2 id="finance-rates-title">Rentabilidad de la moto</h2>
+    <p class="mute finance-basis">Utilidad según ajustes, sin bonos ni propinas. Incluye otros ingresos y no descuenta gastos personales.</p>
+    <div id="finance-rates" class="finance-overview"></div>
+    <details class="budget-panel finance-breakdown"><summary>Ver cálculo de rentabilidad</summary><div id="frent"></div></details>
+  </section>
+  <section class="card finance-reserve" aria-labelledby="finance-reserve-title">
+    <h2 id="finance-reserve-title"><span aria-hidden="true">💰</span> Cuánto separar</h2><div id="fnota"></div>
+  </section>
+  <details class="card budget-panel finance-details"><summary>Costos y resultado según ajustes</summary><div id="kv"></div><h3>Distribución de costos</h3><div id="fcat"></div></details>
+  <details class="card budget-panel finance-details"><summary>Tendencias y comparación</summary>
+    <h3>Rentabilidad por día de la semana</h3><div id="weekday-profit"></div>
+    <h3>Utilidad de la moto por mes</h3><div id="month-comparison"></div>
+    <h3 id="chart-title">Resultado diario según ajustes</h3><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button>
   </details>
+  <details class="card budget-panel finance-details"><summary>Ingresos por aplicación</summary><div class="tbl" id="apps"></div></details>
 </section>
 
 <section id="t-bud" class="sec-tab">
@@ -590,25 +617,39 @@ function renderBud() {
   }).join("");
   if(!alerts.length) $("budget-alerts").textContent="";
 
-  const progress=[...new Set([...Object.keys(S.b.cat), ...spentByCategory.keys()])].map(name=>({
-    name,
-    limit:budgetCategoryAmount(name,month),
-    used:spentByCategory.get(name)||0
-  })).filter(item=>item.limit||item.used)
-    .sort((a,b)=>b.used-a.used||
-      (b.limit?b.used/b.limit:0)-(a.limit?a.used/a.limit:0)||
-      a.name.localeCompare(b.name,"es"))
-    .map(({name,limit,used})=>{
-      const excess=limit>0 && used>limit;
-      const percentage=limit?Math.min(100,used/limit*100):0;
-      const remaining=limit-used;
-      const detail=limit?(excess?"Excedido por "+cop(Math.abs(remaining))+" · "+Math.round(used/limit*100)+"% usado":"Disponible "+cop(Math.max(0,remaining))+" · "+Math.round(percentage)+"% usado"):"Sin presupuesto asignado";
-      return '<div class="budget-progress">'+row(esc(name),cop(used)+(limit?" / "+cop(limit):""))+
-        (limit?'<progress max="100" value="'+percentage+'" class="'+(excess?"neg":"")+
-          '" aria-label="'+esc(name)+': '+Math.round(used/limit*100)+'% usado"></progress>':'')+
-        '<small class="'+(excess?"neg":"mute")+'">'+detail+'</small></div>';
-    }).join("");
-  $("bbars").innerHTML=progress || '<p class="mute">Agrega un presupuesto por categoría o registra un gasto.</p>';
+  const overdueByCategory=new Map();
+  if(month<=todayKey.slice(0,7)){
+    for(const payment of nextBudgetPayment(new Date(),month)){
+      if(payment.kind==="vehicle"||payment.date>=todayKey||isMarked(payment)||overdueByCategory.has(payment.name)) continue;
+      overdueByCategory.set(payment.name,payment.date);
+    }
+  }
+  const priority=item=>item.overdue?0:item.excess?1:2;
+  const progress=[...new Set([...Object.keys(S.b.cat), ...spentByCategory.keys()])].map(name=>{
+    const limit=budgetCategoryAmount(name,month);
+    const used=spentByCategory.get(name)||0;
+    return {name,limit,used,fixed:categorySchedule(name,month).fixed,
+      overdue:overdueByCategory.get(name),excess:limit>0 && used>limit};
+  }).filter(item=>item.limit||item.used).sort((a,b)=>priority(a)-priority(b)||
+    (a.overdue&&b.overdue?a.overdue.localeCompare(b.overdue):0)||
+    (b.limit?b.used/b.limit:0)-(a.limit?a.used/a.limit:0)||
+    b.used-a.used||a.name.localeCompare(b.name,"es"));
+  const renderProgress=({name,limit,used,overdue,excess})=>{
+    const percentage=limit?Math.min(100,used/limit*100):0;
+    const remaining=limit-used;
+    const detail=limit?(excess?"Excedido por "+cop(Math.abs(remaining))+" · "+Math.round(used/limit*100)+"% usado":"Disponible "+cop(Math.max(0,remaining))+" · "+Math.round(percentage)+"% usado"):"Sin presupuesto asignado";
+    return '<div class="budget-progress">'+row(esc(name),cop(used)+(limit?" / "+cop(limit):""))+
+      (limit?'<progress max="100" value="'+percentage+'" class="'+(excess?"neg":"")+
+        '" aria-label="'+esc(name)+': '+Math.round(used/limit*100)+'% usado"></progress>':'')+
+      '<small class="'+(excess?"neg":"mute")+'">'+detail+'</small>'+
+      (overdue?'<small class="budget-overdue neg">Pago vencido · '+dmy(overdue)+'</small>':'')+'</div>';
+  };
+  $("bbars").innerHTML=progress.length?[[true,"Fijos","Sin categorías fijas con movimientos o presupuesto."],
+    [false,"Flexibles","Sin categorías flexibles con movimientos o presupuesto."]].map(([fixed,title,empty])=>{
+    const rows=progress.filter(item=>item.fixed===fixed);
+    return '<section class="budget-progress-group" aria-label="'+title+'"><h3>'+title+'</h3>'+
+      (rows.length?rows.map(renderProgress).join(""):'<p class="mute">'+empty+'</p>')+'</section>';
+  }).join(""):'<p class="mute">Agrega un presupuesto por categoría o registra un gasto.</p>';
 
   const future=monthMovements.filter(expense=>expense.f>todayKey);
   const futureTotal=future.reduce((sum,expense)=>sum+expense.v,0);
@@ -633,7 +674,12 @@ function renderBud() {
     '</div></div><button class="x" data-id="'+expense.id+'" aria-label="Editar gasto personal">Editar</button></div>').join("")
     :'<p class="mute">Sin gastos personales en este presupuesto.</p>';
 }
-$("f").onchange=loadDay;
+let journeyFormDate="", journeyFormBaseline="", manualJourneyHours="";
+let journeyHistoryPage=0;
+$("f").onchange=()=>selectJourneyDate($("f").value);
+$("journey-history-month").onchange=()=>{journeyHistoryPage=0;renderJ();};
+$("journey-history-prev").onclick=()=>{journeyHistoryPage--;renderJ();};
+$("journey-history-next").onclick=()=>{journeyHistoryPage++;renderJ();};
 $("settings-menu").addEventListener("toggle",()=>document.body.classList.toggle("settings-open",$("settings-menu").open));
 $("settings-close").onclick=()=>{$("settings-menu").open=false;$("settings-menu").querySelector("summary").focus()};
 fix();resetUndoBaseline();buildDay();loadDay();
@@ -748,6 +794,27 @@ function categorySchedule(name,month){
   const frequency=cycle?"Cada "+cycle.days+" días"+(first?" · "+first.slice(8)+"/"+first.slice(5,7):""):payDay?"Día "+payDay:"Sin fecha";
   return {day,frequency,fixed:Boolean(cycle||payDay)};
 }
+function paymentWasFixed(record,name,month){
+  return typeof record.budgetFixed==="boolean"?record.budgetFixed:categorySchedule(name,month).fixed;
+}
+function preserveFixedPaymentHistory(rows,today){
+  const oldKinds=new Map(rows.filter(row=>row.previous).flatMap(row=>{
+    const fixed=categorySchedule(row.previous,today.slice(0,7)).fixed;
+    return fixed===Boolean(row.day)?[]:[[row.previous,fixed]];
+  }));
+  for(const expense of S.b.e){
+    if(oldKinds.has(expense.c) && typeof expense.budgetFixed!=="boolean" && validISODate(expense.f) && expense.f<=today)
+      expense.budgetFixed=oldKinds.get(expense.c);
+  }
+  for(const mark of [...(S.b.paidOutside||[]),...(S.b.occurrenceMarks||[])]){
+    if(mark.kind==="vehicle" || !oldKinds.has(mark.name)) continue;
+    if(typeof mark.budgetFixed!=="boolean") mark.budgetFixed=oldKinds.get(mark.name);
+    // Preserve the previous scheduled day as a fallback, not as evidence of a cash date.
+    if(!mark.kind && mark.budgetFixed && !validISODate(mark.date) && S.b.payDays?.[mark.name] &&
+      /^\d{4}-(?:0[1-9]|1[0-2])$/.test(mark.month||""))
+      mark.date=budgetDueDate(mark.name,mark.month);
+  }
+}
 function buildBud(){
   fix();
   const month=$("bm").value || iso(new Date()).slice(0,7);
@@ -811,6 +878,7 @@ function applyBud(added) {
     if(snapshot)continue;
     S.b.planHistory[month]=Object.fromEntries(Object.keys(S.b.cat).map(name=>[name,categoryPlan(name,month)]));
   }
+  preserveFixedPaymentHistory(rows,iso(new Date()));
   const priorPayDays=S.b.payDays||{}, priorCycles=S.b.cycles||{};
   S.b.payDays=Object.fromEntries([...untouched.filter(name=>priorPayDays[name]).map(name=>[name,priorPayDays[name]]),...rows.filter(entry=>entry.day && entry.day!=="cycle").map(entry=>[entry.name,+entry.day])]);
   S.b.cycles=Object.fromEntries([...untouched.filter(name=>priorCycles[name]).map(name=>[name,priorCycles[name]]),...rows.filter(entry=>entry.day==="cycle").map(entry=>[entry.name,entry.cycle])]);
@@ -919,7 +987,6 @@ const technical=fields.slice(5).filter(([,value])=>value);
 $("vehicle-technical").hidden=!technical.length;
 $("vehicle-technical-fields").innerHTML=fieldCards(technical);
 $("mp").value=m.placa||"";$("ma").value=m.anio||"";$("mc").value=m.color||"";$("mk").value=m.km??"";
-var nx=nextM();$("mnext").innerHTML=nx.length?nx.map(function(x){return row(esc(x.c),"a los "+x.next+" km"+(m.km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""),m.km&&x.left<=300?"neg":"")}).join(""):'<p class="mute">Registre un mantenimiento con su intervalo en km para ver cuándo toca el siguiente.</p>';
 var l=[];S.m.forEach(function(x){l.push({k:"m",id:x.id,f:x.f,a:esc(x.c)+" · "+cop(x.v),b:x.km+" km"+(x.n?" · "+esc(x.n):"")})});l.sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:b.id-a.id});
 $("mhist").innerHTML=l.length?l.slice(0,15).map(function(x){return'<div class="item"><div><div>'+x.a+'</div><div class="mute">'+dmy(x.f)+" · "+x.b+'</div></div><button class="x" data-k="'+x.k+'" data-id="'+x.id+'" aria-label="Borrar registro">Borrar</button></div>'}).join(""):'<p class="mute">Sin registros de la moto todavía.</p>'}
 $("mcmp").innerHTML=COMP.map(function(c){return"<option>"+c+"</option>"}).join("");$("mf").value=iso(new Date());
@@ -988,11 +1055,11 @@ function evo(count) {
       fd(day) + '</time><div class="daily-track" aria-hidden="true">' + bar +
       '</div><b class="daily-value' + (net < 0 ? " neg" : "") + '">' + cop(net) + '</b></li>';
   }).join("");
-  return '<div class="daily-head mute"><span>Fecha</span><span>Resultado estimado</span></div>' +
-    '<ol class="daily-chart ' + scale + '" aria-label="Resultado estimado diario después de gastos personales, en COP">' + items + '</ol>';
+  return '<div class="daily-head mute"><span>Fecha</span><span>Resultado según ajustes</span></div>' +
+    '<ol class="daily-chart ' + scale + '" aria-label="Resultado diario según ajustes después de gastos personales, en COP">' + items + '</ol>';
 }
 function renderIni2(){
-  $("chart-title").textContent="Resultado estimado diario · "+chartDays+" días";
+  $("chart-title").textContent="Resultado diario según ajustes · "+chartDays+" días";
   if(!$("t-res").classList.contains("on")||!$("ievo").closest("details")?.open)return;
   $("ievo").innerHTML=evo(chartDays);
   $("chart-days").textContent=chartDays===7?"Ver 14 días":"Ver 7 días";
@@ -1054,14 +1121,44 @@ function ivOf(c){var v=S.iv[c]||IV0[c]||{};return{km:v.km||0,mes:v.mes||0}}
 function copyT(t){try{navigator.clipboard.writeText(t).then(function(){msg("Copiado")},function(){$("imp").value=t;msg("Copie el texto del cuadro")})}catch(e){$("imp").value=t;msg("Copie el texto del cuadro")}}
 function cdel(b,fn){if(b.dataset.c){b.dataset.c="";fn();return}b.dataset.c="1";var o=b.textContent;b.textContent="¿Seguro?";setTimeout(function(){b.dataset.c="";b.textContent=o},3000)}
 document.addEventListener("click",function(e){var b=e.target.closest(".go");if(b&&b.dataset.go)showTab(b.dataset.go)});
-function nextM(){var L={},r=[],km=S.mo.km||0,t0=new Date(iso(new Date())).getTime();S.m.forEach(function(x){if(!L[x.c]||x.km>=L[x.c].km)L[x.c]=x});Object.keys(L).forEach(function(c){var x=L[c],iv=ivOf(c),ik=x.int>0?x.int:iv.km,im=x.mes>0?x.mes:iv.mes;if(!ik&&!im)return;var o={c:c,last:x.f,lastKm:x.km};if(ik){o.next=x.km+ik;o.left=o.next-km}if(im){var d=new Date(x.f);d.setMonth(d.getMonth()+im);o.nd=iso(d);o.dleft=Math.round((d.getTime()-t0)/864e5)}o.urg=!!((ik&&km&&o.left<=300)||(im&&o.dleft<=30));o.ord=ik?o.left:99999;r.push(o)});return r.sort(function(a,b){return a.ord-b.ord})}
-var nx=nextM();nx.forEach(function(x){if(x.urg){var m=[];if(x.next!=null&&km&&x.left<=300)m.push(x.left<0?"pasado por "+(-x.left)+" km":"toca en "+x.left+" km");if(x.nd&&x.dleft<=30)m.push(x.dleft<0?"vencido hace "+(-x.dleft)+" días":"vence en "+x.dleft+" días");a.push({t:"🔧 "+x.c+": "+m.join(" · "),u:1})}});
-var ym=iso(new Date()).slice(0,7),sp={};S.b.e.forEach(function(x){if(expenseBudgetMonth(x)===ym)sp[x.c]=(sp[x.c]||0)+x.v});Object.keys(S.b.cat).forEach(function(k){var b=S.b.cat[k];if(b>0&&(sp[k]||0)>=b*.9)a.push({t:"💰 "+k+": "+Math.round((sp[k]||0)/b*100)+"% del presupuesto",u:1})});
+function maintenanceDueDate(value,months){
+  if(!validISODate(value)||!Number.isSafeInteger(months)||months<1) return "";
+  const [year,month,day]=value.split("-").map(Number);
+  const target=new Date(year,month-1+months,1,12);
+  const last=new Date(target.getFullYear(),target.getMonth()+1,0,12).getDate();
+  target.setDate(Math.min(day,last));
+  return iso(target);
+}
+function nextM(){
+  const latest=new Map(), results=[], km=odometerValue()||0;
+  for(const record of S.m){
+    const previous=latest.get(record.c);
+    if(!previous||Number(record.km)>Number(previous.km)||
+      (Number(record.km)===Number(previous.km)&&record.f>=previous.f)) latest.set(record.c,record);
+  }
+  for(const [component,record] of latest){
+    const intervals=ivOf(component);
+    const distance=Number(record.int)>0?Number(record.int):Number(intervals.km)||0;
+    const months=Number(record.mes)>0?Number(record.mes):Number(intervals.mes)||0;
+    const item={c:component,last:record.f,lastKm:record.km};
+    if(distance){item.next=Number(record.km)+distance;item.left=item.next-km;}
+    if(months){
+      item.nd=maintenanceDueDate(record.f,months);
+      if(item.nd) item.dleft=dd(item.nd);
+    }
+    if(item.next==null&&!item.nd)continue;
+    item.urg=Boolean((distance&&km&&item.left<=300)||item.dleft<=30);
+    item.overdue=Boolean((distance&&km&&item.left<0)||item.dleft<0);
+    item.ord=distance?item.left:Infinity;
+    results.push(item);
+  }
+  return results.sort((a,b)=>Number(b.overdue)-Number(a.overdue)||Number(b.urg)-Number(a.urg)||
+    ((a.dleft??Infinity)-(b.dleft??Infinity))||(a.ord-b.ord)||a.c.localeCompare(b.c,"es"));
+}
 function renderMoto2(){var cs=comps(),o="";cs.forEach(function(c){o+="<option>"+esc(c)+"</option>"});["mcmp","pcc"].forEach(function(id){var v=$(id).value;$(id).innerHTML=o;if(cs.indexOf(v)>-1)$(id).value=v});
 renderParts();
-var nx=nextM(),km=S.mo.km||0,mn=0,mx=0,ok=0;
+var nx=nextM(),km=odometerValue()||0,mn=0,mx=0,ok=0;
 $("mnext").innerHTML=nx.length?nx.map(function(x){var p=S.pc[x.c],pr="Sin información de precios";if(p&&(p.rmin||p.rmax||p.lmin||p.lmax)){var a=(p.rmin||0)+(p.lmin||0),b=(p.rmax||0)+(p.lmax||0);pr=cop(a)+" – "+cop(b);mn+=a;mx+=b;ok=1}var w=[];if(x.next!=null)w.push("a los "+x.next+" km"+(km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""));if(x.nd)w.push(dmy(x.nd)+" ("+(x.dleft>=0?"en "+x.dleft+" días":"vencido")+")");return'<div class="kv"><span>'+esc(x.c)+'<div class="mute">Último: '+dmy(x.last)+' · '+x.lastKm+' km<br>Estimado: '+pr+'</div></span><b class="'+(x.urg?"neg":"")+'">'+w.join("<br>")+'</b></div>'}).join("")+(ok?'<p class="mute">Estimado de los listados: '+cop(mn)+' – '+cop(mx)+'. No afecta la ganancia hasta que lo registre como pagado.</p>':""):'<p class="mute">Registre un mantenimiento para ver cuándo toca el siguiente.</p>'}
-$("histI").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.a=="e"){$("f").value=b.dataset.f;loadDay();window.scrollTo(0,0);msg("Jornada cargada: edite y guarde");return}var id=+b.dataset.id;cdel(b,function(){S.d=S.d.filter(function(y){return y.id!=id});save();all();msg("Registro borrado")})};
 $("addM").onclick=function(){var v=money($("mv").value),k=num($("mkm").value);if(!v||!k){msg("Escriba el km y el valor");return}var id=uid(),f=$("mf").value||iso(new Date()),c=$("mcmp").value,ik=num($("mint").value),im=num($("mmes").value),pg=$("mpag").checked;S.m.push({id:id,c:c,f:f,km:k,v:v,int:ik,mes:im,n:$("mn").value,g:pg?1:0});if(pg)S.g.push({id:id,f:f,c:maintenanceExpenseCategory(),v:v,km:k,d:c,m:1});S.iv[c]={km:ik||ivOf(c).km,mes:im||ivOf(c).mes};bump(k);save();["mv","mkm","mint","mmes","mn"].forEach(function(i){$(i).value=""});all();msg("Mantenimiento guardado")};
 $("mcmp").onchange=function(){var v=ivOf($("mcmp").value);$("mint").value=v.km||"";$("mmes").value=v.mes||""};
 $("mhist").onclick=function(e){var x=e.target.closest("button");if(!x)return;var id=+x.dataset.id,k=x.dataset.k;cdel(x,function(){if(k=="m"){S.m=S.m.filter(function(y){return y.id!=id});removeLinkedMotoExpense(id,"m")}else{S.t=S.t.filter(function(y){return y.id!=id});removeLinkedMotoExpense(id,"t")}save();all();msg("Registro y gasto relacionado borrados")})};
@@ -1206,7 +1303,12 @@ function updateDayValue() {
   const date=$("f").value||iso(new Date());
   const total=(Number(S.x?.[date]?.otr)||0)+Array.from($("approws").querySelectorAll("input")).reduce((sum,input)=>sum+(positivePesos(input.value)||0),0);
   $("day-value").textContent=cop(total);
-  $("addD").textContent=(S.k?.[date] || S.x?.[date] || S.d.some(item=>item.f===date))?"Actualizar jornada":"Guardar jornada";
+  const editing=Boolean(S.k?.[date] || S.x?.[date] || S.d.some(item=>item.f===date));
+  $("addD").textContent=editing?"Actualizar jornada":"Guardar jornada";
+  const indicator=$("journey-edit-date");
+  indicator.hidden=!editing;
+  const label=editing?"Editando jornada del "+fd(date):"";
+  if(indicator.textContent!==label) indicator.textContent=label;
 }
 $("approws").oninput = updateDayValue;
 function shiftPairs(){
@@ -1262,8 +1364,30 @@ function loadShifts(saved){
   });
   refreshShifts();
 }
-$("shift-mode").onchange=refreshShifts;
+$("shift-mode").onchange=function(){
+  if(this.checked) manualJourneyHours=$("h").value;
+  refreshShifts();
+  if(!this.checked) $("h").value=manualJourneyHours;
+};
 $("shift-fields").oninput=refreshShifts;
+function journeyFormSnapshot(){
+  const shifts=$("shift-mode").checked?shiftPairs():null;
+  return JSON.stringify([$("km").value,shifts?manualJourneyHours:$("h").value,shifts,
+    ...$("approws").querySelectorAll("input")].map(value=>
+      value instanceof HTMLInputElement?(positivePesos(value.value) ?? value.value):value));
+}
+function selectJourneyDate(date){
+  if(!validISODate(date) || (date!==journeyFormDate &&
+    journeyFormSnapshot()!==journeyFormBaseline &&
+    !confirm("Tienes cambios sin guardar en la jornada del "+fd(journeyFormDate)+
+      ". Acepta para descartarlos y cambiar de fecha, o cancela para volver y guardarlos."))){
+    $("f").value=journeyFormDate;
+    updateDateWeekday($("f"));
+    return false;
+  }
+  if(date!==journeyFormDate){$("f").value=date;loadDay();}
+  return true;
+}
 function loadDay(){
   const date=$("f").value, stats=S.k[date]||{}, extra=S.x[date]||{};
   updateDateWeekday($("f"));
@@ -1277,7 +1401,10 @@ function loadDay(){
   $("km").value=(stats.km ?? km)||"";
   $("h").value=String((stats.h ?? hours)||"").replace(".",",");
   $("xb").value=moneyField((Number(extra.bon)||0)+(Number(extra.prop)||0));
+  manualJourneyHours=$("h").value;
   loadShifts(stats.shifts);updateDayValue();
+  journeyFormDate=date;
+  journeyFormBaseline=journeyFormSnapshot();
 }
 function jornadaCommission(app, income, previous, resolved){
   if(!previous.length){
@@ -1295,8 +1422,8 @@ $("addD").onclick=function(){
   const shifts=$("shift-mode").checked?shiftPairs():null;
   const minutes=shifts?shiftMinutes(shifts):null;
   if(shifts && minutes===null) return msg("Revisa los horarios de los turnos");
-  const f=$("f").value||iso(new Date());
-  if(!validISODate(f)) return msg("Elige una fecha válida para la jornada");
+  const f=$("f").value;
+  if(!validISODate(f) || f!==journeyFormDate) return msg("Elige una fecha válida para la jornada");
   const kmValue=decimalInput($("km").value),hoursValue=shifts?minutes/60:decimalInput($("h").value);
   if(kmValue===null || hoursValue===null || hoursValue>24) return msg("Los kilómetros deben ser positivos y las horas deben estar entre 0 y 24");
   const fields=[...APPS.map(app=>[$("i_"+app),app]),[$("xb"),null]];
@@ -1320,7 +1447,7 @@ $("addD").onclick=function(){
   S.d=S.d.filter(entry=>entry.f!==f).concat(rows);
   S.k[f]={km:kmValue,h:hoursValue,...(shifts?{shifts}:{})};
   S.x[f]={...extras,bon:merged-prop,prop,otr:Number(extras.otr)||0};
-  commitOdometer();save();all();updateDayValue();msg("Jornada guardada");
+  commitOdometer();save();all();updateDayValue();journeyFormBaseline=journeyFormSnapshot();msg("Jornada guardada");
 };
 $("histI").addEventListener("toggle",event=>{
   if(!event.target.matches?.(".journey-row-menu[open]")) return;
@@ -1333,13 +1460,15 @@ $("histI").onclick=function(event){
   if(!button)return;
   const date=button.dataset.f;
   if(button.dataset.a==="e"){
+    if(!selectJourneyDate(date)) return;
     button.closest("details")?.removeAttribute("open");
-    $("f").value=date;loadDay();window.MotoTabs?.select("reg","form");
+    window.MotoTabs?.select("reg","register");
     window.scrollTo(0,0);msg("Jornada cargada para editar");return;
   }
-  if(!confirm("¿Borrar la jornada de "+fd(date)+"?")) return;
+  const losesDraft=date===journeyFormDate && journeyFormSnapshot()!==journeyFormBaseline;
+  if(!confirm("¿Borrar la jornada de "+fd(date)+"?"+(losesDraft?" También se descartarán sus cambios sin guardar.":""))) return;
   S.d=S.d.filter(entry=>entry.f!==date);delete S.k[date];delete S.x[date];
-  commitOdometer();save();all();loadDay();msg("Jornada borrada");
+  commitOdometer();save();all();if(date===journeyFormDate) loadDay();msg("Jornada borrada");
 };
 function renderAx(){$("apl").innerHTML=(S.ax||[]).map(function(a){var u=S.d.some(function(x){return x.app==a});return'<div class="item"><span>'+esc(a)+'</span>'+(u?'<span class="mute">con registros</span>':'<button class="x" data-a="'+esc(a)+'">Borrar</button>')+'</div>'}).join("")}
 $("apa").onclick=function(){var n=$("apn").value.replace(/["'<>&]/g,"").trim();if(!n||APPS.indexOf(n)>-1){msg("Escriba un nombre nuevo");return}if(!S.ax)S.ax=[];S.ax.push(n);if(S.s.com)S.s.com[n]=S.s.com[n]||0;$("apn").value="";save();syncApps();buildDay();loadDay();all();msg("Aplicación agregada")};
@@ -1447,7 +1576,9 @@ function missingDays(period) {
     .sort(([a],[b]) => b.localeCompare(a)).map(([f,d]) => ({f,label:!d.km && !d.h ? "Faltan km y horas" : !d.km ? "Faltan km" : "Faltan horas"}));
 }
 function editMissingDay(f) {
-  if($("home-detail").open) $("home-detail").close(); $("f").value=f; loadDay(); showTab("reg"); window.MotoTabs?.select("reg","register");
+  if(!selectJourneyDate(f)) return;
+  if($("home-detail").open) $("home-detail").close();
+  showTab("reg"); window.MotoTabs?.select("reg","register");
   ($("km").value ? $("h") : $("km")).focus();
 }
 function openHomeDetail(expenses,selectedPeriod) {
@@ -1536,7 +1667,7 @@ function budgetDueDate(name,month){
   const day=Math.max(1,Math.min(last,Math.floor(Number(S.b.payDays?.[name])||1)));
   return month+"-"+String(day).padStart(2,"0");
 }
-function nextBudgetPayment(today) {
+function nextBudgetPayment(today, onlyMonth) {
   const todayKey=iso(today), pending=[];
   const markedCycleExpenses=new Set();
   for(const mark of S.b.occurrenceMarks||[]){
@@ -1544,9 +1675,9 @@ function nextBudgetPayment(today) {
     const expense=recordedPaymentExpense(mark,S.b.e,markedCycleExpenses);
     if(expense)markedCycleExpenses.add(expense);
   }
-  for (let offset=-1; offset<=4; offset++) {
-    const start=new Date(today.getFullYear(),today.getMonth()+offset,1);
-    const month=iso(start).slice(0,7);
+  const months=onlyMonth?[onlyMonth]:Array.from({length:6},(_,i)=>
+    iso(new Date(today.getFullYear(),today.getMonth()+i-1,1)).slice(0,7));
+  for (const month of months) {
     for(const name of Object.keys(S.b.cycles||{})){
       if(typeof budgetCategoryArchived==="function" && budgetCategoryArchived(name,month)) continue;
       let paid=S.b.e.reduce((sum,e)=>!markedCycleExpenses.has(e) && e.c===name && expenseBudgetMonth(e)===month && e.f<=todayKey?sum+e.v:sum,0);
@@ -1569,7 +1700,7 @@ function nextBudgetPayment(today) {
       }
     }
   }
-  for(const item of vehicleObligationRecords()){
+  for(const item of onlyMonth?[]:vehicleObligationRecords()){
     const date=item.date||"",amount=Number(item.amount)||0;
     if(date && amount>0) pending.push({kind:"vehicle",plate:S.mo?.placa||"",name:item.name,date,amount,id:item.id});
   }
@@ -1640,9 +1771,9 @@ function renderNextPayment(today, available) {
   const funds=Math.max(0,available);
   const monthShortfall=Math.max(0,monthPending-funds);
 
-  // Use the budget's fixed/flexible classification, but group by the cash date.
-  const isFixed=(name,month)=>categorySchedule(name,month).fixed;
-  const expenses=S.b.e.filter(e=>validISODate(e.f)&&e.f<=todayKey&&Number(e.v)>0&&isFixed(e.c,expenseBudgetMonth(e)));
+  // Group by cash date and use the fixed/flexible classification at the time of recording.
+  const cashExpenses=S.b.e.filter(e=>validISODate(e.f)&&e.f<=todayKey&&Number(e.v)>0);
+  const expenses=cashExpenses.filter(e=>paymentWasFixed(e,e.c,expenseBudgetMonth(e)));
   const expenseEntries=new Map(expenses.map(e=>[e,{
     name:e.c,date:e.f,paidDate:e.f,amount:e.v,paid:true,expenseOnly:true
   }]));
@@ -1651,7 +1782,7 @@ function renderNextPayment(today, available) {
     if(!mark.name) continue;
     const month=mark.month||mark.date?.slice(0,7);
     if(!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month||"")) continue;
-    if(mark.kind!=="vehicle" && !isFixed(mark.name,month)) continue;
+    if(mark.kind!=="vehicle" && !paymentWasFixed(mark,mark.name,month)) continue;
     const date=validISODate(mark.date)?mark.date:budgetDueDate(mark.name,month);
     const key=[mark.kind||"budget",mark.kind==="vehicle"?mark.id||mark.name:mark.name,mark.kind?date:month].join("|");
     if(usedMarks.has(key)) continue;
@@ -1659,7 +1790,7 @@ function renderNextPayment(today, available) {
     const obligation=mark.kind==="vehicle"?vehicleObligationRecords().find(item=>{
       return item.id===mark.id || (!mark.id&&item.id==="legacy-"+OK[mark.name]&&item.name===mark.name);
     }):null;
-    const linked=mark.kind==="vehicle"?null:recordedPaymentExpense({...mark,date,month},expenses,usedExpenses);
+    const linked=mark.kind==="vehicle"?null:recordedPaymentExpense({...mark,date,month},cashExpenses,usedExpenses);
     const paidDate=linked?.f||(validISODate(mark.paidAt)?mark.paidAt:null);
     if(paidDate && paidDate>todayKey) continue;
     const planned=mark.kind==="vehicle"?Number(obligation?.amount)||0:Number(S.b.monthlyCat?.[month]?.[mark.name]??S.b.cat?.[mark.name])||0;
@@ -1711,7 +1842,7 @@ function offerPaidPaymentExpense(name,date,month,amount){
   const existing=S.b.e.find(e=>e.c===name&&e.f===date&&e.v===amount&&expenseBudgetMonth(e)===month);
   if(existing) return existing.id;
   const id=uid();
-  S.b.e.push({id,c:name,f:date,v:amount,budgetMonth:month,d:"Pago programado"});
+  S.b.e.push({id,c:name,f:date,v:amount,budgetMonth:month,budgetFixed:true,d:"Pago programado"});
   return id;
 }
 $("next-payment").onchange=event=>{
@@ -1726,7 +1857,7 @@ $("next-payment").onchange=event=>{
     S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate &&
       (String(m.id||"")===String(occurrence.id||"") || (String(id||"").startsWith("legacy-")&&!m.id))));
     if(marked){
-      const record={...occurrence,paidAt,amount};
+      const record={...occurrence,paidAt,amount,...(kind==="cycle"?{budgetFixed:true}:{})};
       if(kind==="cycle"){
         const expenseId=offerPaidPaymentExpense(name,paidAt,month,amount);
         if(expenseId!=null) record.expenseId=expenseId;
@@ -1736,7 +1867,7 @@ $("next-payment").onchange=event=>{
   }else{
     const records=(S.b.paidOutside||[]).filter(payment=>payment.name!==name||payment.month!==month);
     if(marked){
-      const record={name,month,date,paidAt,amount};
+      const record={name,month,date,paidAt,amount,budgetFixed:true};
       const expenseId=offerPaidPaymentExpense(name,paidAt,month,amount);
       if(expenseId!=null) record.expenseId=expenseId;
       records.push(record);
@@ -1764,8 +1895,8 @@ $("plan-vehicle").onclick=()=>{
 $("budget-settings").onclick=openBudgetSettings;
 const budgetFutureNote=Object.assign(document.createElement("p"),{id:"budget-future-note",className:"mute",hidden:true});
 $("budget-totals").after(budgetFutureNote);
-const budgetPlanButton=Object.assign(document.createElement("button"),{id:"budget-plan-next",type:"button",className:"sec",textContent:"Planear el próximo mes"});
-$("budget-settings").after(budgetPlanButton);
+const budgetPlanButton=Object.assign(document.createElement("button"),{id:"budget-plan-next",type:"button",className:"sec budget-plan-secondary",textContent:"Planear el próximo mes"});
+$("monthly-report").after(budgetPlanButton);
 const budgetCopyDialog=Object.assign(document.createElement("dialog"),{id:"budget-plan-dialog"});
 budgetCopyDialog.setAttribute("aria-labelledby","budget-plan-heading");
 budgetCopyDialog.innerHTML='<h2 id="budget-plan-heading">Planear el próximo mes</h2>'+
@@ -1906,6 +2037,7 @@ function renderOdometerCard(){
   $("odometer-card").innerHTML='<h2 id="home-odometer-title">ODÓMETRO</h2><div class="home-operation-value">'+display+'</div><button type="button" class="sec home-operation-link" id="odometer-edit">'+(value===null?'Configurar':'Editar')+'</button>';
   $("odometer-edit").onclick=()=>{
     openMotoPanel($("odometer-edit"));
+    $("moto-ficha").open=true;
     const input=$("mk");
     input.closest("details").open=true;
     input.focus();
@@ -2027,7 +2159,7 @@ function renderWeekdayProfit(period) {
   });
   $("weekday-profit").innerHTML = hoursByDate.size && groups.some(group=>group.size)
     ? '<div class="tbl"><table><thead><tr><th>Día</th><th>Jornadas</th><th>Utilidad/h</th></tr></thead><tbody>' +
-      rows.join("") + '</tbody></table></div><p class="mute">Utilidad de las jornadas con horas registradas ÷ horas trabajadas.</p>'
+      rows.join("") + '</tbody></table></div><p class="mute">Utilidad según ajustes de las jornadas con horas registradas ÷ horas trabajadas. Incluye bonos y propinas.</p>'
     : '<p class="mute">Sin jornadas con horas registradas en este período.</p>';
 }
 function monthlyComparison(today) {
@@ -2041,36 +2173,72 @@ function monthlyComparison(today) {
     return {label, value:calc([iso(start), iso(end), 1]).neta};
   });
   const difference = periods[0].value - periods[1].value;
-  return periods.map(p => row(p.label, cop(p.value), p.value >= 0 ? "pos" : "neg")).join("") +
+  return '<p class="mute">Utilidad según ajustes. Incluye bonos y propinas.</p>' + periods.map(p => row(p.label, cop(p.value), p.value >= 0 ? "pos" : "neg")).join("") +
     row("Diferencia", cop(difference), difference >= 0 ? "pos" : "neg");
 }
-function renderRes(){updateWeekLabels();$("month-comparison").innerHTML=monthlyComparison(new Date());const period=range();renderWeekdayProfit(period);var o=calc(period),s=S.s,km=o.km,h=o.h,op=o.comb+o.mant+o.gas+o.fijos,pk=function(x){return km>0?cop(x/km):"—"};
-const share = new Intl.NumberFormat("es-CO", {style:"percent", maximumFractionDigits:1});
-const summary=[
-  ["Ingreso neto",cop(o.netoRegistrado),"finance-net-tile",o.netoRegistrado>=0?"pos":"neg"],
-  ["Utilidad según ajustes",cop(o.neta),"finance-net-tile",o.neta>=0?"pos":"neg"],
-  ["Ingreso bruto",cop(o.ing),"",""],
-  ["Utilidad por km",km>0?cop((o.neta-o.bonus)/km):"—","",""],
-];
-$("finance-overview").innerHTML=summary.map(([label,amount,priority,tone])=>
-  '<div class="card tile finance-summary-tile '+priority+'"><div class="mute">'+label+'</div><div class="num '+tone+'">'+amount+'</div></div>').join("");
-function amountShare(amount, cost = false) {
-  const value = (cost ? "− " : "") + cop(amount);
-  return value + (o.ing > 0 ? ' <small class="gross-share">' + share.format(amount / o.ing) + '</small>' : "");
+function financeTone(value) {
+  return value == null || value === 0 ? "" : value < 0 ? "neg" : "pos";
 }
-$("kv").innerHTML = '<p class="mute">' + (o.ing > 0 ? 'Porcentaje del ingreso bruto del período.' : 'Sin ingreso bruto en este período para calcular porcentajes.') + '</p>' +
-  row("Ingreso bruto (con bonos)", amountShare(o.ing)) +
-  row("Comisiones de las apps", amountShare(o.com, true)) +
-  row("Gasolina" + (s.gmode === "real" ? " (registrada)" : " (calculada)"), amountShare(o.comb, true)) +
-  row(s.mmode === "real" ? "Mantenimiento (registrado)" : "Desgaste de la moto (calculado)", amountShare(o.mant, true)) +
-  Object.keys(o.cats).map(k => row(esc(k), amountShare(o.cats[k], true))).join("") +
-  row("Gastos fijos" + (s.fmode === "real" ? " (registrados)" : " (prorrateados)"), amountShare(o.fijos, true)) +
-  row("Utilidad de la moto según ajustes", amountShare(o.neta), o.neta >= 0 ? "pos" : "neg") +
-  row("Gastos personales", "− " + cop(o.personal)) +
-  row("Resultado según ajustes después de gastos personales", cop(o.disponible), o.disponible >= 0 ? "pos" : "neg") +
-  row("Movimiento neto registrado",cop(o.cashMovement),o.cashMovement>=0?"pos":"neg") +
-  '<p class="mute">La utilidad puede incluir costos calculados o prorrateados. El movimiento neto se basa en gastos registrados, incluidas las comisiones y los gastos personales.</p>';
-$("frent").innerHTML=row("Ingreso bruto por km",pk(o.ing-o.bonus))+row("Comisión por km",pk(o.com))+row("Gasolina por km",pk(o.comb))+row("Mantenimiento por km",pk(o.mant))+row("Costo operativo total por km",pk(op))+row("Ganancia neta por km",km>0?cop((o.neta-o.bonus)/km):"—",o.neta>=0?"pos":"neg")+row("Ganancia neta por hora",h>0?cop((o.neta-o.bonus)/h):"—",o.neta>=0?"pos":"neg")+row("Costo total por jornada",o.dias>0?cop((op+o.com)/o.dias):"—")+row("Km · horas · jornadas",Math.round(km)+" · "+h.toFixed(1).replace(".",",")+" · "+o.dias);
+function financeTiles(metrics, currency = cop) {
+  return metrics.map(([label, value]) =>
+    '<div class="card tile finance-summary-tile"><div class="mute">'+label+'</div>'+
+    '<div class="num '+financeTone(value)+'">'+(value == null ? "—" : currency(value))+'</div></div>'
+  ).join("");
+}
+function financeGroup(title, description, metrics) {
+  return '<section class="card finance-section"><h2>'+title+'</h2>'+
+    '<p class="mute finance-basis">'+description+'</p><div class="finance-overview">'+financeTiles(metrics)+'</div></section>';
+}
+function renderRes(){
+  updateWeekLabels();
+  $("month-comparison").innerHTML=monthlyComparison(new Date());
+  const period=range(), o=calc(period), s=S.s, km=o.km, h=o.h;
+  renderWeekdayProfit(period);
+  const op=o.comb+o.mant+o.gas+o.fijos;
+  const pk=value=>km>0?cop(value/km):"—";
+  const netWithoutBonusesOrTips=o.neta-o.bonus;
+  // Use each displayed rate (rounded to COP), not the net that includes extras.
+  const netPerKm=km>0?Math.round(netWithoutBonusesOrTips/km):null;
+  const netPerHour=h>0?Math.round(netWithoutBonusesOrTips/h):null;
+  const estimatedCosts=[
+    s.gmode==="real"?"":"gasolina",
+    s.mmode==="real"?"":"desgaste",
+    s.fmode==="real"?"":"gastos fijos"
+  ].filter(Boolean);
+  $("finance-overview").innerHTML=
+    financeGroup("Movimientos registrados","Solo ingresos, comisiones y gastos registrados en el período.",[
+      ["Ingreso neto de la moto",o.netoRegistrado],
+      ["Movimiento neto con gastos personales",o.cashMovement]
+    ])+
+    financeGroup("Resultado según ajustes",estimatedCosts.length
+      ? "Incluye costos calculados o prorrateados: "+estimatedCosts.join(", ")+"."
+      : "Todos los ajustes de costos usan los gastos registrados.",[
+      ["Utilidad de la moto",o.neta],
+      ["Después de gastos personales",o.disponible]
+    ]);
+  $("finance-rates").innerHTML=financeTiles([["Ganancia por km",netPerKm],["Ganancia por hora",netPerHour]]);
+  const share = new Intl.NumberFormat("es-CO", {style:"percent", maximumFractionDigits:1});
+  const amountShare=(amount, cost=false)=>
+    (cost ? "− " : "") + cop(amount) +
+    (o.ing > 0 ? ' <small class="gross-share">' + share.format(amount / o.ing) + '</small>' : "");
+  $("kv").innerHTML = '<p class="mute">' + (o.ing > 0 ? 'Porcentajes sobre el ingreso bruto del período.' : 'Sin ingreso bruto en este período para calcular porcentajes.') + '</p>' +
+    row("Ingreso bruto (incluye bonos, propinas y otros ingresos)", amountShare(o.ing)) +
+    row("Comisiones de las apps", amountShare(o.com, true)) +
+    row("Gasolina" + (s.gmode === "real" ? " (registrada)" : " (calculada)"), amountShare(o.comb, true)) +
+    row(s.mmode === "real" ? "Mantenimiento (registrado)" : "Desgaste de la moto (calculado)", amountShare(o.mant, true)) +
+    Object.keys(o.cats).map(k => row(esc(k), amountShare(o.cats[k], true))).join("") +
+    row("Gastos fijos" + (s.fmode === "real" ? " (registrados)" : " (prorrateados)"), amountShare(o.fijos, true)) +
+    row("Utilidad de la moto según ajustes", amountShare(o.neta), financeTone(o.neta)) +
+    row("Gastos personales registrados", "− " + cop(o.personal)) +
+    row("Resultado según ajustes después de gastos personales", cop(o.disponible), financeTone(o.disponible));
+  $("frent").innerHTML=
+    row("Ingreso bruto por km sin bonos ni propinas",pk(o.ing-o.bonus))+
+    row("Comisión por km",pk(o.com))+
+    row("Gasolina por km",pk(o.comb))+
+    row((s.mmode==="real"?"Mantenimiento":"Desgaste")+" por km",pk(o.mant))+
+    row("Costo operativo por km sin comisiones",pk(op))+
+    row("Costo total por jornada con comisiones",o.dias>0?cop((op+o.com)/o.dias):"—")+
+    row("Km · horas · jornadas",Math.round(km)+" · "+h.toFixed(1).replace(".",",")+" · "+o.dias);
 var cs=[["Comisiones",o.com],["Gasolina",o.comb],[s.mmode=="real"?"Mantenimiento":"Desgaste",o.mant]].concat(Object.keys(o.cats).map(function(k){return[k,o.cats[k]]})).concat([["Gastos fijos",o.fijos]]).filter(function(x){return x[1]>0}),TC=0;cs.forEach(function(x){TC+=x[1]});cs.sort(function(a,b){return b[1]-a[1]});
 $("fcat").innerHTML=cs.length?cs.map(function(x,i){var q=x[1]/TC*100;return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+esc(x[0])+'</span><span>'+Math.round(q)+'%</span></div><div class="bar"><div style="width:'+q+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin costos en este periodo.</p>';
 const operatingReserve=o.eg+o.em;
@@ -2114,11 +2282,33 @@ function journeyHistoryRows(){
 }
 function renderJ(){
   const rows=journeyHistoryRows();
-  if(!rows.length){$("histI").innerHTML='<p class="mute">No hay jornadas registradas. Registra una jornada para verla aquí.</p>';return;}
-  const shown=rows.slice(0,31), totals={net:0,km:0,hours:0};
+  const filter=$("journey-history-month"), selected=filter.value;
+  const months=[...new Set(rows.map(row=>row.date.slice(0,7)))];
+  if(months.join(",")!==filter.dataset.months){
+    filter.dataset.months=months.join(",");
+    const monthName=new Intl.DateTimeFormat("es-CO",{month:"long",year:"numeric"});
+    filter.replaceChildren(new Option("Todos los meses",""),...months.map(month=>
+      new Option(monthName.format(new Date(month+"-01T12:00:00")),month)));
+    filter.value=months.includes(selected)?selected:"";
+    if(filter.value!==selected) journeyHistoryPage=0;
+  }
+  filter.disabled=!months.length;
+  const filtered=filter.value?rows.filter(row=>row.date.startsWith(filter.value+"-")):rows;
+  const pageSize=31, lastPage=Math.max(0,Math.ceil(filtered.length/pageSize)-1);
+  journeyHistoryPage=Math.max(0,Math.min(lastPage,journeyHistoryPage));
+  const offset=journeyHistoryPage*pageSize;
+  const pagination=$("journey-history-pagination");
+  pagination.hidden=lastPage===0;
+  $("journey-history-prev").disabled=journeyHistoryPage===0;
+  $("journey-history-next").disabled=journeyHistoryPage===lastPage;
+  $("journey-history-page").textContent=(offset+1)+"–"+Math.min(offset+pageSize,filtered.length)+" de "+filtered.length;
+  if(!filtered.length){$("histI").innerHTML='<p class="mute">No hay jornadas registradas. Registra una jornada para verla aquí.</p>';return;}
+  const shown=filtered.slice(offset,offset+pageSize);
+  const totals=filtered.reduce((total,row)=>({
+    net:total.net+row.net,km:total.km+row.km,hours:total.hours+row.hours
+  }),{net:0,km:0,hours:0});
   const formatKm=new Intl.NumberFormat("es-CO",{maximumFractionDigits:1});
   const html=shown.map(({date,net,km,hours})=>{
-    totals.net+=net;totals.km+=km;totals.hours+=hours;
     const attrs=' data-f="'+esc(date)+'"';
     return '<tr><td class="journey-date"><time datetime="'+esc(date)+'">'+esc(tableDate(date))+'</time></td>'+
       '<td class="journey-income">'+cop(net)+'</td><td>'+formatKm.format(km)+'</td><td>'+journeyHours(hours)+'</td>'+
@@ -2130,7 +2320,8 @@ function renderJ(){
     '<thead><tr><th scope="col">Fecha</th><th scope="col">Ingreso</th><th scope="col">KM</th><th scope="col">HR</th><th scope="col" aria-label="Acciones"></th></tr></thead>'+
     '<tbody>'+html+'</tbody><tfoot><tr class="tot"><th scope="row">Total</th><td class="journey-income">'+cop(totals.net)+'</td>'+
     '<td>'+formatKm.format(totals.km)+'</td><td>'+journeyHours(totals.hours)+'</td><td></td></tr></tfoot></table></div>'+
-    '<p class="mute">Ingreso después de comisiones. HR en horas y minutos.'+(rows.length>31?" Se muestran las últimas 31 jornadas.":"")+'</p>';
+    '<p class="mute">Total '+(filter.value?"del mes seleccionado":"de todos los meses")+
+    ' ('+filtered.length+' '+(filtered.length===1?"jornada":"jornadas")+'). Ingreso después de comisiones. HR en horas y minutos.</p>';
 }
 var OBL=["SOAT","Tecnomecánica","Impuesto vehicular","Seguro"],OK={"SOAT":"soat","Tecnomecánica":"tec","Impuesto vehicular":"imp","Seguro":"seg"};
 function vehicleObligationRecords(){
@@ -2145,7 +2336,7 @@ function syncVehicleObligationLegacy(records){
     else{delete S.doc[name];S.p27[key]=0;S.ob[key]=0;}
   }
 }
-function dd(d){return Math.round((new Date(d).getTime()-new Date(iso(new Date())).getTime())/864e5)}
+function dd(d){return Math.round((Date.parse(d)-Date.parse(iso(new Date())))/864e5)}
 function obligationLabel(name){return name==="Tecnomecánica"?"Tecno":name}
 function projectedValue(key) { return S.p27?.[key] ?? S.ob?.[key] ?? 0; }
 function loadOb() {
@@ -2172,7 +2363,7 @@ function renderOb() {
   $("obn").replaceChildren(...records.map(item=>new Option(obligationLabel(item.name),item.id)));
   $("obn").value=records.some(item=>item.id===selected)?selected:(records[0]?.id||"");
   $("vehicle-obligation-heading").textContent="Obligaciones vehiculares"+(S.vehiclePlanYear || S.vehiclePlan2027 ? " "+(S.vehiclePlanYear || 2027) : "");
-  $("obl").innerHTML=vehicleObligationCards({ documents: true })||'<p class="mute">Sin obligaciones vehiculares. Usa “Editar obligaciones” para agregar una.</p>';
+  $("obl").innerHTML=vehicleObligationCards({ countdown: true, documents: true })||'<p class="mute">Sin obligaciones vehiculares. Usa “Editar obligaciones” para agregar una.</p>';
   $("obt").innerHTML=vehicleObligationTotal();
   loadOb();
 }
@@ -2181,7 +2372,7 @@ function vehicleObligationTotal(){
 }
 function vehicleObligationCards({ countdown=false, documents=false }={}){
   const showDocuments=documents && (!S.vehicleDocumentPlate || S.vehicleDocumentPlate===normalizedVehiclePlate(S.mo?.placa));
-  return vehicleObligationRecords().map(item=>{
+  return [...vehicleObligationRecords()].sort((a,b)=>(a.date||"9999-12-31").localeCompare(b.date||"9999-12-31")||a.name.localeCompare(b.name,"es")).map(item=>{
     const {name,date,amount,id}=item;
     const days=countdown && date ? dd(date) : null;
     let due="";
@@ -2321,8 +2512,8 @@ $("exp").onclick=function(){var t=JSON.stringify(S);
 $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.readText();if(!t)return msg("No hay datos copiados");$("imp").value=t;msg("Respaldo listo para restaurar")}catch(e){msg("No se pudo leer el portapapeles; pega la copia en el campo")}};
 $("impb").onclick=null;
 </script>
-<script src="/wallet.js?v=saldos-tres-20261205"></script>
-<script src="/expenses.js?v=moto-audit-20261205-pagados-fijos"></script>
+<script src="/wallet.js?v=mejoras-auditoria-20261206"></script>
+<script src="/expenses.js?v=moto-audit-20261206-mejoras"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2330,8 +2521,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-pagados-fijos"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-pagados-fijos"></script>
+<script src="/sync.js?v=moto-audit-20261206-mejoras"></script>
+<script src="/ui-audit.js?v=moto-audit-20261206-mejoras"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

@@ -73,6 +73,13 @@ const statusText = text => {
   indicator.dataset.syncState = state;
   indicator.title = text + (last ? " · Última sincronización: " + last.full : "");
   indicator.setAttribute("aria-label", "Estado de sincronización: " + text + (last ? ". Última sincronización: " + last.full : ""));
+  const walletStatus=$("wallet-save-status");
+  if(walletStatus && !walletStatus.hidden){
+    const caption=state==="synced"?"Saldo sincronizado con tu cuenta.":state==="pending"?"Saldo guardado en este dispositivo. Pendiente de sincronizar.":
+      state==="saving"?"Guardando el saldo en la nube…":(state==="local"||state==="portable")?"Saldo guardado en este dispositivo.":text;
+    walletStatus.textContent=caption;
+    walletStatus.dataset.state=state;
+  }
 };
 function persist() {
   try {

@@ -103,6 +103,37 @@ with sync_playwright() as w:
     assert "Pendiente" in result[3] and "pagado registrado" in result[3]
     print("PASS cash and estimated finance results displayed with separate bases")
 
+    profit = page.evaluate("""() => {
+      const f=iso(new Date());
+      S.x={[f]:{bon:30000,prop:15000,otr:5000}};
+      S.g=[{id:91,f,c:'Gasolina',v:105000}];
+      S.b.e=[{id:92,f,c:'Compras',v:7000}];
+      S.s.gmode=S.s.mmode=S.s.fmode='real';
+      renderRes();
+      const amounts=()=>[...$('finance-rates').querySelectorAll('.num')].map(x=>[x.textContent,x.classList.contains('neg'),x.classList.contains('pos')]);
+      const withBoth=amounts();
+      S.k[f].h=0; renderRes();
+      const result={withBoth,withoutHours:amounts(),net:calc().neta,text:$('finance-overview').textContent};
+      S.k[f].h=4.5;
+      return result;
+    }""")
+    assert profit["net"] == 25000, profit
+    assert profit["withBoth"] == [["-$200",True,False],["-$4.444",True,False]], profit
+    assert profit["withoutHours"] == [["-$200",True,False],["—",False,False]], profit
+    assert "Movimientos registrados" in profit["text"] and "Resultado según ajustes" in profit["text"]
+    assert "sin bonos ni propinas" in page.locator("#finance-rates-title + p").inner_text()
+    assert page.locator("#finance-rates .num.neg").evaluate(
+        "(amount) => {const swatch=document.createElement('span');swatch.className='neg';amount.after(swatch);"
+        "const isLossColor=getComputedStyle(swatch).color===getComputedStyle(amount).color;swatch.remove();return isLossColor;}"
+    )
+    for width in (320,375,402):
+        page.set_viewport_size({"width":width,"height":874})
+        assert page.locator("#t-res").evaluate("(el)=>el.scrollWidth<=el.clientWidth+1"), width
+    page.get_by_text("Tendencias y comparación",exact=True).click()
+    page.locator("#ievo .daily-row").first.wait_for()
+    assert page.locator("#ievo .daily-row").count() in (7,14)
+    print("PASS negative bonus/propina-excluded rates use the shown sign even when net is positive; missing hours not green")
+
     page.evaluate("""() => {showTab("set");const b=$("csv");b.closest("details").open=true;b.closest(".settings-group").open=true;}""")
     with page.expect_download() as downloading:
         page.locator("#csv").click()

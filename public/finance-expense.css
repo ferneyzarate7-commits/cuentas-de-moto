@@ -1,0 +1,28 @@
+/* Finance: group full-width bases, with equally sized metrics in each group. */
+#t-res .finance-section h2 { margin-bottom:4px; }
+#t-res .finance-basis { margin:0 0 10px; }
+#t-res .finance-overview { margin-bottom:0; }
+#t-res .finance-overview .tile { display:grid; align-content:center; gap:4px; }
+#t-res .finance-overview .tile > .mute { min-height:0; }
+body #finance-rates .tile > .mute {
+  font-size:var(--type-metric-label); font-weight:750; line-height:1.15; letter-spacing:.035em;
+  text-transform:uppercase; overflow-wrap:anywhere;
+}
+body #finance-rates .tile .num {
+  font-size:var(--type-metric) !important; font-weight:750; line-height:1.16; letter-spacing:-.015em;
+  font-variant-numeric:tabular-nums; white-space:normal; overflow-wrap:anywhere;
+}
+#t-res .finance-breakdown { margin-top:10px; border-top:1px solid var(--line); }
+#t-res .finance-details h3 { margin:14px 0 2px; }
+#t-res .finance-details .kv, #frent .kv { gap:8px; }
+#t-res .finance-details .kv > *, #frent .kv > * { min-width:0; overflow-wrap:anywhere; }
+#t-res .finance-details .kv > b, #frent .kv > b { text-align:right; }
+#t-res .finance-details .gross-share { display:block; }
+
+#expense-history .expense-search-tools {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch;
+  gap:6px; margin:6px 0;
+}
+#expense-history .expense-search-tools :is(input,button) { min-width:0; min-height:44px; margin:0; }
+#expense-history .expense-search-tools button { width:auto; padding-inline:8px; }
+#expense-history .expense-search-tools button:disabled { color:var(--mute); }

@@ -96,11 +96,11 @@ walletForm.onsubmit = event => {
   if (existing) existing.balance = balance;
   else accounts.push({name, balance});
   S.wallets = accounts;
+  $("wallet-save-status").hidden=false;
   save(); renderIni();
   walletSource.value = existing?.name || name;
   selectWallet();
   $("wallet-editor").open = false;
-  msg("Saldo guardado");
 };
 
 const inlineAccount = field => walletAccounts().find(a => walletKey(a.name) === field.dataset.walletKey);
@@ -139,11 +139,11 @@ walletList.addEventListener("focusout", event => {
   if(account.balance!==original){msg("El saldo cambió mientras editabas. Vuelve a escribirlo.");return;}
   account.balance=balance;
   field.value=cop(balance);
-  const saved=save();
+  $("wallet-save-status").hidden=false;
+  save();
   renderWalletSummary(walletAvailable);
   updateExpenseWallets();
   if(!walletDraft && walletKey(walletSource.value)===field.dataset.walletKey) walletAmount.value=cop(balance);
-  if(saved) msg("Saldo actualizado");
 });
 
 walletList.onclick = event => {
