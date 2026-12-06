@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-campos-jornada">
+<meta name="release" content="moto-audit-20261205-pagados-turnos">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -50,7 +50,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 .profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}
 </style>
 <link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
-<link rel="stylesheet" href="/tipografia.css?v=campos-jornada-20261205"></head>
+<link rel="stylesheet" href="/tipografia.css?v=pagados-turnos-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -187,11 +187,13 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
         <label for="km"><span>Km recorridos</span><input id="km" inputmode="decimal" placeholder="0"></label>
         <label for="h"><span>Horas trabajadas</span><input id="h" inputmode="decimal" placeholder="0"></label>
       </div>
-      <label class="shift-toggle journey-shift-control">
-        <input type="checkbox" id="shift-mode" aria-controls="shift-fields">Calcular horas por turnos
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-      </label>
+      <button type="button" class="sec journey-shift-control" id="shift-toggle" aria-expanded="false" aria-controls="shift-options">
+        Calcular horas por turnos <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <div id="shift-options" hidden>
+        <label class="shift-toggle"><input type="checkbox" id="shift-mode" aria-controls="shift-fields"> Usar horarios de entrada y salida</label>
       <div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span></label></div><label class="shift-toggle"><input type="checkbox" id="shift-second"> Segundo turno</label><div id="shift-extra"><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span></label></div></div><small id="shift-total" aria-live="polite"></small></div>
+      </div>
     </section>
     <section class="card journey-app-card" aria-labelledby="journey-app-title">
       <h2 id="journey-app-title">Ingresos por app</h2>
@@ -1243,7 +1245,13 @@ function refreshShifts(){
   $("shift-total").textContent=!result?"Revisa la salida y llegada. Los turnos no pueden solaparse ni abarcar más de 24 horas.":
     "Tiempo trabajado · "+Math.floor(minutes/60)+" h "+minutes%60+" min"+(result.overnight?" · Llega al día siguiente":"");
 }
+function expandShifts(expanded){
+  $("shift-options").hidden=!expanded;
+  $("shift-toggle").setAttribute("aria-expanded",String(expanded));
+}
+$("shift-toggle").onclick=()=>expandShifts($("shift-options").hidden);
 function loadShifts(saved){
+  expandShifts(false);
   $("shift-mode").checked=Boolean(saved?.length);
   $("shift-second").checked=saved?saved.length===2:true;
   const defaults=[["05:00","11:00"],["14:00","18:00"]];
@@ -1510,15 +1518,38 @@ function budgetPaymentRemaining(name, month, todayKey) {
   const planned=Number(S.b.monthlyCat?.[month]?.[name] ?? S.b.cat[name])||0;
   return Math.max(0,planned-paid);
 }
+function recordedPaymentExpense(mark, expenses, claimed=new Set()) {
+  const month=mark.month||mark.date?.slice(0,7);
+  const matches=expenses.filter(e=>!claimed.has(e) && e.c===mark.name && expenseBudgetMonth(e)===month);
+  if(mark.expenseId!=null){
+    return matches.find(e=>e.id===mark.expenseId);
+  }
+  if(validISODate(mark.paidAt)){
+    const exact=matches.filter(e=>e.f===mark.paidAt && e.v===mark.amount);
+    return exact.length===1 ? exact[0] : undefined;
+  }
+  const legacy=matches.filter(e=>e.d==="Pago programado" && (mark.kind!=="cycle"||e.f===mark.date));
+  return legacy.length===1 ? legacy[0] : undefined;
+}
+function budgetDueDate(name,month){
+  const last=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
+  const day=Math.max(1,Math.min(last,Math.floor(Number(S.b.payDays?.[name])||1)));
+  return month+"-"+String(day).padStart(2,"0");
+}
 function nextBudgetPayment(today) {
   const todayKey=iso(today), pending=[];
+  const markedCycleExpenses=new Set();
+  for(const mark of S.b.occurrenceMarks||[]){
+    if(mark.kind!=="cycle")continue;
+    const expense=recordedPaymentExpense(mark,S.b.e,markedCycleExpenses);
+    if(expense)markedCycleExpenses.add(expense);
+  }
   for (let offset=-1; offset<=4; offset++) {
     const start=new Date(today.getFullYear(),today.getMonth()+offset,1);
     const month=iso(start).slice(0,7);
-    const last=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
     for(const name of Object.keys(S.b.cycles||{})){
       if(typeof budgetCategoryArchived==="function" && budgetCategoryArchived(name,month)) continue;
-      let paid=S.b.e.reduce((sum,e)=>e.c===name && expenseBudgetMonth(e)===month && e.f<=todayKey?sum+e.v:sum,0);
+      let paid=S.b.e.reduce((sum,e)=>!markedCycleExpenses.has(e) && e.c===name && expenseBudgetMonth(e)===month && e.f<=todayKey?sum+e.v:sum,0);
       for(const date of cycleDates(name,month)){
         const monthValues=S.b.monthlyCat?.[month]||{};
         const planned=Number(Object.prototype.hasOwnProperty.call(monthValues,name)?monthValues[name]:S.b.cat[name])||0;
@@ -1531,11 +1562,10 @@ function nextBudgetPayment(today) {
         if(payment.amount>0) pending.push(payment);
       }
     }
-    for (const [name,day] of Object.entries(S.b.payDays || {})) {
+    for (const name of Object.keys(S.b.payDays || {})) {
       const amount=budgetPaymentRemaining(name,month,todayKey);
       if(amount>0) {
-        const dueDay=Math.max(1,Math.min(last,Math.floor(Number(day)||1)));
-        pending.push({name,amount,date:month+"-"+String(dueDay).padStart(2,"0")});
+        pending.push({name,amount,date:budgetDueDate(name,month)});
       }
     }
   }
@@ -1547,7 +1577,7 @@ function nextBudgetPayment(today) {
 }
 function paymentCheck(name, month, checked, label, payment) {
   return '<label class="payment-check"><input type="checkbox" data-payment-check data-name="'+esc(name)+
-    '" data-month="'+esc(month)+'" data-amount="'+Number(payment?.amount||0)+'"'+(payment?.kind?' data-kind="'+payment.kind+'" data-date="'+payment.date+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'"':'')+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
+    '" data-month="'+esc(month)+'" data-amount="'+Number(payment?.amount||0)+'" data-date="'+esc(payment?.date||"")+'"'+(payment?.kind?' data-kind="'+esc(payment.kind)+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'"':'')+(checked?' checked':'')+' aria-label="'+esc(label)+'">Pagado</label>';
 }
 function renderNextPayment(today, available) {
   const scheduled=nextBudgetPayment(today);
@@ -1555,12 +1585,16 @@ function renderNextPayment(today, available) {
   const currentWeekData=currentWeek(today);
   const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
 
-  const renderPaymentList=(entries,empty)=>entries.length?entries.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)).map(payment=>{
+  const paymentDay=p=>p.paidDate||p.date;
+  const renderPaymentList=(entries,empty)=>entries.length?entries.slice().sort((a,b)=>paymentDay(a).localeCompare(paymentDay(b))||a.name.localeCompare(b.name)).map(payment=>{
     const paid=Boolean(payment.paid||isMarked(payment));
+    const day=paymentDay(payment);
+    const label=paid?(payment.paidDate?"Pagado · ":"Fecha programada · "):"Vence · ";
+    const check=payment.expenseOnly?"":paymentCheck(payment.name,payment.month||payment.date.slice(0,7),paid,
+      (paid?"Devolver a pendiente: ":"Marcar como pagado: ")+payment.name,payment);
     return '<div class="next-payment-entry">'+row(esc(payment.name),cop(payment.amount))+
-      '<div class="next-payment-meta"><small class="'+(!paid&&payment.date<todayKey?"neg":"mute")+'">'+
-      (paid?"Pagado · ":"Vence · ")+weekdaysShort[weekdayIndex(payment.date)]+' '+shortDate(payment.date)+'</small>'+
-      paymentCheck(payment.name,payment.date.slice(0,7),paid,(paid?"Devolver a pendiente: ":"Marcar como pagado: ")+payment.name,payment)+'</div></div>';
+      '<div class="next-payment-meta"><small class="'+(!paid&&day<todayKey?"neg":"mute")+'">'+
+      label+weekdaysShort[weekdayIndex(day)]+' '+shortDate(day)+'</small>'+check+'</div></div>';
   }).join(""):'<p class="mute">'+empty+'</p>';
 
   const weeksToShow=new Map();
@@ -1606,46 +1640,52 @@ function renderNextPayment(today, available) {
   const funds=Math.max(0,available);
   const monthShortfall=Math.max(0,monthPending-funds);
 
-  const history=[];
-  for(const mark of (S.b.occurrenceMarks||[])){
-    if(!mark.date||!mark.name)continue;
-    if(mark.kind==="cycle"){
-      const amount=Number(S.b.monthlyCat?.[mark.date.slice(0,7)]?.[mark.name]??S.b.cat?.[mark.name])||0;
-      if(amount)history.push({...mark,amount,paid:true});
-    }else if(mark.kind==="vehicle"){
-      const obligation=vehicleObligationRecords().find(item=>item.id===mark.id||
-        (String(mark.id||"").startsWith("legacy-")&&!item.id&&item.name===mark.name));
-      if(obligation)history.push({...mark,id:obligation.id,amount:Number(obligation.amount)||0,paid:true});
-    }
+  // Payments use the cash date, not the budget month or scheduled due date.
+  const expenses=S.b.e.filter(e=>validISODate(e.f)&&e.f<=todayKey&&Number(e.v)>0);
+  const expenseEntries=new Map(expenses.map(e=>[e,{
+    name:e.c,date:e.f,paidDate:e.f,amount:e.v,paid:true,expenseOnly:true
+  }]));
+  const marks=[], usedExpenses=new Set(), usedMarks=new Set();
+  for(const mark of [...(S.b.occurrenceMarks||[]),...(S.b.paidOutside||[])]){
+    if(!mark.name) continue;
+    const month=mark.month||mark.date?.slice(0,7);
+    if(!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month||"")) continue;
+    const date=validISODate(mark.date)?mark.date:budgetDueDate(mark.name,month);
+    const key=[mark.kind||"budget",mark.kind==="vehicle"?mark.id||mark.name:mark.name,mark.kind?date:month].join("|");
+    if(usedMarks.has(key)) continue;
+    usedMarks.add(key);
+    const obligation=mark.kind==="vehicle"?vehicleObligationRecords().find(item=>{
+      return item.id===mark.id || (!mark.id&&item.id==="legacy-"+OK[mark.name]&&item.name===mark.name);
+    }):null;
+    const linked=mark.kind==="vehicle"?null:recordedPaymentExpense({...mark,date,month},expenses,usedExpenses);
+    const paidDate=linked?.f||(validISODate(mark.paidAt)?mark.paidAt:null);
+    if(paidDate && paidDate>todayKey) continue;
+    const planned=mark.kind==="vehicle"?Number(obligation?.amount)||0:Number(S.b.monthlyCat?.[month]?.[mark.name]??S.b.cat?.[mark.name])||0;
+    const applied=!mark.kind?expenses.reduce((sum,e)=>e.c===mark.name&&expenseBudgetMonth(e)===month?sum+Number(e.v):sum,0):0;
+    const amount=linked?Number(linked.v):Number.isFinite(mark.amount)?mark.amount:Math.max(0,planned-applied);
+    if(!amount) continue;
+    const item={...mark,id:obligation?.id||mark.id,month,date,paidDate,amount,paid:true};
+    if(linked){usedExpenses.add(linked);expenseEntries.set(linked,item);}
+    else marks.push(item);
   }
-  for(const paid of (S.b.paidOutside||[])){
-    const day=Number(S.b.payDays?.[paid.name]);
-    if(!day||!paid.month)continue;
-    const lastDay=new Date(Number(paid.month.slice(0,4)),Number(paid.month.slice(5)),0).getDate();
-    const date=paid.month+"-"+String(Math.max(1,Math.min(lastDay,day))).padStart(2,"0");
-    const amount=Number(S.b.monthlyCat?.[paid.month]?.[paid.name]??S.b.cat?.[paid.name])||0;
-    if(amount)history.push({name:paid.name,date,amount,paid:true});
-  }
-  const uniqueHistory=[...new Map(history.map(payment=>[
-    [payment.kind||"budget",payment.kind==="vehicle"?payment.id||payment.name:payment.name,payment.date].join("|"),payment
-  ])).values()].sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name));
+  const uniqueHistory=[...expenseEntries.values(),...marks].sort((a,b)=>paymentDay(a).localeCompare(paymentDay(b))||a.name.localeCompare(b.name));
   const paidTotal=payments=>payments.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
   const renderPaidWeeks=payments=>{
     const groups=new Map();
     for(const payment of payments){
-      const week=currentWeek(new Date(payment.date+"T12:00:00"));
+      const week=currentWeek(new Date(paymentDay(payment)+"T12:00:00"));
       if(!groups.has(week.start))groups.set(week.start,{week,entries:[]});
       groups.get(week.start).entries.push(payment);
     }
     return [...groups.values()].map(({week,entries})=>{
       const dates='<small class="payment-month-tag">'+shortDate(week.start)+' · '+shortDate(week.end)+'</small>';
       return '<details class="paid-week-group"><summary><span class="payment-week-title"><strong>SEMANA '+week.number+'</strong>'+dates+'</span><strong class="pos">'+cop(paidTotal(entries))+'</strong></summary>'+
-        renderPaymentList(entries,"No hay pagos marcados esta semana.")+'</details>';
+        renderPaymentList(entries,"No hay pagos registrados esta semana.")+'</details>';
     }).join("");
   };
   const paidByMonth=new Map();
   for(const payment of uniqueHistory){
-    const month=payment.date.slice(0,7);
+    const month=paymentDay(payment).slice(0,7);
     if(!paidByMonth.has(month))paidByMonth.set(month,[]);
     paidByMonth.get(month).push(payment);
   }
@@ -1657,7 +1697,7 @@ function renderNextPayment(today, available) {
     return '<details class="paid-week-group paid-month-group"><summary><span>'+esc(label)+'</span><strong class="pos">'+cop(paidTotal(entries))+'</strong></summary>'+renderPaidWeeks(entries)+'</details>';
   }).join("");
   const paidArchive=otherPaidMonths?'<details class="paid-week-group paid-month-archive"><summary><span>Ver otros meses</span></summary>'+otherPaidMonths+'</details>':"";
-  const historyContent=paidThisMonth.length?renderPaidWeeks(paidThisMonth):'<p class="mute">No hay pagos marcados en este mes.</p>';
+  const historyContent=paidThisMonth.length?renderPaidWeeks(paidThisMonth):'<p class="mute">No hay pagos registrados en este mes.</p>';
   const paidPanel='<details class="paid-payments"><summary><span>PAGADOS DEL MES</span><strong class="pos">'+cop(paidTotal(paidThisMonth))+'</strong></summary>'+historyContent+paidArchive+'</details>';
 
   $("next-payment").innerHTML=weekPanels+paidPanel+
@@ -1665,43 +1705,46 @@ function renderNextPayment(today, available) {
     row("Falta para el mes actual",cop(monthShortfall),monthShortfall?"neg":"pos");
 }
 function offerPaidPaymentExpense(name,date,month,amount){
-  if(!window.confirm("¿Registrar o vincular este pago como gasto de "+name+" por "+cop(amount)+"?")) return;
-  const existing=S.b.e.find(expense=>expense.c===name&&expense.f===date&&expense.v===amount);
-  if(existing) msg("El pago ya coincide con un gasto registrado");
-  else {
-    S.b.e.push({id:uid(),c:name,f:date,v:amount,budgetMonth:month,d:"Pago programado"});
-    save();renderBud();renderIni();
-  }
+  if(!(amount>0)||!window.confirm("¿Registrar o vincular este pago como gasto de "+name+" por "+cop(amount)+"?")) return;
+  const existing=S.b.e.find(e=>e.c===name&&e.f===date&&e.v===amount&&expenseBudgetMonth(e)===month);
+  if(existing) return existing.id;
+  const id=uid();
+  S.b.e.push({id,c:name,f:date,v:amount,budgetMonth:month,d:"Pago programado"});
+  return id;
 }
 $("next-payment").onchange=event=>{
   const checkbox=event.target.closest("input[data-payment-check]");
   if(!checkbox) return;
-  const {name,month}=checkbox.dataset;
-  if(checkbox.dataset.kind){
-    const {kind,date,plate,id}=checkbox.dataset;
+  const {name,month,kind,date,plate,id}=checkbox.dataset;
+  const marked=checkbox.checked;
+  const paidAt=iso(new Date());
+  const amount=Number(checkbox.dataset.amount)||0;
+  if(kind){
     const occurrence={kind,name,date,...(kind==="vehicle"?{plate,id}:{})};
-    S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate && (m.id===id || (String(id||"").startsWith("legacy-")&&!m.id))));
-    if(checkbox.checked) S.b.occurrenceMarks.push(occurrence);
-    save(); renderIni();
-    if(checkbox.checked&&kind==="cycle"){
-      offerPaidPaymentExpense(name,date,month,Number(checkbox.dataset.amount)||0);
+    S.b.occurrenceMarks=(S.b.occurrenceMarks||[]).filter(m=>!(m.kind===kind && m.date===date && m.name===name && m.plate===occurrence.plate &&
+      (String(m.id||"")===String(occurrence.id||"") || (String(id||"").startsWith("legacy-")&&!m.id))));
+    if(marked){
+      const record={...occurrence,paidAt,amount};
+      if(kind==="cycle"){
+        const expenseId=offerPaidPaymentExpense(name,paidAt,month,amount);
+        if(expenseId!=null) record.expenseId=expenseId;
+      }
+      S.b.occurrenceMarks.push(record);
     }
-    return;
+  }else{
+    const records=(S.b.paidOutside||[]).filter(payment=>payment.name!==name||payment.month!==month);
+    if(marked){
+      const record={name,month,date,paidAt,amount};
+      const expenseId=offerPaidPaymentExpense(name,paidAt,month,amount);
+      if(expenseId!=null) record.expenseId=expenseId;
+      records.push(record);
+    }
+    S.b.paidOutside=records;
   }
-  const records=(S.b.paidOutside || []).filter(payment=>payment.name!==name || payment.month!==month);
-  const mark=checkbox.checked;
-  if(mark) records.push({name,month});
-  S.b.paidOutside=records;
-  if(mark){
-    const amount=Number(checkbox.dataset.amount)||budgetPaymentRemaining(name,month,iso(new Date()));
-    offerPaidPaymentExpense(name,iso(new Date()),month,amount);
-  }
-  save();
-  renderBud();
-  renderIni();
+  save(); renderBud(); renderIni();
   const paidList=$("next-payment").querySelector(".paid-payments");
   if(paidList) paidList.open=true;
-  msg(mark?"Pago marcado como pagado":"Pago devuelto a pendientes");
+  msg(marked?"Pago marcado como pagado":"Marca retirada. Los gastos registrados se conservan.");
 };
 function openBudgetSettings() {
   showTab("bud");
@@ -2277,7 +2320,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=saldos-tres-20261205"></script>
-<script src="/expenses.js?v=moto-audit-20261205-campos-jornada"></script>
+<script src="/expenses.js?v=moto-audit-20261205-pagados-turnos"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2285,8 +2328,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-campos-jornada"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-campos-jornada"></script>
+<script src="/sync.js?v=moto-audit-20261205-pagados-turnos"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-pagados-turnos"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
