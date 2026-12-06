@@ -90,8 +90,9 @@ with sync_playwright() as playwright:
       S.mo={...S.mo,placa:"ZZZ92Z",licencia:"DEMO123LIC",motor:"DEMO123MOTOR",vin:"DEMO123CHASIS"};
       S.vehicleInsurance={SOAT:"Póliza n.° 957910"};
       showTab("mot");
-      $("vehicle-prompt").closest("details").open=true;
     }''')
+    page.locator("[data-moto-route=profile]").click()
+    page.locator("#moto-profile-more").get_by_text("Actualizar con formulario",exact=True).click()
     page.locator("#vehicle-prompt").click()
     prompt = page.locator("#vehicle-prompt-text").input_value()
     for value in ("DEMO123LIC", "DEMO123MOTOR", "DEMO123CHASIS", "957910"):

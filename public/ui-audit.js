@@ -33,6 +33,7 @@
   if (nav) new MutationObserver(syncNav).observe(nav, {subtree: true, attributes: true, attributeFilter: ["class"]});
   syncNav();
 
+  if (window.MotoSettingsRedesign) return;
   const shell = document.getElementById("settings-menu");
   const panel = document.getElementById("t-set");
   const trigger = shell?.querySelector(":scope > summary");

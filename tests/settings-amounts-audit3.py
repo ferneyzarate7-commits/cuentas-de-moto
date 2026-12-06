@@ -26,9 +26,13 @@ with sync_playwright() as w:
     p.route('**/*', local)
     p.goto(ORIGIN)
     p.locator('#settings-menu > summary').click()
-    p.locator('#t-set .settings-group > summary').first.click()
+    def open_settings_view(name):
+        back=p.locator('#settings-dialog .d-back')
+        if back.is_visible(): back.click()
+        p.locator(f'[data-settings-route={name}]').click()
+    open_settings_view('costos')
     gal = p.locator('#sg')
-    save = p.locator('#saveS')
+    save = p.locator('#settings-save-costs')
     before = p.evaluate('JSON.stringify(S.s)')
     for invalid in ('16.50', '16,500', 'doce', '9.99999999999999', '9007199254740992'):
         gal.fill(invalid)
@@ -52,6 +56,8 @@ with sync_playwright() as w:
         expect(p.locator('#sg-setting-error')).to_be_hidden()
     for id, raw in [('sm', '2.55'), ('smeta', '1,500'), ('smeta-max', '2.05'),
                     ('smeta-hour', 'jornada'), ('smeta-hour-max', '20.50')]:
+        open_settings_view('costos' if id=='sm' else 'metas')
+        save=p.locator('#settings-save-costs' if id=='sm' else '#settings-save-goals')
         field = p.locator('#'+id)
         old_value = field.input_value()
         field.fill(raw)
@@ -60,25 +66,32 @@ with sync_playwright() as w:
         expect(field).to_have_value(raw)
         expect(field).to_have_attribute('aria-invalid','true')
         field.fill(old_value)
+    open_settings_view('apps')
+    p.locator('#comis [data-app=Didi] > summary').click()
+    save=p.locator('#settings-save-commissions')
     p.locator('#cm_Didi').select_option('fix')
     fee = p.locator('#cp_Didi')
     fee.fill('3.50')
     save.click()
     expect(fee).to_have_value('3.50')
     expect(fee).to_have_attribute('aria-invalid','true')
-    assert p.evaluate('S.s.cm.Didi') != 'fix'
+    assert p.evaluate('S.s.cm?.Didi') != 'fix'
     fee.fill('3.500')
     save.click()
     assert p.evaluate('[S.s.cm.Didi,S.s.cf.Didi]') == ['fix',3500]
+    if not fee.is_visible(): p.locator('#comis [data-app=Didi] > summary').click()
     fee.fill('')
+    save.click()
+    open_settings_view('costos')
     p.locator('#sm').fill('0')
-    save.click()
+    p.locator('#settings-save-costs').click()
     assert p.evaluate('[S.s.cf.Didi,S.s.mant]') == [0,0]
+    open_settings_view('metas')
     p.locator('#smeta').fill('0')
-    save.click()
+    p.locator('#settings-save-goals').click()
     expect(p.locator('#smeta-setting-error')).to_have_text('El mínimo debe ser mayor que cero.')
     expect(p.locator('#smeta')).to_be_focused()
-    assert p.evaluate('S.s.rateRanges[0]') > 0
+    assert p.evaluate('rateRanges(S.s)[0]') > 0
     p.reload()
     assert p.evaluate('[S.s.galon,S.s.cf.Didi,S.s.mant]') == [16500,0,0]
     print('PASS: input and clipboard strictness, preserved settings, fee modes, and validation at 320 px.')

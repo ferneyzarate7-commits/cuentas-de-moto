@@ -80,8 +80,11 @@ with sync_playwright() as w:
     assert p.locator("#t-res").evaluate("(el)=>el.scrollWidth <= el.clientWidth + 1")
     p.evaluate("S.vehicleObligations=[{id:'qa',date:'2027-01-03',name:'SOAT',amount:360000}]; S.s.dias=20;renderOb();")
     p.locator("#moto-trigger").click()
-    expect(p.locator("#vehicle-provision")).to_contain_text("$30.000")
+    expect(p.locator("#moto-summary-reserve")).to_contain_text("$30.000")
+    p.locator("#moto-view-summary .moto-cta [data-moto-action=obligations]").click()
     expect(p.locator("#vehicle-provision")).to_contain_text("$1.500")
+    p.locator("#moto-view-back").click()
+    p.locator("[data-moto-route=maintenance]").click()
     p.get_by_text("Historial de mantenimiento", exact=True).click()
     ids = []
     for n,label in enumerate(expected_pages):
@@ -101,6 +104,7 @@ with sync_playwright() as w:
     assert p.locator("#moto-panel").evaluate("(el)=>el.scrollWidth <= el.clientWidth + 1")
     p.locator("#moto-close").click()
     p.locator("#moto-trigger").click()
+    p.locator("[data-moto-route=maintenance]").click()
     expect(p.locator("#maintenance-count")).to_have_text("Mostrando 11–15 de 15")
     assert not errors, errors
     print("PASS: expense filter by date vs. budget month, cross-month edit, maintenance pagination, finance simplification, and reserve in Mi moto at 320px.")

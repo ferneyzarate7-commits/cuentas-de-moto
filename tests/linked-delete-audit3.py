@@ -66,6 +66,7 @@ with sync_playwright() as w:
         expect(d).to_be_hidden()
         assert p.evaluate('[S.g.length,S.m.length,S.wallets[0].balance]')==[1,2,360000]
         p.locator('#moto-trigger').click()
+        p.locator('[data-moto-route=maintenance]').click()
         p.get_by_text('Historial de mantenimiento',exact=True).click()
         p.locator('#mhist .item').filter(has_text='Filtro de aire').get_by_role('button').click()
         expect(d).to_be_visible()

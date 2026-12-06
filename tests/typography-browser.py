@@ -70,16 +70,15 @@ with sync_playwright() as pw:
             assert font(page.locator("#budget-totals .num").first) == metric
             page.locator("#moto-trigger").click()
             expect(page.locator("#moto-panel")).to_be_visible()
-            assert font(page.locator("#t-mot h2").first) == card_title
-            title_size = float(card_title[1][:-2])
-            subtitle_size = float(font(page.locator(".vehicle-obligation h3").first)[1][:-2])
-            caption_size = float(font(page.locator(".vehicle-field dt").first)[1][:-2])
-            assert title_size >= subtitle_size > caption_size
+            title_size = float(font(page.locator("#moto-hero-title"))[1][:-2])
+            main_value = float(font(page.locator("#moto-summary-odometer"))[1][:-2])
+            caption_size = float(font(page.locator("#moto-view-summary .d-card-label").first)[1][:-2])
+            assert title_size >= main_value > caption_size
             page.locator("#moto-close").click()
             page.locator("#settings-menu > summary").click()
             expect(page.locator("#t-set")).to_be_visible()
             dialog_size = float(font(page.locator("#settings-title"))[1][:-2])
-            assert dialog_size > title_size
+            assert dialog_size >= 24 and abs(dialog_size-title_size) <= 5
             page.locator("#settings-close").click()
             p_family = page.evaluate("getComputedStyle(document.body).fontFamily")
             assert p_family == metric[0] == card_title[0] == income_title[0]

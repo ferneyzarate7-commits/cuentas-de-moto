@@ -88,7 +88,8 @@ with sync_playwright() as p:
     assert page.evaluate("S.d[0].ing") == 110000
 
     page.locator("#moto-trigger").tap()
-    page.get_by_text("Registrar mantenimiento",exact=True).tap()
+    page.locator("[data-moto-route=maintenance]").tap()
+    page.get_by_role("button",name="Registrar mantenimiento",exact=True).tap()
     page.locator("#mkm").fill("35.050")
     page.locator("#mv").fill("-25000")
     page.locator("#mint").fill("2.000")

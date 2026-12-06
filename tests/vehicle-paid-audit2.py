@@ -42,6 +42,7 @@ with sync_playwright() as playwright:
         soat = page.locator('#obl [data-obligation-id=soat-fixture]')
 
         page.locator('#moto-trigger').click()
+        page.locator('#moto-view-summary .moto-cta [data-moto-action=obligations]').click()
         expect(soat).to_contain_text('Vencida hace 2 días')
         expect(soat.locator('.vehicle-paid-badge')).to_have_count(0)
         expect(page.locator('#obl > div').first).to_have_attribute('data-obligation-id','soat-fixture')
@@ -51,6 +52,7 @@ with sync_playwright() as playwright:
         expect(unpaid).to_have_count(0)
         expect(history).to_be_visible()
         page.locator('#moto-trigger').click()
+        page.locator('#moto-view-summary .moto-cta [data-moto-action=obligations]').click()
         expect(soat).not_to_contain_text('Vencida')
         expect(soat).to_contain_text('Vencimiento original · 04/12/26')
         expect(soat.locator('.vehicle-paid-badge')).to_have_text('Pagado · 06/12/26')
@@ -64,6 +66,7 @@ with sync_playwright() as playwright:
         expect(unpaid).not_to_be_checked()
         expect(history).to_have_count(0)
         page.locator('#moto-trigger').click()
+        page.locator('#moto-view-summary .moto-cta [data-moto-action=obligations]').click()
         expect(soat).to_contain_text('Vencida hace 2 días')
         expect(soat.locator('.vehicle-paid-badge')).to_have_count(0)
         page.locator('#moto-close').click()
@@ -75,6 +78,7 @@ with sync_playwright() as playwright:
           all();
         }""")
         page.locator('#moto-trigger').click()
+        page.locator('#moto-view-summary .moto-cta [data-moto-action=obligations]').click()
         badge = page.locator('#obl [data-obligation-id=legacy-soat] .vehicle-paid-badge')
         expect(badge).to_have_text('Pagado')
         expect(badge.locator('time')).to_have_count(0)

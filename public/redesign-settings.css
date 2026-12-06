@@ -1,0 +1,100 @@
+/* Ajustes: native top-layer sheet, with the old trigger retained as a routing bridge. */
+body:has(#settings-dialog[open]) #settings-menu[open] {
+  position:relative; inset:auto; width:auto; height:auto; margin:0; background:transparent;
+}
+body:has(#settings-dialog[open]) #settings-menu[open] > .settings-trigger { display:block; }
+#settings-dialog [hidden] { display:none !important; }
+#settings-dialog #t-set { min-width:0; display:block; margin:0; }
+body #settings-dialog #t-set #settings-title {
+  font-size:clamp(1.54rem,7.2vw,1.94rem) !important;
+  line-height:1.12; letter-spacing:-.035em; text-transform:none; margin:0; text-align:left;
+}
+#settings-dialog .d-settings-operation, #settings-dialog .d-settings-legacy {
+  border:0; border-radius:0; background:none; box-shadow:none; margin:0; padding:0;
+}
+#settings-dialog .d-settings-view { min-width:0; }
+#settings-dialog .d-settings-view > .d-caption:first-child { margin-top:13px; }
+#settings-dialog .d-settings-view fieldset { margin:0; padding:0; min-width:0; border:0; }
+#settings-dialog .d-settings-view fieldset legend {
+  border:0; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; padding:0; position:absolute;
+}
+#settings-dialog .d-settings-view .d-settings-form { padding:11px 12px; display:grid; gap:9px; }
+#settings-dialog .d-settings-view .d-field { min-width:0; display:grid; gap:4px; margin:0; }
+#settings-dialog .d-settings-view label { color:var(--d-muted); display:block; line-height:1.3; margin:0 0 4px; }
+#settings-dialog .d-settings-view .d-field label { margin:0; }
+#settings-dialog :is(input,select,textarea) {
+  width:100%; min-width:0; max-width:100%; min-height:44px; box-sizing:border-box;
+  padding:7px 10px; margin:0; border:1px solid var(--d-edge); border-radius:9px; color:var(--d-ink);
+  background:var(--d-field); box-shadow:none;
+}
+#settings-dialog :is(input,select,textarea):focus-visible { outline:2px solid var(--d-accent); outline-offset:1px; }
+#settings-dialog .d-settings-view .row { margin:0; min-width:0; gap:8px; }
+#settings-dialog .d-settings-view .row > * { min-width:0; }
+#settings-dialog #cpk { margin-top:9px; }
+#settings-dialog .d-settings-summary, #settings-dialog .d-settings-extra > summary {
+  list-style:none; padding:0 11px; min-height:44px; display:flex; align-items:center;
+  color:var(--d-accent); text-transform:none; letter-spacing:0; cursor:pointer;
+}
+#settings-dialog .d-settings-extra > summary::marker, #settings-dialog .d-commission-item > summary::marker { content:""; }
+#settings-dialog .d-settings-extra > summary::-webkit-details-marker,
+#settings-dialog .d-commission-item > summary::-webkit-details-marker { display:none; }
+#settings-dialog .d-settings-extra > summary::after {
+  content:"+"; margin-left:auto; font-size:1.1rem; color:var(--d-accent);
+}
+#settings-dialog .d-settings-extra[open] > summary::after {content:"−"}
+#settings-dialog .d-settings-extra { padding:0 8px 0; border:1px solid var(--d-edge); border-radius:14px; margin:12px 0 0; background:var(--d-panel); }
+#settings-dialog .d-settings-extra[open] { padding-bottom:9px; }
+#settings-dialog .d-commission-list {
+  border:1px solid var(--d-edge); border-radius:15px; background:var(--d-panel); overflow:hidden;
+}
+#settings-dialog .d-commission-item { border-bottom:1px solid var(--d-edge); }
+#settings-dialog .d-commission-item:last-child { border-bottom:0; }
+#settings-dialog .d-commission-item > summary {
+  list-style:none; display:flex; align-items:center; gap:8px; text-align:left; min-height:58px;
+  cursor:pointer; padding:8px 10px; text-transform:none;
+}
+#settings-dialog .d-commission-item[open] .d-chevron { transform:rotate(90deg); }
+#settings-dialog .d-commission-item .d-row-aside { white-space:normal; overflow-wrap:anywhere; min-width:0; max-width:32%; }
+#settings-dialog .d-commission-item .d-app-fields { padding:0 11px 11px; }
+#settings-dialog .d-commission-item .d-app-fields > input { margin-top:6px; }
+#settings-dialog .d-settings-view :is(.audit2-field-error,#backup-import-status,#reset-result) { overflow-wrap:anywhere; }
+#settings-dialog :is(.d-backup-buttons,.d-settings-view [id="reset-confirmation"]) {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:7px;
+}
+#settings-dialog .d-backup-buttons {padding:0;background:transparent;border:0;}
+#settings-dialog .d-backup-buttons button,
+#settings-dialog .d-settings-view button:not(.d-row,.d-btn) {
+  min-height:44px; white-space:normal; overflow-wrap:anywhere; margin:0;
+}
+#settings-dialog .d-settings-view .d-backup-buttons button {
+  text-align:left; color:var(--d-accent); background:var(--d-panel); border:1px solid var(--d-edge);
+  border-radius:11px; padding-inline:12px;
+}
+#settings-dialog .d-settings-view .d-backup-buttons button:disabled { color:var(--d-muted); opacity:.65; }
+#settings-dialog .d-settings-extra #imp { margin:5px 0 8px; }
+#settings-dialog #moto-categories #gcl { min-width:0; margin:0 0 9px; }
+#settings-dialog .d-settings-view .brow { min-width:0; gap:5px; grid-template-columns:minmax(0,1fr) auto !important; }
+#settings-dialog #gcl .category-row { grid-template-columns:minmax(0,1fr) auto auto !important; }
+#settings-dialog #gcl .category-row button { padding-inline:5px; min-width:36px; }
+#settings-dialog .d-settings-view[data-settings-view=limpiar] .d-alert,
+#settings-dialog #reset-warning {
+  margin:10px 0; padding:10px 12px; color:var(--neg); border:1px solid color-mix(in srgb,var(--neg) 30%,var(--d-edge));
+  border-radius:13px; background:color-mix(in srgb,var(--neg) 8%,var(--d-panel));
+}
+#settings-dialog .d-settings-view[data-settings-view=limpiar] #reset-confirmation {
+  margin-top:12px; padding:11px; border-radius:13px; border:1px solid var(--d-edge); background:var(--d-panel);
+}
+#settings-dialog #reset-warning {margin:0;}
+#settings-dialog #reset-confirm:not(:disabled) {
+  background:var(--neg); color:var(--bg);
+}
+#settings-dialog :is(#gca,#apa,.d-settings-view [id="reset-cancel"]) { min-height:44px; }
+
+/* The legacy #t-set was an absolute popover. Its contents now flow in the
+   native dialog; only that outer sheet scrolls. */
+#settings-dialog > #t-set {
+  position:static; inset:auto; width:auto; inline-size:auto;
+  max-height:none; max-block-size:none; overflow:visible;
+  padding:1px 15px 25px; border:0; border-radius:0; box-shadow:none;
+  background:transparent; animation:none; transform:none;
+}

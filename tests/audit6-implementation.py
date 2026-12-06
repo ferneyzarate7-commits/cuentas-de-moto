@@ -121,6 +121,7 @@ with sync_playwright() as pw:
  results['V_reserva']=res
  p.locator("#home-detail button",has_text="Cerrar").click()
  p.locator("#moto-trigger").click()
+ p.locator(".moto-cta [data-moto-action=obligations]").click()
  assert p.locator("#vehicle-provision").is_visible()
  results['control_provision']=p.locator("#vehicle-provision").inner_text()
  p.locator("#moto-close").click()

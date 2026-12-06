@@ -1,0 +1,87 @@
+#moto-panel.d-shell .moto-panel-bar{gap:9px;justify-content:initial;padding-block:0;}
+#moto-panel .moto-redesign{padding-bottom:max(20px,env(safe-area-inset-bottom,0px));}
+#moto-redesign [hidden], #moto-panel .d-head [hidden], #moto-redesign summary[hidden]{display:none!important}
+#moto-redesign .d-title{text-transform:none;text-align:left;font-size:clamp(24px,7vw,32px);color:var(--d-ink,var(--ink));margin:0;line-height:1.12;letter-spacing:-.035em;}
+#moto-redesign .d-sub{margin:5px 0 0;line-height:1.35;}
+#moto-redesign .d-caption{margin:13px 0 7px;}
+#moto-redesign .moto-hero{position:relative;overflow:hidden;border:1px solid var(--d-edge,var(--line));background:linear-gradient(120deg,var(--d-panel,var(--card)),var(--d-active,var(--d-panel,var(--card))));border-radius:20px;padding:16px;}
+#moto-redesign .moto-hero :is(.d-title,.d-sub,.moto-eyebrow){position:relative;z-index:1;overflow-wrap:anywhere;}
+#moto-redesign .moto-line-art{position:absolute;inset:3px -15px auto auto;color:var(--d-accent,var(--acc));width:178px;height:100px;opacity:.35;pointer-events:none;}
+#moto-redesign .moto-eyebrow{font-size:.7rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--d-accent,var(--acc));margin:0 0 5px;}
+#moto-redesign .moto-segments{margin:12px 0 13px;border:1px solid var(--d-edge,var(--line));background:var(--d-panel,var(--card));border-radius:14px;padding:3px;display:grid;grid-template-columns:1fr 1.17fr .82fr;gap:3px;}
+#moto-redesign .moto-segments button{width:auto;min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;padding:2px;margin:0;border:0;box-shadow:none;background:transparent;border-radius:10px;color:var(--d-muted,var(--mute));font-size:clamp(11px,3.3vw,13px);font-weight:750;line-height:1.15;}
+#moto-redesign .moto-segments button[aria-pressed=true]{background:var(--d-active,color-mix(in srgb,var(--d-accent,var(--acc)) 18%,var(--d-panel,var(--card))));color:var(--d-ink,var(--ink));}
+#moto-redesign .moto-metric-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+#moto-redesign .moto-metric-card small,#moto-redesign #moto-feature-service small{display:block;color:var(--d-muted,var(--mute));font-size:.75rem;line-height:1.35;overflow-wrap:anywhere;}
+#moto-redesign .moto-metric-card .moto-inline-link{border:0;border-radius:0;background:transparent;color:var(--d-accent,var(--acc));min-height:44px;padding:0;width:100%;justify-content:flex-start;text-align:left;font-weight:750;}
+#moto-redesign .moto-no-data{font-size:.72em;letter-spacing:0;}
+#moto-redesign .d-metric em{font-style:normal;font-size:.55em;letter-spacing:0;color:var(--d-muted,var(--mute));}
+#moto-redesign .moto-cta{margin-top:10px;}
+#moto-redesign .moto-full{width:100%;margin-top:10px;}
+#moto-redesign .moto-empty{padding:8px 11px;margin:0;}
+#moto-redesign .moto-money-summary .kv,#moto-redesign .moto-obligation-totals .kv{gap:10px;padding:3px 0;align-items:start;}
+#moto-redesign .moto-money-summary .kv:last-child,#moto-redesign .moto-obligation-totals .kv:last-child{border-bottom:0;}
+#moto-redesign .kv > *{min-width:0;overflow-wrap:anywhere;}
+#moto-redesign .kv b,#moto-redesign .d-row-aside{text-align:right;overflow-wrap:anywhere;}
+#moto-redesign .moto-disclosure,#moto-redesign .moto-ficha-form{
+  margin:7px 0 0;background:var(--d-panel,var(--card));border-color:var(--d-edge,var(--line));border-radius:14px;color:var(--d-ink,var(--ink));
+}
+#moto-redesign .moto-disclosure > summary{min-height:44px;}
+#moto-redesign #vehicle-profile .vehicle-grid{display:grid;grid-template-columns:1fr;gap:0;padding:6px 12px;border:1px solid var(--d-edge,var(--line));background:var(--d-panel,var(--card));border-radius:14px;margin:0;}
+#moto-redesign #vehicle-profile .vehicle-grid:empty{display:none;}
+#moto-redesign #vehicle-profile .vehicle-field{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:7px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--d-edge,var(--line));border-radius:0;padding:7px 0;
+}
+#moto-redesign #vehicle-profile .vehicle-field:last-child{border-bottom:0;}
+#moto-redesign #vehicle-profile .vehicle-field dd{text-align:right;overflow-wrap:anywhere;}
+#moto-redesign #vehicle-profile .vehicle-field dt{color:var(--d-muted,var(--mute));overflow-wrap:anywhere;}
+#moto-redesign .moto-service-track{height:5px;border-radius:8px;background:var(--d-edge,var(--line));margin:9px 0 6px;overflow:hidden;}
+#moto-redesign .moto-service-track b{display:block;height:100%;background:var(--d-accent,var(--acc));border-radius:8px;}
+#moto-redesign .moto-assistive{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;margin:-1px}
+#moto-redesign .moto-obligation-layout{padding:0;margin:0;border:0;background:none;box-shadow:none;}
+#moto-redesign .moto-obligation-layout #obl{display:grid;grid-template-columns:1fr;gap:0;margin:0;border:1px solid var(--d-edge,var(--line));background:var(--d-panel,var(--card));border-radius:14px;}
+#moto-redesign .moto-obligation-layout #obl>p{margin:0;padding:11px;}
+#moto-redesign .moto-obligation-layout #obl .vehicle-obligation{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;gap:3px 10px;padding:10px 11px;align-items:start;
+  background:transparent;border:0;border-bottom:1px solid var(--d-edge,var(--line));border-radius:0;min-width:0;
+}
+#moto-redesign .moto-obligation-layout #obl .vehicle-obligation:last-child{border-bottom:0;}
+#moto-redesign .moto-obligation-layout #obl .vehicle-obligation > h3{
+  text-align:left;text-transform:none;min-width:0;overflow-wrap:anywhere;line-height:1.25;margin:0;
+}
+#moto-redesign .moto-obligation-layout #obl .vehicle-obligation > strong{text-align:right;white-space:normal;overflow-wrap:anywhere;}
+#moto-redesign .moto-obligation-layout #obl .vehicle-obligation > :not(h3,strong){grid-column:1/-1;justify-self:stretch;min-width:0;text-align:left;overflow-wrap:anywhere;}
+#moto-redesign .moto-obligation-layout #obl .vehicle-obligation > .vehicle-paid-badge{justify-self:start;}
+#moto-redesign .moto-obligation-totals{margin-top:11px;}
+#moto-redesign .moto-obligation-totals p{margin-bottom:0;}
+#moto-redesign #ob-editor{margin-top:9px;}
+@media(max-width:340px){#moto-redesign .moto-line-art{opacity:.22}#moto-redesign .moto-hero{padding-inline:12px}#moto-redesign .moto-inline-link{font-size:11px}}
+
+/* Existing #moto-panel declarations have higher specificity than the shared type selector. */
+#moto-panel.d-shell {
+  inset:max(20px,env(safe-area-inset-top,0px)) 0 auto;
+  width:min(460px,calc(100% - 24px));height:auto;min-width:0;max-width:none;
+  max-height:calc(100dvh - max(40px,env(safe-area-inset-top,0px) + 20px));
+  padding:0 0 max(8px,env(safe-area-inset-bottom,0px));
+  border:1px solid var(--d-edge);border-radius:25px;background:var(--d-bg);color:var(--d-ink);
+}
+#moto-panel.d-shell::backdrop{background:#02070fb3}
+#moto-panel.d-shell .moto-panel-bar {
+  position:static;background:transparent;padding-inline:15px;z-index:auto;
+}
+body #moto-panel #moto-redesign h2.d-title {
+  font-size:clamp(24px,7vw,30px)!important;
+  font-weight:755;line-height:1.12;letter-spacing:-.035em;text-transform:none;color:var(--d-ink);
+}
+#moto-panel #moto-redesign .moto-hero{background:linear-gradient(135deg,#142339,#192c48 74%,#20395c);border-color:#314761}
+body #moto-panel #moto-redesign .moto-hero h2.d-title{color:#f1f6ff}
+#moto-panel #moto-redesign .moto-hero .d-sub{color:#bfcee3}
+#moto-panel #moto-redesign .moto-hero .moto-eyebrow{color:#92c7fc}
+#moto-panel #moto-redesign .moto-line-art{color:#83b7ed}
+@media(max-width:560px){
+  #moto-panel.d-shell {inset:auto 0 0;width:100%;height:calc(100dvh - max(26px,env(safe-area-inset-top,0px)));max-height:none;border-bottom:0;border-radius:25px 25px 0 0;}
+}
+body #moto-panel #moto-redesign h3.d-caption{
+  font-size:11px!important;font-weight:760;letter-spacing:.1em;line-height:1.3;
+  color:var(--d-muted);
+}

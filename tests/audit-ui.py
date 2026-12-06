@@ -66,8 +66,9 @@ with sync_playwright() as w:
         expect(page.get_by_role('dialog', name='Mi moto',exact=True)).to_be_visible()
         expect(page.locator('#moto-trigger')).to_have_attribute('aria-expanded','true')
         if shots and width == 402: page.screenshot(path=Path(shots)/'402-mot.png', animations='disabled')
-        for title in ('Próximos mantenimientos','Obligaciones vehiculares'):
-            expect(page.get_by_role('heading',name=title)).to_be_visible()
+        expect(page.locator('#moto-view-summary').get_by_role('heading',name='Vencimientos')).to_be_visible()
+        page.locator('[data-moto-route=maintenance]').click()
+        expect(page.get_by_role('heading',name='Próximos mantenimientos')).to_be_visible()
         page.locator('#moto-close').click()
         expect(page.locator('#moto-panel')).to_be_hidden()
         summary=page.locator('#settings-menu > summary')
@@ -82,7 +83,7 @@ with sync_playwright() as w:
         assert box['x']>=0 and box['x']+box['width']<=width+1,(width,box)
         for key in ['Shift+Tab'] + ['Tab']*11:
             page.keyboard.press(key)
-            assert page.evaluate("document.querySelector('#t-set').contains(document.activeElement)"),(width,key)
+            assert page.evaluate("document.querySelector('#settings-dialog').contains(document.activeElement)"),(width,key)
         page.keyboard.press('Escape')
         expect(dialog).to_be_hidden()
         expect(summary).to_be_focused()

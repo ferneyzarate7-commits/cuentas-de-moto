@@ -30,7 +30,8 @@ with sync_playwright() as w:
     assert p.evaluate("nextM()[0].c")=='Revisión vencida'
     assert p.locator('#next-payment > .payment-week-panel').count()==4
     p.locator('#moto-trigger').click()
-    expect(p.locator('#moto-ficha')).not_to_have_attribute('open','')
+    expect(p.locator('#moto-view-profile')).to_be_hidden()
+    p.locator('.moto-cta [data-moto-action=obligations]').click()
     expect(p.locator('#obl > div').first).to_contain_text('Factura próxima')
     expect(p.locator('#obl > div').first).to_contain_text('Faltan 4 días')
     p.locator('#moto-close').click()

@@ -104,7 +104,7 @@ with sync_playwright() as pw:
     assert profile.get_by_label("Nombre del perfil",exact=True).is_visible()
     # Empty account import is explicit and copies, never moves, from Ajustes > Respaldo.
     p.locator("#settings-menu > summary").click()
-    p.locator("#t-set").get_by_text("💾 Respaldo y exportación",exact=True).click()
+    p.locator(".d-row[data-settings-route=respaldo]").click()
     assert p.evaluate("!guestImportButton.hidden")
     p.get_by_role("button",name="Importar datos de este dispositivo",exact=True).click()
     p.locator("#settings-close").click()

@@ -134,7 +134,9 @@ with sync_playwright() as w:
     assert page.locator("#ievo .daily-row").count() in (7,14)
     print("PASS negative bonus/propina-excluded rates use the shown sign even when net is positive; missing hours not green")
 
-    page.evaluate("""() => {showTab("set");const b=$("csv");b.closest("details").open=true;b.closest(".settings-group").open=true;}""")
+    page.locator("#settings-menu > summary").click()
+    page.locator(".d-row[data-settings-route=respaldo]").click()
+    page.evaluate("""() => {const b=$("csv");const d=b.closest("details");if(d)d.open=true;}""")
     with page.expect_download() as downloading:
         page.locator("#csv").click()
     download = downloading.value
