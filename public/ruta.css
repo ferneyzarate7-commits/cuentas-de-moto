@@ -422,7 +422,6 @@ nav button { justify-content: center; }
 }
 .gross-share { display: inline-block; min-width: 5ch; text-align: right; font-weight: 600; color: var(--mute); }
 
-.income-grid { gap: 6px 9px; margin-block: 8px; }
 .income-field { display: grid; grid-template-rows: 1fr auto; gap: 2px; align-items: end; margin: 0; }
 .income-field span { overflow-wrap: break-word; }
 .field-pair { align-items: stretch; }
@@ -1033,7 +1032,6 @@ nav button, .mast-shortcut, .settings-trigger {
 #bcat details[open] > summary::after { content:"−"; }
 .goal-shortfall { display:block; flex-basis:100%; min-width:0; text-align:center; color:var(--mute); font:500 .72rem/1.2 system-ui,sans-serif; overflow-wrap:anywhere; }
 #opening-form .month-box { display:flex; align-items:center; padding-block:0; }
-#approws.income-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); } #approws .income-field { min-width:0; }
 
 #shift-fields .shift-pair {
   display: grid;
@@ -1402,7 +1400,6 @@ nav .nav-label { font-size: 10px; letter-spacing: -.01em; }
   .home-actions > button > span:last-child { font-size: 11px; }
   .card { min-width: 0; padding: 14px; border-radius: 16px; }
   .tbl { max-width: 100%; overscroll-behavior-inline: contain; }
-  #approws.income-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   #t-reg .close-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .sec-tab :is(input, select, textarea) { min-width: 0; max-width: 100%; min-height: 44px; font-size: 16px; }
   .row > *, .budget-totals > *, .vehicle-grid > * { min-width: 0; }
@@ -3486,3 +3483,7 @@ body > .mast #cst { font-size:clamp(10px, 2.75vw, 11px); }
   font-family:var(--home-font); font-size:var(--home-main-size) !important;
   font-weight:750; line-height:1.16; letter-spacing:-.015em; font-variant-numeric:tabular-nums;
 }
+
+#t-res #apps { overflow:visible; }
+#t-res #apps table { table-layout:fixed; }
+#t-res #apps :is(td,th) { white-space:normal; overflow-wrap:anywhere; }

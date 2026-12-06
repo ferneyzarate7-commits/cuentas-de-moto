@@ -75,11 +75,11 @@ body select { font-size:max(.75rem,var(--fit,var(--type-action))) !important; fo
 body :is(input[data-pesos],input[inputmode=numeric],input[inputmode=decimal],input[type=number],
          input[type=date],input[type=month],input[type=time]) { font-variant-numeric:tabular-nums; }
 
-/* Tables share one scale regardless of their source (jornadas y gastos). */
-body :is(#histI .jt,#hist .expense-movements-table) :is(td,time) {
+/* Tables share one scale regardless of their source (jornadas, gastos y finanzas). */
+body :is(#histI .jt,#hist .expense-movements-table,#apps table) :is(td,time) {
   font-size:var(--type-table-data) !important; line-height:1.25; font-variant-numeric:tabular-nums;
 }
-body :is(#histI .jt,#hist .expense-movements-table) th {
+body :is(#histI .jt,#hist .expense-movements-table,#apps table) th {
   font-size:var(--type-table-label) !important; font-weight:750; line-height:1.15; letter-spacing:.02em;
 }
 body :is(.kv > b,.reserve-amount,.daily-value,.vehicle-field strong,.vehicle-field dd,
@@ -101,7 +101,7 @@ body :is(#finance-overview,#budget-totals) .tile > .mute {
   font-size:var(--type-metric-label); font-weight:750; line-height:1.15; letter-spacing:.035em;
   text-transform:uppercase; overflow-wrap:anywhere;
 }
-body :is(#finance-overview,#budget-totals) .tile .num,body #t-reg .close-totals output {
+body :is(#finance-overview,#budget-totals) .tile .num,body #t-reg .journey-amounts output {
   font-size:var(--type-metric) !important; font-weight:750; line-height:1.16; letter-spacing:-.015em;
   font-variant-numeric:tabular-nums; white-space:normal; overflow-wrap:anywhere;
 }
@@ -118,32 +118,23 @@ body :is(#histI .jt,#hist .expense-movements-table) time {
   overflow-wrap:normal;
 }
 
-/* One row of three equal-width figures per app. The name gets the full width. */
-#apps .finance-app-list {
-  list-style:none; margin:0; padding:0; display:grid; gap:8px;
+
+/* Registro de ingresos: pares simétricos y montos con espacio para crecer. */
+body #t-reg :is(.journey-app-grid,.journey-pair) {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+  margin-block:8px; align-items:stretch;
 }
-#apps .finance-app-list li {
-  min-width:0; padding:9px 6px; border:1px solid var(--line);
-  border-radius:10px; text-align:center;
+#t-reg .journey-app-grid > :last-child:nth-child(odd) {
+  grid-column:1/-1; justify-self:center; width:calc((100% - 8px)/2);
 }
-#apps .finance-app-list h3 {
-  margin:0 0 7px; color:var(--ink);
+#t-reg .journey-app-grid:empty { display:none; }
+#t-reg :is(.journey-app-grid,.journey-pair) > * {
+  display:grid; grid-template-rows:1fr auto; gap:3px; min-width:0; margin:0;
 }
-#apps .finance-app-list dl {
-  margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch;
+#t-reg :is(.journey-app-grid,.journey-pair) :is(label,span) {
+  margin:0; text-align:center; align-self:center;
 }
-#apps .finance-app-list dl > div {
-  min-width:0; padding:5px 3px; display:grid; grid-template-rows:1fr auto; align-items:center; gap:3px;
+#t-reg :is(.journey-app-grid,.journey-pair) :is(input,output) {
+  min-width:0; width:100%; min-height:44px; margin:0; padding:5px;
+  text-align:center; justify-content:center; overflow-wrap:anywhere;
 }
-#apps .finance-app-list dt {
-  font-size:var(--type-table-label); font-weight:650; color:var(--mute); line-height:1.2;
-}
-#apps .finance-app-list dd {
-  margin:0; font-size:var(--type-table-data); font-weight:650;
-  line-height:1.25; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
-}
-#apps .finance-app-net {
-  background:color-mix(in srgb,var(--acc) 10%,var(--card)); border-radius:7px;
-}
-#apps .finance-app-net dt { color:var(--ink); }
-#apps .finance-app-net dd { font-weight:750; }

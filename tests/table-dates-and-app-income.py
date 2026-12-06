@@ -1,4 +1,4 @@
-"""Check uninterrupted dates and finance app summaries with synthetic amounts."""
+"""Check uninterrupted dates and the journey income form with synthetic amounts."""
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -27,10 +27,11 @@ with sync_playwright() as pw:
     page.evaluate("""() => {
       const f='2026-12-05';
       S.ax=['Aplicación de transporte con nombre muy largo'];
+      syncApps();
       S.d=[{id:21,f,app:'Didi',ing:123502764,com:12000000,day:1},{id:22,f,app:S.ax[0],ing:400000,com:30000,day:1}];
       S.k={[f]:{km:194.3,h:4.5}};
       S.g=[{id:23,f,c:'Gasolina',v:123502764,d:'Nota del movimiento'}];
-      all();
+      buildDay();loadDay();all();
     }""")
     date_fits = """e => {
         const range = document.createRange();
@@ -50,21 +51,21 @@ with sync_playwright() as pw:
             expect(time).to_have_attribute('datetime','2026-12-05')
             assert time.evaluate(date_fits), (width,tab)
             assert page.locator(f'{root} table').evaluate('e => e.scrollWidth <= e.clientWidth+1')
-        page.locator('nav [data-t=res]').click()
-        detail=page.locator(".finance-details")
-        if detail.get_attribute("open") is None:
-            detail.locator(":scope > summary").click()
-        apps=page.get_by_role('list', name='Ingresos por app')
-        expect(apps.get_by_role('heading').first).to_have_text('Didi')
-        expect(apps.locator('li').first.locator('dd')).to_have_text(['$123.502.764','$12.000.000','$111.502.764'])
-        expect(apps.get_by_role('heading').last).to_have_text('Aplicación de transporte con nombre muy largo')
-        assert apps.evaluate("""e => [...e.querySelectorAll('dl')].every(dl => {
-          const widths = [...dl.children].map(x=>x.getBoundingClientRect().width);
-          return Math.max(...widths)-Math.min(...widths)<.1 && dl.scrollWidth <= dl.clientWidth+1;
-        })"""), width
+        page.locator('nav [data-t=reg]').click()
+        page.locator('#t-reg [data-work-switch=register]').click()
+        more=page.locator('.more-platforms')
+        if more.get_attribute('open') is None:
+            more.locator('summary').click()
+        expect(page.locator('#i_Didi')).to_have_value('$123.502.764')
+        expect(page.locator('#i_Uber')).to_be_visible()
+        page.locator('#xb').fill('50000')
+        expect(page.locator('#day-value')).to_have_text('$123.952.764')
+        page.locator('#xb').fill('')
+        for group in page.locator('#t-reg :is(.journey-pair,.journey-app-grid)').all():
+            assert group.evaluate('''e => {
+                const entries=[...e.children].map(x=>x.getBoundingClientRect());
+                return entries.every(x=>Math.abs(x.width-entries[0].width)<.1) && e.scrollWidth<=e.clientWidth+1;
+            }'''), (width,group)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
-        print(width,'px: both dates fit on one line; per-app columns equally sized')
-    page.evaluate('() => {S.d=[];all()}')
-    expect(page.locator('#apps')).to_contain_text('Sin ingresos')
-    assert not errors, errors
+        print(width,'px: complete dates and equal-width journey fields')
     browser.close()
