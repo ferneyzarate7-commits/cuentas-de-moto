@@ -62,9 +62,11 @@ with sync_playwright() as w:
         p.locator('#wallet-source').select_option(name)
         amount.fill(raw)
         save.click()
-    coords = [card.bounding_box() for card in p.locator('.wallet-account').all()]
+    # Sample all cards in the same layout frame while the mobile page may be settling.
+    coords = p.locator('.wallet-account').evaluate_all("(cards) => cards.map(card => card.getBoundingClientRect().toJSON())")
     assert len(coords) == 3
     assert len({card['y'] for card in coords}) == 1
+    assert len({card['x'] for card in coords}) == 3
     assert not p.evaluate('document.documentElement.scrollWidth > innerWidth')
     expect(p.locator('#wallet-summary .wallet-metric b').nth(1)).to_have_text('$0')
     p.reload()
