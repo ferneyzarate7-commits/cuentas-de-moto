@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261206-ronda-4">
+<meta name="release" content="moto-audit-20261206-ronda-4-pagos">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -1967,7 +1967,25 @@ function recordedPaymentExpense(mark, expenses, claimed=new Set()) {
     return exact.length===1 ? exact[0] : undefined;
   }
   const legacy=matches.filter(e=>e.d==="Pago programado" && (mark.kind!=="cycle"||e.f===mark.date));
-  return legacy.length===1 ? legacy[0] : undefined;
+  if(legacy.length) return legacy.length===1 ? legacy[0] : undefined;
+  // Older cycle marks stored a due date but no date/ID for the actual payment.
+  // Reconcile only an unambiguous payment for that cycle, without editing either record.
+  if(mark.kind!=="cycle" || mark.paidAt || mark.amount!=null || !validISODate(mark.date)) return;
+  const dates=cycleDates(mark.name,month);
+  if(dates.length!==1 || dates[0]!==mark.date) return;
+  const planned=Number(S.b.monthlyCat?.[month]?.[mark.name]??S.b.cat?.[mark.name]);
+  if(!Number.isSafeInteger(planned) || planned<=0) return;
+  const candidates=matches.filter(e=>e.f.slice(0,7)===month && e.f<=mark.date &&
+    Number(e.v)===planned && paymentWasFixed(e,mark.name,month));
+  if(candidates.length!==1) return;
+  const [expense]=candidates;
+  // Existing explicit links take precedence regardless of the order of the marks.
+  const reserved=[...(S.b.occurrenceMarks||[]),...(S.b.paidOutside||[])].some(other=>
+    other.kind!=="vehicle" && other.name===mark.name &&
+    (other.month||other.date?.slice(0,7))===month &&
+    (other.expenseId!=null ? other.expenseId===expense.id :
+      other.paidAt===expense.f && Number(other.amount)===planned));
+  return reserved ? undefined : expense;
 }
 function budgetDueDate(name,month){
   const last=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
