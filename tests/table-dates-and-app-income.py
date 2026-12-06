@@ -61,24 +61,31 @@ with sync_playwright() as pw:
         page.locator('#xb').fill('50000')
         expect(page.locator('#day-value')).to_have_text('$123.952.764')
         page.locator('#xb').fill('')
-        apps=page.locator('#approws > .journey-app-list')
+        apps=page.locator('#approws > .journey-app-fields')
         expect(apps.locator('label').last).to_have_text('Bono')
         expect(page.locator('#f-weekday')).to_have_text('SÁB | 05-12-26')
-        assert apps.evaluate("""e => {
-          const labels=[...e.children].map(x=>x.getBoundingClientRect());
-          const fields=[...e.querySelectorAll('input')].map(x=>x.getBoundingClientRect());
-          return labels.every((x,i)=>i===0||x.top>labels[i-1].top) &&
-            fields.every(x=>Math.abs(x.right-fields[0].right)<.5);
-        }"""), width
+        for group in page.locator('#t-reg :is(.journey-pair,.journey-app-fields)').all():
+            assert group.evaluate("""e => {
+              const boxes = [...e.children].map(label => ({
+                label:label.getBoundingClientRect(),
+                text:label.firstElementChild.getBoundingClientRect(),
+                input:label.querySelector('input').getBoundingClientRect()
+              }));
+              return boxes.every(({label,text,input},i) =>
+                text.bottom+1.9<=input.top && input.height>=43.9 && Math.abs(label.width-boxes[0].label.width)<.75 &&
+                boxes.slice(i+1).every(other => label.right<=other.label.left+.1 || label.bottom<=other.label.top+.1));
+            }"""), width
+        assert page.locator('#approws .income-field span').first.evaluate(
+          "e => getComputedStyle(e).fontSize===getComputedStyle(document.querySelector('.journey-pair label span')).fontSize")
         assert page.evaluate("""() => {
           const e=id=>document.getElementById(id).getBoundingClientRect();
           return e('journey-meta-title').top<e('journey-app-title').top && e('journey-app-title').top<e('day-value').top
             && e('day-value').bottom<=e('addD').top && e('addD').height>=43.9;
         }"""), width
-        for group in page.locator('#t-reg :is(.journey-pair,.journey-app-list,.journey-meta-top,.journey-live-total)').all():
+        for group in page.locator('#t-reg :is(.journey-pair,.journey-app-fields,.journey-meta-top,.journey-live-total)').all():
             assert group.evaluate('e => e.scrollWidth<=e.clientWidth+1'), (width,group)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
-        print(width,'px: complete dates, no overflow, aligned list and Bono')
+        print(width,'px: complete dates, no overflow, aligned app fields and Bono')
     page.locator('#f').fill('2026-12-04')
     expect(page.locator('#f-weekday')).to_have_text('VIE | 04-12-26')
     expect(page.locator('#day-value')).to_have_text('$0')

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-registro-lista">
+<meta name="release" content="moto-audit-20261205-campos-jornada">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -50,7 +50,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 .profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}
 </style>
 <link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
-<link rel="stylesheet" href="/tipografia.css?v=registro-lista-20261205"></head>
+<link rel="stylesheet" href="/tipografia.css?v=campos-jornada-20261205"></head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
   
@@ -184,8 +184,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
         </div>
       </div>
       <div class="journey-pair">
-        <label for="km">Km recorridos<input id="km" inputmode="decimal" placeholder="0"></label>
-        <label for="h">Horas trabajadas<input id="h" inputmode="decimal" placeholder="0"></label>
+        <label for="km"><span>Km recorridos</span><input id="km" inputmode="decimal" placeholder="0"></label>
+        <label for="h"><span>Horas trabajadas</span><input id="h" inputmode="decimal" placeholder="0"></label>
       </div>
       <label class="shift-toggle journey-shift-control">
         <input type="checkbox" id="shift-mode" aria-controls="shift-fields">Calcular horas por turnos
@@ -1196,8 +1196,8 @@ function buildDay() {
   const render=items=>items.map(({id,name})=>
     '<label class="income-field"><span>'+esc(name)+'</span><input id="'+esc(id)+
     '" data-pesos inputmode="numeric" placeholder="$0"></label>').join("");
-  $("approws").innerHTML='<div class="journey-app-list">'+render([...active,{id:"xb",name:"Bono"}])+'</div>'+(inactive.length
-    ?'<details class="more-platforms"><summary>Más plataformas</summary><div class="journey-app-list">'+render(inactive)+'</div></details>'
+  $("approws").innerHTML='<div class="journey-app-fields">'+render([...active,{id:"xb",name:"Bono"}])+'</div>'+(inactive.length
+    ?'<details class="more-platforms"><summary>Más plataformas</summary><div class="journey-app-fields">'+render(inactive)+'</div></details>'
     :"");
 }
 function updateDayValue() {
@@ -2277,7 +2277,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=saldos-tres-20261205"></script>
-<script src="/expenses.js?v=moto-audit-20261205-registro-lista"></script>
+<script src="/expenses.js?v=moto-audit-20261205-campos-jornada"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2285,8 +2285,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-registro-lista"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-registro-lista"></script>
+<script src="/sync.js?v=moto-audit-20261205-campos-jornada"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-campos-jornada"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
