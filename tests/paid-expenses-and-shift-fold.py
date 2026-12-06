@@ -22,7 +22,7 @@ with sync_playwright() as w:
     p.goto('http://'+host)
     p.evaluate("""() => {
        S.b.cat={Mercado:200000,Arriendo:300000,Plan:100000,Cuota:50000,Gas:60000,Futuro:100000};
-       S.b.payDays={Arriendo:14,Plan:12,Futuro:9};
+       S.b.payDays={Arriendo:14,Plan:12,Futuro:9,Gas:10};
        S.b.cycles={Cuota:{start:'2026-12-05',days:7}};
        S.b.e=[
           {id:1,f:'2026-12-01',c:'Mercado',v:32500},
@@ -32,7 +32,7 @@ with sync_playwright() as w:
           {id:5,f:'2026-12-20',c:'Futuro',v:30000},
           {id:6,f:'2026-12-05',c:'Cuota',v:50000,budgetMonth:'2026-12',d:'Pago programado'}
        ];
-       S.b.paidOutside=[{name:'Plan',month:'2026-12'}];
+       S.b.paidOutside=[{name:'Plan',month:'2026-12'},{name:'Mercado',month:'2026-12',amount:5000,paidAt:'2026-12-02'}];
        S.b.occurrenceMarks=[{kind:'cycle',name:'Cuota',date:'2026-12-05',expenseId:6,paidAt:'2026-12-05',amount:50000}];
        S.vehicleObligations=[{id:'vehicle-paid',name:'Seguro',date:'2027-01-03',amount:75000}];
        S.b.occurrenceMarks.push({kind:'vehicle',name:'Seguro',id:'vehicle-paid',plate:S.mo.placa||'',date:'2027-01-03',paidAt:'2026-12-04',amount:75000});
@@ -40,7 +40,9 @@ with sync_playwright() as w:
        all(); loadDay();
     }""")
     paid=p.locator('.paid-payments')
-    expect(paid.locator(':scope > summary')).to_contain_text('$307.500')
+    expect(paid.locator(':scope > summary')).to_contain_text('$275.000')
+    expect(paid.get_by_text('Mercado',exact=True)).to_have_count(0)
+    assert p.evaluate("S.b.e.find(e=>e.c==='Mercado').v")==32500
     expect(paid.get_by_text('Plan',exact=True)).to_have_count(1)
     expect(paid.get_by_text('Cuota',exact=True)).to_have_count(1)
     expect(paid.get_by_text('Seguro',exact=True)).to_have_count(1)
@@ -51,13 +53,13 @@ with sync_playwright() as w:
     p.evaluate("""() => { const input=[...document.querySelectorAll('.payment-week-content input')].find(x=>x.dataset.name==='Arriendo'&&x.dataset.month==='2026-12'); input.closest('details').open=true; }""")
     p.once('dialog',lambda d:d.accept())
     p.locator('.payment-week-content input[data-name="Arriendo"][data-month="2026-12"]').click()
-    expect(paid.locator(':scope > summary')).to_contain_text('$607.500')
+    expect(paid.locator(':scope > summary')).to_contain_text('$575.000')
     assert p.evaluate("S.b.paidOutside.find(x=>x.name==='Arriendo').paidAt")=='2026-12-05'
     assert p.evaluate("S.b.e.filter(x=>x.c==='Arriendo'&&x.f==='2026-12-05').length")==1
     week=paid.locator(':scope > .paid-week-group:not(.paid-month-archive)')
     week.locator(':scope > summary').click()
     paid.get_by_role('checkbox',name='Devolver a pendiente: Arriendo').click()
-    expect(paid.locator(':scope > summary')).to_contain_text('$607.500')
+    expect(paid.locator(':scope > summary')).to_contain_text('$575.000')
     assert p.evaluate("S.b.e.filter(x=>x.c==='Arriendo'&&x.f==='2026-12-05').length")==1
     p.locator('nav [data-t=reg]').click()
     expect(p.locator('#shift-options')).to_be_hidden()
@@ -71,5 +73,5 @@ with sync_playwright() as w:
     assert p.evaluate("JSON.stringify(S.k['2026-12-05'].shifts)")=='[["08:00","12:30"]]'
     expect(p.locator('#shift-options')).to_be_hidden()
     assert not errors,errors
-    print("PASS: gastos del presupuesto por fecha real, abonos, mes siguiente, marcas sin duplicados, y turnos guardados al plegar")
+    print("PASS: solo pagos fijos del presupuesto por fecha real, abonos, mes siguiente, marcas sin duplicados, y turnos guardados al plegar")
     b.close()

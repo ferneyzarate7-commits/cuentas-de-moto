@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-audit-20261205-pagados-turnos">
+<meta name="release" content="moto-audit-20261205-pagados-fijos">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -1640,8 +1640,9 @@ function renderNextPayment(today, available) {
   const funds=Math.max(0,available);
   const monthShortfall=Math.max(0,monthPending-funds);
 
-  // Payments use the cash date, not the budget month or scheduled due date.
-  const expenses=S.b.e.filter(e=>validISODate(e.f)&&e.f<=todayKey&&Number(e.v)>0);
+  // Use the budget's fixed/flexible classification, but group by the cash date.
+  const isFixed=(name,month)=>categorySchedule(name,month).fixed;
+  const expenses=S.b.e.filter(e=>validISODate(e.f)&&e.f<=todayKey&&Number(e.v)>0&&isFixed(e.c,expenseBudgetMonth(e)));
   const expenseEntries=new Map(expenses.map(e=>[e,{
     name:e.c,date:e.f,paidDate:e.f,amount:e.v,paid:true,expenseOnly:true
   }]));
@@ -1650,6 +1651,7 @@ function renderNextPayment(today, available) {
     if(!mark.name) continue;
     const month=mark.month||mark.date?.slice(0,7);
     if(!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month||"")) continue;
+    if(mark.kind!=="vehicle" && !isFixed(mark.name,month)) continue;
     const date=validISODate(mark.date)?mark.date:budgetDueDate(mark.name,month);
     const key=[mark.kind||"budget",mark.kind==="vehicle"?mark.id||mark.name:mark.name,mark.kind?date:month].join("|");
     if(usedMarks.has(key)) continue;
@@ -1680,7 +1682,7 @@ function renderNextPayment(today, available) {
     return [...groups.values()].map(({week,entries})=>{
       const dates='<small class="payment-month-tag">'+shortDate(week.start)+' · '+shortDate(week.end)+'</small>';
       return '<details class="paid-week-group"><summary><span class="payment-week-title"><strong>SEMANA '+week.number+'</strong>'+dates+'</span><strong class="pos">'+cop(paidTotal(entries))+'</strong></summary>'+
-        renderPaymentList(entries,"No hay pagos registrados esta semana.")+'</details>';
+        renderPaymentList(entries,"No hay pagos fijos registrados esta semana.")+'</details>';
     }).join("");
   };
   const paidByMonth=new Map();
@@ -1697,7 +1699,7 @@ function renderNextPayment(today, available) {
     return '<details class="paid-week-group paid-month-group"><summary><span>'+esc(label)+'</span><strong class="pos">'+cop(paidTotal(entries))+'</strong></summary>'+renderPaidWeeks(entries)+'</details>';
   }).join("");
   const paidArchive=otherPaidMonths?'<details class="paid-week-group paid-month-archive"><summary><span>Ver otros meses</span></summary>'+otherPaidMonths+'</details>':"";
-  const historyContent=paidThisMonth.length?renderPaidWeeks(paidThisMonth):'<p class="mute">No hay pagos registrados en este mes.</p>';
+  const historyContent=paidThisMonth.length?renderPaidWeeks(paidThisMonth):'<p class="mute">No hay pagos fijos registrados en este mes.</p>';
   const paidPanel='<details class="paid-payments"><summary><span>PAGADOS DEL MES</span><strong class="pos">'+cop(paidTotal(paidThisMonth))+'</strong></summary>'+historyContent+paidArchive+'</details>';
 
   $("next-payment").innerHTML=weekPanels+paidPanel+
@@ -2320,7 +2322,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=saldos-tres-20261205"></script>
-<script src="/expenses.js?v=moto-audit-20261205-pagados-turnos"></script>
+<script src="/expenses.js?v=moto-audit-20261205-pagados-fijos"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();
@@ -2328,8 +2330,8 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-audit-20261205-pagados-turnos"></script>
-<script src="/ui-audit.js?v=moto-audit-20261205-pagados-turnos"></script>
+<script src="/sync.js?v=moto-audit-20261205-pagados-fijos"></script>
+<script src="/ui-audit.js?v=moto-audit-20261205-pagados-fijos"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
