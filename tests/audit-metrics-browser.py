@@ -97,11 +97,11 @@ with sync_playwright() as w:
       S.x={}; S.g=[{id:91,f,c:'Gasolina',v:30000}];
       S.s.galon=16500;S.s.kmgal=110;S.s.mant=130;S.s.gmode='calc';S.s.mmode='calc';S.s.fmode='real';
       showTab('res');renderRes();
-      const o=calc();return [o.netoRegistrado,o.neta,$('finance-overview').textContent,$('fnota').textContent];
+      const o=calc();return [o.netoRegistrado,o.neta,$('kv').textContent,$('vehicle-provision').textContent];
     }""")
-    assert result[:2] == [50000,52000] and "$50.000" in result[2] and "$52.000" in result[2], result
-    assert "Pendiente" in result[3] and "pagado registrado" in result[3]
-    print("PASS cash and estimated finance results displayed with separate bases")
+    assert result[:2] == [50000,52000] and "$52.000" in result[2], result
+    assert page.locator("#finance-overview, #fnota").count() == 0
+    print("PASS distinct ledgers keep their formulas; only the configured result stays in the folded cost detail")
 
     profit = page.evaluate("""() => {
       const f=iso(new Date());
@@ -113,14 +113,14 @@ with sync_playwright() as w:
       const amounts=()=>[...$('finance-rates').querySelectorAll('.num')].map(x=>[x.textContent,x.classList.contains('neg'),x.classList.contains('pos')]);
       const withBoth=amounts();
       S.k[f].h=0; renderRes();
-      const result={withBoth,withoutHours:amounts(),net:calc().neta,text:$('finance-overview').textContent};
+      const result={withBoth,withoutHours:amounts(),net:calc().neta,text:$('kv').textContent};
       S.k[f].h=4.5;
       return result;
     }""")
     assert profit["net"] == 25000, profit
     assert profit["withBoth"] == [["-$200",True,False],["-$4.444",True,False]], profit
     assert profit["withoutHours"] == [["-$200",True,False],["—",False,False]], profit
-    assert "Movimientos registrados" in profit["text"] and "Resultado según ajustes" in profit["text"]
+    assert "Utilidad de la moto según ajustes" in profit["text"]
     assert "sin bonos ni propinas" in page.locator("#finance-rates-title + p").inner_text()
     assert page.locator("#finance-rates .num.neg").evaluate(
         "(amount) => {const swatch=document.createElement('span');swatch.className='neg';amount.after(swatch);"

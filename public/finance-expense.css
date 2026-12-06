@@ -26,3 +26,16 @@ body #finance-rates .tile .num {
 #expense-history .expense-search-tools :is(input,button) { min-width:0; min-height:44px; margin:0; }
 #expense-history .expense-search-tools button { width:auto; padding-inline:8px; }
 #expense-history .expense-search-tools button:disabled { color:var(--mute); }
+
+#expense-history .expense-budget-filter:not([hidden]) {
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center;
+  gap:8px; margin:8px 0 0;
+}
+#expense-history .expense-budget-filter label { font-size:var(--type-meta, .75rem); margin:0; }
+#expense-history .expense-budget-filter select { min-width:0; min-height:44px; margin:0; }
+#t-bud #budget-expense-history { min-height:44px; margin-top:8px; }
+#t-mot .vehicle-provision p { margin:4px 0 12px; }
+#t-res #month-comparison > p { margin:0; }
+#t-res #month-comparison .kv { gap:8px; }
+#t-res #month-comparison .kv > * { min-width:0; overflow-wrap:anywhere; }
+#t-res #month-comparison .kv > b { text-align:right; }

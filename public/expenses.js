@@ -490,7 +490,7 @@ function showExpenseRecord(type, record, {reveal=true}={}) {
     $("gt").disabled = Boolean(record.t || record.m);
     $("gf").value = record.f;
     $("expense-budget-next").checked = expenseBudgetMonth(record)!==(record.scheduledFor||record.f).slice(0,7);
-    $("gfm").value = record.f.slice(0,7);
+    $("gfm").value = expenseHistoryMonth(record,type);
     $("gfc").value = "";
     $("gv").value = cop(record.v);
     $("expense-note").value = expenseObservation(record);
@@ -539,19 +539,27 @@ function expenseObservation(record) {
 }
 
 const expenseBudgetMonthFormat = new Intl.DateTimeFormat("es-CO", {month:"short", year:"numeric"});
+const budgetExpensePages = new Map();
+const expenseHistoryByBudget = (type=$("gft").value) =>
+  type==="personal" && $("expense-month-basis").value==="budget";
+const expenseHistoryMonth = (record,type) =>
+  expenseHistoryByBudget(type) ? expenseBudgetMonth(record) : record.f.slice(0,7);
 function renderHist() {
   const type = $("gft").value;
   const records = expenseRecords(type);
   const month = $("gfm").value || iso(new Date()).slice(0,7);
   renderMonthCaption("expense-month-text", month);
-  const monthly = records.filter(record => record.f.slice(0,7) === month);
+  const byBudget = expenseHistoryByBudget(type);
+  $("expense-budget-filter").hidden = type!=="personal";
+  $("gfm").setAttribute("aria-label",byBudget?"Mes del presupuesto":"Mes del movimiento");
+  const monthly = records.filter(record => expenseHistoryMonth(record,type) === month);
   const category = $("gfc").value;
   const categories = [...new Set([...expenseCategories(type), ...monthly.map(record => record.c)])].filter(Boolean);
   $("gfc").innerHTML = '<option value="">Todas las categorías</option>' + categories.map(expenseOption).join("");
   if (categories.includes(category)) $("gfc").value = category;
   const selectedCategory = $("gfc").value;
   const query = normalizeDictation($("expense-search").value.trim());
-  $("expense-clear-filters").disabled = !(query || selectedCategory || month !== iso(new Date()).slice(0,7));
+  $("expense-clear-filters").disabled = !(byBudget || query || selectedCategory || month !== iso(new Date()).slice(0,7));
   const filtered = monthly.filter(record =>
     (!selectedCategory || record.c === selectedCategory) &&
     (!query || normalizeDictation(String(expenseObservation(record))).includes(query)))
@@ -560,13 +568,26 @@ function renderHist() {
   const pending = filtered.reduce((sum,record)=>expenseWasPaid(record)?sum:sum+record.v,0);
   $("gsum").innerHTML = row("Pagado", cop(total))+(pending?row("Por confirmar",cop(pending)):"");
   const wallets = new Map(walletAccounts().map(account => [walletKey(account.name), account.name]));
-  const rows = filtered.map(record => {
+  const pageSize = 15;
+  const lastPage = Math.max(0,Math.ceil(filtered.length/pageSize)-1);
+  const activePage = byBudget ? Math.max(0,Math.min(lastPage,budgetExpensePages.get(month)||0)) : 0;
+  const start = activePage*pageSize;
+  const end = Math.min(start+pageSize,filtered.length);
+  const pager = $("expense-budget-pager");
+  const count = $("expense-budget-count");
+  pager.hidden = !byBudget || !lastPage;
+  if(byBudget) budgetExpensePages.set(month,activePage);
+  const countLabel = !pager.hidden ? "Mostrando "+(start+1)+(end>start+1?"–"+end:"")+" de "+filtered.length : "";
+  if(count.textContent!==countLabel) count.textContent=countLabel;
+  $("expense-budget-page-prev").disabled = activePage===0;
+  $("expense-budget-page-next").disabled = activePage===lastPage;
+  const rows = (byBudget?filtered.slice(start,end):filtered).map(record => {
     const detail = [wallets.get(record.wallet), expenseObservation(record)]
       .filter(Boolean).map(esc).join(" · ");
     const name = esc(record.c || "Sin categoría");
     const date = esc(dmy(record.f));
     const budgetMonth = type === "personal" ? expenseBudgetMonth(record) : month;
-    const assignedBudget = budgetMonth !== month && /^\d{4}-(0[1-9]|1[0-2])$/.test(budgetMonth)
+    const assignedBudget = budgetMonth !== record.f.slice(0,7) && /^\d{4}-(0[1-9]|1[0-2])$/.test(budgetMonth)
       ? '<span class="mute expense-table-detail">Presupuesto: ' +
         esc(expenseBudgetMonthFormat.format(new Date(budgetMonth+"-01T12:00:00"))) + '</span>' : '';
     return '<tr><td><time datetime="' + esc(record.f) + '">' + esc(tableDate(record.f)) + '</time></td>' +
@@ -622,7 +643,7 @@ function updateExpensePaymentFields(){
   const legacy=existing?.paymentState==="legacy-debit";
   $("expense-wallet").disabled = legacy;
   $("gv").readOnly = legacy;
-  $("expense-budget-next").disabled=Boolean(existing?.scheduledFor && !pending);
+  $("expense-budget-page-next").disabled=Boolean(existing?.scheduledFor && !pending);
   $("gf").max=existing && !pending ? today : "";
   document.querySelector('label[for="gf"]').textContent=pending?"Fecha prevista":"Fecha de pago";
   expensePaymentHint.hidden=!pending && !existing?.scheduledFor;
@@ -693,7 +714,10 @@ $("addG").onclick = function() {
   if (type === "personal") {
     record.n = note;
     if (record.scheduledFor && editingExpense?.type==="personal") record.budgetMonth=expenseBudgetMonth(previous);
-    else if ($("expense-budget-next").checked) record.budgetMonth = nextExpenseBudgetMonth(day);
+    else if (editingExpense?.type==="personal" && previous?.budgetMonth && day===previous.f &&
+      $("expense-budget-next").checked===(expenseBudgetMonth(previous)!==previous.f.slice(0,7))) {
+      record.budgetMonth=previous.budgetMonth;
+    } else if ($("expense-budget-next").checked) record.budgetMonth = nextExpenseBudgetMonth(day);
     record.budgetFixed = editingExpense?.type==="personal" && previous?.c===category ?
       paymentWasFixed(previous,category,expenseBudgetMonth(previous)) :
       categorySchedule(category,expenseBudgetMonth(record)).fixed;
@@ -732,7 +756,7 @@ $("addG").onclick = function() {
   }
   if(type==="personal") $("bm").value=expenseBudgetMonth(record);
   $("gft").value = type;
-  $("gfm").value = day.slice(0,7);
+  $("gfm").value = expenseHistoryMonth(record,type);
   $("gfc").value = "";
   clearExpenseForm(type);
   setExpenseStorageError(false);
@@ -760,7 +784,7 @@ function paymentError(message=""){
 }
 function showScheduledExpenseHistory(record){
   $("gft").value="personal";
-  $("gfm").value=record.f.slice(0,7);
+  $("gfm").value=expenseHistoryMonth(record,"personal");
   $("expense-search").value="";
   $("gfc").value="";
   renderHist();
@@ -817,7 +841,7 @@ $("expense-payment-confirm").onclick=()=>{
   }
   expensePaymentDialog.close();
   if(editingExpense?.id===id && editingExpense.type===type) clearExpenseForm(type);
-  $("gfm").value=day.slice(0,7);
+  $("gfm").value=expenseHistoryMonth(paid,type);
   all();
   const rowAction=$("hist").querySelector('button[data-a="e"][data-id="'+CSS.escape(String(id))+'"]');
   (rowAction?.closest("details")?.querySelector("summary") || $("gfm")).focus({preventScroll:true});
@@ -856,10 +880,16 @@ $("hist").onclick = function(event) {
 };
 
 $("personal-expense").onclick = () => openExpense("personal");
-$("bhist").onclick = function(event) {
-  const button = event.target.closest("button[data-id]");
-  const record = button && S.b.e.find(item => item.id === Number(button.dataset.id));
-  if (record) openExpense("personal", record);
+$("budget-expense-history").onclick = () => {
+  $("gft").value="personal";
+  $("expense-month-basis").value="budget";
+  $("gfm").value=$("bm").value || iso(new Date()).slice(0,7);
+  $("gfc").value="";
+  $("expense-search").value="";
+  renderHist();
+  showTab("gas");
+  window.MotoTabs?.select("gas","history");
+  $("expense-month-basis").focus({preventScroll:true});
 };
 $("edit-categories").onclick = function() {
   const personal = $("gt").value === "personal";
@@ -881,10 +911,27 @@ $("quick-expense").onclick=()=>openExpense("moto");
 
 $("gf").value = iso(new Date());
 $("gfm").value = $("gf").value.slice(0,7);
-$("gft").onchange = $("gfm").onchange = $("gfc").onchange = renderHist;
-$("expense-search").addEventListener("input", renderHist);
+$("gft").onchange = $("gfm").onchange = renderHist;
+const expenseFilterMonth = ()=>$("gfm").value || iso(new Date()).slice(0,7);
+function renderExpenseFilter(){
+  budgetExpensePages.delete(expenseFilterMonth());
+  renderHist();
+}
+$("gfc").onchange = $("expense-month-basis").onchange = renderExpenseFilter;
+$("expense-search").addEventListener("input",renderExpenseFilter);
+for(const [key,step] of [["prev",-1],["next",1]]){
+  const button=$("expense-budget-page-"+key);
+  button.onclick=()=>{
+    const month=expenseFilterMonth();
+    budgetExpensePages.set(month,(budgetExpensePages.get(month)||0)+step);
+    renderHist();
+    if(button.disabled) $("expense-budget-count").focus({preventScroll:true});
+  };
+}
 $("expense-clear-filters").onclick = () => {
   // Clear the filters within the selected expense type (Moto or Personal).
+  $("expense-month-basis").value="date";
+  budgetExpensePages.clear();
   $("gfm").value = iso(new Date()).slice(0,7);
   $("gfc").value = "";
   $("expense-search").value = "";

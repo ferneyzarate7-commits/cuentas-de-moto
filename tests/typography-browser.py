@@ -62,9 +62,9 @@ with sync_playwright() as pw:
             assert font(page.locator("#hist th").first) == income_title
             assert font(page.locator("#hist tbody td").first)[0:2] == income_cell[0:2]
             go("res")
-            assert font(page.locator(".finance-reserve h2")) == card_title
-            assert font(page.locator("#finance-overview .num").first) == metric
-            assert font(page.locator("#finance-overview .tile > .mute").first) == label
+            assert font(page.locator("#finance-rates-title")) == card_title
+            assert font(page.locator("#finance-rates .num").first) == metric
+            assert font(page.locator("#finance-rates .tile > .mute").first) == label
             go("bud")
             assert font(page.locator(".budget-tools h2")) == card_title
             assert font(page.locator("#budget-totals .num").first) == metric
