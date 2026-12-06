@@ -96,6 +96,8 @@ with sync_playwright() as playwright:
                    Math.abs(a.top+a.height/2-b.top-b.height/2)<1 &&
                    e.closest('td').getBoundingClientRect().width>=a.width;
         }"""), width
+        page.locator("#row-action-sheet").get_by_role("button",name="Cerrar").tap()
+        expect(menu).to_be_focused()
         page.locator("nav [data-t=ini]").click()
         page.evaluate('statusText("✓ Sincronizado con tu cuenta")')
         expect(page.locator("#cst")).to_contain_text("Sincronizado")

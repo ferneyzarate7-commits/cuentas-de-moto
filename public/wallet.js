@@ -59,7 +59,8 @@ function selectWallet() {
 function renderWalletSummary(available) {
   const accounts = walletAccounts();
   const total = accounts.reduce((sum, a) => sum + a.balance, 0);
-  const expected = Math.round(available);
+  const legacyDebits=expenseLegacyDebitTotal();
+  const expected = Math.round(available-legacyDebits);
   const difference = total - expected;
   const gap = Math.abs(difference);
   const label = difference < 0 ? "Falta dinero" : difference > 0 ? "Sobra dinero" : "Diferencia";
@@ -69,6 +70,9 @@ function renderWalletSummary(available) {
     metric("Según la app",cop(expected)) +
     metric("Total real",accounts.length ? cop(total) : "—") +
     metric(label,accounts.length ? cop(gap) : "—",direction+(accounts.length && gap>5000 ? " outside-margin" : ""));
+  const legacyNote=$("wallet-legacy-debit-note");
+  legacyNote.hidden=!legacyDebits;
+  legacyNote.textContent=legacyDebits ? "El cuadre incluye "+cop(legacyDebits)+" que ya se descontaron. Confirma la fecha real en Movimientos." : "";
 
 }
 

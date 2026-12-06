@@ -37,7 +37,7 @@ with sync_playwright() as w:
         def request_from_expense(label):
             row=p.locator('#hist tr').filter(has_text=label)
             row.locator('summary').click()
-            row.get_by_role('button',name='Borrar gasto').click()
+            p.locator('#row-action-sheet').get_by_role('button',name='Borrar gasto').click()
         d=p.get_by_role('dialog',name='Gasto vinculado a un mantenimiento')
         request_from_expense('Aceite y filtro')
         expect(d).to_be_visible()

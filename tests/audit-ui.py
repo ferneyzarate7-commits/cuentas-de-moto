@@ -59,7 +59,7 @@ with sync_playwright() as w:
         expect(page.locator('#expense-register')).to_be_hidden()
         expect(page.locator('#hist')).to_be_visible()
         page.locator('#hist .expense-row-menu summary').first.click()
-        page.locator('#hist button[data-a=e]').first.click()
+        page.locator('#row-action-sheet').get_by_role('button', name='Editar gasto').click()
         expect(page.locator('#gv')).to_be_visible()
         page.locator('#cancel-expense').click()
         page.locator('#moto-trigger').click()

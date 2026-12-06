@@ -76,7 +76,7 @@ with sync_playwright() as w:
     expect(p.locator("#gv")).to_be_hidden()
     table = p.get_by_role("table", name="Movimientos de gastos", exact=True)
     table.locator("summary").click()
-    table.get_by_role("button",name="Editar gasto").click()
+    p.locator("#row-action-sheet").get_by_role("button",name="Editar gasto").click()
     expect(prompt).to_be_visible()
     keep.click()
     assert snapshot() == entered
@@ -84,7 +84,7 @@ with sync_playwright() as w:
     menu = table.locator("summary")
     if menu.get_attribute("aria-expanded") != "true" and not menu.evaluate("(e)=>e.parentElement.open"):
         menu.click()
-    table.get_by_role("button",name="Editar gasto").click()
+    p.locator("#row-action-sheet").get_by_role("button",name="Editar gasto").click()
     discard.click()
     expect(p.locator("#expense-note")).to_have_value("Personal anterior")
     expect(p.locator("#gf")).to_have_value("2026-12-03")

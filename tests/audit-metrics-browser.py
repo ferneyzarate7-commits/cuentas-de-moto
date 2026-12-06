@@ -46,7 +46,7 @@ with sync_playwright() as w:
     # Editing through the real row menu returns to the register pane with saved fields.
     row_menu = page.locator("#histI .journey-row-menu").first
     row_menu.locator("summary").click()
-    row_menu.get_by_role("button", name="Editar jornada").click()
+    page.locator("#row-action-sheet").get_by_role("button", name="Editar jornada").click()
     assert page.locator("#i_Didi").is_visible() and page.locator("#i_Didi").input_value() == "$100.000"
     print("PASS journey rejects negative income; stores applied fee, preserves fractional hours; row menu edits through the register pane")
 

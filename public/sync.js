@@ -118,10 +118,153 @@ function migrateLegacyCreditQuotes(data) {
   if(migrated) budget.legacyCreditQuotesMigrated=true;
   return migrated;
 }
-function displayData(data) {
+// Only the selected date is compared. Remote changes to other dates, expenses,
+// preferences, etc. can be applied without replacing an active journey form.
+function compareJourneyDate(data,date) {
+  const canonical = value => {
+    if (Array.isArray(value)) return value.map(canonical);
+    if (!value || typeof value !== "object") return value;
+    return Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])]));
+  };
+  const rows=(data.d||[]).filter(entry=>entry.f===date)
+    .map(entry=>JSON.stringify(canonical(entry))).sort();
+  return JSON.stringify([rows,canonical(data.k?.[date]??null),canonical(data.x?.[date]??null)]);
+}
+let journeyConflict=null;
+const journeySyncPanel=document.createElement("section");
+journeySyncPanel.id="journey-sync-conflict";
+journeySyncPanel.className="card";
+journeySyncPanel.hidden=true;
+journeySyncPanel.setAttribute("aria-label","Conflicto de sincronización de jornada");
+const journeySyncText=document.createElement("p");
+journeySyncText.className="mute";
+journeySyncText.setAttribute("role","status");
+const journeyUseRemote=document.createElement("button");
+journeyUseRemote.id="journey-use-remote";
+journeyUseRemote.type="button";
+journeyUseRemote.className="sec";
+journeyUseRemote.textContent="Cargar versión sincronizada";
+const journeyUseDraft=document.createElement("button");
+journeyUseDraft.id="journey-keep-draft";
+journeyUseDraft.type="button";
+journeyUseDraft.textContent="Conservar mi borrador";
+const journeySyncChoices=document.createElement("div");
+journeySyncChoices.className="row";
+journeySyncChoices.append(journeyUseRemote,journeyUseDraft);
+journeySyncPanel.append(journeySyncText,journeySyncChoices);
+$("journey-app-title").closest(".card").before(journeySyncPanel);
+
+function clearJourneyConflict() {
+  journeyConflict=null;
+  journeySyncText.textContent="";
+  journeySyncPanel.hidden=true;
+}
+window.MotoJourneyRefresh={
+  onLoad:clearJourneyConflict,
+  canSave() {
+    if (!journeyConflict) return true;
+    journeySyncPanel.scrollIntoView({block:"nearest"});
+    (journeyUseDraft.disabled?journeyUseRemote:journeyUseDraft).focus({preventScroll:true});
+    return false;
+  }
+};
+journeyUseRemote.onclick=()=>{
+  if(!journeyConflict) return;
+  buildDay();
+  loadDay();
+  $("km").focus({preventScroll:true});
+};
+journeyUseDraft.onclick=()=>{
+  if(!journeyConflict || journeyUseDraft.disabled) return;
+  // Update only the draft baseline. The explicit "Actualizar jornada" action
+  // must still be pressed, and the cloud revision guard still checks the write.
+  journeyFormBaseline=journeyConflict.syncedBaseline;
+  clearJourneyConflict();
+  $("addD").focus({preventScroll:true});
+};
+function captureJourneyForm() {
+  const inputs=[...$("journey-register").querySelectorAll("input")].filter(input=>input.id);
+  return {
+    date:journeyFormDate,
+    values:new Map(inputs.map(input=>[input.id,input.type==="checkbox"?input.checked:input.value])),
+    baseline:journeyFormBaseline,
+    edited:journeyFormSnapshot()!==journeyFormBaseline,
+    signature:compareJourneyDate(S,journeyFormDate),
+    manualHours:manualJourneyHours,
+    expanded:!$("shift-options").hidden,
+    platformsOpen:$("approws").querySelector("details")?.open,
+    focus:inputs.includes(document.activeElement)?document.activeElement.id:null
+  };
+}
+function restoreJourneyForm(draft) {
+  for (const [id,value] of draft.values) {
+    const input=$(id);
+    if (!input) continue;
+    if (input.type==="checkbox") input.checked=value;
+    else if (input.value!==value) input.value=value;
+  }
+  manualJourneyHours=draft.manualHours;
+  expandShifts(draft.expanded);
+  const extra=$("approws").querySelector("details");
+  if(extra) extra.open=Boolean(draft.platformsOpen || [...extra.querySelectorAll("input")].some(input=>draft.values.get(input.id)));
+  refreshShifts();
+  updateDayValue();
+  if(draft.focus && $(draft.focus) && document.activeElement!==$(draft.focus)) $(draft.focus).focus({preventScroll:true});
+}
+function displayData(data,{preserveJourney=false}={}) {
   if (data.clearedAt) clearLegacyCopies();
+  const draft=preserveJourney?captureJourneyForm():null;
+  const pending=draft?journeyConflict:null;
   const migrated=migrateLegacyCreditQuotes(data);
-  S = data; fix(); resetUndoBaseline(); syncApps(); buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
+  const appFieldsBefore=APPS.join("\u0000");
+  S = data; fix(); resetUndoBaseline(); syncApps(); buildBud();
+  let removed=[];
+  if (!draft) {
+    buildDay();
+    loadDay();
+  } else {
+    const after=compareJourneyDate(S,draft.date);
+    const remoteChanged=draft.signature!==after;
+    const appsChanged=appFieldsBefore!==APPS.join("\u0000");
+    const activeDraft=draft.edited||pending;
+    const appliedBaseline=pending?.originalSignature??draft.signature;
+    removed=[...draft.values].filter(([id,value])=>id.startsWith("i_") && !APPS.includes(id.slice(2)) && value && positivePesos(value)!==0);
+    const removedValues=pending?.removed?new Map(pending.removed):new Map();
+    for(const pair of removed) removedValues.set(...pair);
+    removed=[...removedValues].filter(([id])=>!APPS.includes(id.slice(2)));
+    if (appsChanged || (remoteChanged && !activeDraft)) {
+      buildDay();
+      $("f").value=draft.date;
+      loadDay();
+    }
+    let syncedBaseline=appsChanged?journeyFormBaseline:(pending?.syncedBaseline??draft.baseline);
+    if (activeDraft && remoteChanged && !appsChanged) {
+      // Read the new baseline without replacing the DOM node focused by Safari.
+      // Only the draft values are restored; confirmed state stays in S.
+      $("f").value=draft.date;
+      loadDay();
+      syncedBaseline=journeyFormBaseline;
+    }
+    if (activeDraft || !remoteChanged) {
+      if (appsChanged || remoteChanged) restoreJourneyForm({...draft,values:new Map([...removedValues,...draft.values])});
+      else updateDayValue();
+      // Keep date-change warnings and editing semantics on the synced baseline.
+      journeyFormBaseline=syncedBaseline;
+    }
+    if (activeDraft && (appliedBaseline!==after || removed.length)) {
+      journeyConflict={syncedBaseline,originalSignature:appliedBaseline,removed};
+      const hasRemote=Boolean(S.k[draft.date]||S.x[draft.date]||S.d.some(entry=>entry.f===draft.date));
+      const lead=appliedBaseline!==after
+        ? (hasRemote?"La jornada cambió en otro dispositivo. ":"La jornada se borró en otro dispositivo. ")
+        : "";
+      journeySyncText.textContent=lead+"Tu borrador sigue aquí. "+(removed.length?
+        "Ya no están disponibles estas apps: "+removed.map(([id,value])=>id.slice(2)+": "+value).join(", ")+". Anota esos importes antes de cargar la versión sincronizada.":
+        "Puedes cargar la jornada sincronizada o conservar el borrador y guardarlo cuando lo revises.");
+      journeyUseDraft.disabled=Boolean(removed.length);
+      journeySyncPanel.hidden=false;
+    } else clearJourneyConflict();
+  }
+  all(); loadPartQuote();
   if(migrated) dirty=true;
 }
 if (portable) {
@@ -247,7 +390,9 @@ function blankAccountData() {
   return {s:{galon:16500,kmgal:110,mant:130,fijos:0,dias:24,meta:1000},d:[],g:[]};
 }
 function clearIdentityDrafts() {
-  // A draft belongs to the account that opened it, not its successor.
+  // A draft (including its selected date) belongs only to the account that opened it.
+  $("f").value=iso(new Date());
+  loadDay();
   clearExpenseForm("moto");
   selectWallet();
   for (const id of ["cloud-password","profile-new-password","profile-confirm-password"]) {
@@ -485,7 +630,7 @@ async function synchronize() {
     if (!dirty) {
       const remote = await readAccount();
       if (dirty && revision !== remote.version) return markConflict();
-      if (!dirty && remote.version !== revision && remote.data) displayData(remote.data);
+      if (!dirty && remote.version !== revision) displayData(remote.data || blankAccountData(),{preserveJourney:true});
       revision = remote.version;
       remoteEmpty=remote.data == null && !dirty;
       persist();
@@ -526,6 +671,10 @@ window.addEventListener("offline",()=>{
     : dirty ? "Sin conexión · cambios pendientes guardados en este dispositivo" : "Sin conexión con la nube");
 });
 window.addEventListener("focus",synchronize);
+// Safari installed to the Home Screen can resume via visibilitychange or
+// pageshow (including back/forward cache) without dispatching a focus event.
+document.addEventListener("visibilitychange",()=>{if (!document.hidden) synchronize();});
+window.addEventListener("pageshow",synchronize);
 setInterval(()=>{if(dirty && !document.hidden) synchronize()},15000);
 setupCloudLogin();
 if (portable) localStatus(true,guestHasWork(S));

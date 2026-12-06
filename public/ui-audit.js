@@ -84,17 +84,112 @@
       }
       return;
     }
-    if (event.key === "Escape") {
-      const menu = document.activeElement?.closest(".journey-row-menu[open],.expense-row-menu[open]");
-      if (menu) { menu.open = false; menu.querySelector("summary")?.focus(); }
-    }
   }, true);
   document.addEventListener("focusin", event => {
     if (active && shell.open && !panel.contains(event.target)) closer.focus({preventScroll: true});
   });
-  document.addEventListener("click", event => {
-    document.querySelectorAll(".journey-row-menu[open],.expense-row-menu[open]").forEach(menu => {
-      if (!menu.contains(event.target)) menu.open = false;
+})();
+
+(() => {
+  // Use the browser's top layer: the fixed navigation and table scroll area
+  // cannot cover these actions, including in Safari's Home Screen window.
+  const histories = [...document.querySelectorAll("#hist,#histI")];
+  const selector = ":is(.expense-row-menu,.journey-row-menu) > summary";
+  const sheet = document.createElement("dialog");
+  if (!sheet.showModal) return;
+  sheet.id = "row-action-sheet";
+  sheet.setAttribute("aria-labelledby", "row-action-title");
+  sheet.innerHTML = '<h2 id="row-action-title"></h2><div class="row-action-list"></div><button type="button" class="sec row-action-cancel">Cerrar</button>';
+  document.body.append(sheet);
+  const title = sheet.querySelector("h2"), list = sheet.querySelector(".row-action-list");
+  const close = sheet.querySelector(".row-action-cancel");
+  let origin = null, history = null, armed = null;
+  const visible = node => node?.isConnected && node.getClientRects().length;
+  function restoreFocus() {
+    const fallback = history?.querySelector(selector) ||
+      history?.closest("section")?.querySelector('[data-work-switch="history"]');
+    const target = [origin, fallback, fallback?.closest("section")?.querySelector('[data-work-switch="register"]')].find(visible);
+    if (!document.querySelector("dialog[open]")) target?.focus({preventScroll:true});
+  }
+  function dismiss(restore = true) {
+    if (!sheet.open) return;
+    sheet.close();
+    armed?.cancelDeleteConfirmation?.();
+    armed = null;
+    origin?.setAttribute("aria-expanded", "false");
+    if (restore) restoreFocus();
+    origin = history = null;
+    list.replaceChildren();
+  }
+  const syncButtons = () => {
+    for (const summary of histories.flatMap(node => [...node.querySelectorAll(selector)])) {
+      summary.setAttribute("role", "button");
+      summary.setAttribute("aria-haspopup", "dialog");
+      summary.setAttribute("aria-expanded", String(summary === origin && sheet.open));
+    }
+  };
+  // "¿Seguro?" is already handled by the original expense button. Mirror its
+  // text while open, including when the confirmation expires.
+  new MutationObserver(() => {
+    if (sheet.open && !visible(origin)) dismiss();
+    syncButtons();
+  }).observe(document.querySelector("main") || document.body, {childList:true, subtree:true});
+  syncButtons();
+  for (const area of histories) {
+    area.addEventListener("click", event => {
+      const summary = event.target.closest(selector);
+      if (!summary) return;
+      event.preventDefault();
+      if (sheet.open) dismiss(false);
+      history = area;
+      origin = summary;
+      title.textContent = summary.getAttribute("aria-label") || "Acciones";
+      for (const source of summary.parentElement.querySelectorAll("button")) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "sec";
+        if (source.dataset.a === "d") button.classList.add("row-action-danger");
+        button.textContent = source.textContent;
+        button.addEventListener("click", () => {
+          if (!source.isConnected) { dismiss(); return; }
+          if (area.id === "histI" || source.dataset.a === "e") {
+            const focus = origin;
+            dismiss();
+            source.click();
+            if (!visible(focus)) {
+              const pane = area.closest("section");
+              const target = source.dataset.a === "e"
+                ?pane?.querySelector('[data-work-switch="register"]')
+                :area.querySelector(selector) || pane?.querySelector('[data-work-switch="history"]');
+              if (!document.querySelector("dialog[open]")) target?.focus({preventScroll:true});
+            }
+            return;
+          }
+          source.click();
+          // The other actions either open their own confirmation, commit, or
+          // cancel. Only keep this sheet open for the existing two-tap delete.
+          if (source.dataset.c && source.isConnected) {
+            armed = source;
+            button.textContent = source.textContent;
+            const reset = new MutationObserver(() => {
+              button.textContent = source.textContent;
+              if (!source.dataset.c || !button.isConnected) reset.disconnect();
+            });
+            reset.observe(source, {childList:true, subtree:true, characterData:true});
+          } else dismiss();
+        });
+        list.append(button);
+      }
+      summary.focus({preventScroll:true});
+      sheet.showModal();
+      summary.setAttribute("aria-expanded", "true");
+      close.focus({preventScroll:true});
     });
-  });
+  }
+  close.addEventListener("click", () => dismiss());
+  sheet.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
+  sheet.addEventListener("click", event => { if (event.target === sheet) {
+    const box = sheet.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dismiss();
+  }});
 })();

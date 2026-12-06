@@ -97,6 +97,8 @@ function expenseCategories(type,month=null) {
 }
 function personalExpenseFormMonth() {
   const day = $("gf").value || iso(new Date());
+  const previous=editingExpense && expenseRecords(editingExpense.type).find(record=>record.id===editingExpense.id);
+  if(previous?.scheduledFor && !expenseAwaitingPayment(previous)) return expenseBudgetMonth(previous);
   return $("expense-budget-next").checked ? nextExpenseBudgetMonth(day) : day.slice(0,7);
 }
 
@@ -105,7 +107,7 @@ function expenseOption(category) {
 }
 
 function expenseBudgetMonth(record) {
-  return record.budgetMonth || record.f.slice(0, 7);
+  return record.budgetMonth || (validISODate(record.scheduledFor)?record.scheduledFor:record.f).slice(0, 7);
 }
 
 function nextExpenseBudgetMonth(day) {
@@ -116,7 +118,7 @@ function nextExpenseBudgetMonth(day) {
 function showCategoryBalance() {
   const output = $("category-balance");
   const day = $("gf").value || iso(new Date());
-  const month = $("expense-budget-next").checked ? nextExpenseBudgetMonth(day) : day.slice(0,7);
+  const month = personalExpenseFormMonth();
   const category = $("gc").value;
   renderMonthCaption("expense-budget-caption", month);
   output.hidden = $("gt").value !== "personal" || !month || !category;
@@ -125,7 +127,7 @@ function showCategoryBalance() {
   if (!(budget > 0)) { output.textContent = "Sin presupuesto mensual"; return; }
   const todayKey=iso(new Date());
   const spent = S.b.e.reduce((sum, record) =>
-    record.c === category && expenseBudgetMonth(record) === month && record.f<=todayKey ? sum + record.v : sum, 0);
+    record.c === category && expenseBudgetMonth(record) === month && expenseWasPaid(record,todayKey) ? sum + record.v : sum, 0);
   const remaining = budget - spent;
   output.textContent = remaining < 0 ? "Excedido por " + cop(-remaining) : "Quedan " + cop(remaining);
 }
@@ -145,6 +147,7 @@ function refreshExpenseFields(preferred = $("gc").value) {
   $("gc").innerHTML = categories.map(expenseOption).join("");
   if (categories.includes(preferred)) $("gc").value = preferred;
   showCategoryBalance();
+  updateExpensePaymentFields();
 }
 
 function updateExpenseWallets(selected = $("expense-wallet").value) {
@@ -173,9 +176,9 @@ function commitRegisterDeletion({type="moto", expenseId, eventId, flag, detachFl
   const backup={g:S.g, e:S.b.e, m:S.m, t:S.t, wallets:S.wallets};
   const expense=expenseId==null?null:expenseRecords(type).find(record=>record.id===expenseId);
   if(expenseId!=null && !expense) return "El gasto ya no está disponible.";
-  const wallets=expense?.wallet?walletAccounts().map(account=>walletKey(account.name)===expense.wallet
+  const wallets=expenseWalletDebited(expense)?walletAccounts().map(account=>walletKey(account.name)===expense.wallet
     ?{...account,balance:account.balance+expense.v}:account):S.wallets;
-  if(wallets.some(account=>!Number.isSafeInteger(account.balance))) return "Revisa el saldo de la cuenta de pago.";
+  if(wallets?.some(account=>!Number.isSafeInteger(account.balance))) return "Revisa el saldo de la cuenta de pago.";
   if(expense) {
     if(type==="personal") S.b.e=S.b.e.filter(record=>record!==expense);
     else S.g=S.g.filter(record=>record!==expense);
@@ -211,7 +214,7 @@ function openLinkedDeletion(expense, flag, linked, origin, opener) {
   $("linked-delete-title").textContent=flag==="m"?"Gasto vinculado a un mantenimiento":"Gasto vinculado a una tanqueada";
   $("linked-delete-detail").textContent=[linked.c || expense.d || expense.c, dmy(expense.f), cop(expense.v)].filter(Boolean).join(" · ");
   const counterpart=origin==="expense"?"se conserva el "+(flag==="m"?"mantenimiento":"registro de la tanqueada"):"se conserva el gasto";
-  const walletNote=account?" Si borras el gasto, "+cop(expense.v)+" vuelven al saldo de "+account.name+".":"";
+  const walletNote=account && expenseWalletDebited(expense)?" Si borras el gasto, "+cop(expense.v)+" vuelven al saldo de "+account.name+".":"";
   $("linked-delete-note").textContent="Si borras solo un registro, "+counterpart+"."+walletNote;
   $("linked-delete-only").textContent=origin==="expense"?"Borrar solo el gasto":"Borrar solo "+(flag==="m"?"el mantenimiento":"la tanqueada");
   $("linked-delete-both").textContent="Borrar gasto y "+label;
@@ -351,7 +354,7 @@ function showExpenseRecord(type, record) {
     editingExpense = {type, id:record.id};
     $("gt").disabled = Boolean(record.t || record.m);
     $("gf").value = record.f;
-    $("expense-budget-next").checked = Boolean(record.budgetMonth);
+    $("expense-budget-next").checked = expenseBudgetMonth(record)!==(record.scheduledFor||record.f).slice(0,7);
     $("gfm").value = record.f.slice(0,7);
     $("gfc").value = "";
     $("gv").value = cop(record.v);
@@ -413,8 +416,9 @@ function renderHist() {
     (!selectedCategory || record.c === selectedCategory) &&
     (!query || normalizeDictation(String(expenseObservation(record))).includes(query)))
     .sort((a,b) => b.f.localeCompare(a.f) || b.id - a.id);
-  const total = filtered.reduce((sum, record) => sum + record.v, 0);
-  $("gsum").innerHTML = row("Total del filtro", cop(total));
+  const total = filtered.reduce((sum, record) => expenseWasPaid(record) ? sum + record.v : sum, 0);
+  const pending = filtered.reduce((sum,record)=>expenseWasPaid(record)?sum:sum+record.v,0);
+  $("gsum").innerHTML = row("Pagado", cop(total))+(pending?row("Por confirmar",cop(pending)):"");
   const wallets = new Map(walletAccounts().map(account => [walletKey(account.name), account.name]));
   const rows = filtered.map(record => {
     const detail = [wallets.get(record.wallet), expenseObservation(record)]
@@ -427,11 +431,16 @@ function renderHist() {
         esc(expenseBudgetMonthFormat.format(new Date(budgetMonth+"-01T12:00:00"))) + '</span>' : '';
     return '<tr><td><time datetime="' + esc(record.f) + '">' + esc(tableDate(record.f)) + '</time></td>' +
       '<td><strong>' + name + '</strong>' + (detail ? '<span class="mute expense-table-detail">' + detail + '</span>' : '') +
-      assignedBudget + '</td><td class="expense-table-amount">' + cop(record.v) + '</td>' +
+      assignedBudget + (expenseAwaitingPayment(record)
+        ? '<span class="expense-table-detail '+(record.paymentState==="legacy-debit"?"neg":"mute")+'">'+expenseStatus(record)+'</span>'
+        : record.scheduledFor ? '<span class="mute expense-table-detail">Programado: '+esc(dmy(record.scheduledFor))+'</span>' : '') +
+      '</td><td class="expense-table-amount">' + cop(record.v) + '</td>' +
       '<td class="expense-table-action"><details class="expense-row-menu"><summary aria-label="Acciones para ' + name +
       ' del ' + date + '"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/>' +
       '<circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>' +
-      '<div class="expense-row-buttons"><button type="button" class="sec" data-a="e" data-id="' + esc(record.id) +
+      '<div class="expense-row-buttons">'+(expenseAwaitingPayment(record)?
+        '<button type="button" class="sec" data-a="p" data-id="'+esc(record.id)+'">Marcar pagado</button>':"")+
+      '<button type="button" class="sec" data-a="e" data-id="' + esc(record.id) +
       '">Editar gasto</button><button type="button" class="sec" data-a="d" data-id="' + esc(record.id) +
       '">Borrar gasto</button></div></details></td></tr>';
   }).join("");
@@ -456,9 +465,36 @@ expenseStorageError.setAttribute("role","status");
 expenseStorageError.hidden=true;
 expenseStorageError.innerHTML="<strong>No se guardó el gasto</strong><p>Conservamos lo que escribiste. Reintenta antes de cerrar.</p>";
 $("addG").before(expenseStorageError);
+const expensePaymentHint=document.createElement("p");
+expensePaymentHint.id="expense-payment-hint";
+expensePaymentHint.className="mute";
+expensePaymentHint.hidden=true;
+$("gf").setAttribute("aria-describedby",expensePaymentHint.id);
+$("gf").closest(".field-pair").after(expensePaymentHint);
+
+function getEditedExpense(){
+  return editingExpense && expenseRecords(editingExpense.type).find(record=>record.id===editingExpense.id);
+}
+function updateExpensePaymentFields(){
+  const existing=getEditedExpense(), today=iso(new Date());
+  const future=$("gf").value>today;
+  const pending=existing ? expenseAwaitingPayment(existing) : future;
+  const legacy=existing?.paymentState==="legacy-debit";
+  $("expense-wallet").disabled = legacy;
+  $("gv").readOnly = legacy;
+  $("expense-budget-next").disabled=Boolean(existing?.scheduledFor && !pending);
+  $("gf").max=existing && !pending ? today : "";
+  document.querySelector('label[for="gf"]').textContent=pending?"Fecha prevista":"Fecha de pago";
+  expensePaymentHint.hidden=!pending && !existing?.scheduledFor;
+  expensePaymentHint.textContent=legacy
+    ? "El saldo de la cuenta ya se descontó en una versión anterior. Confirma la fecha real desde Movimientos sin volver a descontar."
+    : pending ? "Programado. No se descuenta hasta que lo marques pagado en Movimientos."
+    : existing?.scheduledFor ? "Fecha prevista anterior: "+dmy(existing.scheduledFor)+"." : "";
+  $("addG").textContent=!expenseStorageError.hidden?"Reintentar guardado":editingExpense?"Guardar cambios":pending?"Programar gasto":"Guardar gasto";
+}
 function setExpenseStorageError(failed) {
   expenseStorageError.hidden=!failed;
-  $("addG").textContent=failed?"Reintentar guardado":editingExpense?"Guardar cambios":"Guardar gasto";
+  updateExpensePaymentFields();
 }
 function setExpenseAmountError(message) {
   expenseAmountError.textContent=message;
@@ -493,20 +529,28 @@ $("addG").onclick = function() {
   }
   const day = $("gf").value || iso(new Date());
   if (!validISODate(day)) return msg("Elige una fecha válida para el gasto");
+  const today=iso(new Date());
   const id = editingExpense?.id ?? uid();
-  const previous = editingExpense && expenseRecords(editingExpense.type).find(record => record.id === id);
+  const previous = getEditedExpense();
   if (editingExpense && !previous) return msg("El gasto ya no está disponible. Cancela la edición.");
-  const record = {id, f:day, c:category, v:value};
+  const pending=previous ? expenseAwaitingPayment(previous) : day>today;
+  if(!pending && day>today) return msg("Un gasto pagado no puede tener una fecha futura.");
+  const record = {id, f:day, c:category, v:value, paymentState:pending?
+    (previous?.paymentState||"scheduled"):"paid"};
+  if(previous?.scheduledFor && !pending) record.scheduledFor=previous.scheduledFor;
   const accountKey=$("expense-wallet").value;
   if (accountKey) {
     if (!walletAccounts().some(account=>walletKey(account.name)===accountKey)) return msg("La cuenta elegida ya no está disponible");
     record.wallet=accountKey;
   }
+  if(record.paymentState==="legacy-debit" && (previous.v!==value || previous.wallet!==record.wallet))
+    return msg("Confirma primero la fecha real de pago para cambiar la cuenta o el valor.");
   const note = $("expense-note").value.trim();
   let linkedFlag = null;
   if (type === "personal") {
     record.n = note;
-    if ($("expense-budget-next").checked) record.budgetMonth = nextExpenseBudgetMonth(day);
+    if (record.scheduledFor && editingExpense?.type==="personal") record.budgetMonth=expenseBudgetMonth(previous);
+    else if ($("expense-budget-next").checked) record.budgetMonth = nextExpenseBudgetMonth(day);
     record.budgetFixed = editingExpense?.type==="personal" && previous?.c===category ?
       paymentWasFixed(previous,category,expenseBudgetMonth(previous)) :
       categorySchedule(category,expenseBudgetMonth(record)).fixed;
@@ -526,8 +570,8 @@ $("addG").onclick = function() {
   // Only commit the entire linked change once all validation and confirmation finish.
   const balances=walletAccounts().map(account=>{
     const key=walletKey(account.name);
-    return {...account,balance:account.balance+(previous?.wallet===key ? previous.v:0)-
-      (record.wallet===key ? record.v:0)};
+    return {...account,balance:account.balance+(previous?.wallet===key && expenseWalletDebited(previous) ? previous.v:0)-
+      (record.wallet===key && expenseWalletDebited(record) ? record.v:0)};
   });
   if(balances.some(account=>!Number.isSafeInteger(account.balance))) return msg("Revisa el saldo de la cuenta de pago.");
   const moto=S.g.filter(item=>!previous || editingExpense.type!=="moto" || item!==previous);
@@ -550,8 +594,98 @@ $("addG").onclick = function() {
   clearExpenseForm(type);
   setExpenseStorageError(false);
   all();
-  msg(previous ? "Gasto actualizado" : "Gasto guardado");
+  msg(previous ? "Gasto actualizado" : pending ? "Gasto programado" : "Gasto guardado");
 };
+
+const expensePaymentDialog=document.createElement("dialog");
+expensePaymentDialog.id="expense-payment-dialog";
+expensePaymentDialog.className="audit4-expense-payment";
+expensePaymentDialog.setAttribute("aria-labelledby","expense-payment-title");
+expensePaymentDialog.setAttribute("aria-describedby","expense-payment-detail expense-payment-note");
+expensePaymentDialog.innerHTML='<h2 id="expense-payment-title">Confirmar pago</h2>'+
+  '<p id="expense-payment-detail"></p><p id="expense-payment-note" class="mute"></p>'+
+  '<label for="expense-payment-date">Fecha real del pago</label><input id="expense-payment-date" type="date">'+
+  '<p id="expense-payment-error" class="audit2-field-error" role="status" hidden></p>'+
+  '<div class="linked-delete-actions"><button type="button" id="expense-payment-confirm">Confirmar pago</button>'+
+  '<button type="button" id="expense-payment-cancel" class="sec" autofocus>Cancelar</button></div>';
+document.body.append(expensePaymentDialog);
+let pendingExpensePayment;
+
+function paymentError(message=""){
+  $("expense-payment-error").textContent=message;
+  $("expense-payment-error").hidden=!message;
+}
+function showScheduledExpenseHistory(record){
+  $("gft").value="personal";
+  $("gfm").value=record.f.slice(0,7);
+  $("expense-search").value="";
+  $("gfc").value="";
+  renderHist();
+  showTab("gas");
+  window.MotoTabs?.select("gas","history");
+}
+function openExpensePayment(type, record, opener){
+  if(!expenseAwaitingPayment(record) || expensePaymentDialog.open) return;
+  if(editingExpense?.id===record.id && editingExpense.type===type && expenseFormHasDraft()){
+    return msg("Guarda o cancela los cambios de este gasto antes de confirmar su pago.");
+  }
+  pendingExpensePayment={type,id:record.id,signature:JSON.stringify(record),source:S,opener};
+  $("expense-payment-detail").textContent=record.c+" · "+cop(record.v)+" · Previsto: "+dmy(record.f);
+  const account=walletAccounts().find(account=>walletKey(account.name)===record.wallet);
+  $("expense-payment-note").textContent=record.paymentState==="legacy-debit"
+    ? "Este gasto ya se descontó. Confirmar solo registra la fecha real; no vuelve a descontarlo."
+    : account ? "Se descontará una sola vez de "+account.name+"." : "Se registrará sin descontar de una cuenta.";
+  const date=$("expense-payment-date");
+  date.max=date.value=iso(new Date());
+  paymentError();
+  expensePaymentDialog.showModal();
+  $("expense-payment-cancel").focus();
+}
+$("expense-payment-date").oninput=()=>paymentError();
+$("expense-payment-cancel").onclick=()=>expensePaymentDialog.close();
+$("expense-payment-confirm").onclick=()=>{
+  const request=pendingExpensePayment;
+  if(!request || !expensePaymentDialog.open) return;
+  const {type,id,signature}=request;
+  const record=expenseRecords(type).find(item=>item.id===id);
+  if(request.source!==S || !record || !expenseAwaitingPayment(record) || JSON.stringify(record)!==signature)
+    return paymentError("El gasto cambió. Cancela y vuelve a abrirlo.");
+  const day=$("expense-payment-date").value;
+  if(!validISODate(day) || day>iso(new Date())){
+    $("expense-payment-date").focus();
+    return paymentError("Escoge la fecha real del pago: no puede ser futura.");
+  }
+  if(record.wallet && !walletAccounts().some(account=>walletKey(account.name)===record.wallet))
+    return paymentError("La cuenta no está disponible. Revisa el origen del gasto.");
+  const paid={...record,f:day,scheduledFor:record.f,paymentState:"paid"};
+  const key=record.wallet;
+  const backup={moto:S.g,personal:S.b.e,wallets:S.wallets,m:S.m,t:S.t};
+  const staged=expenseRecords(type).map(item=>item===record?paid:item);
+  const accounts=record.paymentState==="legacy-debit" || !key ? S.wallets : walletAccounts().map(account=>
+    walletKey(account.name)===key ? {...account,balance:account.balance-record.v} : account);
+  if(accounts?.some(account=>!Number.isSafeInteger(account.balance))) return paymentError("Revisa el saldo de la cuenta.");
+  if(type==="personal") S.b.e=staged; else S.g=staged;
+  const flag=type==="moto" && (record.m?"m":record.t?"t":"");
+  if(flag) S[flag]=S[flag].map(entry=>entry.id===id?{...entry,f:day}:entry);
+  S.wallets=accounts;
+  if(!save({requireLocal:true})){
+    S.g=backup.moto; S.b.e=backup.personal; S.wallets=backup.wallets; S.m=backup.m; S.t=backup.t;
+    return paymentError("No se pudo guardar el pago. No se descontó dinero. Intenta de nuevo.");
+  }
+  expensePaymentDialog.close();
+  if(editingExpense?.id===id && editingExpense.type===type) clearExpenseForm(type);
+  $("gfm").value=day.slice(0,7);
+  all();
+  const rowAction=$("hist").querySelector('button[data-a="e"][data-id="'+CSS.escape(String(id))+'"]');
+  (rowAction?.closest("details")?.querySelector("summary") || $("gfm")).focus({preventScroll:true});
+  msg("Pago registrado");
+};
+expensePaymentDialog.addEventListener("close",()=>{
+  if(expensePaymentDialog.open) return;
+  const opener=pendingExpensePayment?.opener;
+  pendingExpensePayment=null;
+  if(opener?.isConnected && opener.getClientRects().length) opener.focus({preventScroll:true});
+});
 
 $("hist").onclick = function(event) {
   const button = event.target.closest("button[data-id]");
@@ -561,10 +695,12 @@ $("hist").onclick = function(event) {
   const record = collection.find(item => item.id === Number(button.dataset.id));
   if (!record) return;
   if (button.dataset.a === "e") return openExpense(type, record);
+  const opener=button.closest("details")?.querySelector("summary") || button;
+  if (button.dataset.a === "p") return openExpensePayment(type, record, opener);
   const id = record.id;
   const flag=type==="moto"?(record.m?"m":record.t?"t":""):null;
   const linked=flag && S[flag].find(entry=>entry.id===id);
-  if(linked) return openLinkedDeletion(record, flag, linked, "expense", button);
+  if(linked) return openLinkedDeletion(record, flag, linked, "expense", opener);
   cdel(button, () => {
     const remove = () => {
       const error=commitRegisterDeletion({type,expenseId:id});
@@ -618,26 +754,51 @@ function normalizeDictation(text) {
 }
 
 function dictatedAmount(text) {
+  // Refuse signs, alternative ranges, unsupported magnitudes and mixed punctuation
+  // before extracting numbers, rather than dropping the qualifiers.
+  if(/\b(?:menos|negativ[oa]s?|millon|millones|medio|media)\b|[−﹣－±+]|(?:^|[^a-z0-9])[-–—]\s*(?:[$€]?\s*\d|[a-z]+\s+mil)|\d\s*[-–—/x×%]/i.test(text)) return null;
+  if(/\d\s+\d|\b(?:entre|desde)\s+[$€]?\s*\d/.test(text)) return null;
   const units = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve".split(" ");
   const tens = "treinta cuarenta cincuenta sesenta setenta ochenta noventa".split(" ");
   const hundreds = "doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos".split(" ");
-  const matches = [];
-  let group = 0, thousands = 0;
-  for (const word of [...text.matchAll(/\d+(?:[.,]\d+)*|[a-z]+/g)].map(match => match[0]).concat("")) {
-    if (word === "mil") { thousands += (group || 1) * 1000; group = 0; continue; }
-    if (word === "y" && group) continue;
-    if (word === "un" || word === "una") group += 1;
-    else if (units.includes(word)) group += units.indexOf(word);
-    else if (tens.includes(word)) group += (tens.indexOf(word) + 3) * 10;
-    else if (hundreds.includes(word)) group += (hundreds.indexOf(word) + 2) * 100;
-    else if (word === "cien" || word === "ciento") group += 100;
-    else if (/^\d+(?:[.,]\d{3})*$/.test(word)) group += Number(word.replace(/[.,]/g, ""));
-    else {
-      if (group + thousands > 0) matches.push(group + thousands);
-      group = thousands = 0;
-    }
-  }
-  return matches.length === 1 && Number.isSafeInteger(matches[0]) ? matches[0] : null;
+  const unit=word=>word==="un" || word==="una" || word==="veintiun" ? (word==="veintiun"?21:1) : units.indexOf(word);
+  const underThousand=words=>{
+    if(!words.length) return null;
+    if(words.length===1 && /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(words[0])) return Number(words[0].replace(/\./g,""));
+    const rest=words.slice();
+    const first=rest[0], base=first==="cien" || first==="ciento" ? 100 :
+      hundreds.includes(first) ? (hundreds.indexOf(first)+2)*100 : 0;
+    if(base) rest.shift();
+    if(!rest.length) return base;
+    if(first==="cien") return null;
+    if(rest.length===1 && unit(rest[0])>=0) return base+unit(rest[0]);
+    const ten=tens.indexOf(rest[0]);
+    if(ten>=0 && rest.length===1) return base+(ten+3)*10;
+    if(ten>=0 && rest.length===3 && rest[1]==="y" && unit(rest[2])>=1 && unit(rest[2])<=9)
+      return base+(ten+3)*10+unit(rest[2]);
+    return null;
+  };
+  const amountOf=words=>{
+    const i=words.indexOf("mil");
+    if(i<0) return underThousand(words);
+    if(i!==words.lastIndexOf("mil")) return null;
+    const major=i?underThousand(words.slice(0,i)):1;
+    const minor=i===words.length-1?0:underThousand(words.slice(i+1));
+    return major!=null && major>0 && minor!=null && minor<1000?major*1000+minor:null;
+  };
+  const tokens=[...text.matchAll(/\d+(?:[.,]\d+)*|[a-z]+/g)].map(match=>match[0]);
+  const isNumber=word=>/^\d/.test(word||"") || unit(word)>=0 || tens.includes(word) ||
+    hundreds.includes(word) || ["mil","cien","ciento"].includes(word);
+  const groups=[];
+  let group=[];
+  tokens.forEach((word,i)=>{
+    if(isNumber(word) || word==="y" && group.length && isNumber(tokens[i+1])) group.push(word);
+    else if(group.length){groups.push(group);group=[];}
+  });
+  if(group.length) groups.push(group);
+  if(groups.length!==1) return null;
+  const amount=amountOf(groups[0]);
+  return Number.isSafeInteger(amount) && amount>0?amount:null;
 }
 
 $("parse-expense").onclick = () => {
@@ -674,12 +835,14 @@ function completeExpenseDictation(text, status) {
   }
   const amount = dictatedAmount(amountText);
   $("gv").value = amount ? moneyField(amount) : "";
+  setExpenseAmountError(amount?"":"No pude confirmar un valor positivo en el dictado. Escríbelo en pesos, por ejemplo 25.000.");
   updateExpenseWallets(accounts.length === 1 ? walletKey(accounts[0].name) : "");
   const date = new Date();
   if (contains("ayer")) date.setDate(date.getDate()-1);
   $("gf").value = iso(date);
   $("expense-budget-next").checked = false;
   showCategoryBalance();
+  updateExpensePaymentFields();
   const missing = [!category && "categoría", !amount && "valor", accounts.length!==1 && "cuenta"].filter(Boolean);
   status.textContent = missing.length ? "Revisa el formulario. Por completar · " + missing.join(", ") + "." : "Revisa el formulario y toca Guardar gasto.";
 }
