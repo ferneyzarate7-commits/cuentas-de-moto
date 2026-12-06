@@ -88,7 +88,9 @@ with sync_playwright() as w:
     row.locator('summary').click()
     row.get_by_role('button',name='Borrar gasto').click()
     expect(row).to_be_visible()
-    row.get_by_role('button',name='¿Seguro?').click()
+    confirmation=page.get_by_role('dialog',name='Gasto vinculado a un mantenimiento')
+    expect(confirmation).to_be_visible()
+    confirmation.get_by_role('button',name='Borrar gasto y mantenimiento').click()
     expect(row).to_have_count(0)
     assert page.evaluate('() => !S.m.some(x=>x.id===702) && !S.g.some(x=>x.id===702)')
     assert not failures, failures

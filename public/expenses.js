@@ -156,23 +156,111 @@ function updateExpenseWallets(selected = $("expense-wallet").value) {
   if(unchanged && expenseDraftBaseline!==null) markExpenseFormClean();
 }
 
-function applyExpenseWalletChange(previous, next) {
-  // Save the updated balances with the expense in the same account snapshot.
-  for (const account of walletAccounts()) {
-    const key=walletKey(account.name);
-    const refund=previous?.wallet===key ? previous.v : 0;
-    const charge=next?.wallet===key ? next.v : 0;
-    account.balance+=refund-charge;
+const linkedDeleteDialog=document.createElement("dialog");
+linkedDeleteDialog.id="linked-delete-dialog";
+linkedDeleteDialog.setAttribute("aria-labelledby","linked-delete-title");
+linkedDeleteDialog.setAttribute("aria-describedby","linked-delete-detail linked-delete-note");
+linkedDeleteDialog.innerHTML='<h2 id="linked-delete-title">Gasto y registro vinculados</h2>'+
+  '<p id="linked-delete-detail"></p><p id="linked-delete-note" class="mute"></p>'+
+  '<p id="linked-delete-error" class="audit2-field-error" role="status" hidden></p>'+
+  '<div class="linked-delete-actions"><button type="button" id="linked-delete-only" class="sec"></button>'+
+  '<button type="button" id="linked-delete-both" class="sec linked-delete-danger"></button>'+
+  '<button type="button" id="linked-delete-cancel" class="sec" autofocus>Cancelar</button></div>';
+document.body.append(linkedDeleteDialog);
+let pendingLinkedDeletion;
+
+function commitRegisterDeletion({type="moto", expenseId, eventId, flag, detachFlag}) {
+  const backup={g:S.g, e:S.b.e, m:S.m, t:S.t, wallets:S.wallets};
+  const expense=expenseId==null?null:expenseRecords(type).find(record=>record.id===expenseId);
+  if(expenseId!=null && !expense) return "El gasto ya no está disponible.";
+  const wallets=expense?.wallet?walletAccounts().map(account=>walletKey(account.name)===expense.wallet
+    ?{...account,balance:account.balance+expense.v}:account):S.wallets;
+  if(wallets.some(account=>!Number.isSafeInteger(account.balance))) return "Revisa el saldo de la cuenta de pago.";
+  if(expense) {
+    if(type==="personal") S.b.e=S.b.e.filter(record=>record!==expense);
+    else S.g=S.g.filter(record=>record!==expense);
   }
+  if(eventId!=null && flag) S[flag]=S[flag].filter(record=>record.id!==eventId);
+  if(detachFlag && flag){
+    // Preserve the remaining history but remove its link to the item we deleted.
+    if(expense && flag==="m" && !S.g.some(record=>record.id===expense.id && record.m)){
+      S.m=S.m.map(record=>record.id===expense.id?{...record,g:0}:record);
+    }else if(eventId!=null){
+      S.g=S.g.map(record=>{
+        if(record.id!==eventId || !record[flag]) return record;
+        const unlinked={...record};
+        delete unlinked[flag];
+        return unlinked;
+      });
+    }
+  }
+  S.wallets=wallets;
+  if(!save({requireLocal:true})){
+    S.g=backup.g; S.b.e=backup.e; S.m=backup.m; S.t=backup.t; S.wallets=backup.wallets;
+    return "No se pudo guardar el cambio. Nada se borró. Intenta de nuevo.";
+  }
+  if(expense && editingExpense?.id===expenseId && editingExpense.type===type) clearExpenseForm(type);
+  all();
+  return "";
 }
 
-function removeLinkedMotoExpense(id, flag) {
-  S.g=S.g.filter(record=>{
-    if (record.id!==id || !record[flag]) return true;
-    applyExpenseWalletChange(record);
-    return false;
-  });
+function openLinkedDeletion(expense, flag, linked, origin, opener) {
+  const label=flag==="m"?"mantenimiento":"tanqueada";
+  const account=walletAccounts().find(account=>walletKey(account.name)===expense.wallet);
+  pendingLinkedDeletion={id:expense.id, flag, origin, opener, label, signature:JSON.stringify([expense,linked])};
+  $("linked-delete-title").textContent=flag==="m"?"Gasto vinculado a un mantenimiento":"Gasto vinculado a una tanqueada";
+  $("linked-delete-detail").textContent=[linked.c || expense.d || expense.c, dmy(expense.f), cop(expense.v)].filter(Boolean).join(" · ");
+  const counterpart=origin==="expense"?"se conserva el "+(flag==="m"?"mantenimiento":"registro de la tanqueada"):"se conserva el gasto";
+  const walletNote=account?" Si borras el gasto, "+cop(expense.v)+" vuelven al saldo de "+account.name+".":"";
+  $("linked-delete-note").textContent="Si borras solo un registro, "+counterpart+"."+walletNote;
+  $("linked-delete-only").textContent=origin==="expense"?"Borrar solo el gasto":"Borrar solo "+(flag==="m"?"el mantenimiento":"la tanqueada");
+  $("linked-delete-both").textContent="Borrar gasto y "+label;
+  $("linked-delete-error").hidden=true;
+  linkedDeleteDialog.showModal();
+  $("linked-delete-cancel").focus();
 }
+
+function confirmLinkedDeletion(both) {
+  const request=pendingLinkedDeletion;
+  if(!request) return;
+  const {id,flag,origin,label}=request;
+  const expense=S.g.find(record=>record.id===id && record[flag]);
+  const entry=S[flag].find(record=>record.id===id);
+  const showError=message=>{
+    const error=$("linked-delete-error");
+    error.textContent=message;
+    error.hidden=false;
+  };
+  if(!expense || !entry || JSON.stringify([expense,entry])!==request.signature){
+    showError("Los registros cambiaron. Cancela y vuelve a abrir la confirmación.");
+    return;
+  }
+  const removesExpense=both || origin==="expense";
+  if(removesExpense && editingExpense?.id===id && editingExpense.type==="moto" && expenseFormHasDraft()){
+    showError("Primero guarda o cancela la edición pendiente de este gasto.");
+    return;
+  }
+  const error=commitRegisterDeletion({expenseId:removesExpense?id:null,
+    eventId:both || origin==="record"?id:null,flag,detachFlag:!both});
+  if(error){showError(error);return;}
+  linkedDeleteDialog.close();
+  if(!request.opener.isConnected){
+    const visibleTarget=origin==="expense"
+      ?$("hist").querySelector("summary") || $("t-gas").querySelector("[data-work-switch=history]")
+      :$("mhist").querySelector("button") || $("mhist").closest("details")?.querySelector("summary");
+    visibleTarget?.focus({preventScroll:true});
+  }
+  msg(both?"Gasto y "+label+" eliminados":removesExpense?"Gasto borrado; se conservó el registro":"Registro borrado; se conservó el gasto");
+}
+$("linked-delete-only").onclick=()=>confirmLinkedDeletion(false);
+$("linked-delete-both").onclick=()=>confirmLinkedDeletion(true);
+$("linked-delete-cancel").onclick=()=>linkedDeleteDialog.close();
+linkedDeleteDialog.addEventListener("close",()=>{
+  if(linkedDeleteDialog.open) return;
+  const opener=pendingLinkedDeletion?.opener;
+  pendingLinkedDeletion=null;
+  if(opener?.isConnected && opener.getClientRects().length) opener.focus({preventScroll:true});
+});
 
 function renderGC() {
   const pristine = !expenseFormHasDraft();
@@ -474,19 +562,13 @@ $("hist").onclick = function(event) {
   if (!record) return;
   if (button.dataset.a === "e") return openExpense(type, record);
   const id = record.id;
+  const flag=type==="moto"?(record.m?"m":record.t?"t":""):null;
+  const linked=flag && S[flag].find(entry=>entry.id===id);
+  if(linked) return openLinkedDeletion(record, flag, linked, "expense", button);
   cdel(button, () => {
     const remove = () => {
-      const current = expenseRecords(type);
-      const index = current.findIndex(item => item.id === id);
-      if (index < 0) return;
-      const [deleted] = current.splice(index,1);
-      applyExpenseWalletChange(deleted);
-      if (deleted.t) S.t = S.t.filter(entry => entry.id !== id);
-      if (deleted.m) S.m = S.m.filter(entry => entry.id !== id);
-      if (editingExpense?.id === id && editingExpense.type === type) clearExpenseForm(type);
-      save();
-      all();
-      msg("Gasto borrado");
+      const error=commitRegisterDeletion({type,expenseId:id});
+      msg(error || "Gasto borrado");
     };
     if (editingExpense?.id === id && editingExpense.type === type) {
       replaceExpenseDraft(remove, "Al borrar este gasto también se perderán los cambios de la edición.");
