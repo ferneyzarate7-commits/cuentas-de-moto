@@ -39,3 +39,20 @@ body #finance-rates .tile .num {
 #t-res #month-comparison .kv { gap:8px; }
 #t-res #month-comparison .kv > * { min-width:0; overflow-wrap:anywhere; }
 #t-res #month-comparison .kv > b { text-align:right; }
+
+#t-res .finance-context {
+  margin:0 0 8px; color:var(--mute); font-weight:750; font-size:var(--type-meta,.75rem);
+  line-height:1.35; letter-spacing:.04em; text-transform:uppercase; overflow-wrap:anywhere;
+}
+#t-bud #budget-expense-history { width:100%; }
+#t-bud #budget-daily-details { margin-bottom:0; }
+#t-bud #budget-daily-details .kv, #category-balance .kv, .reserve-pending .kv { gap:8px; }
+#t-bud #budget-daily-details .kv > *, #category-balance .kv > *, .reserve-pending .kv > * { min-width:0; overflow-wrap:anywhere; }
+#t-bud #budget-daily-details .kv > b, #category-balance .kv > b, .reserve-pending .kv > b { text-align:right; }
+#category-balance .expense-category-preview, .reserve-pending {
+  margin:6px 0; padding:0 10px; border:1px solid var(--line); border-radius:10px;
+}
+#category-balance .expense-category-preview .kv { padding-block:6px; }
+#category-balance .expense-category-preview .kv:last-child, .reserve-pending .kv { border-bottom:0; }
+#category-balance .expense-budget-old-scope, .reserve-pending small { display:block; line-height:1.35; overflow-wrap:anywhere; }
+.reserve-pending { padding-bottom:8px; }

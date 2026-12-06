@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-finanzas-20261206">
+<meta name="release" content="moto-auditoria06-20261206">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -54,7 +54,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/tipografia.css?v=mejoras-auditoria-20261206">
 <link rel="stylesheet" href="/audit-budget-improvements.css?v=1">
 <link rel="stylesheet" href="/journey-audit.css?v=1">
-<link rel="stylesheet" href="/finance-expense.css?v=moto-finanzas-20261206">
+<link rel="stylesheet" href="/finance-expense.css?v=moto-auditoria06-20261206">
 <link rel="stylesheet" href="/audit2-forms.css?v=1">
 <link rel="stylesheet" href="/audit2-draft.css?v=1">
 <link rel="stylesheet" href="/audit2-wallet.css?v=1">
@@ -263,7 +263,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <div><label for="gf">Fecha</label><input id="gf" type="date"></div>
     </div>
     <label for="gc">Categoría</label>
-    <div class="category-picker"><select id="gc"></select><button id="edit-categories" type="button" class="sec" aria-label="Editar categorías">✏️</button></div><p class="mute" id="category-balance" aria-live="polite" hidden></p>
+    <div class="category-picker"><select id="gc"></select><button id="edit-categories" type="button" class="sec" aria-label="Editar categorías">✏️</button></div><div class="mute" id="category-balance" role="status" hidden></div>
     <div class="row expense-value-source"><div><label for="gv">Valor (COP)</label><input data-pesos id="gv" inputmode="numeric" placeholder="$25.000"></div>
     <div><label for="expense-wallet">Origen del dinero</label><select id="expense-wallet"></select></div></div>
     <div id="expense-budget-field" hidden>
@@ -293,16 +293,20 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <section id="t-res" class="sec-tab">
   <div class="chips" id="chips" role="group" aria-label="Período financiero"><button type="button" data-p="hoy" aria-pressed="true">Hoy</button><button type="button" data-p="semana" class="sec" aria-pressed="false">Semana</button><button type="button" data-p="cal" class="sec" aria-pressed="false">Este mes</button><button type="button" data-p="ant" class="sec" aria-pressed="false">Mes ant.</button><button type="button" data-p="cus" class="sec" aria-pressed="false">Rango</button></div><div class="row date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div></div>
   <section class="card finance-section" aria-labelledby="finance-rates-title">
+    <p class="finance-context" id="finance-selected-period"></p>
     <h2 id="finance-rates-title">Rentabilidad de la moto</h2>
     <p class="mute finance-basis">Utilidad según ajustes, sin bonos ni propinas. Incluye otros ingresos y no descuenta gastos personales.</p>
     <div id="finance-rates" class="finance-overview"></div>
     <details class="budget-panel finance-breakdown"><summary>Ver cálculo de rentabilidad</summary><div id="frent"></div></details>
   </section>
-  <details class="card budget-panel finance-details"><summary>Costos y resultado según ajustes</summary><div id="kv"></div><h3>Distribución de costos</h3><div id="fcat"></div></details>
-  <section class="card finance-section" aria-labelledby="finance-month-title"><h2 id="finance-month-title">Comparación mensual</h2><div id="month-comparison"></div></section>
-  <details class="card budget-panel finance-details"><summary>Tendencias y comparación</summary>
+  <section class="card finance-section" aria-labelledby="finance-month-title">
+    <p class="finance-context">Comparación fija · No cambia con el filtro</p>
+    <h2 id="finance-month-title">Comparación mensual</h2><div id="month-comparison"></div>
+  </section>
+  <details class="card budget-panel finance-details"><summary>Detalle de costos del período</summary><div id="kv"></div><h3>Distribución de costos</h3><div id="fcat"></div></details>
+  <details class="card budget-panel finance-details"><summary>Tendencias diarias</summary>
     <h3>Rentabilidad por día de la semana</h3><div id="weekday-profit"></div>
-    <h3 id="chart-title">Resultado diario según ajustes</h3><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button>
+    <h3 id="chart-title">Resultado diario según ajustes</h3><p class="mute finance-basis">Últimos días hasta hoy, independiente del filtro.</p><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button>
   </details>
   <details class="card budget-panel finance-details"><summary>Ingresos por aplicación</summary><div class="tbl" id="apps"></div></details>
 </section>
@@ -314,15 +318,16 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <div class="budget-toolbar-actions"><button type="button" id="personal-expense">Registrar gasto</button></div>
     </div>
     <div id="budget-totals" class="budget-totals"></div>
+    <button type="button" class="sec" id="budget-expense-history">Ver gastos de este presupuesto</button>
+    <details class="budget-panel budget-daily-details" id="budget-daily-details"><summary><span>Meta diaria <span id="budget-goal-month"></span></span><strong id="budget-daily-summary">—</strong></summary><div id="budget-daily-goal"></div></details>
     <div id="budget-alerts" class="budget-alerts" role="status" aria-live="polite"></div>
   </div>
-  <div class="card"><h2>Avance por categoría</h2><div id="bbars"></div><button type="button" class="sec" id="budget-expense-history">Ver gastos de este presupuesto</button></div>
+  <div class="card"><h2>Avance por categoría</h2><div id="bbars"></div></div>
   <div class="card budget-tools">
     <h2>Herramientas de presupuesto</h2>
     <label class="budget-alert-setting">Avisarme al
       <select id="budget-alert-threshold"><option value="80">80 %</option><option value="90">90 %</option><option value="100">100 %</option></select>
     </label>
-    <details class="budget-panel budget-daily-details" id="budget-daily-details"><summary><span>Meta diaria</span><strong id="budget-daily-summary">—</strong></summary><div id="budget-daily-goal"></div></details>
     <details class="budget-panel" id="budget-goal-settings"><summary>Configurar meta diaria</summary>
       <form id="budget-goal-form">
         <div class="row">
@@ -330,6 +335,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
           <label>Comisión estimada (%)<input id="goal-commission" type="number" min="0" max="99" step="0.1" required></label>
         </div>
         <label>Meta diaria máxima (COP)<input data-pesos id="goal-maximum" inputmode="numeric" placeholder="Opcional"></label>
+        <p class="mute">Estos ajustes se aplican a todos los meses. La meta mínima cambia con el presupuesto de cada mes.</p>
         <button type="submit">Guardar meta diaria</button>
       </form>
     </details>
@@ -700,8 +706,11 @@ function separateParkingCategories(state){
   state.parkingCategoriesReady=true;
 }
 function fix(){const hasIncomeDate=new Set(S.d.map(entry=>entry.f));if(!S.k)S.k={};Object.keys(S.k).forEach(function(f){if(!hasIncomeDate.has(f) && !(S.x?.[f]?.bon||S.x?.[f]?.prop||S.x?.[f]?.otr) && !(Number(S.k[f]?.km)>0||Number(S.k[f]?.h)>0))delete S.k[f]});if(!S.gc)S.gc=["Gasolina","Mantenimiento","Parqueadero","Peajes","Comida","Multa","Repuestos","Otro"];S.s.gmode=S.s.gmode||"calc";if(!S.v3){S.v3=1;Object.assign(S.s,{galon:16500,kmgal:110,mant:130,fijos:1200000,dias:24,meta:1000})}if(!S.mo)S.mo={};if(!S.m)S.m=[];if(!S.t)S.t=[];if(!S.doc)S.doc={};if(!S.x)S.x={};if(!S.v5){S.v5=1;S.s.gmode="real";S.s.mmode="real";S.s.fmode="real";if(S.gc&&S.gc.indexOf("Gastos fijos")<0)S.gc.push("Gastos fijos")}if(!S.ax)S.ax=[];if(!S.ob)S.ob={soat:0,tec:0,imp:0};if(!S.dp)S.dp={};if(!S.p27)S.p27={soat:S.ob.soat||380000,tec:S.ob.tec||250000,imp:S.ob.imp||200000,seg:S.ob.seg||0};if(S.ob.seg==null)S.ob.seg=0;syncApps();if(!S.iv)S.iv={};if(!S.pc)S.pc={};if(!S.cx)S.cx=[];if(!S.v6){S.v6=1;["Repuestos","Aceite","Llantas","Kit de arrastre","Frenos","Lavadas"].forEach(function(c){if(S.gc.indexOf(c)<0)S.gc.push(c)})}Object.keys(S.x).forEach(function(f){if(!hasIncomeDate.has(f) && !(S.x?.[f]?.bon||S.x?.[f]?.prop||S.x?.[f]?.otr))delete S.x[f]});S.s.mmode=S.s.mmode||"calc";if(!S.s.com)S.s.com={Didi:15,Picap:15,Uber:15,Yango:15,inDrive:15};if(!S.b)S.b={cat:{Arriendo:0,Servicios:0,Mercado:0,Comida:0,Transporte:0,Salud:0,Ocio:0,Otros:0},e:[]};if(!S.v4){S.v4=1;["Deudas","Parqueadero","Plan","SOAT y tecnomecánica"].forEach(function(c){if(!(c in S.b.cat))S.b.cat[c]=0})}separateParkingCategories(S);migrateLegacyExpenseDates();}
-function dailyBudgetGoal(settings=S.s) {
-  const budget=monthPlan(iso(new Date()).slice(0,7));
+function selectedBudgetMonth() {
+  return $("bm").value || iso(new Date()).slice(0,7);
+}
+function dailyBudgetGoal(settings=S.s,month=iso(new Date()).slice(0,7)) {
+  const budget=monthPlan(month);
   const days=settings.dias || 26;
   const minimumRate=Number(rateRanges(settings)[0]);
   const commission=settings.goalCommission ?? 15;
@@ -714,18 +723,19 @@ function dailyBudgetGoal(settings=S.s) {
   return {days,km,minimumRate,commission,budget,fixed,gross,
     fuel:km*fuelPerKm,maintenance:km*maintenancePerKm};
 }
-function renderBudgetGoal() {
-  const goal=dailyBudgetGoal();
+function renderBudgetGoal(month=selectedBudgetMonth()) {
+  const goal=dailyBudgetGoal(S.s,month);
+  $("budget-goal-month").textContent="· "+new Intl.DateTimeFormat("es-CO",{month:"long"}).format(new Date(month+"-01T12:00:00"));
   const feasible=goal.km!==null;
   $("budget-daily-summary").textContent=feasible?cop(goal.gross)+" · "+cn(goal.km)+" km":"Sin datos";
   $("budget-daily-goal").innerHTML=row("Tarifa mínima por km",cop(goal.minimumRate))+
     row("Km necesarios por jornada",feasible?cn(goal.km)+" km":"—")+
     row("Meta mínima diaria",feasible?cop(goal.gross):"—")+
-    row("Meta máxima diaria",S.s.goalMaximum?cop(S.s.goalMaximum):"Por definir")+
+    row("Meta máxima diaria (global)",S.s.goalMaximum?cop(S.s.goalMaximum):"Por definir")+
     (feasible && S.s.goalMaximum>0 && S.s.goalMaximum<=goal.gross
-      ? '<p class="mute">La meta máxima debe superar la mínima calculada.</p>' : "")+
-    row("Gastos fijos del mes",cop(goal.budget))+
-    row("Gastos fijos por jornada",cop(goal.fixed))+
+      ? '<p class="mute">La meta máxima global no supera la mínima calculada para este mes.</p>' : "")+
+    row("Presupuesto personal del mes",cop(goal.budget))+
+    row("Presupuesto personal por jornada",cop(goal.fixed))+
     (feasible?row("Gasolina por jornada",cop(goal.fuel))+
       row("Mantenimiento por jornada",cop(goal.maintenance))+
       row("Comisión estimada · "+goal.commission+" %",cop(goal.gross*goal.commission/100))
@@ -744,12 +754,18 @@ $("budget-goal-form").onsubmit=event=>{
   const days=Number($("sd").value),commission=Number($("goal-commission").value);
   if(!Number.isInteger(days)||days<1||days>31||
     !Number.isFinite(commission)||commission<0||commission>=100) return msg("Revisa los valores de la meta");
-  const maximum=money($("goal-maximum").value);
+  const maximum=positivePesos($("goal-maximum").value);
+  if(maximum===null) return msg("Escribe la meta máxima en pesos enteros o déjala vacía");
   const limits={dias:days,goalCommission:commission};
-  const minimum=dailyBudgetGoal({...S.s,...limits}).gross;
+  const minimum=dailyBudgetGoal({...S.s,...limits},selectedBudgetMonth()).gross;
   if(maximum>0 && minimum!==null && maximum<=minimum) return msg("La meta máxima debe superar "+cop(minimum));
-  Object.assign(S.s,limits,{goalMaximum:maximum});
-  save();all();msg("Meta diaria actualizada");
+  const previous=S.s;
+  S.s={...previous,...limits,goalMaximum:maximum};
+  if(!save({requireLocal:true})){
+    S.s=previous;
+    return msg("No se guardó la meta diaria. Tus cambios siguen en el formulario.");
+  }
+  all();msg("Meta diaria actualizada");
 };
 const audit3HistoryPageSize=5;
 let maintenanceHistoryPage=0;
@@ -782,8 +798,8 @@ function renderHistoryPage(prefix,list,records,page,renderRow,empty) {
   return activePage;
 }
 function renderBud() {
-  renderBudgetGoal();
-  const month=$("bm").value || iso(new Date()).slice(0,7);
+  const month=selectedBudgetMonth();
+  renderBudgetGoal(month);
   const expenses=S.b.e;
   const monthMovements=expenses.filter(expense=>expenseBudgetMonth(expense)===month);
   const todayKey=iso(new Date());
@@ -2584,10 +2600,13 @@ $("finance-costs").addEventListener("click",function(event){
   if(!event.target.closest("#running-cost-open"))return;
   const period=homeSelectedPeriod(), data=calc(period);
   const estimate=data.eg+data.em, paid=data.gs+data.ms;
+  const pendingFuel=Math.max(0,data.eg-data.gs), pendingWear=Math.max(0,data.em-data.ms);
   $("detail-title").textContent="Reserva de gasolina y mantenimiento";
   $("detail-body").innerHTML='<p class="mute">Del '+esc(fd(period[0]))+' al '+esc(fd(period[1]))+'</p>'+
     row("Gasolina estimada",cop(data.eg))+row("Desgaste estimado",cop(data.em))+
     row("Reserva estimada",cop(estimate))+row("Ya registrado",cop(paid))+
+    '<div class="reserve-pending">'+row("Falta separar",cop(pendingFuel+pendingWear))+
+    '<small class="mute">Gasolina '+cop(pendingFuel)+' · Desgaste '+cop(pendingWear)+'</small></div>'+
     '<p class="mute">Esta estimación no modifica tus gastos ni tus cuentas.</p><button type="button" class="sec" id="register-actual-running">Registrar un gasto real</button>';
   $("register-actual-running").onclick=()=>{
     $("home-detail").close();
@@ -2633,7 +2652,9 @@ function monthlyComparison(today) {
     return {label, value:calc([iso(start), iso(end), 1]).neta};
   });
   const difference = periods[0].value - periods[1].value;
-  return '<p class="mute">Utilidad según ajustes. Incluye bonos y propinas.</p>' + periods.map(p => row(p.label, cop(p.value), p.value >= 0 ? "pos" : "neg")).join("") +
+  const windowNote=cutoff<today.getDate()?
+    " Se compara hasta el día "+cutoff+" porque el mes anterior no tiene día "+today.getDate()+". Los días restantes sí cuentan en el total del mes.":"";
+  return '<p class="mute">Mismos días de ambos meses. Incluye bonos y propinas.'+windowNote+'</p>' + periods.map(p => row(p.label, cop(p.value), p.value >= 0 ? "pos" : "neg")).join("") +
     row("Diferencia", cop(difference), difference >= 0 ? "pos" : "neg");
 }
 function financeTone(value) {
@@ -2649,6 +2670,10 @@ function renderRes(){
   updateWeekLabels();
   $("month-comparison").innerHTML=monthlyComparison(new Date());
   const period=range(), o=calc(period), s=S.s, km=o.km, h=o.h;
+  const periodLabels={hoy:"Hoy",semana:"Semana",cal:"Este mes",ant:"Mes anterior",cus:"Rango"};
+  const shortDate=value=>value.split("-").reverse().join("/");
+  $("finance-selected-period").textContent="Período elegido · "+periodLabels[P]+" · "+
+    (period[0]===period[1]?shortDate(period[0]):shortDate(period[0])+" a "+shortDate(period[1]));
   renderWeekdayProfit(period);
   const op=o.comb+o.mant+o.gas+o.fijos;
   const pk=value=>km>0?cop(value/km):"—";
@@ -2965,7 +2990,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=moto-audit-20261206-ronda-5"></script>
-<script src="/expenses.js?v=moto-finanzas-20261206"></script>
+<script src="/expenses.js?v=moto-auditoria06-20261206"></script>
 <script src="/vehicleform.js"></script>
 <script>
 setupDateWeekdays();

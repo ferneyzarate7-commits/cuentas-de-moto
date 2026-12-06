@@ -129,7 +129,7 @@ with sync_playwright() as w:
     for width in (320,375,402):
         page.set_viewport_size({"width":width,"height":874})
         assert page.locator("#t-res").evaluate("(el)=>el.scrollWidth<=el.clientWidth+1"), width
-    page.get_by_text("Tendencias y comparación",exact=True).click()
+    page.get_by_text("Tendencias diarias",exact=True).click()
     page.locator("#ievo .daily-row").first.wait_for()
     assert page.locator("#ievo .daily-row").count() in (7,14)
     print("PASS negative bonus/propina-excluded rates use the shown sign even when net is positive; missing hours not green")

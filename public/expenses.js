@@ -228,11 +228,17 @@ function expenseCategories(type,month=null) {
   if(!month || typeof budgetCategoryArchived!=="function") return names;
   return names.filter(name=>!budgetCategoryArchived(name,month));
 }
+function explicitPersonalExpenseMonth(day, previous=getEditedExpense(), next=$("expense-budget-next").checked) {
+  if(editingExpense?.type==="personal"){
+    if(previous?.scheduledFor && !expenseAwaitingPayment(previous)) return expenseBudgetMonth(previous);
+    if(previous?.budgetMonth && day===previous.f && next===(expenseBudgetMonth(previous)!==previous.f.slice(0,7)))
+      return previous.budgetMonth;
+  }
+  return next ? nextExpenseBudgetMonth(day) : undefined;
+}
 function personalExpenseFormMonth() {
-  const day = $("gf").value || iso(new Date());
-  const previous=editingExpense && expenseRecords(editingExpense.type).find(record=>record.id===editingExpense.id);
-  if(previous?.scheduledFor && !expenseAwaitingPayment(previous)) return expenseBudgetMonth(previous);
-  return $("expense-budget-next").checked ? nextExpenseBudgetMonth(day) : day.slice(0,7);
+  const day=$("gf").value || iso(new Date());
+  return explicitPersonalExpenseMonth(day) || day.slice(0,7);
 }
 
 function expenseOption(category) {
@@ -249,20 +255,42 @@ function nextExpenseBudgetMonth(day) {
 }
 
 function showCategoryBalance() {
-  const output = $("category-balance");
-  const day = $("gf").value || iso(new Date());
-  const month = personalExpenseFormMonth();
-  const category = $("gc").value;
-  renderMonthCaption("expense-budget-caption", month);
-  output.hidden = $("gt").value !== "personal" || !month || !category;
-  if (output.hidden) return;
-  const budget = categoryPlan(category,month);
-  if (!(budget > 0)) { output.textContent = "Sin presupuesto mensual"; return; }
-  const todayKey=iso(new Date());
-  const spent = S.b.e.reduce((sum, record) =>
-    record.c === category && expenseBudgetMonth(record) === month && expenseWasPaid(record,todayKey) ? sum + record.v : sum, 0);
-  const remaining = budget - spent;
-  output.textContent = remaining < 0 ? "Excedido por " + cop(-remaining) : "Quedan " + cop(remaining);
+  const output=$("category-balance"), day=$("gf").value || iso(new Date());
+  const month=personalExpenseFormMonth(), category=$("gc").value;
+  renderMonthCaption("expense-budget-caption",month);
+  output.hidden=$("gt").value!=="personal" || !month || !category;
+  if(output.hidden) return;
+  const today=iso(new Date());
+  const remainingFor=(name,key)=>{
+    const plan=categoryPlan(name,key);
+    if(!(plan>0)) return null;
+    return plan-S.b.e.reduce((sum,item)=>item.c===name && expenseBudgetMonth(item)===key &&
+      expenseWasPaid(item,today) ? sum+item.v : sum,0);
+  };
+  const previous=getEditedExpense();
+  const pending=previous ? expenseAwaitingPayment(previous) : day>today;
+  const actual=remainingFor(category,month);
+  const amount=parseExpenseAmount($("gv").value);
+  const originalMonth=editingExpense?.type==="personal" && previous ? expenseBudgetMonth(previous) : "";
+  const wasPaid=Boolean(originalMonth && expenseWasPaid(previous,today));
+  const sameBucket=wasPaid && previous.c===category && originalMonth===month;
+  const oldAvailable=wasPaid && !sameBucket ? remainingFor(previous.c,originalMonth) : null;
+  const projected=actual!==null && amount!==null && validISODate(day) && day<=today && !pending &&
+    !$("gc").selectedOptions[0]?.dataset.unavailable ? actual+(sameBucket?previous.v:0)-amount : null;
+  const monthLabel=key=>new Intl.DateTimeFormat("es-CO",{month:"long",year:"numeric"}).format(new Date(key+"-01T12:00:00"));
+  const amountRow=(label,value)=>row(label,cop(value),value<0?"neg":"");
+  const originalScope=oldAvailable!==null && projected!==null
+    ? '<small class="expense-budget-old-scope">Al guardar, '+esc(previous.c)+' ('+esc(monthLabel(originalMonth))+
+      ') quedaría con '+cop(oldAvailable+previous.v)+' disponible.</small>' : "";
+  const current=actual===null?"Sin presupuesto mensual":
+    actual<0?"Excedido por "+cop(-actual):"Quedan "+cop(actual);
+  const content=editingExpense
+    ? (actual===null?'<div>'+current+'</div>':
+      '<div class="expense-category-preview">'+amountRow("Disponible hoy",actual)+
+      (projected!==null?amountRow("Disponible si guardas",projected):"")+'</div>')+
+      originalScope+(pending?'<small class="expense-budget-old-scope">Un gasto programado no se descuenta hasta confirmar su pago.</small>':"")
+    : current;
+  if(output.innerHTML!==content) output.innerHTML=content;
 }
 $("gc").addEventListener("change", showCategoryBalance);
 $("expense-budget-next").addEventListener("change", () => refreshExpenseFields());
@@ -643,7 +671,7 @@ function updateExpensePaymentFields(){
   const legacy=existing?.paymentState==="legacy-debit";
   $("expense-wallet").disabled = legacy;
   $("gv").readOnly = legacy;
-  $("expense-budget-page-next").disabled=Boolean(existing?.scheduledFor && !pending);
+  $("expense-budget-next").disabled=Boolean(existing?.scheduledFor && !pending);
   $("gf").max=existing && !pending ? today : "";
   document.querySelector('label[for="gf"]').textContent=pending?"Fecha prevista":"Fecha de pago";
   expensePaymentHint.hidden=!pending && !existing?.scheduledFor;
@@ -675,9 +703,10 @@ function parseExpenseAmount(raw) {
   return Number.isSafeInteger(amount) && amount>0 ? amount : null;
 }
 const invalidExpenseAmount="Usa pesos enteros mayores que cero: escribe 2550 o 2.550.";
-expenseAmountInput.addEventListener("input",()=>setExpenseAmountError(
-  expenseAmountInput.value.trim() && parseExpenseAmount(expenseAmountInput.value)===null?invalidExpenseAmount:""
-));
+expenseAmountInput.addEventListener("input",()=>{
+  setExpenseAmountError(expenseAmountInput.value.trim() && parseExpenseAmount(expenseAmountInput.value)===null?invalidExpenseAmount:"");
+  showCategoryBalance();
+});
 $("addG").onclick = function() {
   if(!checkEditedExpenseSource()) return;
   const type = $("gt").value;
@@ -713,11 +742,8 @@ $("addG").onclick = function() {
   let linkedFlag = null;
   if (type === "personal") {
     record.n = note;
-    if (record.scheduledFor && editingExpense?.type==="personal") record.budgetMonth=expenseBudgetMonth(previous);
-    else if (editingExpense?.type==="personal" && previous?.budgetMonth && day===previous.f &&
-      $("expense-budget-next").checked===(expenseBudgetMonth(previous)!==previous.f.slice(0,7))) {
-      record.budgetMonth=previous.budgetMonth;
-    } else if ($("expense-budget-next").checked) record.budgetMonth = nextExpenseBudgetMonth(day);
+    const assignedMonth=explicitPersonalExpenseMonth(day,previous);
+    if(assignedMonth) record.budgetMonth=assignedMonth;
     record.budgetFixed = editingExpense?.type==="personal" && previous?.c===category ?
       paymentWasFixed(previous,category,expenseBudgetMonth(previous)) :
       categorySchedule(category,expenseBudgetMonth(record)).fixed;
@@ -883,7 +909,7 @@ $("personal-expense").onclick = () => openExpense("personal");
 $("budget-expense-history").onclick = () => {
   $("gft").value="personal";
   $("expense-month-basis").value="budget";
-  $("gfm").value=$("bm").value || iso(new Date()).slice(0,7);
+  $("gfm").value=selectedBudgetMonth();
   $("gfc").value="";
   $("expense-search").value="";
   renderHist();
