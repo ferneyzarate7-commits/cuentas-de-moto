@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-ruta-redisenio-20261207")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-saldos-teclado-20261207")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
