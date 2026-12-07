@@ -21,19 +21,23 @@ with sync_playwright() as w:
  p.goto(url)
  p.set_default_timeout(4500)
  p.evaluate("""()=>{S.b.payDays={};S.b.cycles={};S.b.e=[];S.b.paidOutside=[];S.b.occurrenceMarks=[];S.vehicleObligations=[];showTab('ini');renderNextPayment(new Date(),0);}""")
- head=p.locator('#next-payment > .payment-week-panel > summary')
+ head=p.locator('#next-payment .payment-week-panel:not(.payment-more-weeks) > summary')
  assert head.count()==4
- print("Empty four weeks", head.all_inner_texts())
- assert [t.splitlines()[0] for t in head.all_inner_texts()]==['SEMANA 52','SEMANA 53','SEMANA 1','SEMANA 2']
- assert all('SIN PAGOS' in t for t in head.all_inner_texts())
+ print("Empty four weeks", head.evaluate_all("nodes=>nodes.map(n=>n.innerText || [...n.querySelectorAll('strong')].map(x=>x.textContent).join('\\n').toUpperCase())"))
+ assert [t.splitlines()[0] for t in head.evaluate_all("nodes=>nodes.map(n=>n.innerText || [...n.querySelectorAll('strong')].map(x=>x.textContent).join('\\n').toUpperCase())")]==['ESTA SEMANA','SEMANA 53','SEMANA 1','SEMANA 2']
+ assert all('SIN PAGOS' in t for t in head.evaluate_all("nodes=>nodes.map(n=>n.innerText || [...n.querySelectorAll('strong')].map(x=>x.textContent).join('\\n').toUpperCase())"))
+ more=p.locator('#next-payment > .payment-more-weeks')
+ assert more.get_attribute('open') is None
+ assert head.first.is_visible() and not head.last.is_visible()
  p.evaluate("""()=>{const cars=[['mora','Pago anterior','2026-12-24',30000],['actual','Actual','2026-12-27',60000],['sig','Siguiente','2026-12-28',40000],['paid','Ya pagado','2027-01-05',100000],['paid-now','Pagado este mes','2026-12-21',25000],['four','Cuarta semana','2027-01-11',80000],['later','Posterior','2027-01-18',125000]]; S.vehicleObligations=cars.map(([id,name,date,amount])=>({id,name,date,amount})); S.b.occurrenceMarks=[{kind:'vehicle',id:'paid',name:'Ya pagado',date:'2027-01-05',plate:S.mo.placa||''},{kind:'vehicle',id:'paid-now',name:'Pagado este mes',date:'2026-12-21',plate:S.mo.placa||''}];renderNextPayment(new Date(),120000);}""")
- panels=p.locator('#next-payment > .payment-week-panel')
+ panels=p.locator('#next-payment .payment-week-panel:not(.payment-more-weeks)')
  assert panels.count()==5
- lines=head.all_inner_texts()
+ lines=head.evaluate_all("nodes=>nodes.map(n=>n.innerText || [...n.querySelectorAll('strong')].map(x=>x.textContent).join('\\n').toUpperCase())")
  print("Mixed weeks",lines)
- assert [t.splitlines()[0] for t in lines]==['VENCIDOS','SEMANA 52','SEMANA 53','SEMANA 1','SEMANA 2']
+ assert [t.splitlines()[0] for t in lines]==['VENCIDOS','ESTA SEMANA','SEMANA 53','SEMANA 1','SEMANA 2']
  assert ['SIN PAGOS' in t for t in lines]==[False,False,False,True,False]
  assert panels.nth(1).locator('.payment-week-content .kv').last.inner_text()=='Falta para cubrir\n$0'
+ more.locator(':scope > summary').click()
  panels.nth(2).locator(':scope > summary').click()
  assert panels.nth(2).locator('.payment-week-content .kv').last.inner_text()=='Falta para cubrir\n$10.000'
  panels.nth(4).locator(':scope > summary').click()
@@ -54,7 +58,7 @@ with sync_playwright() as w:
  assert paid.get_by_text('Ya pagado',exact=True).is_visible()
  assert p.evaluate("document.documentElement.scrollWidth===innerWidth") 
  paid.get_by_role('button',name='Desmarcar pago de Ya pagado').click()
- assert 'SIN PAGOS' not in p.locator('#next-payment > .payment-week-panel > summary').nth(3).inner_text()
+ assert '$100.000' in head.nth(3).text_content()
  p.evaluate("renderNextPayment(new Date(2027,0,3,12),120000)")
  assert p.locator('#next-payment').get_by_text('Posterior',exact=True).count()==1
  assert not errors, errors

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-perfil-en-ajustes-20261206">
+<meta name="release" content="moto-auditoria07-20261207">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -64,7 +64,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/audit4-safari.css?v=1">
 <link rel="stylesheet" href="/audit4-expense.css?v=moto-audit-20261206-ronda-4">
 <link rel="stylesheet" href="/audit5-design.css?v=1">
-<link rel="stylesheet" href="/audit5-payments.css?v=1">
+<link rel="stylesheet" href="/audit5-payments.css?v=moto-auditoria07-20261207">
 <link rel="stylesheet" href="/redesign-shell.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-moto.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
@@ -88,7 +88,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <details class="settings-group" id="moto-categories"><summary>🏍️ Categorías de moto</summary><div id="gcl"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="gcn" placeholder="Nueva categoría"><button id="gca" class="x" style="color:var(--acc)">Agregar</button></div></details><details class="settings-group"><summary>💾 Respaldo y exportación</summary>
     <div class="html-exports"><button id="export-full" disabled>⬇ Descargar HTML con mis datos</button>
     <button id="export-empty" class="sec">⬇ Descargar HTML sin datos</button>
-    <p class="mute">Solo la copia con datos incluye tus registros. Ambos archivos funcionan sin conexión.</p></div>
+    <p class="mute">Descarga el HTML con conexión y consérvalo como respaldo. Si tu navegador permite abrir el archivo local, no necesita internet ni sincroniza cambios. La copia con datos contiene tus registros: no la compartas si son privados.</p></div>
     <details><summary>🗂️ Más opciones de respaldo</summary><p class="mute">Para traer tus registros anteriores, copia los datos del sitio original y pégalos aquí.</p><button id="imp-paste" type="button" class="sec">Pegar desde el portapapeles</button><button id="exp" class="sec">Copiar mis datos</button><button id="csv" class="sec">Copiar CSV de movimientos</button><button id="bk" class="sec">Copiar respaldo inicial (antes de esta versión)</button>
     <label for="imp">Pegar datos para restaurar</label><input id="imp" placeholder="Pegue aquí la copia">
     <button id="impb" type="button" class="sec">Restaurar</button><p id="backup-import-status" class="mute" role="status" aria-live="polite"></p></details>
@@ -122,7 +122,13 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </section>
 
 
-<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips" role="group" aria-label="Período de actividad"><button type="button" data-p="hoy" aria-pressed="true">Hoy</button><button type="button" data-p="semana" class="sec" aria-pressed="false">Semana</button><button type="button" data-p="cal" class="sec" aria-pressed="false">Este mes</button><button type="button" data-p="cus" class="sec" aria-pressed="false">Rango</button></div><div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><h2 class="home-month-title" id="home-month-title">Saldo del mes</h2><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></section><div class="home-activity-heading"><h2 id="home-activity-title">Actividad de hoy</h2><span id="home-activity-dates"></span></div><div class="home-card-grid" aria-labelledby="home-activity-title"><div id="imini"></div><div class="home-operations" aria-label="Resumen de operación">
+<section id="t-ini" class="sec-tab on"><div class="chips" id="ichips" role="group" aria-label="Período de actividad"><button type="button" data-p="hoy" aria-pressed="true">Hoy</button><button type="button" data-p="semana" class="sec" aria-pressed="false">Semana</button><button type="button" data-p="cal" class="sec" aria-pressed="false">Este mes</button><button type="button" data-p="cus" class="sec" aria-pressed="false">Rango</button></div><aside id="local-copy-notice" class="continuity-notice" aria-label="Copia en este dispositivo" hidden>
+<p class="continuity-title" id="local-copy-heading"></p><p id="local-copy-detail"></p>
+<button id="retry-local-copy" class="sec" type="button">Reintentar copia local</button></aside>
+<aside id="offline-continuity" class="continuity-notice continuity-offline" aria-label="Trabajo sin internet" hidden>
+<p class="continuity-title">Sin internet</p><p>Puedes seguir en la app mientras esté abierta. No cuentes con volver a abrir el acceso directo sin conexión.</p>
+<button id="offline-open-backup" type="button" class="sec">Ver opciones de respaldo</button></aside>
+<div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><h2 class="home-month-title" id="home-month-title">Saldo del mes</h2><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></section><div class="home-activity-heading"><h2 id="home-activity-title">Actividad de hoy</h2><span id="home-activity-dates"></span></div><div class="home-card-grid" aria-labelledby="home-activity-title"><div id="imini"></div><div class="home-operations" aria-label="Resumen de operación">
   <section class="card home-operation home-journey" aria-labelledby="home-journey-title">
     <h2 id="home-journey-title">JORNADA</h2>
     <div class="home-operation-value" id="home-journey-metrics"></div>
@@ -2175,7 +2181,8 @@ function renderNextPayment(today, available) {
   }
   const panel=(week,due,label,open=false,shortfall=null)=>{
     const total=due.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
-    return '<details class="payment-week-panel"'+(open?' open':'')+'><summary><span class="payment-week-title"><strong>'+
+    const key=week?'due-week-'+week.start:'due-overdue';
+    return '<details class="payment-week-panel" data-payment-panel="'+key+'"'+(due.length?' data-payment-has-items':'')+(open?' open':'')+'><summary><span class="payment-week-title"><strong>'+
       esc(label)+'</strong>'+(week?'<small class="payment-month-tag">'+shortDate(week.start)+' · '+shortDate(week.end)+'</small>':'')+
       '</span><strong class="'+(total?"neg":"mute")+'">'+(due.length?cop(total):'Sin pagos')+'</strong></summary><div class="payment-week-content">'+
       renderPaymentList(due,"No hay pagos pendientes esta semana.")+
@@ -2187,9 +2194,12 @@ function renderNextPayment(today, available) {
     const total=due.reduce((sum,item)=>sum+item.amount,0);
     const shortfall=Math.max(0,total-fundsRemaining);
     fundsRemaining=Math.max(0,fundsRemaining-total);
-    return panel(week,due,"SEMANA "+week.number,index===0&&due.length>0,due.length?shortfall:null);
-  }).join("");
-  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",true):"")+visibleWeeks;
+    return panel(week,due,index===0?"ESTA SEMANA":"SEMANA "+week.number,index===0&&due.length>0,due.length?shortfall:null);
+  });
+  const laterWeeks='<details class="payment-week-panel payment-more-weeks" data-payment-panel="due-more">'+
+    '<summary><span class="payment-week-title"><strong>OTRAS 3 SEMANAS</strong></span><strong class="mute">Ver</strong></summary>'+
+    '<div class="payment-week-content">'+visibleWeeks.slice(1).join("")+'</div></details>';
+  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",true):"")+visibleWeeks[0]+laterWeeks;
 
   const currentMonth=todayKey.slice(0,7);
   const monthlySpecial=scheduled.filter(payment=>payment.kind&&payment.date.startsWith(currentMonth));
@@ -2232,7 +2242,7 @@ function renderNextPayment(today, available) {
   }
   const uniqueHistory=[...expenseEntries.values(),...marks].sort((a,b)=>paymentDay(a).localeCompare(paymentDay(b))||a.name.localeCompare(b.name));
   const paidTotal=payments=>payments.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
-  const renderPaidWeeks=payments=>{
+  const renderPaidWeeks=(payments,scope)=>{
     const groups=new Map();
     for(const payment of payments){
       const week=currentWeek(new Date(paymentDay(payment)+"T12:00:00"));
@@ -2241,7 +2251,7 @@ function renderNextPayment(today, available) {
     }
     return [...groups.values()].map(({week,entries})=>{
       const dates='<small class="payment-month-tag">'+shortDate(week.start)+' · '+shortDate(week.end)+'</small>';
-      return '<details class="paid-week-group" data-payment-panel="week-'+week.start+'"><summary><span class="payment-week-title"><strong>SEMANA '+week.number+'</strong>'+dates+'</span><strong class="pos">'+cop(paidTotal(entries))+'</strong></summary>'+
+      return '<details class="paid-week-group" data-payment-panel="'+scope+'-week-'+week.start+'"><summary><span class="payment-week-title"><strong>SEMANA '+week.number+'</strong>'+dates+'</span><strong class="pos">'+cop(paidTotal(entries))+'</strong></summary>'+
         renderPaymentList(entries,"No hay pagos fijos registrados esta semana.")+'</details>';
     }).join("");
   };
@@ -2256,19 +2266,37 @@ function renderNextPayment(today, available) {
   const monthLabel=new Intl.DateTimeFormat("es-CO",{month:"long",year:"numeric"});
   const otherPaidMonths=[...paidByMonth.keys()].sort().reverse().map(month=>{
     const entries=paidByMonth.get(month), label=monthLabel.format(new Date(month+"-01T12:00:00"));
-    return '<details class="paid-week-group paid-month-group" data-payment-panel="month-'+month+'"><summary><span>'+esc(label)+'</span><strong class="pos">'+cop(paidTotal(entries))+'</strong></summary>'+renderPaidWeeks(entries)+'</details>';
+    return '<details class="paid-week-group paid-month-group" data-payment-panel="month-'+month+'"><summary><span>'+esc(label)+'</span><strong class="pos">'+cop(paidTotal(entries))+'</strong></summary>'+renderPaidWeeks(entries,"archive-"+month)+'</details>';
   }).join("");
   const paidArchive=otherPaidMonths?'<details class="paid-week-group paid-month-archive" data-payment-panel="archive"><summary><span>Ver otros meses</span></summary>'+otherPaidMonths+'</details>':"";
-  const historyContent=paidThisMonth.length?renderPaidWeeks(paidThisMonth):'<p class="mute">No hay pagos fijos registrados en este mes.</p>';
+  const historyContent=paidThisMonth.length?renderPaidWeeks(paidThisMonth,"paid"):'<p class="mute">No hay pagos fijos registrados en este mes.</p>';
   const paidPanel='<details class="paid-payments" data-payment-panel="paid"><summary><span>PAGADOS DEL MES</span><strong class="pos">'+
     cop(paidTotal(paidThisMonth))+'</strong></summary><p class="paid-month-intro mute">Pagos fijos y obligaciones. Se muestran por fecha real cuando está registrada.</p>'+
     historyContent+paidArchive+'</details>';
   const container=$("next-payment");
-  const expanded=new Set([...container.querySelectorAll("[data-payment-panel][open]")].map(node=>node.dataset.paymentPanel));
+  const expanded=new Map([...container.querySelectorAll("[data-payment-panel]")].map(node=>[node.dataset.paymentPanel,{open:node.open,hadItems:node.hasAttribute("data-payment-has-items")} ]));
+  const activeElement=document.activeElement;
+  const focusedSummary=activeElement?.matches("summary") && container.contains(activeElement)
+    ? activeElement.parentElement.dataset.paymentPanel : null;
+  const previousWeekFocus=focusedSummary && activeElement.parentElement.matches(".payment-week-panel");
   container.innerHTML=weekPanels+paidPanel+
     row("Presupuesto del mes actual",cop(monthTotal))+
     row("Falta para el mes actual",cop(monthShortfall),monthShortfall?"neg":"pos");
-  container.querySelectorAll("[data-payment-panel]").forEach(node=>{node.open=expanded.has(node.dataset.paymentPanel);});
+  let restored=false;
+  container.querySelectorAll("[data-payment-panel]").forEach(node=>{
+    const key=node.dataset.paymentPanel;
+    const previous=expanded.get(key);
+    const newlyPopulated=node.open && node.hasAttribute("data-payment-has-items") && !previous?.hadItems;
+    if(previous && !newlyPopulated) node.open=previous.open;
+    if(focusedSummary===key) {
+      const summary=node.querySelector(":scope > summary");
+      if(summary?.getClientRects().length) { summary.focus({preventScroll:true}); restored=true; }
+    }
+  });
+  if(previousWeekFocus && !restored) {
+    (container.querySelector(".payment-more-weeks > summary") ||
+     container.querySelector(".payment-week-panel > summary"))?.focus({preventScroll:true});
+  }
 }
 function offerPaidPaymentExpense(name,date,month,amount,expenses){
   if(!(amount>0)||!window.confirm("¿Registrar o vincular este pago como gasto de "+name+" por "+cop(amount)+"?")) return null;
@@ -2339,7 +2367,7 @@ function commitPaymentControl(control,marked){
   const paidList=$("next-payment").querySelector(".paid-payments");
   if(paidList){
     paidList.open=true;
-    const targetWeek=marked?paidList.querySelector('[data-payment-panel="week-'+currentWeek(new Date()).start+'"]'):null;
+    const targetWeek=marked?paidList.querySelector('[data-payment-panel="paid-week-'+currentWeek(new Date()).start+'"]'):null;
     if(targetWeek) targetWeek.open=true;
     (targetWeek?.querySelector(":scope > summary")||paidList.querySelector(":scope > summary"))?.focus({preventScroll:true});
   }
@@ -3001,7 +3029,7 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-perfil-en-ajustes-20261206"></script>
+<script src="/sync.js?v=moto-auditoria07-20261207"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-vencimientos-formulario-20261206"></script>
 <script src="/redesign-settings.js?v=moto-perfil-en-ajustes-20261206"></script>

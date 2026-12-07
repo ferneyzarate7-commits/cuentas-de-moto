@@ -28,7 +28,7 @@ with sync_playwright() as w:
     assert p.evaluate("maintenanceDueDate('2026-10-31',1)")=='2026-11-30'
     assert p.evaluate("maintenanceDueDate('2024-01-31',1)")=='2024-02-29'
     assert p.evaluate("nextM()[0].c")=='Revisión vencida'
-    assert p.locator('#next-payment > .payment-week-panel').count()==4
+    assert p.locator('#next-payment .payment-week-panel:not(.payment-more-weeks)').count()==4
     p.locator('#moto-trigger').click()
     expect(p.locator('#moto-view-profile')).to_be_hidden()
     p.locator('.moto-cta [data-moto-action=obligations]').click()

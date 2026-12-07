@@ -80,3 +80,37 @@
     color:#166450; background:#e8f3ee;
   }
 }
+
+/* Keep the current period visible; future weeks use one disclosure row. */
+#next-payment .payment-more-weeks > .payment-week-content {
+  padding-inline-start:clamp(6px, 2vw, 12px);
+}
+#next-payment .payment-more-weeks > summary,
+#next-payment .payment-week-panel > summary {
+  min-height:44px;
+}
+#next-payment summary:focus-visible {
+  outline:2px solid var(--acc);
+  outline-offset:2px;
+  border-radius:6px;
+}
+#next-payment .paid-week-group[data-payment-panel*="-week-"] {
+  padding:0 8px 3px; margin-block:6px; background:var(--bg); border:0; border-radius:10px;
+}
+
+#t-ini .continuity-notice[hidden] {display:none;}
+#t-ini .continuity-notice {
+  margin:9px 0 11px;
+  padding:10px 12px;
+  border:1px solid #907049;
+  border-radius:13px;
+  background:var(--card);
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+#t-ini .continuity-offline {border-color:var(--line);}
+#t-ini .continuity-notice p {margin:0; font-size:.8rem; line-height:1.4;}
+#t-ini .continuity-notice .continuity-title {font-weight:750; margin-bottom:3px;}
+#t-ini .continuity-notice p:not(.continuity-title) {color:var(--mute);}
+#t-ini .continuity-notice button {width:100%; min-height:44px; margin-top:7px;}
+#next-payment .payment-more-weeks:not([open]) > .payment-week-content {display:none;}

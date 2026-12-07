@@ -1,7 +1,7 @@
 const rootDataKey = K;
 let cacheKey = K + "_cloud";
 let revision = 0, dirty = false, busy = false, conflict = false, cloudUser = null;
-let authGeneration = 0, localSaveFailed = false;
+let authGeneration = 0, localSaveFailed = false, cloudCopyConfirmed = false, lastStatusMessage = "";
 function storageGet(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
@@ -45,7 +45,26 @@ function lastSyncInfo() {
     };
   } catch { return null; }
 }
+function refreshContinuityNotice() {
+  const caveat=$("local-copy-notice");
+  const retry=$("retry-local-copy");
+  const showCaveat=Boolean(!portable && cloudUser && localSaveFailed);
+  const retryHadFocus=document.activeElement===retry;
+  caveat.hidden=!showCaveat;
+  $("cst").dataset.localCopy=showCaveat?"failed":"";
+  if (showCaveat) {
+    $("local-copy-heading").textContent="No se guardó una copia en este dispositivo";
+    $("local-copy-detail").textContent=cloudCopyConfirmed && !dirty
+      ? "Tus datos están en la nube. Para recuperarlos, abre Mi moto con internet."
+      : "La copia local no está al día. No cierres la app antes de guardar una copia o confirmar la sincronización.";
+  } else if(retryHadFocus) {
+    $("cst").tabIndex=-1;
+    $("cst").focus({preventScroll:true});
+  }
+  $("offline-continuity").hidden=portable || navigator.onLine;
+}
 const statusText = text => {
+  lastStatusMessage=text;
   const indicator = $("cst");
   const lower = text.toLowerCase();
   const state = text.includes("Sincronizado") ? "synced"
@@ -72,10 +91,13 @@ const statusText = text => {
   indicator.textContent = (state === "local" || state === "portable" ? "💾 " : "☁️ ") + label + (last ? " · " + last.time : "");
   indicator.dataset.syncState = state;
   indicator.title = text + (last ? " · Última sincronización: " + last.full : "");
-  indicator.setAttribute("aria-label", "Estado de sincronización: " + text + (last ? ". Última sincronización: " + last.full : ""));
+  refreshContinuityNotice();
+  const localWarning=indicator.dataset.localCopy==="failed" ? " No se guardó una copia actualizada en este dispositivo." : "";
+  indicator.title+=localWarning;
+  indicator.setAttribute("aria-label", "Estado de sincronización: " + text + (last ? ". Última sincronización: " + last.full : "")+localWarning);
   const walletStatus=$("wallet-save-status");
   if(walletStatus && !walletStatus.hidden){
-    const caption=state==="synced"?"Saldo sincronizado con tu cuenta.":state==="pending"?"Saldo guardado en este dispositivo. Pendiente de sincronizar.":
+    const caption=state==="synced"?"Saldo sincronizado con tu cuenta."+localWarning:state==="pending"?"Saldo guardado en este dispositivo. Pendiente de sincronizar.":
       state==="saving"?"Guardando el saldo en la nube…":(state==="local"||state==="portable")?"Saldo guardado en este dispositivo.":text;
     walletStatus.textContent=caption;
     walletStatus.dataset.state=state;
@@ -341,6 +363,7 @@ guestImportButton.onclick = async () => {
     revision=result.version;
     displayData(guest);
     dirty=false;
+    cloudCopyConfirmed=true;
     persist();
     storageSet(K+"_last_synced",new Date().toISOString());
     statusText("✓ Sincronizado con tu cuenta");
@@ -417,6 +440,7 @@ function activateCloudUser(user) {
   cacheKey = K + "_cloud";
   revision = 0; dirty = false; conflict = false; resolveButton.hidden = true;
   localSaveFailed=false;
+  cloudCopyConfirmed=false;
   const cached = storedJSON(cacheKey);
   if (validStoredData(cached?.data)) {
     revision = Number(cached.revision) || 0;
@@ -590,7 +614,7 @@ function setupCloudLogin() {
       return;
     }
     cloudUser = null; K = rootDataKey; cacheKey = K + "_cloud";
-    revision=0; dirty=false; conflict=false; localSaveFailed=false; resolveButton.hidden=true;
+    revision=0; dirty=false; conflict=false; localSaveFailed=false; cloudCopyConfirmed=false; resolveButton.hidden=true;
     const local = guestSnapshot();
     displayData(local || blankAccountData());
     clearIdentityDrafts();
@@ -618,6 +642,7 @@ function queueSave({requireLocal=false}={}) {
     statusText("No se pudo guardar este cambio en el dispositivo. Reintenta antes de cerrar.");
     return false;
   }
+  if (dirty) cloudCopyConfirmed=false;
   if (portable || !cloudUser) {
     localStatus(cached);
     return cached;
@@ -667,6 +692,7 @@ async function synchronize() {
       dirty = JSON.stringify(S) !== snapshot;
       persist();
     }
+    cloudCopyConfirmed=true;
     refreshGuestImport(remoteEmpty);
     $("export-full").disabled = false;
     storageSet(K+"_last_synced",new Date().toISOString());
@@ -683,18 +709,63 @@ async function synchronize() {
     if (!sameOwner() && cloudUser) void synchronize();
   }
 }
-window.addEventListener("online",synchronize);
+$("retry-local-copy").onclick=()=>{
+  if (!cloudUser || portable || !localSaveFailed) return;
+  if(busy) { msg("Espera a que termine la sincronización e inténtalo de nuevo."); return; }
+  const saved=persist();
+  statusText(lastStatusMessage || (cloudCopyConfirmed ? "✓ Sincronizado con tu cuenta" : "Estado actualizado"));
+  msg(saved?"Ya hay una copia actualizada en este dispositivo.":"No se pudo guardar la copia. Revisa el espacio disponible e inténtalo otra vez.");
+};
+$("offline-open-backup").onclick=()=>{
+  if(window.MotoSettingsRedesign) window.MotoSettingsRedesign.open("respaldo",$("offline-open-backup"));
+  else showTab("set");
+};
+// Update calendar-dependent views without rebuilding an editing form.
+let calendarDay=iso(new Date()), rolloverTimer;
+function refreshCalendarOnReturn() {
+  const now=new Date(), day=iso(now);
+  if(day!==calendarDay) {
+    if(IP==="semana" && (weekOffset<0 || selectedWeekDay)) {
+      // An explicitly selected historical week/day must stay on its calendar dates.
+      const before=currentWeek(new Date(calendarDay+"T12:00:00")).start;
+      const after=currentWeek(now).start;
+      weekOffset=Math.min(0,weekOffset-Math.round((Date.parse(after)-Date.parse(before))/604800000));
+    }
+    calendarDay=day;
+    $("today").textContent=fd(day);
+    renderIni();
+    if($("t-res").classList.contains("on")) renderRes();
+    renderIni2();
+  }
+  clearTimeout(rolloverTimer);
+  if(!document.hidden) {
+    const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    rolloverTimer=setTimeout(refreshCalendarOnReturn,Math.max(250,midnight-now+200));
+  }
+}
+function resumeApp(){
+  refreshCalendarOnReturn();
+  refreshContinuityNotice();
+  if(navigator.onLine) void synchronize();
+}
+window.addEventListener("online",resumeApp);
 window.addEventListener("offline",()=>{
+  refreshContinuityNotice();
   if (!cloudUser) return;
   statusText(dirty && localSaveFailed
     ? "No se pudo guardar en el dispositivo y no hay conexión. Copia tus datos antes de cerrar."
     : dirty ? "Sin conexión · cambios pendientes guardados en este dispositivo" : "Sin conexión con la nube");
 });
-window.addEventListener("focus",synchronize);
+window.addEventListener("focus",resumeApp);
 // Safari installed to the Home Screen can resume via visibilitychange or
 // pageshow (including back/forward cache) without dispatching a focus event.
-document.addEventListener("visibilitychange",()=>{if (!document.hidden) synchronize();});
-window.addEventListener("pageshow",synchronize);
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden) resumeApp();
+  else clearTimeout(rolloverTimer);
+});
+window.addEventListener("pageshow",resumeApp);
+refreshCalendarOnReturn();
+refreshContinuityNotice();
 setInterval(()=>{if(dirty && !document.hidden) synchronize()},15000);
 setupCloudLogin();
 if (portable) localStatus(true,guestHasWork(S));
@@ -828,7 +899,9 @@ confirmReset.onclick = async () => {
       // The confirmed write is authoritative even when this browser cannot cache it.
       dirty=false;
       displayData(empty);
+      cloudCopyConfirmed=true;
       if (!persist()) statusText("Datos borrados en la nube. No se pudo guardar la copia en este dispositivo.");
+      else statusText("✓ Sincronizado con tu cuenta");
     } else {
       // Never delete the only prior copy before confirming that its replacement can be saved.
       if (!storageSet(cacheKey,JSON.stringify({revision:0,dirty:false,data:empty}))) throw Error("storage");
