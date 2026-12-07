@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-auditoria07-20261207">
+<meta name="release" content="moto-auditoria08-20261207">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -571,41 +571,73 @@ function expenseLegacyDebitTotal() {
 function expenseStatus(expense){
   return expense.paymentState==="legacy-debit"?"Débito anterior":expenseAwaitingPayment(expense)||!expenseWasPaid(expense)?"Programado":"Registrado";
 }
-function calc(rr, dates, movements){var r=rr||range(),s=S.s;
-  const included = f => f>=r[0] && f<=r[1] && (!dates || dates.has(f));
-  var d=S.d.filter(function(x){return included(x.f)});
-  const today=iso(new Date());
-  var g=S.g.filter(function(x){return expenseWasPaid(x,today) && included(x.f)});
-  const worked=new Set(), commissions=resolvedCommissions(d,s);
+function periodIncludes(r,dates,f) {
+  return f>=r[0] && f<=r[1] && (!dates || dates.has(f));
+}
+function calc(rr, dates, movements){
+  const r=rr||range(),today=iso(new Date());
+  const included=f=>periodIncludes(r,dates,f);
+  return summarizeFinancialPeriod({
+    income:S.d.filter(x=>included(x.f)),
+    moto:S.g.filter(x=>included(x.f) && expenseWasPaid(x,today)),
+    journey:Object.entries(S.k||{}).filter(([f])=>included(f)),
+    extras:Object.entries(S.x||{}).filter(([f])=>included(f)),
+    personal:(S.b?.e||[]).filter(x=>included(x.f) && expenseWasPaid(x,today))
+  }, annualVehicleCosts(), movements);
+}
+function annualVehicleCosts(){
+  return vehicleObligationRecords().reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+}
+function summarizeFinancialPeriod({income:d,moto:g,journey,extras,personal},annualVehicle,movements) {
+  const s=S.s, worked=new Set(), commissions=resolvedCommissions(d,s);
   var o={ing:0,bonus:0,com:0,km:0,h:0,gas:0,apps:Object.create(null)};
   d.forEach(function(x,index){const c=commissions[index].amount, km=Number(x.km)||0,h=Number(x.h)||0,ing=Number(x.ing)||0;
     worked.add(x.f);
     if(movements && c) movements.push({f:x.f,label:"Comisión · "+x.app,v:c});o.ing+=ing;o.com+=c;o.km+=km;o.h+=h;
     var a=o.apps[x.app]||(o.apps[x.app]={ing:0,com:0,km:0,h:0});a.ing+=ing;a.com+=c;a.km+=km;a.h+=h});
-  for(const [date,entry] of Object.entries(S.k||{})){
-    if(!included(date)) continue;
+  for(const [date,entry] of journey){
     const km=Number(entry.km)||0, hours=Number(entry.h)||0;
     o.km+=km;o.h+=hours;
     if(km>0 || hours>0) worked.add(date);
   }
-  for(const [date,extra] of Object.entries(S.x||{})){
-    if(!included(date)) continue;
+  for(const [,extra] of extras){
     const bonus=Number(extra.bon)||0, tip=Number(extra.prop)||0, other=Number(extra.otr)||0;
     o.bonus+=bonus+tip;o.ing+=bonus+tip+other;
   }
   o.comb=s.kmgal>0?o.km/s.kmgal*s.galon:0;
   o.mant=o.km*s.mant;
   var gs=0,ms=0,fs=0;o.cats=Object.create(null);g.forEach(function(x){const group=motoGroup(x.c);if(group==="fuel")gs+=x.v;else if(group==="maintenance")ms+=x.v;else if(group==="fixed")fs+=x.v;else{o.gas+=x.v;o.cats[x.c]=(o.cats[x.c]||0)+x.v}});o.eg=o.comb;o.em=o.mant;o.gs=gs;o.ms=ms;if(s.gmode=="real")o.comb=gs;if(s.mmode=="real")o.mant=ms;
-  o.dias=worked.size;o.ef=s.fijos/(s.dias||26)*o.dias;o.fijos=s.fmode=="real"?fs:o.ef;o.ob=(vehicleObligationRecords().reduce((sum,item)=>sum+(Number(item.amount)||0),0)/12)/(s.dias||26)*o.dias;
+  o.dias=worked.size;o.ef=s.fijos/(s.dias||26)*o.dias;o.fijos=s.fmode=="real"?fs:o.ef;o.ob=(annualVehicle/12)/(s.dias||26)*o.dias;
   o.neta=o.ing-o.com-o.comb-o.mant-o.gas-o.fijos;
-  o.personal=(S.b?.e || []).reduce((total,gasto) =>
-    expenseWasPaid(gasto,today) && included(gasto.f) ? total+gasto.v : total, 0);
+  o.personal=personal.reduce((total,gasto)=>total+gasto.v,0);
   o.disponible=o.neta-o.personal;
   o.motoRegistrado=g.reduce((sum,expense)=>sum+expense.v,0);
   o.netoRegistrado=o.ing-o.com-o.motoRegistrado;
   o.totalGastos=o.com+o.motoRegistrado+o.personal;
   o.cashMovement=o.ing-o.totalGastos;
-  return o}
+  return o;
+}
+function financialTotalsByGroup(groups) {
+  // Build ephemeral buckets for disjoint groups of dates. No persistent cache:
+  // edits, account switches and the date cutoff always use the current state.
+  const fields=()=>({income:[],moto:[],journey:[],extras:[],personal:[]});
+  const buckets=groups.map(fields), dateToBucket=new Map();
+  groups.forEach((dates,i)=>{for(const day of dates)dateToBucket.set(day,buckets[i]);});
+  const today=iso(new Date());
+  for(const entry of S.d) dateToBucket.get(entry.f)?.income.push(entry);
+  for(const entry of S.g) {
+    const bucket=dateToBucket.get(entry.f);
+    if(bucket && expenseWasPaid(entry,today)) bucket.moto.push(entry);
+  }
+  for(const entry of S.b?.e||[]) {
+    const bucket=dateToBucket.get(entry.f);
+    if(bucket && expenseWasPaid(entry,today)) bucket.personal.push(entry);
+  }
+  for(const pair of Object.entries(S.k||{})) dateToBucket.get(pair[0])?.journey.push(pair);
+  for(const pair of Object.entries(S.x||{})) dateToBucket.get(pair[0])?.extras.push(pair);
+  const annualVehicle=annualVehicleCosts();
+  return buckets.map(bucket=>summarizeFinancialPeriod(bucket,annualVehicle));
+}
 function openingBalance(month) {
   const balances = S.openingBalances || {};
   const anchor = Object.keys(balances).filter(key => key <= month).sort().pop();
@@ -1026,7 +1058,7 @@ function categorySchedule(name,month){
   return {day,frequency,fixed:Boolean(cycle||payDay)};
 }
 function paymentWasFixed(record,name,month){
-  return typeof record.budgetFixed==="boolean"?record.budgetFixed:categorySchedule(name,month).fixed;
+  return typeof record.budgetFixed==="boolean"?record.budgetFixed:Boolean(S.b.cycles?.[name]||Number(S.b.payDays?.[name]));
 }
 function preserveFixedPaymentHistory(rows,today){
   const oldKinds=new Map(rows.filter(row=>row.previous).flatMap(row=>{
@@ -1281,8 +1313,10 @@ function evo(count) {
     const date = new Date(today);
     date.setDate(today.getDate() - count + 1 + index);
     const day = iso(date);
-    return {day, net:calc([day, day, 1]).disponible};
+    return {day};
   });
+  const results=financialTotalsByGroup(days.map(({day})=>[day]));
+  days.forEach((day,index)=>{day.net=results[index].disponible;});
   const largest = Math.max(1, ...days.map(({net}) => Math.abs(net)));
   const hasLosses = days.some(({net}) => net < 0);
   const hasGains = days.some(({net}) => net > 0);
@@ -2046,11 +2080,27 @@ function matchesOccurrenceMark(mark,payment){
 }
 function occurrenceMark(payment){return (S.b.occurrenceMarks||[]).find(mark=>matchesOccurrenceMark(mark,payment))}
 function isMarked(payment){return Boolean(occurrenceMark(payment))}
-function budgetPaymentRemaining(name, month, todayKey) {
+function paymentBucketKey(name,month) {
+  // Month is canonical, so the delimiter cannot collide with a category name.
+  return month+"|"+name;
+}
+function budgetPaymentInputs(todayKey) {
+  const expensesByCategoryMonth=new Map(), paidTotals=new Map(), outside=new Set();
+  for(const expense of S.b.e) {
+    if(typeof expense.f!=="string") continue;
+    const key=paymentBucketKey(expense.c,expenseBudgetMonth(expense));
+    if(!expensesByCategoryMonth.has(key)) expensesByCategoryMonth.set(key,[]);
+    expensesByCategoryMonth.get(key).push(expense);
+    if(expenseWasPaid(expense,todayKey)) paidTotals.set(key,(paidTotals.get(key)??0)+expense.v);
+  }
+  for(const mark of S.b.paidOutside||[]) outside.add(paymentBucketKey(mark.name,mark.month));
+  return {expensesByCategoryMonth,paidTotals,outside};
+}
+function budgetPaymentRemaining(name, month, todayKey, inputs=budgetPaymentInputs(todayKey)) {
   if (typeof budgetCategoryArchived==="function" && budgetCategoryArchived(name,month)) return 0;
-  if ((S.b.paidOutside || []).some(payment=>payment.name===name && payment.month===month)) return 0;
-  const paid=S.b.e.reduce((sum,expense)=>
-    expense.c===name && expenseBudgetMonth(expense)===month && expenseWasPaid(expense,todayKey) ? sum+expense.v : sum,0);
+  const key=paymentBucketKey(name,month);
+  if (inputs.outside.has(key)) return 0;
+  const paid=inputs.paidTotals.get(key)??0;
   const planned=Number(S.b.monthlyCat?.[month]?.[name] ?? S.b.cat[name])||0;
   return Math.max(0,planned-paid);
 }
@@ -2090,12 +2140,13 @@ function budgetDueDate(name,month){
   const day=Math.max(1,Math.min(last,Math.floor(Number(S.b.payDays?.[name])||1)));
   return month+"-"+String(day).padStart(2,"0");
 }
-function nextBudgetPayment(today, onlyMonth) {
+function nextBudgetPayment(today, onlyMonth, inputs=budgetPaymentInputs(iso(today))) {
   const todayKey=iso(today), pending=[];
   const markedCycleExpenses=new Set();
   for(const mark of S.b.occurrenceMarks||[]){
     if(mark.kind!=="cycle")continue;
-    const expense=recordedPaymentExpense(mark,S.b.e,markedCycleExpenses);
+    const key=paymentBucketKey(mark.name,mark.month||mark.date?.slice(0,7));
+    const expense=recordedPaymentExpense(mark,inputs.expensesByCategoryMonth.get(key)||[],markedCycleExpenses);
     if(expense)markedCycleExpenses.add(expense);
   }
   const months=onlyMonth?[onlyMonth]:Array.from({length:6},(_,i)=>
@@ -2103,7 +2154,11 @@ function nextBudgetPayment(today, onlyMonth) {
   for (const month of months) {
     for(const name of Object.keys(S.b.cycles||{})){
       if(typeof budgetCategoryArchived==="function" && budgetCategoryArchived(name,month)) continue;
-      let paid=S.b.e.reduce((sum,e)=>!markedCycleExpenses.has(e) && e.c===name && expenseBudgetMonth(e)===month && expenseWasPaid(e,todayKey)?sum+e.v:sum,0);
+      const key=paymentBucketKey(name,month);
+      let paid=markedCycleExpenses.size
+        ? (inputs.expensesByCategoryMonth.get(key)||[]).reduce((sum,e)=>
+          !markedCycleExpenses.has(e) && expenseWasPaid(e,todayKey)?sum+e.v:sum,0)
+        : inputs.paidTotals.get(key)??0;
       for(const date of cycleDates(name,month)){
         const monthValues=S.b.monthlyCat?.[month]||{};
         const planned=Number(Object.prototype.hasOwnProperty.call(monthValues,name)?monthValues[name]:S.b.cat[name])||0;
@@ -2117,7 +2172,7 @@ function nextBudgetPayment(today, onlyMonth) {
       }
     }
     for (const name of Object.keys(S.b.payDays || {})) {
-      const amount=budgetPaymentRemaining(name,month,todayKey);
+      const amount=budgetPaymentRemaining(name,month,todayKey,inputs);
       if(amount>0) {
         pending.push({name,amount,date:budgetDueDate(name,month)});
       }
@@ -2135,8 +2190,8 @@ function paymentControlData(payment,month){
       ' data-kind="'+esc(payment.kind)+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'"':"");
 }
 function renderNextPayment(today, available) {
-  const scheduled=nextBudgetPayment(today);
-  const todayKey=iso(today);
+  const todayKey=iso(today), inputs=budgetPaymentInputs(todayKey);
+  const scheduled=nextBudgetPayment(today,undefined,inputs);
   const currentWeekData=currentWeek(today);
   const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
   const paymentDay=p=>p.paidDate||p.date;
@@ -2205,14 +2260,22 @@ function renderNextPayment(today, available) {
   const monthlySpecial=scheduled.filter(payment=>payment.kind&&payment.date.startsWith(currentMonth));
   const monthTotal=monthPlan(currentMonth)+monthlySpecial.reduce((sum,payment)=>sum+(payment.kind==="vehicle"?payment.amount:0),0);
   const monthPending=Object.keys(S.b.cat||{}).reduce((sum,name)=>
-    sum+(S.b.cycles?.[name]?0:budgetPaymentRemaining(name,currentMonth,todayKey)),0)+
+    sum+(S.b.cycles?.[name]?0:budgetPaymentRemaining(name,currentMonth,todayKey,inputs)),0)+
     monthlySpecial.reduce((sum,payment)=>sum+(isMarked(payment)?0:payment.amount),0);
   const funds=Math.max(0,available);
   const monthShortfall=Math.max(0,monthPending-funds);
 
   // Group by cash date and use the fixed/flexible classification at the time of recording.
   const cashExpenses=S.b.e.filter(e=>expenseWasPaid(e,todayKey)&&Number(e.v)>0);
-  const expenses=cashExpenses.filter(e=>paymentWasFixed(e,e.c,expenseBudgetMonth(e)));
+  const paidCandidates=new Map(), fixedPaidTotals=new Map();
+  const expenses=cashExpenses.filter(e=>{
+    const month=expenseBudgetMonth(e), key=paymentBucketKey(e.c,month);
+    if(!paidCandidates.has(key)) paidCandidates.set(key,[]);
+    paidCandidates.get(key).push(e);
+    const fixed=paymentWasFixed(e,e.c,month);
+    if(fixed) fixedPaidTotals.set(key,(fixedPaidTotals.get(key)??0)+Number(e.v));
+    return fixed;
+  });
   const expenseEntries=new Map(expenses.map(e=>[e,{
     name:e.c,date:e.f,paidDate:e.f,amount:e.v,paid:true,expenseOnly:true
   }]));
@@ -2229,11 +2292,12 @@ function renderNextPayment(today, available) {
     const obligation=mark.kind==="vehicle"?vehicleObligationRecords().find(item=>{
       return item.id===mark.id || (!mark.id&&item.id==="legacy-"+OK[mark.name]&&item.name===mark.name);
     }):null;
-    const linked=mark.kind==="vehicle"?null:recordedPaymentExpense({...mark,date,month},cashExpenses,usedExpenses);
+    const bucket=paymentBucketKey(mark.name,month);
+    const linked=mark.kind==="vehicle"?null:recordedPaymentExpense({...mark,date,month},paidCandidates.get(bucket)||[],usedExpenses);
     const paidDate=linked?.f||(validISODate(mark.paidAt)?mark.paidAt:null);
     if(paidDate && paidDate>todayKey) continue;
     const planned=mark.kind==="vehicle"?Number(obligation?.amount)||0:Number(S.b.monthlyCat?.[month]?.[mark.name]??S.b.cat?.[mark.name])||0;
-    const applied=!mark.kind?expenses.reduce((sum,e)=>e.c===mark.name&&expenseBudgetMonth(e)===month?sum+Number(e.v):sum,0):0;
+    const applied=!mark.kind?(fixedPaidTotals.get(bucket)??0):0;
     const amount=linked?Number(linked.v):Number.isFinite(mark.amount)?mark.amount:Math.max(0,planned-applied);
     if(!amount) continue;
     const item={...mark,id:obligation?.id||mark.id,month,date,paidDate,amount,paid:true};
@@ -2661,8 +2725,9 @@ function renderWeekdayProfit(period) {
   for (const [date, hours] of hoursByDate) {
     if (hours > 0) groups[(weekdayIndex(date) + 6) % 7].add(date);
   }
+  const totals=financialTotalsByGroup(groups);
   const rows = groups.map((dates, index) => {
-    const net = dates.size ? calc(period, dates) : null;
+    const net = dates.size ? totals[index] : null;
     const rate = net ? cop(net.neta / net.h) : "—";
     return '<tr><th scope="row">' + weekdaysShort[(index+1)%7] + '</th><td>' + dates.size +
       '</td><td>' + rate + '</td></tr>';

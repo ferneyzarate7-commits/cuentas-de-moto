@@ -26,7 +26,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("http://"+host)
-        assert p.locator('meta[name=release]').get_attribute('content')=="moto-auditoria07-20261207"
+        assert p.locator('meta[name=release]').get_attribute('content')=="moto-auditoria08-20261207"
         p.evaluate("""()=>{
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',anio:'2024',color:'Azul',placa:'ABC00X',cilindraje:155,combustible:'Gasolina',servicio:'Particular'};
           S.odo={value:38000,date:'2026-12-06',km:0};

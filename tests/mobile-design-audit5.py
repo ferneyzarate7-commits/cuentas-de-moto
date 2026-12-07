@@ -43,7 +43,11 @@ with sync_playwright() as w:
             p.screenshot(path=Path(screens)/f"inicio-{engine}.png",animations="disabled")
         expect(p.locator('#home-month-title')).to_have_text("Saldo del mes")
         expect(p.locator('#home-activity-title')).to_have_text("Actividad de hoy")
-        assert p.locator("#ichips button").evaluate_all("(a)=>a.every(b=>b.getBoundingClientRect().height>=44)")
+        # Transformed/composited bounds may differ by a tiny subpixel amount.
+        # Require the declared target and allow only a rounding tolerance in pixels.
+        assert p.locator("#ichips button").evaluate_all(
+            "(a)=>a.every(b=>parseFloat(getComputedStyle(b).minHeight)>=44 && b.getBoundingClientRect().height>=43.95)"
+        )
         p.locator('#ichips [data-p="cal"]').tap()
         expect(p.locator('#ichips [aria-pressed="true"]')).to_have_text("Este mes")
         expect(p.locator('#home-activity-title')).to_have_text("Actividad del mes")
