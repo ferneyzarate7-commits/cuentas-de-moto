@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-ruta-redisenio-20261207">
+<meta name="release" content="moto-saldos-teclado-20261207">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -158,7 +158,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <button>Guardar saldo</button></form></details>
 <details id="opening-editor"><summary>Saldo inicial del mes</summary>
 <form id="opening-form"><label for="opening-month">Mes de apertura</label><span class="date-box month-box"><input type="month" id="opening-month" required><span id="opening-month-text" aria-hidden="true"></span></span>
-<label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="text" required placeholder="$0">
+<label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="numeric" enterkeyhint="done" required placeholder="$0">
 <small class="mute" id="opening-origin"></small><button>Confirmar saldo inicial</button><button type="button" class="sec" id="opening-auto" hidden>Usar cierre anterior</button></form></details>
 
 </section></section><div class="card" id="ruta-payments"><div class="ruta-section-head"><h2 id="ruta-payments-title">Próximos pagos</h2><button type="button" class="sec ruta-inline" id="ruta-open-agenda" aria-haspopup="dialog">Ver agenda <svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
@@ -3041,7 +3041,7 @@ $("exp").onclick=function(){var t=JSON.stringify(S);
 $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.readText();if(!t)return msg("No hay datos copiados");$("imp").value=t;msg("Respaldo listo para restaurar")}catch(e){msg("No se pudo leer el portapapeles; pega la copia en el campo")}};
 $("impb").onclick=null;
 </script>
-<script src="/wallet.js?v=moto-audit-20261206-ronda-5"></script>
+<script src="/wallet.js?v=moto-saldos-teclado-20261207"></script>
 <script src="/expenses.js?v=moto-auditoria06-20261206"></script>
 <script src="/vehicleform.js?v=moto-vencimientos-formulario-20261206"></script>
 <script>

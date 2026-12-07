@@ -9,7 +9,7 @@ let walletAvailable = 0;
 let walletDraft = false;
 const walletKey = name => name.trim().toLocaleLowerCase("es-CO");
 const walletAccounts = () => Array.isArray(S.wallets) ? S.wallets : [];
-const walletAmountError = "Escribe un saldo en pesos enteros, por ejemplo -25.000 o 25.000.";
+const walletAmountError = "Escribe un saldo en pesos enteros, por ejemplo 25.000.";
 
 function signedWalletPesos(value) {
   const match = /^([-+−]?)\$?\s*(\d+|\d{1,3}(?:\.\d{3})+)$/.exec(String(value).trim());
@@ -20,28 +20,6 @@ function signedWalletPesos(value) {
 }
 
 walletAmount.removeAttribute("data-pesos");
-const walletSign = document.createElement("button");
-walletSign.type = "button";
-walletSign.id = "wallet-amount-sign";
-walletSign.className = "sec";
-walletSign.textContent = "Cambiar signo (+/−)";
-const walletAmountHint = document.createElement("small");
-walletAmountHint.id = "wallet-amount-hint";
-walletAmountHint.className = "mute";
-walletAmountHint.textContent = "Admite saldos positivos y negativos.";
-walletAmount.before(walletAmountHint);
-walletAmount.after(walletSign);
-walletAmount.setAttribute("aria-describedby", walletAmountHint.id);
-$("wallet-inline-note").textContent = "Toca un saldo para editarlo. Usa «−» si es negativo. Se guarda al salir del campo.";
-
-walletSign.onclick = () => {
-  const raw = walletAmount.value.trim();
-  walletAmount.value = /^[-−]/.test(raw) ? raw.slice(1) : "-" + raw.replace(/^\+/, "");
-  walletAmount.dispatchEvent(new Event("input", {bubbles:true}));
-  walletAmount.focus();
-  walletAmount.setSelectionRange(walletAmount.value.length, walletAmount.value.length);
-};
-
 
 function selectWallet() {
   walletDraft = false;
@@ -87,7 +65,7 @@ function renderWallet(available) {
     walletList.innerHTML = accounts.length ? '<ul class="wallet-accounts" role="list">'+accounts.map((a, i) =>
       '<li class="wallet-account"><label for="wallet-balance-' + i + '">' + esc(a.name) + '</label>' +
       '<input id="wallet-balance-' + i + '" class="wallet-inline-amount" data-wallet-key="' + esc(walletKey(a.name)) +
-      '" inputmode="text" enterkeyhint="done" aria-describedby="wallet-inline-note" value="' + cop(a.balance) + '">' +
+      '" inputmode="numeric" enterkeyhint="done" aria-describedby="wallet-inline-note" value="' + cop(a.balance) + '">' +
       '<button type="button" class="sec wallet-remove" data-remove="' + i + '" aria-label="Eliminar saldo de ' + esc(a.name) + '">' +
       '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></li>').join("")+'</ul>' :

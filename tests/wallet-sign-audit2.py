@@ -1,4 +1,4 @@
-"""Validate signed balances on a fresh, offline fixture, including refresh."""
+"""Check iPhone numeric keyboard hints and legacy signed balance compatibility."""
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,15 +14,19 @@ def route(request):
     url = urlsplit(request.request.url)
     file = root / (url.path[1:] or 'index.html')
     if url.netloc == host and file.parent == root and file.is_file():
+        if file.name == 'supabase.js':
+            return request.fulfill(body='window.MotoCloud={currentUser:async()=>null};',content_type='application/javascript')
         request.fulfill(path=file)
     else:
         request.abort()
 
 
 with sync_playwright() as w:
-    b = w.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
+    engine = os.environ.get('MOTO_ENGINE', 'chromium')
+    b = w.webkit.launch() if engine == 'webkit' else w.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
     p = b.new_page(viewport={'width': 320, 'height': 840}, is_mobile=True, has_touch=True,
                    timezone_id='America/Bogota')
+    p.add_init_script("Object.defineProperty(navigator,'standalone',{value:true});")
     p.clock.set_fixed_time(datetime(2026, 12, 6, 17, tzinfo=timezone.utc))
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
@@ -32,25 +36,22 @@ with sync_playwright() as w:
     details = p.locator('#wallet-editor')
     details.locator('summary').click()
     amount = p.locator('#wallet-amount')
-    sign = p.get_by_role('button', name='Cambiar signo (+/−)', exact=True)
+    expect(amount).to_have_attribute('inputmode', 'numeric')
+    expect(p.locator('#opening-amount')).to_have_attribute('inputmode', 'numeric')
+    expect(p.locator('#wallet-amount-sign')).to_have_count(0)
     save = p.get_by_role('button', name='Guardar saldo', exact=True)
     amount.fill('25.50')
     expect(amount).to_have_value('25.50')
     save.click()
     assert 'pesos enteros' in amount.evaluate('(e) => e.validationMessage')
     assert not p.evaluate('walletAccounts().length')
-    amount.fill('25000')
-    sign.click()
-    expect(amount).to_have_value('-25000')
-    sign.click()
-    expect(amount).to_have_value('25000')
-    sign.click()
+    amount.fill('-25000')  # Existing signed entries and hardware input remain compatible.
     save.click()
     expect(details).not_to_have_attribute('open', '')
     cash = p.get_by_role('textbox', name='Efectivo', exact=True)
     expect(cash).to_have_value('-$25.000')
     expect(p.locator('#wallet-summary .wallet-metric b').nth(1)).to_have_text('-$25.000')
-    expect(cash).to_have_attribute('inputmode', 'text')
+    expect(cash).to_have_attribute('inputmode', 'numeric')
     for raw, formatted in [
         ('25.50','-$25.000'), ('−$25.000','-$25.000'), ('+0','$0'), ('25.000','$25.000'),
     ]:
@@ -69,11 +70,17 @@ with sync_playwright() as w:
     assert len({card['x'] for card in coords}) == 3
     assert not p.evaluate('document.documentElement.scrollWidth > innerWidth')
     expect(p.locator('#wallet-summary .wallet-metric b').nth(1)).to_have_text('$0')
+    opening = p.locator('#opening-editor')
+    opening.locator('summary').click()
+    p.locator('#opening-amount').fill('1500000')
+    p.locator('#opening-form button').first.click()
+    assert p.evaluate("openingBalance('2026-12')") == 1500000
     p.reload()
+    assert p.evaluate("openingBalance('2026-12')") == 1500000
     p.locator('#wallet-toggle').click()
     expect(cash).to_have_value('$25.000')
     expect(p.get_by_role('textbox', name='Nequi', exact=True)).to_have_value('$0')
     expect(p.get_by_role('textbox', name='BBVA', exact=True)).to_have_value('-$25.000')
     expect(p.locator('#wallet-summary .wallet-metric b').nth(1)).to_have_text('$0')
     assert not errors, errors
-    print('PASS: alta y edición de saldos con signo, formato, cuadro de 3 y persistencia al recargar.')
+    print(engine, 'PASS: numeric hints, positive/zero and legacy signed balances, group of three, starting balance and reload.')
