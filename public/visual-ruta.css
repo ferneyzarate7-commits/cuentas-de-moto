@@ -1,0 +1,287 @@
+/* Ruta: the approved iPhone concept, using the app's real DOM, forms and state. */
+:root {
+  --ruta-raised:#eff5fc;--ruta-field:#ecf3fc;--ruta-active:#dfecfd;
+  --ruta-on-active:#142e4f;--ruta-card:#ffffff;--ruta-bg:#edf3fa;
+  --ruta-border:#c9daef;--ruta-muted:#475e7b;--ruta-ink:#142640;
+  --ruta-accent:#194e84;--ruta-primary:#245a9d;--ruta-on-primary:#fff;
+  --ruta-pos:#096044;--ruta-neg:#a02a3b;
+  --ruta-hero:linear-gradient(136deg,#e8f3fd,#dceaf9);--ruta-chrome:#e8f0fb;
+  --ruta-radius:15px;--ruta-space:10px;--ruta-gutter:14px;
+}
+:root[data-theme="dark"] {
+  --ruta-raised:#19283b;--ruta-field:#17253a;--ruta-active:#263e5e;
+  --ruta-on-active:#e0f1ff;--ruta-card:#141e2d;--ruta-bg:#0b111b;
+  --ruta-border:#324762;--ruta-muted:#a9bad2;--ruta-ink:#f1f7ff;
+  --ruta-accent:#a6d9ff;--ruta-primary:#a4d8ff;--ruta-on-primary:#102138;
+  --ruta-pos:#91e4bf;--ruta-neg:#ffafb0;
+  --ruta-hero:radial-gradient(90% 120% at 96% 5%,#263c58,#1c2c44 50%,#162338);
+  --ruta-chrome:#0f1a2a;
+}
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --ruta-raised:#19283b;--ruta-field:#17253a;--ruta-active:#263e5e;
+    --ruta-on-active:#e0f1ff;--ruta-card:#141e2d;--ruta-bg:#0b111b;
+    --ruta-border:#324762;--ruta-muted:#a9bad2;--ruta-ink:#f1f7ff;
+    --ruta-accent:#a6d9ff;--ruta-primary:#a4d8ff;--ruta-on-primary:#102138;
+    --ruta-pos:#91e4bf;--ruta-neg:#ffafb0;
+    --ruta-hero:radial-gradient(90% 120% at 96% 5%,#263c58,#1c2c44 50%,#162338);
+    --ruta-chrome:#0f1a2a;
+  }
+}
+:root:root {
+  --bg:var(--ruta-bg);--card:var(--ruta-card);--ink:var(--ruta-ink);
+  --mute:var(--ruta-muted);--line:var(--ruta-border);--acc:var(--ruta-accent);
+  --accink:var(--ruta-on-primary);--pos:var(--ruta-pos);--neg:var(--ruta-neg);
+  --audit-soft:var(--ruta-field);--audit-border:var(--ruta-border);
+  --audit5-soft:var(--ruta-field);--audit5-field:var(--ruta-raised);
+  --audit5-accent:var(--ruta-accent);--audit5-edge:var(--ruta-border);
+  --audit5-focus:var(--ruta-accent);--audit5-on-accent:var(--ruta-on-primary);
+}
+@media(max-width:355px){:root{--ruta-gutter:10px;}}
+.ruta-mini-icon{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+body{background:var(--ruta-bg);color:var(--ruta-ink);font-weight:500;}
+body :is(.card,.tile){border-radius:var(--ruta-radius);border-color:var(--ruta-border);box-shadow:none;}
+body :is(.sec-tab h2:not(.tile-title):not([id^="home-"]),.ruta-section-head h2) {
+  text-transform:none;letter-spacing:-.014em;font-weight:760;
+}
+body .mast {
+  background:var(--ruta-chrome);border-bottom:1px solid var(--ruta-border);
+  gap:8px;margin-bottom:var(--ruta-space);
+}
+body .mast-title{display:flex;min-width:0;gap:3px;flex-direction:column;justify-content:center;}
+body > .mast #today {display:block;position:static;max-width:100%;text-align:left;letter-spacing:.055em;}
+body > .mast #cst {font-weight:700;font-size:clamp(9px,2.72vw,11px)!important;line-height:1.25;}
+body > .mast #cst[data-sync-state="synced"] {color:var(--ruta-pos);}
+body > .mast :is(#moto-trigger,#settings-menu>summary) {
+  border-radius:13px;border:1px solid var(--ruta-border);background:var(--ruta-raised);
+  height:44px;min-height:44px;width:44px;min-width:44px;box-shadow:none;
+}
+body #settings-menu > summary > svg.ruta-gear {fill:none;stroke:currentColor;stroke-width:1.6;pointer-events:none}
+body > nav[aria-label] {
+  background:var(--ruta-chrome);border-color:var(--ruta-border);
+}
+body > nav[aria-label] button{
+  border-radius:12px;min-height:48px;color:var(--ruta-muted);
+}
+body > nav[aria-label] button[aria-current="page"]{
+  color:var(--ruta-on-active);background:var(--ruta-active);
+  box-shadow:inset 0 0 0 1px var(--ruta-border);
+}
+body > nav[aria-label] button[aria-current="page"] .nav-icon{color:inherit;background:none;box-shadow:none;}
+body .sec-tab:not(#t-set) :is(.chips,.work-toggle){
+  background:var(--ruta-card);border-color:var(--ruta-border);border-radius:13px;
+}
+body :is(#t-ini #ichips,#t-res #chips,#t-reg .work-toggle,#t-gas .work-toggle) > button[aria-pressed="true"]{
+  background:var(--ruta-active);color:var(--ruta-on-active);box-shadow:inset 0 0 0 1px var(--ruta-border);
+}
+body :is(#t-ini #ichips,#t-res #chips,#t-reg .work-toggle,#t-gas .work-toggle) > button{
+  min-height:45px!important;min-width:0;font-weight:720;
+}
+body :is(#t-reg,#t-gas,#t-bud,#t-res,.d-shell,.ruta-sheet) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  background:var(--ruta-field);border-color:var(--ruta-border);border-radius:12px;
+  min-width:0;max-width:100%;color:var(--ruta-ink);
+}
+body :is(#addD,#addG,#personal-expense,#t-bud button[type="submit"],.d-shell .d-primary,#apply-vehicle-form){
+  min-height:44px;color:var(--ruta-on-primary);background:var(--ruta-primary);
+  border-color:transparent;border-radius:12px;font-weight:760;
+}
+body :is(#addD,#addG,#dictate-expense){display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+body :is(.work-toggle button,.chips button,#t-ini .home-actions button) {touch-action:manipulation;}
+
+/* Inicio: hierarchical cash hero and one rhythm for all six small cards. */
+#t-ini.on .home-summary > .hero{
+  padding:13px 12px!important;background:var(--ruta-hero);
+  border:1px solid var(--ruta-border);border-radius:19px;text-align:left;
+}
+#t-ini .ruta-hero-head,.ruta-section-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;
+}
+#t-ini .ruta-hero-head #home-month-title{
+  padding:0;letter-spacing:.07em;color:var(--ruta-ink);text-align:left;
+  font-size:clamp(9px,2.8vw,12px);
+}
+#ruta-hero-month{text-transform:uppercase;white-space:nowrap;color:var(--ruta-muted);font-weight:750;letter-spacing:.04em;}
+#t-ini.on .home-summary > .hero #in.ruta-available{
+  display:block;width:100%;min-width:0;max-width:100%;margin:5px 0;
+  font-size:clamp(30px,8.6vw,44px)!important;font-weight:810;letter-spacing:-.055em;
+  line-height:1.1;overflow-wrap:anywhere;white-space:normal;font-variant-numeric:tabular-nums;text-align:left;
+}
+#t-ini.on .home-summary .balance-equation{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;
+  margin:8px 0 0;padding:8px 0 0;border:0;border-top:1px solid var(--ruta-border);
+  gap:8px;background:transparent;border-radius:0;
+}
+#t-ini.on .home-summary .balance-equation > div{
+  display:flex;flex-direction:column;align-items:flex-start;grid-row:auto;grid-column:auto;gap:3px;min-width:0;
+}
+#t-ini.on .home-summary .balance-equation > div + div{padding-left:10px;border-left:1px solid var(--ruta-border);}
+#t-ini.on .home-summary .balance-equation > div > *{grid-area:auto;display:block;width:100%;text-align:left;}
+#t-ini.on .home-summary .balance-equation .big{
+  font-size:clamp(12px,3.4vw,16px)!important;line-height:1.2;margin:0;
+}
+#t-ini.on .home-summary .balance-equation > div > span{
+  text-transform:none;font-weight:600;letter-spacing:0;color:var(--ruta-muted);
+}
+#t-ini .home-activity-heading > h2 {text-transform:none;letter-spacing:-.02em;font-size:clamp(13px,4vw,17px);color:var(--ruta-ink);}
+#t-ini.on :is(.home-card-grid #imini > .tile:not(.jornada-tile),.home-card-grid .home-operations > .home-operation){
+  background:var(--ruta-card);border-color:var(--ruta-border);border-radius:13px;
+}
+#t-ini.on > .home-actions {gap:7px;margin-block:var(--ruta-space);}
+#t-ini.on > .home-actions > button {
+  display:flex;align-items:center;justify-content:center;flex-flow:row nowrap;gap:5px;
+  min-width:0;min-height:44px;height:auto;margin:0;padding:5px 3px;
+  border-radius:12px;background:var(--ruta-active);color:var(--ruta-on-active);border-color:var(--ruta-border);
+}
+#t-ini.on > .home-actions button > span{font-weight:750;font-size:clamp(10px,2.9vw,13px);}
+#t-ini.on > .home-actions button:focus-visible{outline-offset:2px;}
+#ruta-payments{padding:10px 10px 8px;margin-inline:0;}
+.ruta-section-head h2{margin:0;}
+body button.ruta-inline {display:flex;width:auto;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:4px 3px;margin:0;border:0;box-shadow:none;color:var(--ruta-accent);}
+#next-payment .payment-week-panel > summary{min-height:44px;}
+#next-payment .payment-week-title{gap:5px;}
+#next-payment .payment-month-tag{background:var(--ruta-active);color:var(--ruta-on-active);}
+
+/* Registration and history follow the same compact field and table system. */
+#t-reg :is(.journey-meta,.journey-app-card){padding:12px;border-color:var(--ruta-border);}
+#t-reg .journey-section-tag{display:none;}
+#t-reg :is(.journey-pair,.income-grid) label{min-width:0;background:var(--ruta-field);border-color:var(--ruta-border);border-radius:12px;}
+#t-reg :is(.journey-pair,.income-field) input{text-align:center;font-variant-numeric:tabular-nums;}
+#t-reg .journey-save{padding:9px;background:var(--ruta-raised);border-color:var(--ruta-border);}
+#t-reg .journey-save #day-value{font-size:var(--type-metric);font-variant-numeric:tabular-nums;}
+#t-gas .expense-register-heading h2{text-align:left;}
+#t-gas :is(#expense-register,#expense-history),#t-reg #journey-history{margin-top:var(--ruta-space);}
+#t-gas #expense-history :is(.fil,.expense-search-tools),#t-reg .journey-history-filter{gap:6px;min-width:0;}
+body :is(#histI .jt,#hist .expense-movements-table,#apps table) thead{
+  background:var(--ruta-raised);color:var(--ruta-ink);
+}
+body :is(#histI .jt,#hist .expense-movements-table,#apps table) :is(th,td){border-color:var(--ruta-border);}
+body :is(#histI .jt,#hist .expense-movements-table) :is(th,td):first-child{
+  text-align:left;white-space:nowrap;overflow-wrap:normal;word-break:normal;
+}
+body #histI .jt .journey-row-menu summary{background:var(--ruta-raised);}
+body #histI .jt :is(th,td):last-child{width:47px;}
+body #hist .expense-movements-table td.expense-amount{text-align:center;}
+body :is(#t-reg,#t-gas) :is(.journey-history-pagination,.audit3-history-pager){border-radius:12px;border-color:var(--ruta-border);}
+
+/* Finance and planning: stable sub-hierarchies, plus a prominent month budget. */
+#t-res .finance-section{margin-top:var(--ruta-space);padding:12px;}
+#t-res .finance-context{color:var(--ruta-muted);}
+#t-res .finance-summary-tile{padding:11px 6px;border-radius:13px;background:var(--ruta-raised);}
+#t-res .finance-section h2{text-align:left;letter-spacing:-.02em;}
+#t-res .finance-details[open]{padding-bottom:12px;}
+#t-res .daily-bar.gain{background:linear-gradient(90deg,var(--ruta-accent),var(--ruta-primary));}
+#t-res .daily-chart{border-color:var(--ruta-border);}
+#t-bud .budget-overview{background:var(--ruta-card);padding:11px;}
+#t-bud .budget-totals{
+  display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#t-bud .budget-totals > .tile{background:var(--ruta-raised);border-color:var(--ruta-border);min-width:0;}
+#t-bud .budget-totals > .tile:last-child{
+  grid-column:1/-1;grid-row:1;background:var(--ruta-hero);padding:10px;text-align:left;
+}
+#t-bud .budget-totals > .tile:last-child .num{
+  font-size:var(--fit,clamp(21px,6.2vw,32px))!important;text-align:left;
+}
+#t-bud .budget-progress{background:var(--ruta-field);border-color:var(--ruta-border);border-radius:12px;}
+#t-bud progress{accent-color:var(--ruta-accent);}
+#t-bud #budget-expense-history{min-height:44px;border-radius:10px;}
+#t-bud #budget-month-text{color:var(--ruta-ink);}
+
+/* One family across native sheets and every vehicle/settings sub-view. */
+body :is(#moto-panel,#settings-dialog).d-shell{
+  --d-bg:var(--ruta-bg);--d-ink:var(--ruta-ink);--d-muted:var(--ruta-muted);--d-accent:var(--ruta-accent);
+  --d-panel:var(--ruta-card);--d-edge:var(--ruta-border);--d-field:var(--ruta-field);
+  --d-active:var(--ruta-active);--d-active-ink:var(--ruta-on-active);
+  --d-close:var(--ruta-raised);--d-primary:var(--ruta-primary);--d-primary-ink:var(--ruta-on-primary);
+}
+#moto-panel .moto-hero,#moto-panel #moto-feature-service{background:var(--ruta-hero);border-color:var(--ruta-border);color:var(--ruta-ink);}
+#moto-panel .moto-hero :is(.moto-eyebrow,.d-title,.d-sub){color:var(--ruta-ink);}
+#moto-panel .moto-segments{background:var(--ruta-card);border-color:var(--ruta-border);}
+#moto-panel .moto-segments button.on{background:var(--ruta-active);color:var(--ruta-on-active);}
+#moto-panel #moto-view-summary .moto-metric-card{background:var(--ruta-card);}
+#moto-panel #moto-summary-reserve{background:var(--ruta-field);}
+#moto-panel :is(#moto-view-obligations,#moto-view-profile,#moto-view-maintenance) .card{
+  background:var(--ruta-card);border-color:var(--ruta-border);
+}
+#settings-dialog [data-settings-route="cuenta"].d-row{background:var(--ruta-active);color:var(--ruta-on-active);}
+#settings-dialog [data-settings-route="cuenta"] .d-row-text small{color:var(--ruta-on-active);}
+#settings-dialog :is(#profile-management,#reset-confirmation,.d-alert){border-color:var(--ruta-border);border-radius:12px;}
+#settings-dialog #cloud-sign-out{background:color-mix(in srgb,var(--ruta-neg) 12%,var(--ruta-card));color:var(--ruta-neg);min-height:44px;}
+#settings-dialog .d-title-panel .d-sub{color:var(--ruta-muted);}
+#moto-panel #vehicle-form-review{border:1px solid var(--ruta-border);border-radius:12px;background:var(--ruta-field);padding:9px;}
+
+/* Wallet and full agenda panels use the same bottom-sheet behavior on iPhone. */
+body dialog.ruta-sheet{
+  position:fixed;inset:auto 0 0;width:min(100%,520px);height:auto;
+  max-width:none;max-height:calc(100dvh - max(24px,env(safe-area-inset-top)));
+  overflow:auto;overscroll-behavior:contain;margin:0 auto;
+  padding:0 var(--ruta-gutter) max(14px,env(safe-area-inset-bottom));
+  border:1px solid var(--ruta-border);border-radius:22px 22px 0 0;
+  background:var(--ruta-bg);color:var(--ruta-ink);box-shadow:0 14px 50px #0007;
+}
+body dialog.ruta-sheet::backdrop{background:#050b15b5;}
+body:has(dialog.ruta-sheet[open]){overflow:hidden;}
+.ruta-sheet-head {
+  position:sticky;top:0;z-index:3;background:var(--ruta-bg);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 9px;
+  align-items:center;margin:0 calc(-1 * var(--ruta-gutter)) 7px;
+  padding:6px var(--ruta-gutter) 8px;border-bottom:1px solid var(--ruta-border);
+}
+.ruta-sheet-head i{display:block;grid-column:1/-1;width:36px;height:4px;margin:0 auto 3px;border-radius:8px;background:var(--ruta-muted);opacity:.5;}
+.ruta-sheet-head small{color:var(--ruta-muted);text-transform:uppercase;letter-spacing:.1em;}
+.ruta-sheet-head h2{margin:2px 0 0;font-size:clamp(17px,5vw,23px);letter-spacing:-.025em;}
+.ruta-sheet-head .ruta-sheet-close{
+  display:grid;place-items:center;width:44px;height:44px;min-height:44px;min-width:44px;
+  padding:0;margin:0;border:1px solid var(--ruta-border);background:var(--ruta-raised);
+}
+#ruta-wallet-sheet #wallet-card{padding:0;margin:0;background:none;border:0;box-shadow:none;}
+#ruta-wallet-sheet #wallet-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+#ruta-wallet-sheet #wallet-summary{margin:8px 0;}
+#ruta-wallet-sheet #wallet-summary .wallet-metric{background:var(--ruta-field);border-color:var(--ruta-border);}
+#ruta-wallet-sheet #wallet-summary .wallet-metric:last-child{background:var(--ruta-hero);}
+#ruta-wallet-sheet #wallet-list .wallet-accounts{grid-template-columns:repeat(3,minmax(0,1fr));}
+#ruta-wallet-sheet #wallet-list :is(.wallet-account,.wallet-inline-amount){min-width:0;background:var(--ruta-field);border-color:var(--ruta-border);}
+#ruta-wallet-sheet .wallet-inline-amount{font-variant-numeric:tabular-nums;text-align:center;}
+#ruta-agenda-sheet > #next-payment{padding:4px 3px 0;}
+#ruta-agenda-sheet > .payment-links{margin-top:8px;}
+body #home-detail.ruta-detail{padding-top:13px;}
+#home-detail .reserve-pending{background:var(--ruta-hero);border-color:var(--ruta-border);}
+@media(min-width:561px){
+  body dialog.ruta-sheet{inset:clamp(18px,5vh,48px) 0 auto;border-radius:21px;max-height:88dvh;}
+}
+.ruta-history-hero[hidden]{display:none!important;}
+.ruta-history-hero{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0;
+  padding:11px;margin:5px 0 9px;border:1px solid var(--ruta-border);border-radius:15px;background:var(--ruta-hero);
+}
+.ruta-history-hero > div{display:grid;min-width:0;gap:4px;overflow-wrap:anywhere;}
+.ruta-history-hero > div > span{font-size:var(--type-detail);color:var(--ruta-muted);}
+.ruta-history-hero strong{font-size:clamp(18px,5.4vw,28px);line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
+.ruta-history-hero > div + div{text-align:right;}
+.ruta-history-hero small{color:var(--ruta-muted);}
+#ruta-form-summary ul{margin:4px 0 0;padding-inline-start:16px;}
+.ruta-column-chart{
+  display:grid;grid-template-columns:repeat(var(--ruta-columns),minmax(0,1fr));
+  gap:3px;padding:8px 7px;margin:6px 0 9px;border:1px solid var(--ruta-border);
+  border-radius:12px;background:var(--ruta-field);height:132px;
+}
+.ruta-column{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:3px;min-width:0;text-align:center;color:var(--ruta-muted);font-size:9px;}
+.ruta-column>div{display:grid;justify-items:center;align-items:end;position:relative;min-height:0;}
+.ruta-column b{position:absolute;display:block;width:68%;max-width:23px;height:var(--ruta-column);border-radius:5px 5px 2px 2px;}
+.ruta-column .ruta-gain{background:linear-gradient(var(--ruta-accent),var(--ruta-active));bottom:0;}
+.ruta-column .ruta-loss{background:var(--ruta-neg);top:0;border-radius:2px 2px 5px 5px;}
+.ruta-column-chart.losses .ruta-column>div{border-top:1px solid var(--ruta-border);}
+.ruta-column-chart.mixed .ruta-column>div::before{content:"";height:1px;position:absolute;inset:50% 0 auto;background:var(--ruta-border);}
+.ruta-column-chart.mixed .ruta-column b{height:calc(var(--ruta-column) / 2);}
+.ruta-column-chart.mixed .ruta-column .ruta-gain{bottom:50%;}
+.ruta-column-chart.mixed .ruta-column .ruta-loss{top:50%;}
+#journey-register .ruta-extras-heading{
+  margin:11px 0 6px;color:var(--ruta-ink);text-transform:none;letter-spacing:0;text-align:left;
+}
+#journey-register .ruta-extras > label{padding:0;background:none;}
+#t-res .ruta-trend-card #chart-days{width:auto;min-height:44px;margin:3px 0 0;padding:5px 9px;}
+#t-bud #budget-totals > .tile:last-child progress{display:block;width:100%;margin-top:5px;height:6px;}
+#moto-panel .ruta-moto-detail{margin:8px 0;padding:6px 9px;}
+#moto-panel .ruta-moto-detail > summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+#moto-panel .ruta-reserve-metric {color:var(--ruta-pos);}
+#moto-panel .ruta-due-amount{font-weight:750;font-size:var(--type-label);font-variant-numeric:tabular-nums;max-width:33%;overflow-wrap:anywhere;}

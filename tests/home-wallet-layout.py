@@ -89,7 +89,7 @@ with sync_playwright() as w:
     field.press('Escape')
     expect(field).to_have_value('$120.000.100')
     field.fill('123456789')
-    p.locator('#wallet-title').click()
+    p.locator('#ruta-wallet-sheet-title').click()
     expect(field).to_have_value('$123.456.789')
     expect(p.locator('#wallet-summary .wallet-over')).to_contain_text('$3.000.000')
     p.locator('#opening-editor summary').click()
@@ -106,7 +106,7 @@ with sync_playwright() as w:
     p.once('dialog',lambda d:d.accept())
     p.get_by_role('button',name='Eliminar saldo de BBVA',exact=True).click()
     expect(p.locator('#wallet-list')).not_to_contain_text('BBVA')
-    btn.click()
+    p.locator('#ruta-wallet-sheet .ruta-sheet-close').click()
     expect(btn).to_have_attribute('aria-expanded','false')
     expect(p.locator('#wallet-card')).to_be_hidden()
     assert not errors,errors

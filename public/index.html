@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-auditoria07-20261207">
+<meta name="release" content="moto-ruta-redisenio-20261207">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -68,9 +68,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/redesign-shell.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-moto.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
+<link rel="stylesheet" href="/visual-ruta.css?v=20261207-v1">
 </head>
 <body>
-<header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p></div><div class="mast-actions"><small id="today"></small><div class="mast-buttons">
+<header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
   
   <button type="button" class="mast-shortcut" id="moto-trigger" aria-controls="moto-panel" aria-expanded="false" aria-haspopup="dialog" aria-label="Abrir Mi moto" title="Abrir Mi moto"><span aria-hidden="true">🏍️</span></button>
   </div><button type="button" id="cloud-account-toggle" class="account-trigger" aria-label="Iniciar sesión" aria-expanded="false" title="Iniciar sesión">👤</button><details id="settings-menu">
@@ -128,7 +129,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <aside id="offline-continuity" class="continuity-notice continuity-offline" aria-label="Trabajo sin internet" hidden>
 <p class="continuity-title">Sin internet</p><p>Puedes seguir en la app mientras esté abierta. No cuentes con volver a abrir el acceso directo sin conexión.</p>
 <button id="offline-open-backup" type="button" class="sec">Ver opciones de respaldo</button></aside>
-<div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><h2 class="home-month-title" id="home-month-title">Saldo del mes</h2><div class="balance-equation"><div><span>Acumulado</span><b class="big" id="balance-before">$0</b></div><span>+</span><div><span>Hoy</span><b class="big" id="balance-today">$0</b></div><span>=</span><div><span>Disponible</span><b class="big" id="in">$0</b></div></div></section><div class="home-activity-heading"><h2 id="home-activity-title">Actividad de hoy</h2><span id="home-activity-dates"></span></div><div class="home-card-grid" aria-labelledby="home-activity-title"><div id="imini"></div><div class="home-operations" aria-label="Resumen de operación">
+<div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><div class="ruta-hero-head"><h2 class="home-month-title" id="home-month-title">Disponible del mes</h2><time id="ruta-hero-month"></time></div><b class="big ruta-available" id="in">$0</b><div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div></section><div class="home-activity-heading"><h2 id="home-activity-title">Actividad de hoy</h2><span id="home-activity-dates"></span></div><div class="home-card-grid" aria-labelledby="home-activity-title"><div id="imini"></div><div class="home-operations" aria-label="Resumen de operación">
   <section class="card home-operation home-journey" aria-labelledby="home-journey-title">
     <h2 id="home-journey-title">JORNADA</h2>
     <div class="home-operation-value" id="home-journey-metrics"></div>
@@ -139,9 +140,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <section class="card home-operation" id="finance-costs" aria-labelledby="home-running-title"></section>
   <section class="card home-operation" id="odometer-card" aria-labelledby="home-odometer-title"></section>
 </div></div><section id="home-expense-details" class="card home-expense-details" hidden></section></div><div class="actions home-actions">
-  <button type="button" class="sec go" data-go="reg"><span aria-hidden="true">💵</span><span>REGISTRAR<br>JORNADA</span></button>
-  <button type="button" class="sec go" data-go="gas" id="quick-expense"><span aria-hidden="true">🧾</span><span>AGREGAR<br>GASTO</span></button>
-  <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false"><span aria-hidden="true">💰</span><span>CUADRE<br>DE SALDOS</span></button>
+  <button type="button" class="sec go" data-go="reg" aria-label="Registrar jornada"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Jornada</span></button>
+  <button type="button" class="sec go" data-go="gas" id="quick-expense" aria-label="Agregar gasto"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Gasto</span></button>
+  <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false" aria-label="Cuadre de saldos"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 6h17v13H3zM20 10h-6v5h6m-4-2.5h.01"/></svg><span>Cuadre</span></button>
 </div><section class="card" id="wallet-card" aria-labelledby="wallet-title" hidden>
 <h2 id="wallet-title">Cuadre de saldos</h2>
 <p class="mute wallet-caption">Compara el disponible del mes con lo que tienes en tus cuentas.</p>
@@ -160,7 +161,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="text" required placeholder="$0">
 <small class="mute" id="opening-origin"></small><button>Confirmar saldo inicial</button><button type="button" class="sec" id="opening-auto" hidden>Usar cierre anterior</button></form></details>
 
-</section></section><div class="card"><h2>📅 PRÓXIMOS PAGOS</h2><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
+</section></section><div class="card" id="ruta-payments"><div class="ruta-section-head"><h2 id="ruta-payments-title">Próximos pagos</h2><button type="button" class="sec ruta-inline" id="ruta-open-agenda" aria-haspopup="dialog">Ver agenda <svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
   <div class="moto-panel-bar"><button type="button" class="sec settings-close" id="moto-close" aria-label="Cerrar Mi moto" autofocus>×</button></div>
   <section id="t-mot" class="sec-tab on"><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><div id="vehicle-provision" class="vehicle-provision"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden>
   <label for="obn">Selecciona una obligación</label><select id="obn"></select>
@@ -187,6 +188,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <label id="official-link-copy" hidden>Enlace para pegar en Safari<input id="official-link-value" type="url" readonly></label>
   <label for="vehicle-form-text">Pegar formulario de la moto</label>
   <textarea id="vehicle-form-text" rows="6" maxlength="30000" aria-describedby="vehicle-form-status" placeholder="Pega las secciones DATOS DE LA MOTO y OBLIGACIONES VEHICULARES"></textarea>
+  <section id="ruta-form-summary" class="ruta-history-hero" aria-label="Vista previa antes de aplicar" hidden></section>
   <button type="button" class="sec" id="apply-vehicle-form">Aplicar formulario</button>
   <p id="vehicle-form-status" role="status" class="mute"></p>
   <div id="vehicle-form-review" hidden>
@@ -210,7 +212,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <section class="card journey-meta" aria-labelledby="journey-meta-title">
       <p class="journey-section-tag" aria-hidden="true">01 · Recorrido</p>
       <div class="journey-meta-top">
-        <h2 id="journey-meta-title">Datos de la jornada</h2>
+        <h2 id="journey-meta-title">Recorrido</h2>
         <div class="journey-date-control">
           <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
           <input id="f" type="date" aria-label="Fecha de la jornada">
@@ -238,7 +240,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <div class="card journey-save">
       <div class="journey-live-total"><label for="day-value">Ingreso bruto</label><output id="day-value"></output></div>
       <p id="journey-storage-error" class="audit2-field-error" role="alert" hidden></p>
-      <button type="button" id="addD">Guardar jornada</button>
+      <button type="button" id="addD"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg> <span id="ruta-save-journey-text">Guardar jornada</span></button>
     </div>
   </div><div class="card" id="journey-history" data-work-pane="history"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div class="journey-history-filter">
     <label for="journey-history-month">Mes</label>
@@ -260,7 +262,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
  </div>
   <div class="card" id="expense-register" data-work-pane="register">
     <div class="expense-register-heading"><h2>Registrar gasto</h2>
-    <button type="button" id="dictate-expense" class="sec">🎙️ Dictar</button></div>
+    <button type="button" id="dictate-expense" class="sec" aria-controls="dictation-panel"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Dictar</button></div>
     <div id="dictation-panel" hidden>
       <label for="expense-dictation">Usa el micrófono del teclado o escribe el gasto</label>
       <textarea id="expense-dictation" rows="2" maxlength="300" placeholder="Pagué quince mil de parqueadero mensual por Nequi"></textarea>
@@ -280,7 +282,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <small class="mute">Mes del presupuesto · <span id="expense-budget-caption"></span></small>
     </div>
     <label for="expense-note">Observación (opcional)</label><input id="expense-note">
-    <button id="addG">Guardar gasto</button><button id="cancel-expense" class="sec" hidden>Cancelar edición</button>
+    <button id="addG"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg> Guardar gasto</button><button id="cancel-expense" class="sec" hidden>Cancelar edición</button>
 
   </div>
   <div class="card" id="expense-history" data-work-pane="history"><h2><span aria-hidden="true">🧾</span> Gastos registrados</h2><div class="fil"><select id="gft" aria-label="Tipo de gasto en historial"><option value="moto">Moto</option><option value="personal">Personal</option></select><span class="date-box month-box"><input id="gfm" type="month" aria-label="Mes de registro de gastos"><span id="expense-month-text" aria-hidden="true"></span></span><select id="gfc" aria-label="Categoría"></select></div>
@@ -308,6 +310,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <div id="finance-rates" class="finance-overview"></div>
     <details class="budget-panel finance-breakdown"><summary>Ver cálculo de rentabilidad</summary><div id="frent"></div></details>
   </section>
+  <section class="card finance-section ruta-trend-card" aria-labelledby="chart-title">
+    <h2 id="chart-title">Resultado diario según ajustes</h2><p class="mute finance-basis">Últimos días hasta hoy, independiente del filtro.</p>
+    <div id="ruta-trend-graphic"></div><button type="button" class="sec" id="chart-days" aria-controls="ruta-trend-graphic ievo">Ver 14 días</button>
+  </section>
   <section class="card finance-section" aria-labelledby="finance-month-title">
     <p class="finance-context">Comparación fija · No cambia con el filtro</p>
     <h2 id="finance-month-title">Comparación mensual</h2><div id="month-comparison"></div>
@@ -315,7 +321,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <details class="card budget-panel finance-details"><summary>Detalle de costos del período</summary><div id="kv"></div><h3>Distribución de costos</h3><div id="fcat"></div></details>
   <details class="card budget-panel finance-details"><summary>Tendencias diarias</summary>
     <h3>Rentabilidad por día de la semana</h3><div id="weekday-profit"></div>
-    <h3 id="chart-title">Resultado diario según ajustes</h3><p class="mute finance-basis">Últimos días hasta hoy, independiente del filtro.</p><div id="ievo"></div><button type="button" class="sec" id="chart-days" aria-controls="ievo">Ver 14 días</button>
+    <h3>Cifras por fecha</h3><div id="ievo"></div>
   </details>
   <details class="card budget-panel finance-details"><summary>Ingresos por aplicación</summary><div class="tbl" id="apps"></div></details>
 </section>
@@ -822,7 +828,8 @@ function renderBud() {
   $("budget-totals").innerHTML=[
     ["Presupuesto",planned,""],["Gastado",spent,""],
     [remaining<0?"Excedido":"Por gastar",Math.abs(remaining),remaining<0?"neg":"pos"],
-  ].map(([label,amount,color])=>'<div class="tile"><div class="mute">'+label+'</div><div class="num '+color+'">'+cop(amount)+'</div></div>').join("");
+  ].map(([label,amount,color],index)=>'<div class="tile"><div class="mute">'+label+'</div><div class="num '+color+'">'+cop(amount)+'</div>'+
+    (index===2&&planned>0?'<progress aria-label="Porcentaje usado del presupuesto" max="100" value="'+Math.min(100,Math.max(0,100*spent/planned))+'"></progress>':'')+'</div>').join("");
   const alertThreshold=Number(S.b.alertThreshold||80);
   $("budget-alert-threshold").value=String(alertThreshold);
   const alerts=[...spentByCategory].map(([name,used])=>({name,used,limit:budgetCategoryAmount(name,month)}))
@@ -1295,13 +1302,22 @@ function evo(count) {
       fd(day) + '</time><div class="daily-track" aria-hidden="true">' + bar +
       '</div><b class="daily-value' + (net < 0 ? " neg" : "") + '">' + cop(net) + '</b></li>';
   }).join("");
-  return '<div class="daily-head mute"><span>Fecha</span><span>Resultado según ajustes</span></div>' +
+  // An illustrative chart shares the same daily values and scale as the readable list.
+  const columns=days.map(({day,net})=>{
+    const height=(100*Math.abs(net)/largest).toFixed(2);
+    return '<div class="ruta-column"><div><b class="'+(net<0?'ruta-loss':'ruta-gain')+
+      '" style="--ruta-column:'+height+'%"></b></div><span>'+weekdaysShort[weekdayIndex(day)].slice(0,1)+'</span></div>';
+  }).join("");
+  const chart='<div class="ruta-column-chart '+scale+'" aria-hidden="true" style="--ruta-columns:'+days.length+'">'+columns+'</div>';
+  return chart+'<div class="daily-head mute"><span>Fecha</span><span>Resultado según ajustes</span></div>' +
     '<ol class="daily-chart ' + scale + '" aria-label="Resultado diario según ajustes después de gastos personales, en COP">' + items + '</ol>';
 }
 function renderIni2(){
   $("chart-title").textContent="Resultado diario según ajustes · "+chartDays+" días";
-  if(!$("t-res").classList.contains("on")||!$("ievo").closest("details")?.open)return;
+  if(!$("t-res").classList.contains("on"))return;
   $("ievo").innerHTML=evo(chartDays);
+  const bars=$("ievo").querySelector(".ruta-column-chart");
+  if(bars)$("ruta-trend-graphic").replaceChildren(bars);
   $("chart-days").textContent=chartDays===7?"Ver 14 días":"Ver 7 días";
 }
 $("chart-days").onclick=()=>{chartDays=chartDays===7?14:7;renderIni2()};
@@ -1605,9 +1621,10 @@ function buildDay() {
   const render=items=>items.map(({id,name})=>
     '<label class="income-field"><span>'+esc(name)+'</span><input id="'+esc(id)+
     '" data-pesos inputmode="numeric" placeholder="$0"></label>').join("");
-  $("approws").innerHTML='<div class="journey-app-fields">'+render([...active,{id:"xb",name:"Bono"}])+'</div>'+(inactive.length
+  $("approws").innerHTML='<div class="journey-app-fields">'+render(active)+'</div>'+(inactive.length
     ?'<details class="more-platforms"><summary>Más plataformas</summary><div class="journey-app-fields">'+render(inactive)+'</div></details>'
-    :"");
+    :"")+'<h3 class="ruta-extras-heading">Extras</h3><div class="journey-app-fields ruta-extras">'+
+    render([{id:"xb",name:"Bono"},{id:"xp",name:"Propinas"}])+'</div>';
 }
 function setJourneyStorageError(failed){
   const error=$("journey-storage-error"), button=$("addD");
@@ -1621,7 +1638,7 @@ function updateDayValue() {
   const total=(Number(S.x?.[date]?.otr)||0)+Array.from($("approws").querySelectorAll("input")).reduce((sum,input)=>sum+(positivePesos(input.value)||0),0);
   $("day-value").textContent=cop(total);
   const editing=Boolean(S.k?.[date] || S.x?.[date] || S.d.some(item=>item.f===date));
-  $("addD").textContent=!$("journey-storage-error").hidden?"Reintentar guardado":editing?"Actualizar jornada":"Guardar jornada";
+  $("ruta-save-journey-text").textContent=!$("journey-storage-error").hidden?"Reintentar guardado":editing?"Actualizar jornada":"Guardar jornada";
   const indicator=$("journey-edit-date");
   indicator.hidden=!editing;
   const label=editing?"Editando jornada del "+fd(date):"";
@@ -1746,7 +1763,8 @@ function loadDay(){
   for(const app of APPS) $("i_"+app).value=moneyField(incomes.get(app)||"");
   $("km").value=(stats.km ?? km)||"";
   $("h").value=String((stats.h ?? hours)||"").replace(".",",");
-  $("xb").value=moneyField((Number(extra.bon)||0)+(Number(extra.prop)||0));
+  $("xb").value=moneyField(Number(extra.bon)||0);
+  $("xp").value=moneyField(Number(extra.prop)||0);
   manualJourneyHours=$("h").value;
   loadShifts(stats.shifts,stats.shiftNextDay);updateDayValue();
   journeyFormDate=date;
@@ -1775,7 +1793,7 @@ $("addD").onclick=function(){
   if(!validISODate(f) || f!==journeyFormDate) return msg("Elige una fecha válida para la jornada");
   const kmValue=decimalInput($("km").value),hoursValue=shifts?minutes/60:decimalInput($("h").value);
   if(kmValue===null || hoursValue===null || hoursValue>24) return msg("Los kilómetros deben ser positivos y las horas deben estar entre 0 y 24");
-  const fields=[...APPS.map(app=>[$("i_"+app),app]),[$("xb"),null]];
+  const fields=[...APPS.map(app=>[$("i_"+app),app]),[$("xb"),null],[$("xp"),null]];
   const values=fields.map(([field])=>positivePesos(field.value));
   const invalid=values.indexOf(null);
   if(invalid>=0){
@@ -1797,14 +1815,13 @@ $("addD").onclick=function(){
     const {amount,policy}=jornadaCommission(app,ing,previous?.rows||[],previous?.resolved||[]);
     return [{id:previous?.rows[0]?.id ?? uid(),f,app,ing,com:amount,...(policy?{comPolicy:policy}:{}),km:0,h:0,day:1}];
   });
-  const extras={...S.x[f]}, merged=values.at(-1);
-  const prop=Math.min(Number(extras.prop)||0,merged);
-  if(!rows.length && !merged && !extras.otr && !kmValue && !hoursValue){msg("Ingresa un valor, kilómetros u horas para guardar la jornada");return;}
+  const extras={...S.x[f]}, bon=values.at(-2), prop=values.at(-1);
+  if(!rows.length && !bon && !prop && !extras.otr && !kmValue && !hoursValue){msg("Ingresa un valor, kilómetros u horas para guardar la jornada");return;}
   const previous=S;
   S={...previous,
     d:previous.d.filter(entry=>entry.f!==f).concat(rows),
     k:{...previous.k,[f]:{km:kmValue,h:hoursValue,...(shifts?{shifts}:{}),...(shiftNextDay?{shiftNextDay}:{})}},
-    x:{...previous.x,[f]:{...extras,bon:merged-prop,prop,otr:Number(extras.otr)||0}}
+    x:{...previous.x,[f]:{...extras,bon,prop,otr:Number(extras.otr)||0}}
   };
   commitOdometer();
   if(!save({requireLocal:true})){
@@ -2585,7 +2602,9 @@ const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const today=calc([iso(t),iso(t),1]);
 const todayNet=today.cashMovement;
 $("balance-before").textContent=cop(Math.round(available)-Math.round(todayNet));
-$("balance-today").textContent=cop(todayNet);
+$("balance-today").textContent=(todayNet>0?"+":"")+cop(todayNet);
+$("ruta-hero-month").textContent=new Intl.DateTimeFormat("es-CO",{month:"short",year:"numeric"}).format(t).replace(".","").replace(/ de /i," ").toUpperCase();
+$("ruta-hero-month").dateTime=iso(t).slice(0,7);
 $("balance-today").className="big";
 $("in").textContent=cop(available);
 $("in").className="big "+(available>=0?"pos":"neg");
@@ -2804,7 +2823,9 @@ function renderJ(){
       '<div class="journey-row-actions"><button type="button" class="sec" data-a="e"'+attrs+'>Editar jornada</button>'+
       '<button type="button" class="sec" data-a="d"'+attrs+'>Borrar jornada</button></div></details></td></tr>';
   }).join("");
-  $("histI").innerHTML='<div class="tbl"><table class="jt" aria-label="Historial de jornadas">'+
+  $("histI").innerHTML='<div class="ruta-history-hero"><div><span>Ingreso después de comisiones</span><strong>'+cop(totals.net)+'</strong></div>'+
+    '<div><b>'+formatKm.format(totals.km)+' km</b><small>'+journeyHours(totals.hours)+' hr · '+filtered.length+' '+(filtered.length===1?"jornada":"jornadas")+'</small></div></div>'+
+    '<div class="tbl"><table class="jt" aria-label="Historial de jornadas">'+
     '<thead><tr><th scope="col">Fecha</th><th scope="col">Ingreso</th><th scope="col">KM</th><th scope="col">HR</th><th scope="col" aria-label="Acciones"></th></tr></thead>'+
     '<tbody>'+html+'</tbody><tfoot><tr class="tot"><th scope="row">Total</th><td class="journey-income">'+cop(totals.net)+'</td>'+
     '<td>'+formatKm.format(totals.km)+'</td><td>'+journeyHours(totals.hours)+'</td><td></td></tr></tfoot></table></div>'+
@@ -3031,9 +3052,10 @@ loadPartQuote();
 <script src="/supabase.js"></script>
 <script src="/sync.js?v=moto-auditoria07-20261207"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
-<script src="/redesign-moto.js?v=moto-vencimientos-formulario-20261206"></script>
+<script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=moto-perfil-en-ajustes-20261206"></script>
 <script src="/ui-audit.js?v=moto-paneles-20261206"></script>
+<script src="/visual-ruta.js?v=20261207-v1"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

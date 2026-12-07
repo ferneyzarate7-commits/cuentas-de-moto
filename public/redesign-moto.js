@@ -12,7 +12,7 @@
   const dateLabel=value=>validISODate(value)?miniDate.format(new Date(value+"T12:00:00")).replaceAll(".",""):"Sin fecha";
   const title=value=>'<h3 class="d-caption">'+value+'</h3>';
   const button=(name,label,kind="")=>'<button class="d-btn '+kind+'" type="button" data-moto-action="'+name+'">'+label+'</button>';
-  const routeRow=(iconName,tone,name,label,target)=>'<button type="button" class="d-row" data-moto-action="'+target+'"><span class="d-badge '+tone+'">'+icon(iconName)+'</span><span class="d-row-text"><strong>'+esc(name)+'</strong><small>'+esc(label)+'</small></span>'+icon("chev","d-chevron")+'</button>';
+  const routeRow=(iconName,tone,name,label,target,amount)=>'<button type="button" class="d-row" data-moto-action="'+target+'"><span class="d-badge '+tone+'">'+icon(iconName)+'</span><span class="d-row-text"><strong>'+esc(name)+'</strong><small>'+esc(label)+'</small></span>'+(amount?'<span class="d-row-aside ruta-due-amount">'+esc(amount)+'</span>':'')+icon("chev","d-chevron")+'</button>';
   const illustration='<svg class="moto-line-art" viewBox="0 0 220 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><pattern id="moto-line-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0v16" stroke="currentColor" opacity=".22"/></pattern></defs><rect x="2" y="1" width="215" height="116" fill="url(#moto-line-grid)" stroke="none"/><circle cx="56" cy="90" r="22"/><circle cx="56" cy="90" r="16" opacity=".55"/><circle cx="166" cy="90" r="22"/><circle cx="166" cy="90" r="16" opacity=".55"/><path d="m55 90 33-8 24 10 21-38-35-6-17 19-26 23m24-24 31 10 36-16 20 30m-18-30-9-19-13-4m-7 10 27 3 14 13 13 3m-90-4-24-10-22-2 8-6 25 1 16 8m10 18-1 14 15 7 15-12"/><path d="M22 113h176M16 22h28m-14-7v14M187 28h13m-6.5-6.5v13" opacity=".47"/></svg>';
 
   dialog.classList.add("d-shell");
@@ -35,9 +35,10 @@
       '<button type="button" data-moto-route="profile" aria-controls="moto-view-profile" aria-pressed="false">Ficha</button></div></div>'+
     '<section id="moto-view-summary" data-moto-view="summary" aria-label="Resumen de la moto">'+
       '<div class="d-grid"><div class="d-card moto-metric-card"><p class="d-card-label">Odómetro</p><div class="d-metric" id="moto-summary-odometer"></div>'+button("odometer","Editar odómetro ›","moto-inline-link")+'</div>'+
-      '<div class="d-card moto-metric-card"><p class="d-card-label">Próximo servicio</p><div class="d-metric" id="moto-summary-service"></div><small id="moto-summary-component"></small></div></div>'+
+      '<div class="d-card moto-metric-card"><p class="d-card-label">Reserva / mes</p><div class="d-metric ruta-reserve-metric" id="ruta-moto-reserve"></div><small>Estimada</small></div></div>'+
       title("Vencimientos")+'<div class="d-list" id="moto-summary-dates"></div>'+
-      title("Reserva de obligaciones")+'<div class="d-card moto-money-summary" id="moto-summary-reserve"></div>'+
+      '<details class="d-card moto-money-summary ruta-moto-detail"><summary>Detalle de la reserva</summary><div id="moto-summary-reserve"></div></details>'+
+      '<details class="d-card ruta-moto-detail"><summary>Próximo servicio</summary><div class="d-metric" id="moto-summary-service"></div><small id="moto-summary-component"></small></details>'+
       '<div class="d-grid moto-cta">'+button("register",icon("plus")+" Registrar servicio","d-primary")+button("obligations",icon("shield")+" Ver obligaciones")+'</div>'+
     '</section>'+
     '<section id="moto-view-maintenance" data-moto-view="maintenance" aria-label="Mantenimiento" hidden>'+
@@ -185,9 +186,10 @@
       const hint=mark
         ? "Pagado"+(validISODate(mark.paidAt)?" · "+dateLabel(mark.paidAt):due!==null?" · Vencimiento: "+dateLabel(date):"")
         : due===null?"Fecha por confirmar":due<0?"Vencido · "+dateLabel(date):due===0?"Vence hoy · "+dateLabel(date):dateLabel(date);
-      return routeRow(index===0?"shield":"calendar","",item.name==="Seguro"?"Seguro voluntario":item.name,hint,"obligations");
+      return routeRow(index===0?"shield":"calendar","",item.name==="Seguro"?"Seguro voluntario":item.name,hint,"obligations",cop(Number(item.amount)||0));
     }).join(""):'<p class="d-sub moto-empty">Aún no hay obligaciones registradas.</p>');
     const annual=records.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+    $("ruta-moto-reserve").textContent=dueRows.length?cop(annual/12):"Sin plan";
     const year=S.vehiclePlanYear||(S.vehiclePlan2027?2027:null);
     $("moto-obligation-info").textContent="Vencimientos y costos proyectados"+(year?" para "+year:" de la moto")+".";
     $("moto-summary-reserve").innerHTML=row("Reserva mensual estimada",cop(annual/12))+row("Total proyectado"+(year?" "+year:""),cop(annual));

@@ -41,14 +41,14 @@ with sync_playwright() as w:
         if screens and width==390 and theme=="dark":
             Path(screens).mkdir(parents=True,exist_ok=True)
             p.screenshot(path=Path(screens)/f"inicio-{engine}.png",animations="disabled")
-        expect(p.locator('#home-month-title')).to_have_text("Saldo del mes")
+        expect(p.locator('#home-month-title')).to_have_text("Disponible del mes")
         expect(p.locator('#home-activity-title')).to_have_text("Actividad de hoy")
         assert p.locator("#ichips button").evaluate_all("(a)=>a.every(b=>b.getBoundingClientRect().height>=44)")
         p.locator('#ichips [data-p="cal"]').tap()
         expect(p.locator('#ichips [aria-pressed="true"]')).to_have_text("Este mes")
         expect(p.locator('#home-activity-title')).to_have_text("Actividad del mes")
         expect(p.locator('#home-activity-dates')).to_have_text("01/12 · 06/12")
-        expect(p.locator('#home-month-title')).to_have_text("Saldo del mes")
+        expect(p.locator('#home-month-title')).to_have_text("Disponible del mes")
         assert p.evaluate("""() => {
           const a=[...document.querySelectorAll('#imini > .tile,.home-operations > section')].map(n=>n.getBoundingClientRect());
           return a.length===6 && a.every(r=>Math.abs(r.height-a[0].height)<1&&Math.abs(r.width-a[0].width)<1)
@@ -75,6 +75,7 @@ with sync_playwright() as w:
           return document.documentElement.scrollWidth<=innerWidth+1;
         }""")
         assert bounds is True,(engine,width,theme,"extreme amount overflow",bounds)
+        p.locator('#ruta-wallet-sheet .ruta-sheet-close').tap()
         p.locator('nav [data-t=reg]').tap()
         expect(p.locator('#shift-options')).to_be_hidden()
         expect(p.locator('#xb')).to_be_visible()

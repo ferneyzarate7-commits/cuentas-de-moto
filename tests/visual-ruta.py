@@ -1,0 +1,140 @@
+"""Dark/light iPhone and portable smoke; only fictitious records and mock network."""
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
+from datetime import datetime, timezone
+from playwright.sync_api import sync_playwright,expect
+root=Path(__file__).resolve().parents[1]/"public"
+shots=os.getenv("MOTO_RUTA_SHOTS")
+engine=os.getenv("MOTO_ENGINE","webkit")
+host="visual-ruta.test"
+auth="window.MotoCloud={currentUser:async()=>null};"
+test_form="""DATOS DE LA MOTO
+* Placa — AAA00B
+* Marca y línea — Suzuki · Gixxer FI ABS
+* Modelo y color — 2024 · Azul
+OBLIGACIONES VEHICULARES 2027
+* SOAT — Vence el 26/01/2027. Valor proyectado $370.000
+* Tecnomecánica — Vence el 26/01/2027. Valor proyectado $240.000
+* Impuesto vehicular — Vence el 20/02/2027. Reserva proyectada $190.000
+"""
+def check_box(page,selector):
+    assert page.locator(selector).evaluate("e=>e.scrollWidth<=e.clientWidth+1"),(selector,page.viewport_size)
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+def snap(page,name,width,theme):
+    if shots and width==390 and theme=="dark":
+        page.screenshot(path=Path(shots)/(name+".png"),animations="disabled")
+with sync_playwright() as w:
+    b=w.webkit.launch() if engine=="webkit" else w.chromium.launch(executable_path=os.environ["CHROMIUM"])
+    for width,theme in ((320,"dark"),(390,"dark"),(430,"dark"),(390,"light")):
+        p=b.new_page(viewport={"width":width,"height":844},device_scale_factor=2,color_scheme=theme,
+            timezone_id="America/Bogota",is_mobile=True,has_touch=True)
+        p.clock.set_fixed_time(datetime(2026,12,7,16,tzinfo=timezone.utc))
+        p.add_init_script("Object.defineProperty(navigator,'standalone',{value:true});")
+        def route(r):
+            u=urlsplit(r.request.url); f=root/(u.path.lstrip("/") or "index.html")
+            if u.netloc!=host or not f.is_file() or f.parent!=root: return r.abort()
+            if f.name=="supabase.js": return r.fulfill(body=auth,content_type="application/javascript")
+            r.fulfill(path=f)
+        p.route("**/*",route)
+        errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
+        p.goto("https://"+host)
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-ruta-redisenio-20261207")
+        p.evaluate("""()=>{
+          const td='2026-12-07';
+          S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
+          S.odo={value:42180,date:td,km:74};
+          S.vehicleObligations=[{id:'s',name:'SOAT',date:'2027-01-26',amount:370000},{id:'t',name:'Tecnomecánica',date:'2027-01-26',amount:240000},{id:'i',name:'Impuesto vehicular',date:'2027-02-20',amount:190000}];
+          S.d=[{id:1,f:td,app:'Didi',ing:86000,com:3000,day:1},{id:2,f:td,app:'Picap',ing:30000,com:1000,day:1},
+          {id:3,f:'2026-12-05',app:'Didi',ing:125000,com:4000,day:1}];
+          S.k={[td]:{km:74,h:4.5},'2026-12-05':{km:61,h:4}};
+          S.x={[td]:{bon:10000}}; S.g=[{id:4,f:td,c:'Gasolina',v:15000,wallet:'nequi'}];
+          S.b.cat={Mercado:300000,Internet:45000,Parqueadero:20000};S.b.payDays={Internet:10,Parqueadero:12};S.b.cycles={};
+          S.b.e=[{id:5,f:td,c:'Mercado',v:15000,wallet:'nequi',budgetFixed:false}];
+          S.m=[{id:6,f:'2026-11-20',c:'Aceite y filtro',km:40500,v:85000}];
+          S.openingBalances={'2026-12':405400}; S.wallets=[{name:'Nequi',balance:270000},{name:'Didi',balance:165000},{name:'Efectivo',balance:183400}];
+          buildBud();all();loadDay();
+          window.routeBaseline=JSON.stringify(S);
+        }""")
+        expect(p.locator("#home-month-title")).to_have_text("Disponible del mes")
+        expect(p.locator("#in")).to_have_text("$618.400")
+        expect(p.locator("#home-journey-metrics")).to_have_text("74 Km | 4.5 Hr")
+        check_box(p,"#t-ini")
+        snap(p,"01-inicio",width,theme)
+        p.locator("#wallet-toggle").tap()
+        expect(p.locator("#ruta-wallet-sheet")).to_be_visible()
+        assert p.locator("#wallet-summary b").count()==3
+        widths=p.locator(".wallet-account").evaluate_all("n=>n.map(e=>[e.getBoundingClientRect().top,e.getBoundingClientRect().width])")
+        assert len(widths)==3 and max(x[0] for x in widths)-min(x[0] for x in widths)<1,widths
+        check_box(p,"#ruta-wallet-sheet")
+        snap(p,"02-cuadre",width,theme)
+        p.keyboard.press("Escape")
+        expect(p.locator("#wallet-toggle")).to_be_focused()
+        p.locator("#ruta-open-agenda").tap()
+        expect(p.locator("#ruta-agenda-sheet [data-payment-panel='due-week-2026-12-07']")).to_contain_text("ESTA SEMANA")
+        snap(p,"03-agenda",width,theme)
+        p.locator("#plan-payments").tap()
+        expect(p.locator("#ruta-agenda-sheet")).to_be_hidden()
+        expect(p.locator("nav [data-t=bud]")).to_have_attribute("aria-current","page")
+        check_box(p,"#t-bud")
+        snap(p,"04-presupuesto",width,theme)
+        p.locator('nav [data-t="reg"]').tap()
+        assert p.locator("#i_Didi").evaluate("e=>getComputedStyle(e).textAlign")== "center"
+        shift=p.locator("#shift-toggle")
+        expect(shift).to_have_attribute("aria-expanded","false")
+        snap(p,"05-ingresos",width,theme)
+        shift.tap()
+        expect(shift).to_have_attribute("aria-expanded","true")
+        p.locator('#t-reg [data-work-switch="history"]').tap()
+        expect(p.locator("#histI .ruta-history-hero")).to_be_visible()
+        assert p.locator("#histI .journey-date time").evaluate_all("ns=>ns.every(n=>getComputedStyle(n.closest('td')).whiteSpace==='nowrap')")
+        check_box(p,"#journey-history")
+        snap(p,"06-historial",width,theme)
+        p.locator('nav [data-t="gas"]').tap()
+        expect(p.locator("#dictate-expense")).to_have_attribute("aria-expanded","false")
+        snap(p,"07-gastos",width,theme)
+        p.locator('#t-gas [data-work-switch="history"]').tap()
+        check_box(p,"#expense-history")
+        snap(p,"08-movimientos",width,theme)
+        p.locator('nav [data-t="res"]').tap()
+        expect(p.locator("#finance-rates .tile")).to_have_count(2)
+        p.locator("#ievo").evaluate("e=>e.closest('details').open=true")
+        expect(p.locator("#ruta-trend-graphic .ruta-column-chart")).to_be_visible()
+        check_box(p,"#t-res")
+        snap(p,"09-finanzas",width,theme)
+        p.locator("#moto-trigger").tap()
+        expect(p.locator("#moto-summary-dates .d-row")).to_have_count(3)
+        snap(p,"10-mi-moto",width,theme)
+        p.locator('[data-moto-route="maintenance"]').tap()
+        expect(p.locator("#moto-feature-service")).to_be_visible()
+        snap(p,"11-mantenimiento",width,theme)
+        p.locator('[data-moto-route="profile"]').tap()
+        expect(p.locator("#moto-profile-data")).to_be_visible()
+        p.locator(".official-lookups").evaluate("e=>e.open=true")
+        p.locator("#vehicle-form-text").fill(test_form)
+        expect(p.locator("#ruta-form-summary")).to_be_visible()
+        expect(p.locator("#ruta-form-summary li")).to_have_count(3)
+        assert p.evaluate("JSON.stringify(S)===window.routeBaseline")
+        check_box(p,"#moto-panel")
+        snap(p,"12-ficha",width,theme)
+        p.keyboard.press("Escape")
+        p.locator("#settings-menu > summary").tap()
+        expect(p.locator("#settings-dialog")).to_be_visible()
+        snap(p,"13-ajustes",width,theme)
+        for route_key in ("cuenta","costos","metas","apps","categorias","respaldo","limpiar"):
+            p.locator(f'#settings-dialog .d-row[data-settings-route="{route_key}"]').tap()
+            assert p.locator("#settings-dialog :focus").count()==1
+            check_box(p,"#settings-dialog")
+            p.locator("#settings-dialog .d-back").tap()
+        p.keyboard.press("Escape")
+        assert p.evaluate("JSON.stringify(S)===window.routeBaseline")
+        p.locator('nav [data-t="reg"]').tap()
+        p.locator('#t-reg [data-work-switch="register"]').tap()
+        p.locator("#xb").fill("13000")
+        p.locator("#xp").fill("2500")
+        p.locator("#addD").tap()
+        assert p.evaluate("S.x['2026-12-07'].bon===13000 && S.x['2026-12-07'].prop===2500")
+        assert not errors,errors
+        print(engine,width,theme,"5 tabs + modal flows, preservation of current records",flush=True)
+        p.close()
+    b.close()

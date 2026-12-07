@@ -65,7 +65,7 @@ with sync_playwright() as w:
         assert due_rows.nth(0).locator('small').inner_text()==due_rows.nth(1).locator('small').inner_text()
         expect(p.locator('#moto-summary-reserve')).to_contain_text('$65.000')
         assert p.locator('#moto-hero-title').evaluate("(e)=>parseFloat(getComputedStyle(e).fontSize)") >= (25 if width>=390 else 24)
-        assert panel.evaluate("(e)=>getComputedStyle(e).backgroundColor")==("rgb(12, 17, 27)" if color=="dark" else "rgb(244, 247, 252)")
+        assert panel.evaluate("(e)=>getComputedStyle(e).backgroundColor")==("rgb(11, 17, 27)" if color=="dark" else "rgb(237, 243, 250)")
         bounded();capture('resumen')
 
         obligations=p.locator('.moto-cta [data-moto-action=obligations]')
