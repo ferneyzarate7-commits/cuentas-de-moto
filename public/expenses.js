@@ -742,6 +742,7 @@ $("addG").onclick = function() {
   let linkedFlag = null;
   if (type === "personal") {
     record.n = note;
+    if(previous?.wishId) record.wishId=previous.wishId;
     const assignedMonth=explicitPersonalExpenseMonth(day,previous);
     if(assignedMonth) record.budgetMonth=assignedMonth;
     record.budgetFixed = editingExpense?.type==="personal" && previous?.c===category ?

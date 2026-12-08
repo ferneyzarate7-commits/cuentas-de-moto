@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-saldos-teclado-20261207">
+<meta name="release" content="moto-lista-secreta-20261208">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -69,6 +69,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/redesign-moto.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
 <link rel="stylesheet" href="/visual-ruta.css?v=20261207-v1">
+<link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 </head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
@@ -143,7 +144,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <button type="button" class="sec go" data-go="reg" aria-label="Registrar jornada"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Jornada</span></button>
   <button type="button" class="sec go" data-go="gas" id="quick-expense" aria-label="Agregar gasto"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Gasto</span></button>
   <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false" aria-label="Cuadre de saldos"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 6h17v13H3zM20 10h-6v5h6m-4-2.5h.01"/></svg><span>Cuadre</span></button>
-</div><section class="card" id="wallet-card" aria-labelledby="wallet-title" hidden>
+</div><button type="button" class="sec wishlist-entry" id="wishlist-open" aria-haspopup="dialog" aria-controls="wishlist-dialog"><span class="wishlist-entry-icon" aria-hidden="true"><svg class="ruta-mini-icon" width="20" height="20" viewBox="0 0 24 24"><path d="M5 9h14v12H5zM3 5h18v4H3zM12 5v16m0-16C9 5 7 4 7 2c3 0 5 1 5 3Zm0 0c3 0 5-1 5-3-3 0-5 1-5 3Z"/></svg></span><span class="wishlist-entry-text"><strong>Lista secreta</strong><small id="wishlist-caption">Deseos y metas de ahorro</small></span><span class="wishlist-entry-chevron" aria-hidden="true">›</span></button><section class="card" id="wallet-card" aria-labelledby="wallet-title" hidden>
 <h2 id="wallet-title">Cuadre de saldos</h2>
 <p class="mute wallet-caption">Compara el disponible del mes con lo que tienes en tus cuentas.</p>
 <div id="wallet-summary" aria-live="polite" aria-atomic="true"></div>
@@ -2609,6 +2610,7 @@ $("balance-today").className="big";
 $("in").textContent=cop(available);
 $("in").className="big "+(available>=0?"pos":"neg");
 renderWallet(available);
+window.MotoWishlist?.refresh(available);
 renderNextPayment(t,available);renderOdometerCard();
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
@@ -3042,7 +3044,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=moto-saldos-teclado-20261207"></script>
-<script src="/expenses.js?v=moto-auditoria06-20261206"></script>
+<script src="/expenses.js?v=moto-lista-secreta-20261208"></script>
 <script src="/vehicleform.js?v=moto-vencimientos-formulario-20261206"></script>
 <script>
 setupDateWeekdays();
@@ -3056,6 +3058,8 @@ loadPartQuote();
 <script src="/redesign-settings.js?v=moto-perfil-en-ajustes-20261206"></script>
 <script src="/ui-audit.js?v=moto-paneles-20261206"></script>
 <script src="/visual-ruta.js?v=20261207-v1"></script>
+<script src="/wishlist-model.js?v=20261208-v1"></script>
+<script src="/wishlist.js?v=20261208-v1"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
@@ -3075,6 +3079,7 @@ loadPartQuote();
     if(data.g.some(item=>!item || !validDate(item.f) || !validNumber(item.v) || typeof item.c!=="string")) {
       throw new Error("Hay gastos con fecha, valor o categoría inválidos.");
     }
+    if(data.wishlist!==undefined&&!MotoWishlistModel.valid(data.wishlist)) throw new Error("La Lista secreta del respaldo no tiene un formato válido.");
     if(data.b!=null) {
       if(typeof data.b!=="object" || (data.b.e!=null && !Array.isArray(data.b.e)) ||
         (data.b.cat!=null && (typeof data.b.cat!=="object" || Object.values(data.b.cat).some(value=>!Number.isFinite(Number(value)) || Number(value)<0)))) {
