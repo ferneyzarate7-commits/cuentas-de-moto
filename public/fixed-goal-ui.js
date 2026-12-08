@@ -47,8 +47,7 @@
       pace.delta<0?"Faltan "+cop(-pace.delta)+" para ir al día":pace.elapsed?"Vas al día":"Aún no hay días hábiles";
     status.dataset.pace=monthly?(pace.delta<0?"behind":pace.delta>0?"ahead":""):"";
     stats.innerHTML=stat("Neto a hoy",cop(pace.actual))+stat("Meta a hoy",monthly?cop(pace.target):"—");
-    $("fixed-days").textContent=pace.elapsed+" de "+pace.days+" días hábiles · "+cutoff.slice(8)+"/"+cutoff.slice(5,7);
-    const note='Días base: '+base+'. No avanzan sábados, domingos ni festivos. Si trabajas uno de esos días, el neto sí suma.';
+    $("fixed-days").textContent=pace.elapsed+" de "+pace.days+" días hábiles";
     info.innerHTML=(monthly?
       row("Presupuesto total del mes",cop(monthly))+row("Meta neta por día",cop(monthly/pace.days))+
       row("Falta para cubrir el presupuesto",cop(pace.remaining)):
@@ -56,9 +55,8 @@
       '<div class="fixed-formula">'+row("Ingreso bruto",cop(totals.ing))+row("Comisiones",cop(totals.com))+
       row("Gasolina "+(S.s.gmode==="real"?"registrada":"estimada"),cop(totals.comb))+
       row("Mantenimiento "+(S.s.mmode==="real"?"registrado":"estimado"),cop(totals.mant))+'</div>'+
-      '<p>La meta usa todo el presupuesto, incluidos fijos y flexibles. Los gastos personales no se restan del neto ni se descuentan de la meta conforme los pagas.</p>'+
-      '<p>'+note+'</p>'+
-      (pace.excluded.length?'<ul>'+pace.excluded.map(([date,name])=>'<li>'+date.slice(8)+'/'+date.slice(5,7)+' · '+esc(name)+'</li>').join("")+'</ul>':'');
+      '<p>El neto se compara con todo el presupuesto, antes de restar gastos personales.</p>'+
+      '<p>Si trabajas un festivo o fin de semana, el neto suma y la meta no avanza.</p>';
   }
   window.MotoFixedGoalView=Object.freeze({render});
   const now=new Date(),day=iso(now);

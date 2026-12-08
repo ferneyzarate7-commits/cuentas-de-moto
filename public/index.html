@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-meta-presupuesto-20261208">
+<meta name="release" content="moto-inicio-claro-20261208">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -2495,7 +2495,6 @@ $("wallet-toggle").onclick=()=>{
 };
 function renderHomeExpenseDetails(period,o){
   const panel=$("home-expense-details"), today=iso(new Date());
-  const label=period[0]===period[1]?dmy(period[0]):dmy(period[0])+" – "+dmy(period[1]);
   const motorcycle=(S.g||[]).filter(record=>expenseWasPaid(record,today)&&record.f>=period[0]&&record.f<=period[1])
     .sort((a,b)=>b.f.localeCompare(a.f)||Number(b.id||0)-Number(a.id||0))
     .map(record=>({title:record.c||"Moto",note:String(record.d||record.n||"").trim(),date:record.f,value:record.v}));
@@ -2519,7 +2518,7 @@ function renderHomeExpenseDetails(period,o){
       '<span>'+title+'</span><strong>'+cop(total)+'</strong><span class="home-expense-chevron" aria-hidden="true">'+(open?"⌃":"⌄")+'</span></button>'+
       '<div class="home-expense-personal-list" id="home-expense-'+key+'-details"'+(open?"":" hidden")+'>'+entries(records,message)+'</div>';
   }
-  panel.innerHTML='<h2>Desglose de gastos</h2><p class="mute home-expense-period">Periodo: '+esc(label)+'</p>'+
+  panel.innerHTML='<h2>Desglose de gastos</h2>'+
     '<div class="home-expense-totals">'+
     section("moto","Moto",o.motoRegistrado,motorcycle,"No hay gastos de moto en este periodo.")+
     section("personal","Personales",o.personal,personal,"No hay gastos personales en este periodo.")+
@@ -2595,7 +2594,10 @@ const todayLabel={hoy:"Actividad de hoy",semana:selectedWeekDay?"Actividad del d
 $("home-activity-title").textContent=todayLabel[IP]||"Actividad";
 const compactDate=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?date.slice(8)+"/"+date.slice(5,7)+(date.slice(0,4)!==String(t.getFullYear())?"/"+date.slice(2,4):""):"";
 const [activityStart,activityEnd]=period.map(compactDate);
-$("home-activity-dates").textContent=activityStart===activityEnd?activityStart:[activityStart,activityEnd].filter(Boolean).join(" · ");
+// The masthead already shows today. Historical dates and ranges still need their own context.
+const activityCaption=$("home-activity-dates");
+activityCaption.hidden=period[0]===period[1]&&period[0]===iso(t);
+activityCaption.textContent=activityCaption.hidden?"":activityStart===activityEnd?activityStart:[activityStart,activityEnd].filter(Boolean).join(" · ");
 if(week){
   const weekButton=document.querySelector('#ichips button[data-p="semana"]');
   weekButton.textContent="Semana "+week.number;
@@ -3081,7 +3083,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=20261207-v1"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=20261208-v1"></script>
-<script src="/fixed-goal-ui.js?v=20261208-v3"></script>
+<script src="/fixed-goal-ui.js?v=20261208-v4"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
