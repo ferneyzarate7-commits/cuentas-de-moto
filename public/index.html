@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-meta-fijos-20261208">
+<meta name="release" content="moto-calendario-habil-20261208">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -70,7 +70,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
 <link rel="stylesheet" href="/visual-ruta.css?v=20261207-v1">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
-<link rel="stylesheet" href="/fixed-goal.css?v=20261208-v1">
+<link rel="stylesheet" href="/fixed-goal.css?v=20261208-v2">
 </head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
@@ -134,6 +134,19 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><div class="ruta-hero-head"><h2 class="home-month-title" id="home-month-title">Disponible del mes</h2><time id="ruta-hero-month"></time></div><b class="big ruta-available" id="in">$0</b><div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div></section><details id="home-fixed-progress" class="fixed-progress">
   <summary><span class="fixed-top"><b>Meta de gastos fijos</b><span aria-hidden="true">›</span></span><small id="fixed-status"></small>
   <span class="fixed-metrics" id="fixed-metrics"></span><small id="fixed-days"></small></summary><div id="fixed-breakdown"></div>
+  <details id="fixed-calendar" class="fixed-calendar">
+    <summary>Calendario de días hábiles</summary>
+    <form id="fixed-calendar-form">
+      <button type="button" class="sec" id="fixed-prev-year" aria-label="Año anterior">‹</button>
+      <div><label for="fixed-calendar-year">Año</label><input id="fixed-calendar-year" type="number" step="1" inputmode="numeric" enterkeyhint="go" required></div>
+      <button type="button" class="sec" id="fixed-next-year" aria-label="Año siguiente">›</button>
+      <button type="submit" class="sec">Ir</button>
+    </form>
+    <p class="fixed-calendar-note" id="fixed-calendar-note"></p>
+    <div class="fixed-calendar-columns" aria-hidden="true"><span>Mes</span><span>Hábiles</span><span>Para meta</span></div>
+    <div id="fixed-calendar-months" aria-label="Meses del año"></div>
+    <p class="fixed-calendar-source">Proyección con los festivos nacionales de la <a href="https://jurinfo.jep.gov.co/Normograma/Compilacion/docs/ley_0051_1983.htm" target="_blank" rel="noopener noreferrer">Ley 51 de 1983</a>.</p>
+  </details>
 </details><div class="home-activity-heading"><h2 id="home-activity-title">Actividad de hoy</h2><span id="home-activity-dates"></span></div><div class="home-card-grid" aria-labelledby="home-activity-title"><div id="imini"></div><div class="home-operations" aria-label="Resumen de operación">
   <section class="card home-operation home-journey" aria-labelledby="home-journey-title">
     <h2 id="home-journey-title">JORNADA</h2>
@@ -383,7 +396,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 <script id="portable-data" type="application/json">null</script>
 <script src="/running-costs.js"></script>
-<script src="/fixed-goal.js?v=20261208-v1"></script>
+<script src="/fixed-goal.js?v=20261208-v2"></script>
 <script>
 const previewIsolated = location.hostname.includes("git-codex-apple-ui-refresh-20261129");
 const portable = document.documentElement.hasAttribute("data-portable");
@@ -3068,7 +3081,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=20261207-v1"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=20261208-v1"></script>
-<script src="/fixed-goal-ui.js?v=20261208-v1"></script>
+<script src="/fixed-goal-ui.js?v=20261208-v2"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

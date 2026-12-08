@@ -22,3 +22,22 @@ body #t-ini .fixed-progress {
 #fixed-breakdown p {margin:6px 0;}
 #fixed-breakdown ul {padding-left:18px;margin:4px 0;}
 #fixed-breakdown .fixed-formula {padding-top:6px;margin-top:6px;border-top:1px solid var(--ruta-border);}
+#fixed-calendar{margin:8px 0 0;padding:0 0 2px;border:0;border-top:1px solid var(--ruta-border);border-radius:0;background:none;}
+#fixed-calendar > summary{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:750;font-size:13px;}
+#fixed-calendar > summary::after{display:block;content:"›";}
+#fixed-calendar[open] > summary::after{transform:rotate(90deg);}
+#fixed-calendar-form{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:6px;align-items:end;}
+#fixed-calendar-form button,#fixed-calendar-form input{min-width:0;min-height:44px;width:100%;margin:0;padding:5px;text-align:center;font-size:16px;}
+#fixed-calendar-form label{display:block;margin:0 0 3px;font-size:11px;}
+.fixed-calendar-note,.fixed-calendar-source{font-size:12px;color:var(--ruta-muted);margin:8px 0;overflow-wrap:anywhere;}
+.fixed-calendar-columns,#fixed-calendar .fixed-calendar-month > summary{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(46px,16vw,85px) clamp(56px,18vw,92px);
+  align-items:center;gap:5px;
+}
+.fixed-calendar-columns{text-align:center;font-size:11px;color:var(--ruta-muted);padding:4px 0;}
+.fixed-calendar-columns span:first-child{text-align:left;}
+#fixed-calendar .fixed-calendar-month{margin:0;padding:0;border:0;border-top:1px solid var(--ruta-border);border-radius:0;background:none;}
+#fixed-calendar .fixed-calendar-month > summary span{font-size:13px;text-transform:capitalize;overflow-wrap:anywhere;}
+#fixed-calendar .fixed-calendar-month > summary strong{text-align:center;font-size:14px;font-variant-numeric:tabular-nums;}
+#fixed-calendar .fixed-calendar-month > summary strong:last-child{color:var(--ruta-pos);}
+#fixed-calendar .fixed-calendar-month ul,#fixed-calendar .fixed-calendar-month p{color:var(--ruta-muted);font-size:12px;margin:0 0 8px;padding-inline-start:15px;overflow-wrap:anywhere;}

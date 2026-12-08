@@ -40,12 +40,23 @@ globalThis.MotoFixedGoal=(()=>{
       if(k<=until)elapsed++;
     }
     const days=Math.max(1,Math.min(base,plain)-excluded.length);
-    return {days,elapsed:Math.min(days,elapsed),excluded};
+    return {days,elapsed:Math.min(days,elapsed),businessDays:plain-excluded.length,excluded};
   }
   function pace(month,base,today,fixed,net){
     const cal=calendar(month,base,today);
     const target=Math.round(fixed*cal.elapsed/cal.days), actual=Math.round(net);
     return {...cal,target,actual,delta:actual-target,remaining:Math.max(0,Math.round(fixed)-actual)};
   }
-  return Object.freeze({calendar,pace});
+  function annual(year,base){
+    if(!Number.isInteger(year)||year<1984||year>9999)return [];
+    const map=holidays(year);
+    return Array.from({length:12},(_,i)=>{
+      const month=year+"-"+String(i+1).padStart(2,"0");
+      const value=calendar(month,base);
+      const dates=[...map].filter(([day])=>day.startsWith(month+"-")).sort(([a],[b])=>a.localeCompare(b))
+        .map(([day,name])=>({day,name,weekday:weekday(new Date(day+"T00:00:00Z"))}));
+      return {month,days:value.days,businessDays:value.businessDays,dates};
+    });
+  }
+  return Object.freeze({calendar,pace,annual});
 })();

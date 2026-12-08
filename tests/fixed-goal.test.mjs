@@ -17,3 +17,10 @@ assert.ok(!calendar("2026-08",20).excluded.some(([d])=>d==="2026-08-15")); // As
 assert.ok(calendar("2026-08",20).excluded.some(([d])=>d==="2026-08-17"));
 assert.equal(pace("2027-05",20,"2027-05-02",250000,-10000).target,0);
 console.log("Meta y festivos OK");
+const next=MotoFixedGoal.annual(2027,20);
+assert.equal(next.length,12);
+assert.deepEqual(next.slice(0,3).map(m=>[m.businessDays,m.days]),[[19,18],[20,20],[20,17]]);
+assert.equal(MotoFixedGoal.annual(2028,20)[1].businessDays,21);
+assert.ok(MotoFixedGoal.annual(2027,20)[11].dates.some(h=>h.day==="2027-12-25"&&!h.weekday));
+assert.deepEqual(MotoFixedGoal.annual(2035,20).map(m=>m.days),
+  Array.from({length:12},(_,i)=>calendar("2035-"+String(i+1).padStart(2,"0"),20).days));
