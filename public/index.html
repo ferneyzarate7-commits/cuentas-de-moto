@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-lista-secreta-20261208">
+<meta name="release" content="moto-meta-fijos-20261208">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -70,6 +70,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
 <link rel="stylesheet" href="/visual-ruta.css?v=20261207-v1">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
+<link rel="stylesheet" href="/fixed-goal.css?v=20261208-v1">
 </head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
@@ -130,7 +131,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <aside id="offline-continuity" class="continuity-notice continuity-offline" aria-label="Trabajo sin internet" hidden>
 <p class="continuity-title">Sin internet</p><p>Puedes seguir en la app mientras esté abierta. No cuentes con volver a abrir el acceso directo sin conexión.</p>
 <button id="offline-open-backup" type="button" class="sec">Ver opciones de respaldo</button></aside>
-<div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><div class="ruta-hero-head"><h2 class="home-month-title" id="home-month-title">Disponible del mes</h2><time id="ruta-hero-month"></time></div><b class="big ruta-available" id="in">$0</b><div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div></section><div class="home-activity-heading"><h2 id="home-activity-title">Actividad de hoy</h2><span id="home-activity-dates"></span></div><div class="home-card-grid" aria-labelledby="home-activity-title"><div id="imini"></div><div class="home-operations" aria-label="Resumen de operación">
+<div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><div class="ruta-hero-head"><h2 class="home-month-title" id="home-month-title">Disponible del mes</h2><time id="ruta-hero-month"></time></div><b class="big ruta-available" id="in">$0</b><div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div></section><details id="home-fixed-progress" class="fixed-progress">
+  <summary><span class="fixed-top"><b>Meta de gastos fijos</b><span aria-hidden="true">›</span></span><small id="fixed-status"></small>
+  <span class="fixed-metrics" id="fixed-metrics"></span><small id="fixed-days"></small></summary><div id="fixed-breakdown"></div>
+</details><div class="home-activity-heading"><h2 id="home-activity-title">Actividad de hoy</h2><span id="home-activity-dates"></span></div><div class="home-card-grid" aria-labelledby="home-activity-title"><div id="imini"></div><div class="home-operations" aria-label="Resumen de operación">
   <section class="card home-operation home-journey" aria-labelledby="home-journey-title">
     <h2 id="home-journey-title">JORNADA</h2>
     <div class="home-operation-value" id="home-journey-metrics"></div>
@@ -347,7 +351,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <details class="budget-panel" id="budget-goal-settings"><summary>Configurar meta diaria</summary>
       <form id="budget-goal-form">
         <div class="row">
-          <label>Días de trabajo al mes<input id="sd" type="number" min="1" max="31" required></label>
+          <label>Días base de trabajo al mes<input id="sd" type="number" min="1" max="31" required></label>
           <label>Comisión estimada (%)<input id="goal-commission" type="number" min="0" max="99" step="0.1" required></label>
         </div>
         <label>Meta diaria máxima (COP)<input data-pesos id="goal-maximum" inputmode="numeric" placeholder="Opcional"></label>
@@ -379,6 +383,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 <script id="portable-data" type="application/json">null</script>
 <script src="/running-costs.js"></script>
+<script src="/fixed-goal.js?v=20261208-v1"></script>
 <script>
 const previewIsolated = location.hostname.includes("git-codex-apple-ui-refresh-20261129");
 const portable = document.documentElement.hasAttribute("data-portable");
@@ -727,7 +732,8 @@ function selectedBudgetMonth() {
 }
 function dailyBudgetGoal(settings=S.s,month=iso(new Date()).slice(0,7)) {
   const budget=monthPlan(month);
-  const days=settings.dias || 26;
+  const baseDays=settings.dias || 26;
+  const days=MotoFixedGoal.calendar(month,baseDays).days;
   const minimumRate=Number(rateRanges(settings)[0]);
   const commission=settings.goalCommission ?? 15;
   const fixed=budget/days;
@@ -736,7 +742,7 @@ function dailyBudgetGoal(settings=S.s,month=iso(new Date()).slice(0,7)) {
   const margin=minimumRate*(1-commission/100)-fuelPerKm-maintenancePerKm;
   const km=margin>0?Math.ceil(fixed/margin):null;
   const gross=km===null?null:Math.ceil(km*minimumRate);
-  return {days,km,minimumRate,commission,budget,fixed,gross,
+  return {days,baseDays,km,minimumRate,commission,budget,fixed,gross,
     fuel:km*fuelPerKm,maintenance:km*maintenancePerKm};
 }
 function renderBudgetGoal(month=selectedBudgetMonth()) {
@@ -750,13 +756,14 @@ function renderBudgetGoal(month=selectedBudgetMonth()) {
     row("Meta máxima diaria (global)",S.s.goalMaximum?cop(S.s.goalMaximum):"Por definir")+
     (feasible && S.s.goalMaximum>0 && S.s.goalMaximum<=goal.gross
       ? '<p class="mute">La meta máxima global no supera la mínima calculada para este mes.</p>' : "")+
+    row("Días planeados sin festivos",goal.days+" de "+goal.baseDays)+
     row("Presupuesto personal del mes",cop(goal.budget))+
     row("Presupuesto personal por jornada",cop(goal.fixed))+
     (feasible?row("Gasolina por jornada",cop(goal.fuel))+
       row("Mantenimiento por jornada",cop(goal.maintenance))+
       row("Comisión estimada · "+goal.commission+" %",cop(goal.gross*goal.commission/100))
       :'<p class="mute">La tarifa mínima no cubre el costo por km después de comisiones.</p>');
-  const inputs={sd:goal.days,"goal-commission":goal.commission,"goal-maximum":moneyField(S.s.goalMaximum||"")};
+  const inputs={sd:goal.baseDays,"goal-commission":goal.commission,"goal-maximum":moneyField(S.s.goalMaximum||"")};
   for(const [id,value] of Object.entries(inputs)) {
     if(!$("budget-goal-settings").open || !$("budget-goal-form").contains(document.activeElement)) $(id).value=value;
   }
@@ -2599,6 +2606,7 @@ duration.textContent="| "+journeyHoursLabel+" Hr";
 journeyMetrics.replaceChildren(distance," ",duration);
 journeyMetrics.style.setProperty("--journey-fit",Math.max(8,(distance.textContent.length+duration.textContent.length+3)*.61));
 var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
+window.MotoFixedGoalView?.render(t,c);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const today=calc([iso(t),iso(t),1]);
 const todayNet=today.cashMovement;
@@ -3060,6 +3068,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=20261207-v1"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=20261208-v1"></script>
+<script src="/fixed-goal-ui.js?v=20261208-v1"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
