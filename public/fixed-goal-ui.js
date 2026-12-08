@@ -40,25 +40,23 @@
     currentYear=Number(month.slice(0,4));baseDays=base;
     if(year<currentYear||year>currentYear+30)year=currentYear;
     renderCalendar();
-    const plan=Object.keys(S.b.cat).filter(name=>categorySchedule(name,month).fixed)
-      .map(name=>[name,categoryPlan(name,month)]).filter(([,n])=>n>0);
-    const monthly=plan.reduce((sum,[,n])=>sum+n,0);
+    const monthly=monthPlan(month);
     const net=totals.ing-totals.com-totals.comb-totals.mant;
     const pace=MotoFixedGoal.pace(month,base,cutoff,monthly,net);
-    status.textContent=!monthly?"Sin fijos en el presupuesto":pace.delta>0?"Adelantado "+cop(pace.delta):
+    status.textContent=!monthly?"Sin presupuesto para este mes":pace.delta>0?"Adelantado "+cop(pace.delta):
       pace.delta<0?"Faltan "+cop(-pace.delta)+" para ir al día":pace.elapsed?"Vas al día":"Aún no hay días hábiles";
     status.dataset.pace=monthly?(pace.delta<0?"behind":pace.delta>0?"ahead":""):"";
     stats.innerHTML=stat("Neto a hoy",cop(pace.actual))+stat("Meta a hoy",monthly?cop(pace.target):"—");
     $("fixed-days").textContent=pace.elapsed+" de "+pace.days+" días hábiles · "+cutoff.slice(8)+"/"+cutoff.slice(5,7);
     const note='Días base: '+base+'. No avanzan sábados, domingos ni festivos. Si trabajas uno de esos días, el neto sí suma.';
     info.innerHTML=(monthly?
-      row("Gastos fijos del mes",cop(monthly))+row("Meta neta por día",cop(monthly/pace.days))+
-      row("Falta para cubrir todo el mes",cop(pace.remaining)):
-      '<p>Define el monto y la fecha de pago o frecuencia de tus gastos fijos en Presupuesto.</p>')+
+      row("Presupuesto total del mes",cop(monthly))+row("Meta neta por día",cop(monthly/pace.days))+
+      row("Falta para cubrir el presupuesto",cop(pace.remaining)):
+      '<p>Agrega los montos de tus categorías en Presupuesto para ver la meta.</p>')+
       '<div class="fixed-formula">'+row("Ingreso bruto",cop(totals.ing))+row("Comisiones",cop(totals.com))+
       row("Gasolina "+(S.s.gmode==="real"?"registrada":"estimada"),cop(totals.comb))+
       row("Mantenimiento "+(S.s.mmode==="real"?"registrado":"estimado"),cop(totals.mant))+'</div>'+
-      '<p>Al neto no le restamos los gastos fijos ni los personales: esta comparación mide si la moto ya generó lo suficiente para cubrir los fijos.</p>'+
+      '<p>La meta usa todo el presupuesto, incluidos fijos y flexibles. Los gastos personales no se restan del neto ni se descuentan de la meta conforme los pagas.</p>'+
       '<p>'+note+'</p>'+
       (pace.excluded.length?'<ul>'+pace.excluded.map(([date,name])=>'<li>'+date.slice(8)+'/'+date.slice(5,7)+' · '+esc(name)+'</li>').join("")+'</ul>':'');
   }
