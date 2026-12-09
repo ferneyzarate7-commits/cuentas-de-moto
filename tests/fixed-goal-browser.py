@@ -58,10 +58,24 @@ with sync_playwright() as w:
               payDays:{Arriendo:5,Internet:12},cycles:{},paidOutside:[],occurrenceMarks:[]});
             buildBud();all();loadDay();
          }""")
-        expect(p.locator("#fixed-metrics")).to_have_text("Neto a hoy$600.000Meta a hoy$676.667")
-        expect(p.locator("#fixed-status")).to_have_text("Faltan $76.667 para ir al día")
-        expect(p.locator("#fixed-days")).to_have_text("7 de 18 días hábiles")
-        expect(p.locator("#sd")).to_have_value("20")
+        expect(p.locator("#fixed-metrics")).to_have_text("Neto a hoy$600.000Meta a hoy$580.000")
+        expect(p.locator("#fixed-status")).to_have_text("Adelantado $20.000")
+        expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
+        expect(p.locator("#sd")).to_have_count(0)
+        assert p.evaluate("""()=>{
+          const holiday=periodBudgetGoal(['2026-12-08','2026-12-08'],new Date());
+          const historical=periodBudgetGoal(['2026-11-30','2026-12-02'],new Date());
+          const distinctDays=dailyBudgetGoal(S.s,'2026-11').days!==dailyBudgetGoal(S.s,'2026-12').days;
+          const preview='2027-01';
+          S.s.fijos=2100000;S.s.fmode='calc';
+          S.k['2026-12-10']={km:1,h:1};S.k['2026-12-05']={km:1,h:1};
+          const o=calc(['2026-12-01','2026-12-10']);
+          S.s.fmode='real';
+          S.s.dias=1;
+          return holiday.days===0&&holiday.gross===0&&historical.days===3&&distinctDays
+            && dailyBudgetGoal(S.s,preview).days===19 && dailyBudgetGoal().days===21
+            && o.dias===3 && Math.round(o.fijos)===100000;
+        }""")
         p.locator("#home-fixed-progress > summary").tap()
         expect(p.locator("#fixed-breakdown")).not_to_contain_text("Inmaculada Concepción")
         expect(p.locator("#home-activity-dates")).to_be_hidden()
@@ -78,6 +92,7 @@ with sync_playwright() as w:
         assert p.locator("#wishlist-open").is_visible()
         p.locator("#fixed-calendar > summary").tap()
         expect(p.locator(".fixed-calendar-month")).to_have_count(12)
+        expect(p.locator(".fixed-calendar-month summary > strong")).to_have_count(12)
         expect(p.locator("#fixed-calendar-year")).to_have_value("2026")
         dec=p.locator('[data-month="12"].fixed-calendar-month')
         dec.locator("summary").tap()
@@ -85,16 +100,16 @@ with sync_playwright() as w:
         p.locator("#fixed-next-year").tap()
         expect(p.locator("#fixed-calendar-year")).to_have_value("2027")
         jan=p.locator('[data-month="01"].fixed-calendar-month')
-        expect(jan.locator("summary")).to_have_text("enero1918")
+        expect(jan.locator("summary")).to_have_text("enero19")
         jan.locator("summary").tap()
         expect(jan).to_contain_text("11/01 · Reyes Magos")
         write(p,"fixed-calendar-year","2028")
         p.locator("#fixed-calendar-form").get_by_role("button",name="Ir",exact=True).tap()
-        expect(p.locator('[data-month="02"].fixed-calendar-month summary')).to_have_text("febrero2120")
-        expect(p.locator("#fixed-days")).to_have_text("7 de 18 días hábiles")
+        expect(p.locator('[data-month="02"].fixed-calendar-month summary')).to_have_text("febrero21")
+        expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
         no_clip(p,"#home-fixed-progress")
         p.evaluate("()=>{S.b.payDays={};S.b.cycles={};renderIni();}")
-        expect(p.locator("#fixed-metrics")).to_have_text("Neto a hoy$600.000Meta a hoy$676.667")
+        expect(p.locator("#fixed-metrics")).to_have_text("Neto a hoy$600.000Meta a hoy$580.000")
         assert not errors,errors
         print("Meta y Lista secreta",width,theme,flush=True)
         p.close()

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-inicio-claro-20261208">
+<meta name="release" content="moto-dias-habiles-reales-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -70,7 +70,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
 <link rel="stylesheet" href="/visual-ruta.css?v=20261207-v1">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
-<link rel="stylesheet" href="/fixed-goal.css?v=20261208-v2">
+<link rel="stylesheet" href="/fixed-goal.css?v=20261209-v1">
 </head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
@@ -143,7 +143,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <button type="submit" class="sec">Ir</button>
     </form>
     <p class="fixed-calendar-note" id="fixed-calendar-note"></p>
-    <div class="fixed-calendar-columns" aria-hidden="true"><span>Mes</span><span>Hábiles</span><span>Para meta</span></div>
+    <div class="fixed-calendar-columns" aria-hidden="true"><span>Mes</span><span>Días hábiles</span></div>
     <div id="fixed-calendar-months" aria-label="Meses del año"></div>
     <p class="fixed-calendar-source">Proyección con los festivos nacionales de la <a href="https://jurinfo.jep.gov.co/Normograma/Compilacion/docs/ley_0051_1983.htm" target="_blank" rel="noopener noreferrer">Ley 51 de 1983</a>.</p>
   </details>
@@ -364,7 +364,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <details class="budget-panel" id="budget-goal-settings"><summary>Configurar meta diaria</summary>
       <form id="budget-goal-form">
         <div class="row">
-          <label>Días base de trabajo al mes<input id="sd" type="number" min="1" max="31" required></label>
+          <p class="mute">La meta usa los días hábiles del mes en Colombia.</p>
           <label>Comisión estimada (%)<input id="goal-commission" type="number" min="0" max="99" step="0.1" required></label>
         </div>
         <label>Meta diaria máxima (COP)<input data-pesos id="goal-maximum" inputmode="numeric" placeholder="Opcional"></label>
@@ -396,7 +396,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 <script id="portable-data" type="application/json">null</script>
 <script src="/running-costs.js"></script>
-<script src="/fixed-goal.js?v=20261208-v2"></script>
+<script src="/fixed-goal.js?v=20261209-v1"></script>
 <script>
 const previewIsolated = location.hostname.includes("git-codex-apple-ui-refresh-20261129");
 const portable = document.documentElement.hasAttribute("data-portable");
@@ -621,7 +621,18 @@ function calc(rr, dates, movements){var r=rr||range(),s=S.s;
   o.comb=s.kmgal>0?o.km/s.kmgal*s.galon:0;
   o.mant=o.km*s.mant;
   var gs=0,ms=0,fs=0;o.cats=Object.create(null);g.forEach(function(x){const group=motoGroup(x.c);if(group==="fuel")gs+=x.v;else if(group==="maintenance")ms+=x.v;else if(group==="fixed")fs+=x.v;else{o.gas+=x.v;o.cats[x.c]=(o.cats[x.c]||0)+x.v}});o.eg=o.comb;o.em=o.mant;o.gs=gs;o.ms=ms;if(s.gmode=="real")o.comb=gs;if(s.mmode=="real")o.mant=ms;
-  o.dias=worked.size;o.ef=s.fijos/(s.dias||26)*o.dias;o.fijos=s.fmode=="real"?fs:o.ef;o.ob=(vehicleObligationRecords().reduce((sum,item)=>sum+(Number(item.amount)||0),0)/12)/(s.dias||26)*o.dias;
+  const monthDays=new Map();
+  let workFraction=0;
+  for(const day of worked){
+    if(!MotoFixedGoal.isBusinessDay(day))continue;
+    const month=day.slice(0,7);
+    if(!monthDays.has(month))monthDays.set(month,MotoFixedGoal.calendar(month).days);
+    workFraction+=1/monthDays.get(month);
+  }
+  o.dias=worked.size;
+  o.ef=s.fijos*workFraction;
+  o.fijos=s.fmode=="real"?fs:o.ef;
+  o.ob=vehicleObligationRecords().reduce((sum,item)=>sum+(Number(item.amount)||0),0)/12*workFraction;
   o.neta=o.ing-o.com-o.comb-o.mant-o.gas-o.fijos;
   o.personal=(S.b?.e || []).reduce((total,gasto) =>
     expenseWasPaid(gasto,today) && included(gasto.f) ? total+gasto.v : total, 0);
@@ -745,8 +756,7 @@ function selectedBudgetMonth() {
 }
 function dailyBudgetGoal(settings=S.s,month=iso(new Date()).slice(0,7)) {
   const budget=monthPlan(month);
-  const baseDays=settings.dias || 26;
-  const days=MotoFixedGoal.calendar(month,baseDays).days;
+  const days=MotoFixedGoal.calendar(month).days;
   const minimumRate=Number(rateRanges(settings)[0]);
   const commission=settings.goalCommission ?? 15;
   const fixed=budget/days;
@@ -755,7 +765,7 @@ function dailyBudgetGoal(settings=S.s,month=iso(new Date()).slice(0,7)) {
   const margin=minimumRate*(1-commission/100)-fuelPerKm-maintenancePerKm;
   const km=margin>0?Math.ceil(fixed/margin):null;
   const gross=km===null?null:Math.ceil(km*minimumRate);
-  return {days,baseDays,km,minimumRate,commission,budget,fixed,gross,
+  return {days,km,minimumRate,commission,budget,fixed,gross,
     fuel:km*fuelPerKm,maintenance:km*maintenancePerKm};
 }
 function renderBudgetGoal(month=selectedBudgetMonth()) {
@@ -769,14 +779,14 @@ function renderBudgetGoal(month=selectedBudgetMonth()) {
     row("Meta máxima diaria (global)",S.s.goalMaximum?cop(S.s.goalMaximum):"Por definir")+
     (feasible && S.s.goalMaximum>0 && S.s.goalMaximum<=goal.gross
       ? '<p class="mute">La meta máxima global no supera la mínima calculada para este mes.</p>' : "")+
-    row("Días planeados sin festivos",goal.days+" de "+goal.baseDays)+
+    row("Días hábiles del mes",goal.days)+
     row("Presupuesto personal del mes",cop(goal.budget))+
     row("Presupuesto personal por jornada",cop(goal.fixed))+
     (feasible?row("Gasolina por jornada",cop(goal.fuel))+
       row("Mantenimiento por jornada",cop(goal.maintenance))+
       row("Comisión estimada · "+goal.commission+" %",cop(goal.gross*goal.commission/100))
       :'<p class="mute">La tarifa mínima no cubre el costo por km después de comisiones.</p>');
-  const inputs={sd:goal.baseDays,"goal-commission":goal.commission,"goal-maximum":moneyField(S.s.goalMaximum||"")};
+  const inputs={"goal-commission":goal.commission,"goal-maximum":moneyField(S.s.goalMaximum||"")};
   for(const [id,value] of Object.entries(inputs)) {
     if(!$("budget-goal-settings").open || !$("budget-goal-form").contains(document.activeElement)) $(id).value=value;
   }
@@ -787,12 +797,11 @@ $("budget-alert-threshold").onchange=event=>{
 };
 $("budget-goal-form").onsubmit=event=>{
   event.preventDefault();
-  const days=Number($("sd").value),commission=Number($("goal-commission").value);
-  if(!Number.isInteger(days)||days<1||days>31||
-    !Number.isFinite(commission)||commission<0||commission>=100) return msg("Revisa los valores de la meta");
+  const commission=Number($("goal-commission").value);
+  if(!Number.isFinite(commission)||commission<0||commission>=100) return msg("Revisa los valores de la meta");
   const maximum=positivePesos($("goal-maximum").value);
   if(maximum===null) return msg("Escribe la meta máxima en pesos enteros o déjala vacía");
-  const limits={dias:days,goalCommission:commission};
+  const limits={goalCommission:commission};
   const minimum=dailyBudgetGoal({...S.s,...limits},selectedBudgetMonth()).gross;
   if(maximum>0 && minimum!==null && maximum<=minimum) return msg("La meta máxima debe superar "+cop(minimum));
   const previous=S.s;
@@ -1974,28 +1983,21 @@ function goalRow(label, grossIncome, units, low, high) {
   const [state,mark]=rate<low ? ["goal-missed","↓"] : rate<high ? ["goal-middle","●"] : ["goal-met","✓"];
   return '<div class="gross-rate"><b class="'+state+'">'+mark+' '+cop(rate)+' '+label+'</b></div>';
 }
-function elapsedGoalDays(mode, range, today) {
-  if (!["hoy","semana","cal"].includes(mode)) return 0;
-  let first="";
-  function include(date, amount) {
-    if (amount>0 && date>=range[0] && date<=range[1] && (!first || date<first)) first=date;
+function periodBudgetGoal(range,today){
+  const cutoff=iso(today);
+  const end=range[1]<cutoff?range[1]:cutoff;
+  let days=0,net=0,gross=0,feasible=true;
+  for(const part of MotoFixedGoal.rangeMonths(range[0],end)){
+    const daily=dailyBudgetGoal(S.s,part.month);
+    days+=part.days;
+    net+=part.days*daily.fixed;
+    if(daily.gross===null)feasible=false;
+    else gross+=part.days*daily.gross;
   }
-  for (const entry of S.d) include(entry.f,entry.ing);
-  for (const [date,extra] of Object.entries(S.x||{})) {
-    include(date,(Number(extra.bon)||0)+(Number(extra.otr)||0));
-  }
-  if (!first) return 0;
-  if (mode==="hoy") return 1;
-  let days=0;
-  for (const date=new Date(first+"T00:00:00"); date<=today; date.setDate(date.getDate()+1)) {
-    if (date.getDay()>0 && date.getDay()<6) days++;
-  }
-  return days;
+  return {days,net:Math.round(net),gross:feasible?gross:null};
 }
-function dailyGoalColor(days, income, minimum, maximum) {
-  if (!days || !(minimum > 0)) return "";
-  minimum *= days;
-  maximum *= days;
+function dailyGoalColor(income, minimum, maximum) {
+  if (!(minimum > 0)) return "";
   if (income < minimum) return "goal-missed";
   return maximum > minimum && income >= maximum ? "goal-met" : "goal-middle";
 }
@@ -2606,8 +2608,8 @@ if(week){
 renderWeekDayPicker(week||currentWeek(t),t);
 const o=calc(period);
 const operatingNet=o.ing-o.com-o.motoRegistrado;
-const operatingDailyThreshold=RunningCosts.evaluateDailyNet(0,0,0,dailyBudgetGoal().fixed).threshold;
-const operatingQualifies=operatingNet>operatingDailyThreshold*Math.max(o.dias,1);
+const periodGoal=periodBudgetGoal(period,t);
+const operatingQualifies=operatingNet>periodGoal.net;
 const operatingSpent=o.gs+o.ms;
 const operatingReserve=o.eg+o.em;
 $("finance-costs").innerHTML='<h2 id="home-running-title">GASOLINA / MTTO</h2>'+
@@ -2638,11 +2640,10 @@ renderNextPayment(t,available);renderOdometerCard();
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
 $("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("/km",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Ingreso neto",cop(operatingNet),""," net-tile"],["Gastos totales",cop(o.totalGastos),""," expense-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num"><span class="amount-text">'+x[1]+'</span></div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
-const goalDays=elapsedGoalDays(IP,period,t), minimum=dailyBudgetGoal().gross;
-const incomeColor=dailyGoalColor(goalDays,o.ing,minimum,S.s.goalMaximum);
+const incomeColor=dailyGoalColor(o.ing,periodGoal.gross,S.s.goalMaximum*periodGoal.days);
 const grossValue=$("imini").querySelector(".tile:first-child .num");
 if(incomeColor) grossValue.classList.add(incomeColor);
-if(incomeColor==="goal-missed") grossValue.nextElementSibling.insertAdjacentHTML("beforeend",shortfallNote(goalDays*minimum-o.ing));
+if(incomeColor==="goal-missed") grossValue.nextElementSibling.insertAdjacentHTML("beforeend",shortfallNote(periodGoal.gross-o.ing));
 const netOperatingValue=$("imini").querySelector(".net-tile .num");
 if(operatingQualifies) netOperatingValue.classList.add("pos");
 const gaps=missingDays(period);
@@ -2903,10 +2904,10 @@ function renderOb() {
   renderVehicleObligationCards();
   $("obt").innerHTML=vehicleObligationTotal();
   const annual=records.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
-  const days=S.s.dias||26;
+  const days=MotoFixedGoal.calendar(iso(new Date()).slice(0,7)).days;
   $("vehicle-provision").innerHTML=annual>0?
     row("Reserva mensual estimada",cop(annual/12))+
-    '<p class="mute">'+cop(annual/12/days)+' por jornada, con '+days+' días de trabajo al mes. Es una estimación, no un pago registrado.</p>':"";
+    '<p class="mute">'+cop(annual/12/days)+' por jornada, con '+days+' días hábiles este mes. Es una estimación, no un pago registrado.</p>':"";
   loadOb();
 }
 function renderVehicleObligationCards(){
@@ -3083,7 +3084,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=20261207-v1"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=20261208-v1"></script>
-<script src="/fixed-goal-ui.js?v=20261208-v4"></script>
+<script src="/fixed-goal-ui.js?v=20261209-v1"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

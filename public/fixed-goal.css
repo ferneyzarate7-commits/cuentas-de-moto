@@ -31,7 +31,7 @@ body #t-ini .fixed-progress {
 #fixed-calendar-form label{display:block;margin:0 0 3px;font-size:11px;}
 .fixed-calendar-note,.fixed-calendar-source{font-size:12px;color:var(--ruta-muted);margin:8px 0;overflow-wrap:anywhere;}
 .fixed-calendar-columns,#fixed-calendar .fixed-calendar-month > summary{
-  display:grid;grid-template-columns:minmax(0,1fr) clamp(46px,16vw,85px) clamp(56px,18vw,92px);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(85px,8ch);
   align-items:center;gap:5px;
 }
 .fixed-calendar-columns{text-align:center;font-size:11px;color:var(--ruta-muted);padding:4px 0;}

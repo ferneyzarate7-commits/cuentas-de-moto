@@ -1,7 +1,7 @@
 /* Colombian national holidays: Ley 51 de 1983, art. 1.
    https://jurinfo.jep.gov.co/Normograma/Compilacion/docs/ley_0051_1983.htm */
 globalThis.MotoFixedGoal=(()=>{
-  const cache=new Map(), date=(y,m,d)=>new Date(Date.UTC(y,m-1,d));
+  const cache=new Map(), date=(y,m,d)=>{const day=new Date(0);day.setUTCFullYear(y,m-1,d);return day;};
   const iso=d=>d.toISOString().slice(0,10);
   const add=(d,n)=>date(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()+n);
   const monday=d=>add(d,(8-d.getUTCDay())%7);
@@ -27,7 +27,7 @@ globalThis.MotoFixedGoal=(()=>{
     cache.set(y,out);
     return out;
   }
-  function calendar(month,base,until=""){
+  function calendar(month,until=""){
     const [y,m]=month.split("-").map(Number), last=date(y,m+1,0).getUTCDate();
     const map=holidays(y),excluded=[];
     let plain=0,elapsed=0;
@@ -39,24 +39,39 @@ globalThis.MotoFixedGoal=(()=>{
       if(map.has(k)){excluded.push([k,map.get(k)]);continue;}
       if(k<=until)elapsed++;
     }
-    const days=Math.max(1,Math.min(base,plain)-excluded.length);
-    return {days,elapsed:Math.min(days,elapsed),businessDays:plain-excluded.length,excluded};
+    const days=plain-excluded.length;
+    return {days,elapsed,excluded};
   }
-  function pace(month,base,today,fixed,net){
-    const cal=calendar(month,base,today);
+  function pace(month,today,fixed,net){
+    const cal=calendar(month,today);
     const target=Math.round(fixed*cal.elapsed/cal.days), actual=Math.round(net);
     return {...cal,target,actual,delta:actual-target,remaining:Math.max(0,Math.round(fixed)-actual)};
   }
-  function annual(year,base){
+  function annual(year){
     if(!Number.isInteger(year)||year<1984||year>9999)return [];
     const map=holidays(year);
     return Array.from({length:12},(_,i)=>{
       const month=year+"-"+String(i+1).padStart(2,"0");
-      const value=calendar(month,base);
+      const value=calendar(month);
       const dates=[...map].filter(([day])=>day.startsWith(month+"-")).sort(([a],[b])=>a.localeCompare(b))
         .map(([day,name])=>({day,name,weekday:weekday(new Date(day+"T00:00:00Z"))}));
-      return {month,days:value.days,businessDays:value.businessDays,dates};
+      return {month,days:value.days,dates};
     });
   }
-  return Object.freeze({calendar,pace,annual});
+  function isBusinessDay(day){
+    const d=new Date(day+"T00:00:00Z");
+    return weekday(d)&&!holidays(d.getUTCFullYear()).has(day);
+  }
+  function rangeMonths(start,end){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end)return [];
+    const [year,month]=start.split("-").map(Number), out=[], endDate=new Date(end+"T00:00:00Z");
+    for(let d=date(year,month,1);d<=endDate;d=date(d.getUTCFullYear(),d.getUTCMonth()+2,1)){
+      const key=iso(d).slice(0,7), before=date(d.getUTCFullYear(),d.getUTCMonth()+1,Number(start.slice(8))-1);
+      const total=calendar(key,end);
+      const elapsed=total.elapsed-(key===start.slice(0,7)&&start.slice(8)!=="01"?calendar(key,iso(before)).elapsed:0);
+      if(elapsed)out.push({month:key,days:elapsed});
+    }
+    return out;
+  }
+  return Object.freeze({calendar,pace,annual,isBusinessDay,rangeMonths});
 })();

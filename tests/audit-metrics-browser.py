@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.parse import urlparse
 import csv
+from datetime import datetime, timezone
 import os
 from playwright.sync_api import sync_playwright
 
@@ -12,6 +13,7 @@ BROWSER = os.environ.get("MOTO_CHROMIUM")
 with sync_playwright() as w:
     browser = w.chromium.launch(executable_path=BROWSER, args=["--no-sandbox"])
     page = browser.new_page(viewport={"width": 402, "height": 874}, timezone_id="America/Bogota")
+    page.clock.set_fixed_time(datetime(2026,12,10,16,tzinfo=timezone.utc))
     errors = []
     page.on("pageerror", lambda e: (errors.append(str(e)), print("PAGE ERROR:", e, flush=True)))
 
@@ -87,9 +89,9 @@ with sync_playwright() as w:
       fix();renderJ();const worked=calc();
       const rows=buildMovementRows(f.slice(0,7));
       S.k={};const incentive=calc();
-      return {worked:[worked.ing,worked.dias,worked.fijos],incentive:[incentive.dias,incentive.fijos],labels:rows.map(r=>r[3]),fields:rows.at(0).length};
+      return {worked:[worked.ing,worked.dias,Math.round(worked.fijos)],incentive:[incentive.dias,incentive.fijos],labels:rows.map(r=>r[3]),fields:rows.at(0).length};
     }""")
-    assert result == {"worked":[37000,1,50000],"incentive":[0,0],"labels":["Bono","Propina","Otro ingreso",""],"fields":11},result
+    assert result == {"worked":[37000,1,57143],"incentive":[0,0],"labels":["Bono","Propina","Otro ingreso",""],"fields":11},result
     print("PASS solo incentive does not count as work; bonus with work does; CSV distinguishes extras")
 
     result = page.evaluate("""() => {
