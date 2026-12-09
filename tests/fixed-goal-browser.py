@@ -58,7 +58,7 @@ with sync_playwright() as w:
               payDays:{Arriendo:5,Internet:12},cycles:{},paidOutside:[],occurrenceMarks:[]});
             buildBud();all();loadDay();
          }""")
-        expect(p.locator("#fixed-metrics")).to_have_text("Neto a hoy$600.000Meta a hoy$580.000")
+        expect(p.locator("#fixed-metrics")).to_have_text("Neto para presupuesto$600.000Meta a hoy$580.000")
         expect(p.locator("#fixed-status")).to_have_text("Adelantado $20.000")
         expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
         expect(p.locator("#sd")).to_have_count(0)
@@ -122,7 +122,7 @@ with sync_playwright() as w:
         expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
         no_clip(p,"#home-fixed-progress")
         p.evaluate("()=>{S.b.payDays={};S.b.cycles={};renderIni();}")
-        expect(p.locator("#fixed-metrics")).to_have_text("Neto a hoy$600.000Meta a hoy$580.000")
+        expect(p.locator("#fixed-metrics")).to_have_text("Neto para presupuesto$600.000Meta a hoy$580.000")
         assert not errors,errors
         print("Meta y Lista secreta",width,theme,flush=True)
         p.close()

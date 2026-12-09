@@ -2,12 +2,52 @@ const rootDataKey = K;
 let cacheKey = K + "_cloud";
 let cacheBaseline=storageGet(cacheKey);
 const otherTabHint="Otra pestaña guardó cambios. Guarda un respaldo si tienes cambios pendientes y vuelve a abrir Mi Moto.";
+const otherTabLockHint="Otra pestaña está usando la copia local. Ciérrala o vuelve a la otra pestaña para continuar.";
+const canLockLocalWrites=!portable&&window.isSecureContext&&typeof navigator.locks?.request==="function";
+let localWriteLease=null;
 function cacheChanged(){return storageGet(cacheKey)!==cacheBaseline;}
-function selectCache(key){cacheKey=key;cacheBaseline=storageGet(key);}
+function selectCache(key){
+  releaseLocalWriteLease();
+  cacheKey=key;cacheBaseline=storageGet(key);
+  acquireLocalWriteLease();
+}
+function releaseLocalWriteLease(){
+  const entry=localWriteLease;
+  localWriteLease=null;
+  if(!entry)return;
+  if(entry.release)entry.release();
+  else entry.request.abort();
+}
+function acquireLocalWriteLease(){
+  if(!canLockLocalWrites||document.hidden||localWriteLease)return;
+  const entry={key:cacheKey,request:new AbortController(),release:null};
+  localWriteLease=entry;
+  void navigator.locks.request("moto-cache:"+entry.key,{mode:"exclusive",signal:entry.request.signal},async()=>{
+    if(localWriteLease!==entry)return;
+    if(document.hidden){localWriteLease=null;return;}
+    const held=new Promise(resolve=>{entry.release=resolve;});
+    if(cacheChanged())statusText(otherTabHint,"conflict");
+    else if(cloudUser)void synchronize();
+    else if(lastStatusMessage===otherTabLockHint)localStatus(true,guestHasWork(S));
+    await held;
+  }).catch(error=>{
+    if(localWriteLease!==entry)return;
+    localWriteLease=null;
+    if(error.name!=="AbortError")statusText("El navegador no permitió proteger la copia local. No se guardarán nuevos cambios hasta reabrir la app.","error");
+  });
+}
+function cacheWriteBlock(){
+  if(cacheChanged())return otherTabHint;
+  if(canLockLocalWrites && (!localWriteLease?.release||localWriteLease.key!==cacheKey)){
+    acquireLocalWriteLease();
+    return otherTabLockHint;
+  }
+  return "";
+}
 function persistCache(value){
-  // Compare the last copy this tab read or wrote. Never replace an observed
-  // newer copy automatically, even while offline or on guest accounts.
-  if(cacheChanged()||!storageSet(cacheKey,value))return false;
+  // Both comparison and synchronous write happen under the Web Lock.
+  // File/insecure legacy contexts still use the previous stale-copy guard.
+  if(cacheWriteBlock()||!storageSet(cacheKey,value))return false;
   cacheBaseline=value;
   return true;
 }
@@ -74,11 +114,23 @@ function refreshContinuityNotice() {
   }
   $("offline-continuity").hidden=portable || navigator.onLine;
 }
-const statusText = text => {
+const syncRecovery=document.createElement("aside");
+syncRecovery.id="sync-recovery";
+syncRecovery.className="continuity-notice";
+syncRecovery.hidden=true;
+syncRecovery.innerHTML='<p class="continuity-title" id="sync-recovery-heading" role="status"></p><p id="sync-recovery-detail"></p>'+
+  '<button type="button" class="sec" id="sync-copy-recovery">Descargar copia y borradores</button> '+
+  '<button type="button" class="sec" id="sync-reload-recovery">Volver a cargar</button>';
+document.querySelector("header.mast").after(syncRecovery);
+$("sync-copy-recovery").onclick=()=>downloadRecovery();
+$("sync-reload-recovery").onclick=()=>{
+  if(window.confirm("¿Volver a cargar la copia guardada? Descarga una copia primero si necesitas conservar tus cambios sin guardar."))location.reload();
+};
+const statusText = (text, explicitState="") => {
   lastStatusMessage=text;
   const indicator = $("cst");
   const lower = text.toLowerCase();
-  const state = text.includes("Sincronizado") ? "synced"
+  const state = explicitState || (text.includes("Sincronizado") ? "synced"
     : lower.includes("no se pudo") ? "error"
     : lower.includes("sin conexión") ? "offline"
     : lower.includes("archivo local") ? "portable"
@@ -86,15 +138,16 @@ const statusText = text => {
     : lower.includes("pendiente") ? "pending"
     : lower.includes("guardando") ? "saving"
     : lower.includes("sin sesión") || lower.includes("inicia sesión") ? "signed-out"
-    : "info";
+    : "info");
   const label = {
     synced: "Sincronizado",
-    pending: "Pendiente",
+    pending: "Guardado aquí · pendiente",
     offline: "Sin conexión",
     saving: "Guardando",
     local: "Guardado aquí",
     portable: "Archivo local",
-    error: "Error",
+    error: "No guardado",
+    conflict: "Conflicto de pestañas",
     "signed-out": "Sin sesión",
     info: "Estado actualizado",
   }[state];
@@ -104,6 +157,11 @@ const statusText = text => {
   indicator.title = text + (last ? " · Última sincronización: " + last.full : "");
   refreshContinuityNotice();
   const localWarning=indicator.dataset.localCopy==="failed" ? " No se guardó una copia actualizada en este dispositivo." : "";
+  syncRecovery.hidden=state!=="conflict" && (state!=="error"||Boolean(localWarning));
+  if(!syncRecovery.hidden){
+    $("sync-recovery-heading").textContent=state==="conflict"?"Cambio bloqueado":"Cambio no guardado";
+    $("sync-recovery-detail").textContent=text;
+  }
   indicator.title+=localWarning;
   indicator.setAttribute("aria-label", "Estado de sincronización: " + text + (last ? ". Última sincronización: " + last.full : "")+localWarning);
   const walletStatus=$("wallet-save-status");
@@ -354,12 +412,15 @@ guestImportButton.onclick = async () => {
   if (!cloudUser || busy || conflict || dirty) return;
   const guest = guestSnapshot();
   if (!guestHasWork(guest)) return refreshGuestImport(false);
+  const blocked=cacheWriteBlock();
+  if(blocked){guestImportText.textContent=blocked;statusText(blocked,"conflict");return;}
   if (!confirm("¿Copiar los datos guardados sin sesión a esta cuenta vacía? La copia del dispositivo se conservará.")) return;
   busy=true;
   document.body.inert=true;
   guestImportButton.disabled=true;
   try {
     const remote = await readAccount();
+    if(cacheWriteBlock()){guestImportText.textContent="La importación se detuvo porque cambió la copia local.";return;}
     if (remote.data != null || dirty) {
       refreshGuestImport(false);
       guestImportText.textContent = "La cuenta ya tiene datos o cambios pendientes. No se importó ni reemplazó nada.";
@@ -395,10 +456,13 @@ function markConflict() {
 }
 resolveButton.onclick = async () => {
   if (!cloudUser || busy || !conflict) return;
+  const blocked=cacheWriteBlock();
+  if(blocked){statusText(blocked,"conflict");return;}
   busy=true;
   resolveButton.disabled=true;
   try {
     const remote = await readAccount();
+    if(cacheWriteBlock())return statusText("La revisión de versiones se detuvo porque cambió la copia local.","conflict");
     const choice = prompt("Escribe NUBE para conservar la versión de tu cuenta o LOCAL para enviar la de este dispositivo. Primero puedes descargar un respaldo con tus cambios en Ajustes.");
     const selected = choice?.trim().toUpperCase();
     if (selected !== "NUBE" && selected !== "LOCAL") return;
@@ -427,6 +491,7 @@ function blankAccountData() {
   return {s:{galon:16500,kmgal:110,mant:130,fijos:0,dias:24,meta:1000},d:[],g:[]};
 }
 function clearIdentityDrafts() {
+  window.MotoWalletDrafts?.clear();
   // A draft (including its selected date) belongs only to the account that opened it.
   $("f").value=iso(new Date());
   loadDay();
@@ -643,9 +708,10 @@ function setupCloudLogin() {
   });
 }
 function queueSave({requireLocal=false}={}) {
-  if(cacheChanged()){
+  const blocked=cacheWriteBlock();
+  if(blocked){
     if(!requireLocal)localSaveFailed=true;
-    statusText(otherTabHint);
+    statusText(blocked,"conflict");
     return false;
   }
   const previousDirty=dirty, previousLocalSaveFailed=localSaveFailed;
@@ -674,7 +740,12 @@ function queueSave({requireLocal=false}={}) {
 async function synchronize() {
   if (portable || !cloudUser) return;
   if (busy || conflict) return;
-  if(cacheChanged()){statusText(otherTabHint);return;}
+  const blocked=cacheWriteBlock();
+  if(blocked){
+    // Startup may queue briefly for the lease; its grant resumes the sync.
+    if(blocked===otherTabHint||dirty)statusText(blocked,"conflict");
+    return;
+  }
   busy=true;
   const owner=cloudUser.id, generation=authGeneration;
   const sameOwner=()=>cloudUser?.id===owner && authGeneration===generation;
@@ -683,7 +754,7 @@ async function synchronize() {
     if (!dirty) {
       const remote = await readAccount();
       if (!sameOwner()) return;
-      if(cacheChanged())return statusText(otherTabHint);
+      if(cacheChanged())return statusText(otherTabHint,"conflict");
       if (dirty && revision !== remote.version) return markConflict();
       if (!dirty && remote.version !== revision) displayData(remote.data || blankAccountData(),{preserveJourney:true});
       revision = remote.version;
@@ -691,7 +762,8 @@ async function synchronize() {
       persist();
     }
     while (dirty) {
-      if(cacheChanged())return statusText(otherTabHint);
+      const blocked=cacheWriteBlock();
+      if(blocked)return statusText(blocked,"conflict");
       const snapshot = JSON.stringify(S);
       let result;
       try {
@@ -715,7 +787,8 @@ async function synchronize() {
     refreshGuestImport(remoteEmpty);
     $("export-full").disabled = false;
     storageSet(K+"_last_synced",new Date().toISOString());
-    statusText(cacheChanged()?otherTabHint:"✓ Sincronizado con tu cuenta");
+    if(cacheChanged())statusText(otherTabHint,"conflict");
+    else statusText("✓ Sincronizado con tu cuenta");
   } catch {
     if (!sameOwner()) return;
     statusText(dirty && !persist()
@@ -763,6 +836,7 @@ function refreshCalendarOnReturn() {
   }
 }
 function resumeApp(){
+  acquireLocalWriteLease();
   refreshCalendarOnReturn();
   refreshContinuityNotice();
   if(navigator.onLine) void synchronize();
@@ -780,11 +854,13 @@ window.addEventListener("focus",resumeApp);
 // pageshow (including back/forward cache) without dispatching a focus event.
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden) resumeApp();
-  else clearTimeout(rolloverTimer);
+  else {clearTimeout(rolloverTimer);releaseLocalWriteLease();}
 });
+window.addEventListener("pagehide",releaseLocalWriteLease);
 window.addEventListener("pageshow",resumeApp);
 refreshCalendarOnReturn();
 refreshContinuityNotice();
+acquireLocalWriteLease();
 setInterval(()=>{if(dirty && !document.hidden) synchronize()},15000);
 setupCloudLogin();
 if (portable) localStatus(true,guestHasWork(S));
@@ -804,7 +880,7 @@ function fitAmounts() {
     }
   });
   const elements = [...document.querySelectorAll(
-    ".sec-tab.on .tile .num, .sec-tab.on .big, .sec-tab.on .kv b, .sec-tab.on .expense-amount, .sec-tab.on .vehicle-field strong, .sec-tab.on .close-totals output, #t-ini.on #wallet-summary b"
+    ".sec-tab.on .tile .num, .sec-tab.on .big, .sec-tab.on .kv b, .sec-tab.on .expense-amount, .sec-tab.on .vehicle-field strong, .sec-tab.on .close-totals output, #t-ini.on #wallet-summary b, #t-ini.on .home-operation-value:not(#home-journey-metrics)"
   )].filter(el => el.clientWidth);
   const sizes = elements.map(el => {
     el.removeAttribute("data-fit");
@@ -854,7 +930,7 @@ function clearLegacyCopies() {
 }
 const resetPanel=$("reset-confirmation"), resetWord=$("reset-word"), confirmReset=$("reset-confirm");
 const resetDescriptions={
-  activity:"Borrarás las jornadas, ingresos y gastos de moto y personales. Conservarás saldos, presupuesto, pagos marcados y ficha de la moto.",
+  activity:"Borrarás las jornadas, ingresos y gastos de moto y personales. Conservarás los saldos por cuenta, presupuesto, pagos marcados y ficha de la moto.",
   vehicle:"Borrarás la ficha, el odómetro, los documentos, las obligaciones, los mantenimientos y los repuestos. Conservarás los movimientos y saldos.",
   all:"Borrarás todos los movimientos, saldos, presupuestos, datos de la moto y ajustes."
 };
@@ -864,12 +940,25 @@ $("reset-scope").onchange=()=>{
   confirmReset.disabled=true;
   $("reset-result").textContent="";
 };
-function resetSnapshot(scope,current,reading=null){
+function activityCashCutover(){
+  const day=iso(new Date());
+  const month=day.slice(0,7);
+  const available=openingBalance(month)+calc([month+"-01",day,1]).cashMovement;
+  const legacyDebits=expenseLegacyDebitTotal();
+  return {month,available,legacyDebits};
+}
+function activityResetImpact(cut){
+  return " Disponible antes y después: "+cop(cut.available)+". Se guardará como saldo inicial de corte de este mes."+
+    (cut.legacyDebits?" El cuadre dejará de descontar "+cop(cut.legacyDebits)+" en débitos anteriores de los gastos que se borrarán.":"");
+}
+let pendingResetCashSignature="";
+function resetSnapshot(scope,current,reading=null,cut=scope==="activity"?activityCashCutover():null){
   const clearedAt=Date.now();
   const zero={soat:0,tec:0,imp:0,seg:0};
   if(scope==="all") return {s:{},d:[],g:[],p27:zero,clearedAt};
   if(scope==="activity") {
-    const next={...current,d:[],g:[],k:{},x:{},b:{...current.b,e:[]}};
+    const next={...current,d:[],g:[],k:{},x:{},b:{...current.b,e:[]},
+      openingBalances:{...current.openingBalances,[cut.month]:cut.available}};
     if(Number.isFinite(reading)) {
       next.mo={...current.mo,km:reading};
       next.odo={value:reading,date:iso(new Date()),km:0};
@@ -886,7 +975,10 @@ function resetSnapshot(scope,current,reading=null){
 $("reset-data").onclick=()=>{
   $("reset-result").textContent="";
   const scope=$("reset-scope").value;
-  $("reset-warning").textContent=resetDescriptions[scope]+" Se aplicará a "+(cloudUser&&!portable?"tu cuenta y sus dispositivos sincronizados.":"los datos de este dispositivo.");
+  const cut=scope==="activity"?activityCashCutover():null;
+  pendingResetCashSignature=JSON.stringify(cut);
+  $("reset-warning").textContent=resetDescriptions[scope]+(cut?activityResetImpact(cut):"")+
+    " Se aplicará a "+(cloudUser&&!portable?"tu cuenta y sus dispositivos sincronizados.":"los datos de este dispositivo.");
   resetWord.value="";
   confirmReset.disabled=true;
   resetPanel.hidden=false;
@@ -906,9 +998,16 @@ confirmReset.onclick = async () => {
     result.textContent = conflict ? "Revisa las versiones antes de limpiar los datos." : "Espera a que termine la sincronización.";
     return;
   }
-  if(cacheChanged()){result.textContent=otherTabHint;return;}
+  const blocked=cacheWriteBlock();
+  if(blocked){result.textContent=blocked;statusText(blocked,"conflict");return;}
   const scope=$("reset-scope").value;
-  const empty = resetSnapshot(scope,S,scope==="activity"?odometerValue():null);
+  const cut=scope==="activity"?activityCashCutover():null;
+  if(JSON.stringify(cut)!==pendingResetCashSignature){
+    $("reset-data").click();
+    result.textContent="El Disponible cambió. Revisa el nuevo importe antes de confirmar.";
+    return;
+  }
+  const empty = resetSnapshot(scope,S,scope==="activity"?odometerValue():null,cut);
   busy = true;
   document.body.inert = true;
   try {
@@ -941,25 +1040,112 @@ confirmReset.onclick = async () => {
   }
 };
 
+function downloadDataFile(body,type,name){
+  const link=document.createElement("a"), url=URL.createObjectURL(new Blob([body],{type}));
+  link.href=url;link.download=name;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function downloadJSON(){
+  try {downloadDataFile(JSON.stringify(S),"application/json;charset=utf-8","Mi-Moto-respaldo-"+iso(new Date())+".json");}
+  catch {msg("No se pudo descargar la copia. También puedes usar «Copiar mis datos».");}
+}
+function downloadRecovery(){
+  try{
+    const take=ids=>Object.fromEntries(ids.map(id=>{
+      const field=$(id);
+      return [id,field?.type==="checkbox"?Boolean(field.checked):field?.value??""];
+    }));
+    const drafts={
+      jornada:take(["f","km","h","xb","xp","xo","shift-start-1","shift-end-1","shift-start-2","shift-end-2",...Array.from(document.querySelectorAll("#approws input[id^='i_']"),input=>input.id)]),
+      gasto:take(["gt","gf","gc","gv","expense-note","expense-wallet","expense-budget-next"]),
+      saldos:Object.fromEntries(Array.from(document.querySelectorAll(".wallet-inline-amount"),input=>[input.dataset.walletKey,input.value])),
+      saldoInicial:take(["opening-month","opening-amount"])
+    };
+    downloadDataFile(JSON.stringify({datosVisibles:S,borradores:drafts},null,2),"text/plain;charset=utf-8","Mi-Moto-recuperacion-"+iso(new Date())+".txt");
+    msg("Copia de recuperación descargada. Los borradores no se restauran automáticamente.");
+  }catch{msg("No se pudo descargar la copia de recuperación. Conserva los datos antes de recargar.");}
+}
+const exportBox=$("export-full").parentElement;
+const jsonButton=document.createElement("button");
+jsonButton.id="export-json";jsonButton.className="sec";jsonButton.type="button";
+jsonButton.textContent="Descargar respaldo JSON";
+jsonButton.onclick=downloadJSON;
+exportBox.prepend(jsonButton);
+exportBox.querySelector("p").textContent="El respaldo JSON se descarga sin internet. El HTML también puede descargarse sin conexión si la plantilla de esta versión ya está disponible. Los archivos con datos son privados.";
+const importBox=$("imp");
+const importLabel=document.createElement("label"), importFile=document.createElement("input");
+importFile.id="backup-json-file";importFile.type="file";importFile.accept=".json,application/json";
+importLabel.htmlFor=importFile.id;importLabel.textContent="O elige un respaldo JSON";
+importBox.after(importLabel,importFile);
+importFile.onchange=async()=>{
+  const status=$("backup-import-status"), f=importFile.files?.[0], scope=cacheKey;
+  if(!f)return;
+  try{
+    if(f.size>15000000)throw Error("El respaldo supera el límite de 15 MB.");
+    const contents=await f.text();
+    if(cacheKey!==scope)return;
+    importBox.value=contents;
+    status.textContent="Archivo cargado en el formulario. Pulsa Restaurar para validarlo.";
+  }catch(error){status.textContent=f.size>15000000?"El respaldo supera el límite de 15 MB.":"No se pudo leer el archivo seleccionado.";}
+  finally {importFile.value="";}
+};
+const portableTemplateMarker='<script id="portable-data" type="application/json">null</script>';
+const portableRootMarker='<html lang="es" data-portable>';
+const portableRelease=document.querySelector('meta[name="release"]')?.content||"";
+const portableCacheName="moto-portable-template-v1";
+let templateMemory=null, templateJob=null;
+function validPortableTemplate(template){
+  return template.includes(portableTemplateMarker)&&template.includes(portableRootMarker)&&
+    template.includes('<meta name="release" content="'+portableRelease+'">');
+}
+async function getPortableTemplate(){
+  if(templateMemory)return templateMemory;
+  if(templateJob)return templateJob;
+  if(portable||!portableRelease)throw Error("template");
+  const key="/cuentas-portatil.html?v="+encodeURIComponent(portableRelease);
+  templateJob=(async()=>{
+    const cache=await (window.caches?.open(portableCacheName)??Promise.resolve(null)).catch(()=>null);
+    const stored=await cache?.match(key).catch(()=>null);
+    if(stored){
+      const template=await stored.text();
+      if(validPortableTemplate(template)){
+        templateMemory=template;return template;
+      }
+    }
+    if(!navigator.onLine)throw Error("offline-template");
+    const response=await fetch(key,{cache:"no-store",credentials:"same-origin"});
+    if(!response.ok)throw Error("template");
+    const cacheCopy=response.clone(),template=await response.text();
+    if(!validPortableTemplate(template))throw Error("template");
+    templateMemory=template;
+    if(cache){
+      await cache.put(key,cacheCopy).catch(()=>{});
+      // Keep compatible old templates for other open tabs, without accumulating indefinitely.
+      const keys=await cache.keys().catch(()=>[]);
+      for(const request of keys.slice(0,Math.max(0,keys.length-3))){
+        if(new URL(request.url).searchParams.get("v")!==portableRelease)await cache.delete(request).catch(()=>{});
+      }
+    }
+    return template;
+  })().finally(()=>{templateJob=null;});
+  return templateJob;
+}
+function warmPortableTemplate(){
+  if(!portable&&navigator.onLine)void getPortableTemplate().catch(()=>{});
+}
+window.addEventListener("online",warmPortableTemplate);
+if(!portable)setTimeout(warmPortableTemplate,4000);
 async function downloadPortable(includeData,data=S) {
-  const json = includeData ? JSON.stringify(data).replace(/</g, "\\u003c") : "null";
-  try {
-    const response = await fetch("/cuentas-portatil.html", {cache:"no-store"});
-    if (!response.ok) throw Error("template");
-    const template = await response.text();
-    const placeholder = '<script id="portable-data" type="application/json">null</script>';
-    if (!template.includes(placeholder) || !template.includes('<html lang="es" data-portable>')) throw Error("template");
-    const html = template.replace('<html lang="es" data-portable>', () => '<html lang="es" data-portable="' + crypto.randomUUID() + '">')
-      .replace(placeholder, () => '<script id="portable-data" type="application/json">' + json + '</script>');
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(new Blob([html], {type:"text/html;charset=utf-8"}));
-    link.href = url;
-    link.download = "Cuentas-de-moto-" + (includeData ? "con-datos-" + iso(new Date()) : "sin-datos") + ".html";
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  } catch { msg("No se pudo descargar el HTML. Revisa la conexión e inténtalo de nuevo."); }
+  const json=includeData?JSON.stringify(data).replace(/</g,"\\u003c"):"null";
+  const scope=cacheKey;
+  try{
+    const template=await getPortableTemplate();
+    if(cacheKey!==scope)return;
+    const html=template.replace(portableRootMarker,()=>'<html lang="es" data-portable="'+crypto.randomUUID()+'">')
+      .replace(portableTemplateMarker,()=>'<script id="portable-data" type="application/json">'+json+'</script>');
+    downloadDataFile(html,"text/html;charset=utf-8","Cuentas-de-moto-"+(includeData?"con-datos-"+iso(new Date()):"sin-datos")+".html");
+  }catch{msg("No hay una plantilla HTML disponible. Puedes descargar el respaldo JSON sin internet.");}
 }
 $("export-full").onclick = () => downloadPortable(true);
 $("export-empty").onclick = () => downloadPortable(false);

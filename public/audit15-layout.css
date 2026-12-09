@@ -1,0 +1,34 @@
+/* Shared layout for reconciled home metrics and the compact, dated agenda. */
+#t-ini.on .home-summary .home-card-grid :is(#imini > .tile .num,.home-operation > .home-operation-value) {
+  font-size:var(--fit,clamp(12.5px,3.55vw,18px)) !important;
+  font-variant-numeric:tabular-nums;
+}
+#t-ini.on .home-summary .home-card-grid :is(#imini > .tile,.home-operations > .home-operation) {
+  grid-template-rows:minmax(2.2em,auto) minmax(1.55em,auto) minmax(2.3em,auto);
+}
+@supports (grid-template-rows:subgrid) {
+  #t-ini.on .home-summary .home-card-grid :is(#imini > .tile,.home-operations > .home-operation) {
+    grid-template-rows:subgrid;
+  }
+}
+#t-ini.on #imini .net-basis-link {
+  grid-row:3; min-width:0; max-width:100%; margin:0; padding:2px 3px;
+  min-height:28px; justify-self:center; align-self:start;
+  font-size:var(--home-secondary-size); color:var(--muted,var(--mute)); border-color:transparent;
+}
+#t-ini.on #imini .net-basis-link:focus-visible {outline:2px solid currentColor;outline-offset:0}
+#t-ini.on #home-journey-metrics {white-space:nowrap;font-size:min(clamp(12.5px,3.55vw,18px),calc(100cqi / var(--journey-fit,12))) !important;}
+#next-payment .agenda-due-week {display:block; color:var(--mute);font-size:11px;line-height:1.25;}
+#next-payment .payment-week-title {min-width:0;overflow-wrap:anywhere;}
+#next-payment .agenda-empty {margin:12px 0;}
+#t-res .finance-cost-table {table-layout:fixed; width:100%; margin:10px 0;}
+#t-res .finance-cost-table th:first-child {width:42%;}
+#t-res .finance-cost-table :is(th,td) {overflow-wrap:anywhere;white-space:normal;font-size:clamp(10px,3vw,13px);}
+#t-res .finance-cost-table :is(th,td):not(:first-child){text-align:right;font-variant-numeric:tabular-nums;}
+#t-res #chart-days[hidden] {display:none;}
+/* The net tile has one action; its whole surface is the target on narrow phones. */
+#t-ini.on #imini .net-tile {position:relative;}
+#t-ini.on #imini .net-basis-link {position:static;}
+#t-ini.on #imini .net-basis-link::after {content:"";position:absolute;inset:0;border-radius:inherit;}
+#t-res .cost-share-toggle {min-height:44px;}
+#t-ini.on .home-summary .home-card-grid :is(.amount-text,.home-operation-value) {white-space:nowrap;overflow-wrap:normal;}

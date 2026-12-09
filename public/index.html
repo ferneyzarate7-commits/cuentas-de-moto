@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-qa-integridad-20261209">
+<meta name="release" content="moto-auditoria15-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -69,8 +69,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/redesign-moto.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
 <link rel="stylesheet" href="/visual-ruta.css?v=20261207-v1">
+<link rel="stylesheet" href="/wallet-qa.css?v=20261209">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
-<link rel="stylesheet" href="/fixed-goal.css?v=20261209-grid">
+<link rel="stylesheet" href="/fixed-goal.css?v=20261209-audit15">
+<link rel="stylesheet" href="/audit15-layout.css?v=1">
 </head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
@@ -332,17 +334,16 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <h2 id="finance-rates-title">Rentabilidad de la moto</h2>
     <p class="mute finance-basis">Utilidad según ajustes, sin bonos ni propinas. Incluye otros ingresos y no descuenta gastos personales.</p>
     <div id="finance-rates" class="finance-overview"></div>
-    <details class="budget-panel finance-breakdown"><summary>Ver cálculo de rentabilidad</summary><div id="frent"></div></details>
+
   </section>
   <section class="card finance-section ruta-trend-card" aria-labelledby="chart-title">
-    <h2 id="chart-title">Resultado diario según ajustes</h2><p class="mute finance-basis">Últimos días hasta hoy, independiente del filtro.</p>
+    <h2 id="chart-title">Resultado diario según ajustes</h2><p class="mute finance-basis">Últimos días del período seleccionado. Incluye gastos personales registrados.</p>
     <div id="ruta-trend-graphic"></div><button type="button" class="sec" id="chart-days" aria-controls="ruta-trend-graphic ievo">Ver 14 días</button>
   </section>
-  <section class="card finance-section" aria-labelledby="finance-month-title">
-    <p class="finance-context">Comparación fija · No cambia con el filtro</p>
-    <h2 id="finance-month-title">Comparación mensual</h2><div id="month-comparison"></div>
-  </section>
-  <details class="card budget-panel finance-details"><summary>Detalle de costos del período</summary><div id="kv"></div><h3>Distribución de costos</h3><div id="fcat"></div></details>
+  <details class="card budget-panel finance-details" id="finance-month-panel">
+    <summary>Comparación mensual · independiente</summary><div id="month-comparison"></div>
+  </details>
+  <details class="card budget-panel finance-details"><summary>Costos y utilidad del período</summary><div id="kv"></div></details>
   <details class="card budget-panel finance-details"><summary>Tendencias diarias</summary>
     <h3>Rentabilidad por día de la semana</h3><div id="weekday-profit"></div>
     <h3>Cifras por fecha</h3><div id="ievo"></div>
@@ -464,7 +465,7 @@ function cop(n) {
   return (value < 0 ? "-$" : "$") + pesos.format(Math.abs(value));
 }
 function moneyField(value) { return value === "" || value == null ? "" : cop(value); }
-const strictMoneyField=field=>field.matches?.('#gv, #mv, #obb, #approws input[data-pesos], #t-set input[data-pesos]');
+const strictMoneyField=field=>field.matches?.('#gv, #mv, #obb, #bcat input[id^="ba_"], #approws input[data-pesos], #t-set input[data-pesos]');
 document.addEventListener("beforeinput",event=>{
   const field=event.target;
   if(!strictMoneyField(field) || !event.cancelable || event.isComposing ||
@@ -661,7 +662,7 @@ function row(a,b,c){return'<div class="kv"><span>'+a+'</span><b'+(c?' class="'+c
 function renderSet(){var s=S.s;$("sg").value=moneyField(s.galon);$("sk").value=String(s.kmgal).replace(".",",");$("sm").value=moneyField(s.mant);const ranges=rateRanges(s);["smeta","smeta-max","smeta-hour","smeta-hour-max"].forEach((id,i)=>$(id).value=moneyField(ranges[i]));$("sfm").value=s.fmode||"real";$("sgm").value=s.gmode||"calc";$("smm").value=s.mmode||"calc";
   for(const field of $("t-set").querySelectorAll("input")) setSettingFieldError(field,"");
   $("cpk").textContent="Costo variable actual: "+cop(s.kmgal>0?s.galon/s.kmgal+s.mant:0)+" por km. Su tarifa por km debe quedar por encima de esto."}
-function all(){fix();updateWeekLabels();renderHist();if($("t-res").classList.contains("on")){renderRes();renderIni2();}renderSet();renderBud();renderGC();renderIni();renderMoto();renderMoto2();renderCom();renderJ();renderAx();renderOb();refreshDateWeekdays()}
+function all(){fix();updateWeekLabels();renderHist();if($("t-res").classList.contains("on")){renderRes();}renderSet();renderBud();renderGC();renderIni();renderMoto();renderMoto2();renderCom();renderJ();renderAx();renderOb();refreshDateWeekdays()}
 $("f").value=iso(new Date());
 function setSettingFieldError(field,message){
   if(!field.id) return;
@@ -1123,15 +1124,20 @@ function buildBud(){
 $("bcat").addEventListener("change",event=>{
   if(event.target.id.startsWith("bd_")) $("cycle_"+event.target.id.slice(3)).hidden=event.target.value!=="cycle";
 });
+$("bcat").addEventListener("input",event=>{if(event.target.id.startsWith("ba_"))setSettingFieldError(event.target,"");});
 function applyBud(added) {
   const rows = BK.map((previous, index) => ({
     previous,
     name: $("bn_" + index).value.trim() || previous,
-    amount: money($("ba_" + index).value),
+    amount: positivePesos($("ba_" + index).value),
+    amountField: $("ba_" + index),
     valueMode: $("bv_" + index).value,
     day: $("bd_" + index).value,
     cycle:{days:Number($("interval_"+index).value),start:$("anchor_"+index).value},
   }));
+  for(const entry of rows)setSettingFieldError(entry.amountField,entry.amount===null?"Escribe pesos enteros, por ejemplo 35.000.":"");
+  const invalidAmount=rows.find(entry=>entry.amount===null);
+  if(invalidAmount){invalidAmount.amountField.focus();return false;}
   if (added) rows.push({name:added, amount:0});
   const included=new Set(BK);
   const untouched=Object.keys(S.b.cat).filter(name=>!included.has(name));
@@ -1193,22 +1199,28 @@ function applyBud(added) {
   S.b.monthlyCat=monthly;
   return true;
 }
-function saveBudgetCategories(message) {
-  save();
+function saveBudgetCategories(message,previous=null) {
+  if(previous && !save({requireLocal:true})){S.b=previous;msg("No se guardó el presupuesto. Tus valores anteriores siguen intactos.");return false;}
+  if(!previous)save();
   buildBud();
   renderBud();
   renderGC();
   renderHist();
   renderIni();
   msg(message);
+  return true;
 }
-$("saveB").onclick = () => { if (applyBud()) saveBudgetCategories("Cambios guardados"); };
+function commitBudgetCategories(added,message){
+  const previous=S.b;
+  S.b=JSON.parse(JSON.stringify(previous));
+  if(!applyBud(added)){S.b=previous;return false;}
+  return saveBudgetCategories(message,previous);
+}
+$("saveB").onclick = () => {commitBudgetCategories(null,"Cambios guardados");};
 $("badd").onclick = function() {
   const name = $("bnew").value.trim();
   if (!name) return msg("Escribe un nombre");
-  if (!applyBud(name)) return;
-  $("bnew").value = "";
-  saveBudgetCategories("Categoría agregada");
+  if(commitBudgetCategories(name,"Categoría agregada"))$("bnew").value="";
   const added=[...$("bcat").children].find(entry=>entry.dataset.name===name);
   if(added){added.open=true; added.querySelector("input").focus();}
 };
@@ -1319,13 +1331,14 @@ function reserveLine(label, amount, detail) {
 }
 let chartDays = matchMedia("(max-width: 779px)").matches ? 7 : 14;
 function evo(count) {
-  const today = new Date();
-  const days = Array.from({length:count}, (_, index) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() - count + 1 + index);
-    const day = iso(date);
-    return {day, net:calc([day, day, 1]).disponible};
-  });
+  const limit=iso(new Date()),period=range(),end=period[1]<limit?period[1]:limit;
+  const days=[];
+  for(let date=new Date(end+"T12:00:00");days.length<count&&iso(date)>=period[0];date.setDate(date.getDate()-1)){
+    const day=iso(date);
+    days.push({day,net:calc([day,day,1]).disponible});
+  }
+  days.reverse();
+  if(!days.length)return '<p class="mute">No hay días transcurridos en este período.</p>';
   const largest = Math.max(1, ...days.map(({net}) => Math.abs(net)));
   const hasLosses = days.some(({net}) => net < 0);
   const hasGains = days.some(({net}) => net > 0);
@@ -1349,17 +1362,19 @@ function evo(count) {
     '<ol class="daily-chart ' + scale + '" aria-label="Resultado diario según ajustes después de gastos personales, en COP">' + items + '</ol>';
 }
 function renderIni2(){
-  $("chart-title").textContent="Resultado diario según ajustes · "+chartDays+" días";
   if(!$("t-res").classList.contains("on"))return;
   $("ievo").innerHTML=evo(chartDays);
-  const bars=$("ievo").querySelector(".ruta-column-chart");
-  if(bars)$("ruta-trend-graphic").replaceChildren(bars);
+  const bars=$("ievo").querySelector(".ruta-column-chart"), days=$("ievo").querySelectorAll(".daily-row").length;
+  $("ruta-trend-graphic").replaceChildren(...(bars?[bars]:[]));
+  $("chart-title").textContent="Resultado diario según ajustes"+(days>1?" · "+days+" días":"");
+  const period=range(),end=[period[1],iso(new Date())].sort()[0];
+  $("chart-days").hidden=(Date.parse(end)-Date.parse(period[0]))/864e5+1<=7;
   $("chart-days").textContent=chartDays===7?"Ver 14 días":"Ver 7 días";
 }
 $("chart-days").onclick=()=>{chartDays=chartDays===7?14:7;renderIni2()};
 $("ievo").closest("details").addEventListener("toggle",()=>renderIni2());
 $("ic1").value=$("ic2").value=$("fc1").value=$("fc2").value=iso(new Date());bindDateRange("i", function(){renderIni();renderIni2()});
-bindDateRange("f", renderRes);
+bindDateRange("f",()=>renderRes());
 function bindDateRange(prefix, render) {
   const start = $(prefix + "c1");
   const end = $(prefix + "c2");
@@ -1642,7 +1657,7 @@ function showTab(t){
     else button.removeAttribute("aria-current");
   });
   setTtl(t);
-  if(t==="res"){renderRes();renderIni2();}
+  if(t==="res"){renderRes();}
   refreshDateWeekdays(target);
   window.scrollTo({top:0,left:0,behavior:"instant"});
 }
@@ -2185,9 +2200,10 @@ function renderNextPayment(today, available) {
   const todayKey=iso(today);
   const currentWeekData=currentWeek(today);
   const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
+  const agendaMonth=new Intl.DateTimeFormat("es-CO",{month:"short",year:"numeric"});
   const paymentDay=p=>p.paidDate||p.date;
 
-  const renderPaymentList=(entries,empty)=>entries.length?entries.slice().sort((a,b)=>paymentDay(a).localeCompare(paymentDay(b))||a.name.localeCompare(b.name)).map(payment=>{
+  const renderPaymentList=(entries,empty,withWeek=true)=>entries.length?entries.slice().sort((a,b)=>paymentDay(a).localeCompare(paymentDay(b))||a.name.localeCompare(b.name)).map(payment=>{
     const paid=Boolean(payment.paid||isMarked(payment));
     const day=paymentDay(payment);
     const dateText=weekdaysShort[weekdayIndex(day)]+' '+shortDate(day);
@@ -2204,26 +2220,18 @@ function renderNextPayment(today, available) {
     const overdue=day<todayKey;
     const check='<label class="payment-check"><input type="checkbox" data-payment-check'+attrs+
       ' aria-label="Marcar como pagado: '+esc(payment.name)+'">Pagado</label>';
+    const week=currentWeek(new Date(day+"T12:00:00"));
     return '<div class="next-payment-entry">'+amountRow+'<div class="next-payment-meta"><small class="'+
       (overdue?"neg":"mute")+'">'+(overdue?'Vencido · ':'Vence · ')+'<time datetime="'+esc(day)+'">'+dateText+
-      '</time></small>'+check+'</div></div>';
+      '</time>'+(withWeek?'<span class="agenda-due-week">Semana '+week.number+' · '+esc(agendaMonth.format(new Date(day+"T12:00:00")))+'</span>':"")+'</small>'+check+'</div></div>';
   }).join(""):'<p class="mute">'+empty+'</p>';
 
-  const weeksToShow=new Map();
-  for(let offset=0;offset<4;offset++){
-    const monday=new Date(currentWeekData.start+"T12:00:00");
-    monday.setDate(monday.getDate()+offset*7);
-    const week=currentWeek(monday);
-    weeksToShow.set(week.start,{week,due:[]});
-  }
-  const overdue=[],seen=new Set();
+  const overdue=[],upcoming=[],seen=new Set();
   for(const payment of scheduled){
     const key=[payment.kind||"budget",payment.id||payment.name,payment.date].join("|");
     if(seen.has(key)||isMarked(payment))continue;
     seen.add(key);
-    if(payment.date<todayKey){overdue.push(payment);continue;}
-    const week=currentWeek(new Date(payment.date+"T12:00:00"));
-    weeksToShow.get(week.start)?.due.push(payment);
+    (payment.date<todayKey?overdue:upcoming).push(payment);
   }
   const panel=(week,due,label,open=false,shortfall=null)=>{
     const total=due.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
@@ -2231,22 +2239,35 @@ function renderNextPayment(today, available) {
     return '<details class="payment-week-panel" data-payment-panel="'+key+'"'+(due.length?' data-payment-has-items':'')+(open?' open':'')+'><summary><span class="payment-week-title"><strong>'+
       esc(label)+'</strong>'+(week?'<small class="payment-month-tag">'+shortDate(week.start)+' · '+shortDate(week.end)+'</small>':'')+
       '</span><strong class="'+(total?"neg":"mute")+'">'+(due.length?cop(total):'Sin pagos')+'</strong></summary><div class="payment-week-content">'+
-      renderPaymentList(due,"No hay pagos pendientes esta semana.")+
+      renderPaymentList(due,"No hay pagos pendientes esta semana.",!week)+
       (shortfall===null?'':row("Falta para cubrir",cop(shortfall),shortfall?"neg":"pos"))+'</div></details>';
   };
   const overdueTotal=overdue.reduce((sum,item)=>sum+item.amount,0);
   let fundsRemaining=Math.max(0,available-overdueTotal);
-  const visibleWeeks=[...weeksToShow.values()].map(({week,due},index)=>{
+  const groupWeeks=list=>{
+    const weeks=new Map();
+    for(const payment of list){
+      const week=currentWeek(new Date(payment.date+"T12:00:00"));
+      if(!weeks.has(week.start))weeks.set(week.start,{week,due:[]});
+      weeks.get(week.start).due.push(payment);
+    }
+    return [...weeks.values()];
+  };
+  const visible=upcoming.slice(0,4), extra=upcoming.slice(4);
+  const extraWeeks=new Set(groupWeeks(extra).map(x=>x.week.start));
+  const visibleWeeks=groupWeeks(visible).map(({week,due})=>{
     const total=due.reduce((sum,item)=>sum+item.amount,0);
     const shortfall=Math.max(0,total-fundsRemaining);
     fundsRemaining=Math.max(0,fundsRemaining-total);
-    return panel(week,due,index===0?"ESTA SEMANA":"SEMANA "+week.number,index===0&&due.length>0,due.length?shortfall:null);
+    const current=week.start===currentWeekData.start;
+    return panel(week,due,"SEMANA "+week.number+(current?" · ACTUAL":""),true,extraWeeks.has(week.start)?null:shortfall);
   });
-  const laterWeeks='<details class="payment-week-panel payment-more-weeks" data-payment-panel="due-more">'+
-    '<summary><span class="payment-week-title"><strong>OTRAS 3 SEMANAS</strong></span><strong class="mute">Ver</strong></summary>'+
-    '<div class="payment-week-content">'+visibleWeeks.slice(1).join("")+'</div></details>';
-  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",true):"")+visibleWeeks[0]+laterWeeks;
-
+  // Keep remaining payments accessible even when four fall in the same week.
+  const later=extra.length?'<details class="payment-week-panel payment-more-weeks" data-payment-panel="due-more">'+
+    '<summary><span class="payment-week-title"><strong>VER '+extra.length+(extra.length===1?' PAGO MÁS':' PAGOS MÁS')+'</strong></span></summary>'+
+    '<div class="payment-week-content">'+renderPaymentList(extra,"")+'</div></details>':"";
+  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",true):"")+visibleWeeks.join("")+later+
+    (!overdue.length&&!upcoming.length?'<p class="mute agenda-empty">No hay pagos pendientes.</p>':"");
   const currentMonth=todayKey.slice(0,7);
   const monthlySpecial=scheduled.filter(payment=>payment.kind&&payment.date.startsWith(currentMonth));
   const monthTotal=monthPlan(currentMonth)+monthlySpecial.reduce((sum,payment)=>sum+(payment.kind==="vehicle"?payment.amount:0),0);
@@ -2590,6 +2611,17 @@ function renderOdometerCard(){
     input.focus();
   };
 }
+function netForBudget(totals){return totals.ing-totals.com-totals.comb-totals.mant;}
+function homePeriodTotals(day,period){
+  const first=day.slice(0,7)+"-01", now=[day,day,1], month=[first,day,1];
+  const results=new Map();
+  const forRange=(range)=>{
+    const key=range[0]+"/"+range[1];
+    if(!results.has(key))results.set(key,calc(range));
+    return results.get(key);
+  };
+  return {activity:forRange(period),month:forRange(month),today:forRange(now)};
+}
 function homeSelectedPeriod(t=new Date(),week=null){
   if(IP!=="semana")return rng(IP,"i");
   const chosen=week||shiftWeek(currentWeek(t).start,weekOffset);
@@ -2612,10 +2644,10 @@ if(week){
   weekButton.title=dmy(week.start)+" a "+week.end;
 }
 renderWeekDayPicker(week||currentWeek(t),t);
-const o=calc(period);
+const totals=homePeriodTotals(iso(t),period),o=totals.activity;
 const operatingNet=o.ing-o.com-o.motoRegistrado;
 const periodGoal=periodBudgetGoal(period,t);
-const operatingQualifies=operatingNet>periodGoal.net;
+
 const operatingSpent=o.gs+o.ms;
 const operatingReserve=o.eg+o.em;
 $("finance-costs").innerHTML='<h2 id="home-running-title">GASOLINA / MTTO</h2>'+
@@ -2628,11 +2660,10 @@ distance.textContent=cn(o.km)+" Km";
 duration.textContent="| "+journeyHoursLabel+" Hr";
 journeyMetrics.replaceChildren(distance," ",duration);
 journeyMetrics.style.setProperty("--journey-fit",Math.max(8,(distance.textContent.length+duration.textContent.length+3)*.61));
-var c=calc([iso(new Date(t.getFullYear(),t.getMonth(),1)),iso(t),1]);
+const c=totals.month;
 window.MotoFixedGoalView?.render(t,c);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
-const today=calc([iso(t),iso(t),1]);
-const todayNet=today.cashMovement;
+const todayNet=totals.today.cashMovement;
 $("balance-before").textContent=cop(Math.round(available)-Math.round(todayNet));
 $("balance-today").textContent=(todayNet>0?"+":"")+cop(todayNet);
 $("ruta-hero-month").textContent=new Intl.DateTimeFormat("es-CO",{month:"short",year:"numeric"}).format(t).replace(".","").replace(/ de /i," ").toUpperCase();
@@ -2645,13 +2676,31 @@ window.MotoWishlist?.refresh(available);
 renderNextPayment(t,available);renderOdometerCard();
 if (!$("opening-editor").open) refreshOpening();
 const [kmLow,kmHigh,hLow,hHigh]=rateRanges(S.s);
-$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("/km",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Ingreso neto",cop(operatingNet),""," net-tile"],["Gastos totales",cop(o.totalGastos),""," expense-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num"><span class="amount-text">'+x[1]+'</span></div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
+$("imini").innerHTML=[["Ingreso bruto",cop(o.ing),goalRow("/h",o.ing-o.bonus,o.h,hLow,hHigh)+goalRow("/km",o.ing-o.bonus,o.km,kmLow,kmHigh)," gross-tile"],["Neto registrado",cop(operatingNet),""," net-tile"],["Gastos totales",cop(o.totalGastos),""," expense-tile"]].map(function(x){return'<div class="card tile'+(x[3]||"")+'"><h2 class="mute tile-title">'+x[0]+'</h2><div class="num"><span class="amount-text">'+x[1]+'</span></div>'+(x[2]?'<div class="mute sub">'+x[2]+'</div>':"")+'</div>'}).join("");
 const incomeColor=dailyGoalColor(o.ing,periodGoal.gross,S.s.goalMaximum*periodGoal.days);
 const grossValue=$("imini").querySelector(".tile:first-child .num");
 if(incomeColor) grossValue.classList.add(incomeColor);
 if(incomeColor==="goal-missed") grossValue.nextElementSibling.insertAdjacentHTML("beforeend",shortfallNote(periodGoal.gross-o.ing));
 const netOperatingValue=$("imini").querySelector(".net-tile .num");
-if(operatingQualifies) netOperatingValue.classList.add("pos");
+if(operatingNet!==0)netOperatingValue.classList.add(operatingNet>0?"pos":"neg");
+const netExplain=document.createElement("button");
+netExplain.className="sec net-basis-link";
+netExplain.type="button";
+netExplain.textContent="Ver cálculo";
+netExplain.setAttribute("aria-haspopup","dialog");
+netOperatingValue.after(netExplain);
+netExplain.onclick=()=>{
+  const netBudget=netForBudget(o);
+  $("detail-title").textContent="Tres cifras, distintos usos";
+  $("detail-body").innerHTML=
+    row("Neto registrado",cop(operatingNet))+
+    '<p class="mute">Resta las comisiones y todos los gastos de moto registrados. No resta gastos personales.</p>'+
+    row("Neto para el presupuesto",cop(netBudget))+
+    '<p class="mute">Resta comisiones, gasolina y mantenimiento según Ajustes. La tarjeta de meta toma el acumulado del mes.</p>'+
+    row("Utilidad según ajustes",cop(o.neta))+
+    '<p class="mute">También descuenta otros gastos de moto y sus fijos según Ajustes. No es el saldo disponible.</p><p class="mute">Las tarifas por hora y km de Ingreso bruto excluyen bonos y propinas.</p>';
+  $("home-detail").showModal();
+};
 const gaps=missingDays(period);
 if(homeExpensesOpen)renderHomeExpenseDetails(period,o);
 const expenses=$("imini").querySelector(".expense-tile");
@@ -2748,6 +2797,7 @@ function financeTiles(metrics, currency = cop) {
     '<div class="num '+financeTone(value)+'">'+(value == null ? "—" : currency(value))+'</div></div>'
   ).join("");
 }
+let showCostShares=false;
 function renderRes(){
   updateWeekLabels();
   $("month-comparison").innerHTML=monthlyComparison(new Date());
@@ -2757,37 +2807,32 @@ function renderRes(){
   $("finance-selected-period").textContent="Período elegido · "+periodLabels[P]+" · "+
     (period[0]===period[1]?shortDate(period[0]):shortDate(period[0])+" a "+shortDate(period[1]));
   renderWeekdayProfit(period);
-  const op=o.comb+o.mant+o.gas+o.fijos;
-  const pk=value=>km>0?cop(value/km):"—";
   const netWithoutBonusesOrTips=o.neta-o.bonus;
-  // Use each displayed rate (rounded to COP), not the net that includes extras.
   const netPerKm=km>0?Math.round(netWithoutBonusesOrTips/km):null;
   const netPerHour=h>0?Math.round(netWithoutBonusesOrTips/h):null;
   $("finance-rates").innerHTML=financeTiles([["Ganancia por km",netPerKm],["Ganancia por hora",netPerHour]]);
-  const share = new Intl.NumberFormat("es-CO", {style:"percent", maximumFractionDigits:1});
-  const amountShare=(amount, cost=false)=>
-    (cost ? "− " : "") + cop(amount) +
-    (o.ing > 0 ? ' <small class="gross-share">' + share.format(amount / o.ing) + '</small>' : "");
-  $("kv").innerHTML = '<p class="mute">' + (o.ing > 0 ? 'Porcentajes sobre el ingreso bruto del período.' : 'Sin ingreso bruto en este período para calcular porcentajes.') + '</p>' +
-    row("Ingreso bruto (incluye bonos, propinas y otros ingresos)", amountShare(o.ing)) +
-    row("Comisiones de las apps", amountShare(o.com, true)) +
-    row("Gasolina" + (s.gmode === "real" ? " (registrada)" : " (calculada)"), amountShare(o.comb, true)) +
-    row(s.mmode === "real" ? "Mantenimiento (registrado)" : "Desgaste de la moto (calculado)", amountShare(o.mant, true)) +
-    Object.keys(o.cats).map(k => row(esc(k), amountShare(o.cats[k], true))).join("") +
-    row("Gastos fijos" + (s.fmode === "real" ? " (registrados)" : " (prorrateados)"), amountShare(o.fijos, true)) +
-    row("Utilidad de la moto según ajustes", amountShare(o.neta), financeTone(o.neta)) +
-    row("Gastos personales registrados", "− " + cop(o.personal)) +
-    row("Resultado según ajustes después de gastos personales", cop(o.disponible), financeTone(o.disponible));
-  $("frent").innerHTML=
-    row("Ingreso bruto por km sin bonos ni propinas",pk(o.ing-o.bonus))+
-    row("Comisión por km",pk(o.com))+
-    row("Gasolina por km",pk(o.comb))+
-    row((s.mmode==="real"?"Mantenimiento":"Desgaste")+" por km",pk(o.mant))+
-    row("Costo operativo por km sin comisiones",pk(op))+
-    row("Costo total por jornada con comisiones",o.dias>0?cop((op+o.com)/o.dias):"—")+
-    row("Km · horas · jornadas",Math.round(km)+" · "+h.toFixed(1).replace(".",",")+" · "+o.dias);
-var cs=[["Comisiones",o.com],["Gasolina",o.comb],[s.mmode=="real"?"Mantenimiento":"Desgaste",o.mant]].concat(Object.keys(o.cats).map(function(k){return[k,o.cats[k]]})).concat([["Gastos fijos",o.fijos]]).filter(function(x){return x[1]>0}),TC=0;cs.forEach(function(x){TC+=x[1]});cs.sort(function(a,b){return b[1]-a[1]});
-$("fcat").innerHTML=cs.length?cs.map(function(x,i){var q=x[1]/TC*100;return'<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><span>'+esc(x[0])+'</span><span>'+Math.round(q)+'%</span></div><div class="bar"><div style="width:'+q+'%;background:'+COL[i%8]+'"></div></div></div>'}).join(""):'<p class="mute">Sin costos en este periodo.</p>';
+  const costs=[["Comisiones",o.com],["Gasolina "+(s.gmode==="real"?"registrada":"estimada"),o.comb],
+    [s.mmode==="real"?"Mantenimiento registrado":"Desgaste estimado",o.mant],...Object.entries(o.cats),
+    ["Fijos "+(s.fmode==="real"?"registrados":"prorrateados"),o.fijos]].filter(([,amount])=>amount!==0);
+  const total=costs.reduce((sum,[,value])=>sum+value,0);
+  const shareFormat=new Intl.NumberFormat("es-CO",{style:"percent",maximumFractionDigits:1});
+  const shareHeading=showCostShares?'<th scope="col">% de costos</th>':"";
+  const shareCell=n=>showCostShares?'<td>'+(total?shareFormat.format(n/total):"—")+'</td>':"";
+  $("kv").innerHTML=row("Ingreso bruto",cop(o.ing))+
+    (costs.length?'<button class="sec cost-share-toggle" type="button" aria-pressed="'+String(showCostShares)+'">'+(showCostShares?'Ocultar % de costos':'Ver % del costo total')+'</button>'+
+      '<table class="finance-cost-table"><thead><tr><th scope="col">Costo</th><th scope="col">COP</th><th scope="col">COP/km</th>'+shareHeading+'</tr></thead><tbody>'+
+      costs.map(([name,amount])=>'<tr><th scope="row">'+esc(name)+'</th><td>'+cop(amount)+'</td><td>'+(km>0?cop(amount/km):'—')+'</td>'+shareCell(amount)+'</tr>').join("")+
+      '<tr class="tot"><th scope="row">Total de costos</th><td>'+cop(total)+'</td><td>'+(km>0?cop(total/km):'—')+'</td>'+shareCell(total)+'</tr></tbody></table>':'<p class="mute">Sin costos en este período.</p>')+
+    row("Utilidad de la moto según ajustes",cop(o.neta),financeTone(o.neta))+
+    row("Gastos personales registrados","− "+cop(o.personal))+
+    row("Resultado después de gastos personales",cop(o.disponible),financeTone(o.disponible));
+  const toggle=$("kv").querySelector(".cost-share-toggle");
+  if(toggle)toggle.onclick=()=>{
+    showCostShares=!showCostShares;
+    renderRes();
+    $("kv").querySelector(".cost-share-toggle")?.focus({preventScroll:true});
+  };
+  renderIni2();
 var ks=Object.keys(o.apps).sort(function(a,b){return(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com)});
 $("apps").innerHTML=ks.length?'<table class="finance-app-table"><thead><tr><th scope="col">App</th><th scope="col">Bruto</th><th scope="col">Comisión</th><th scope="col">Tras comisión</th></tr></thead><tbody>'+ks.map(function(n){var a=o.apps[n];return'<tr><th scope="row">'+esc(n)+'</th><td>'+cop(a.ing)+'</td><td>'+cop(a.com)+'</td><td>'+cop(a.ing-a.com)+'</td></tr>'}).join("")+'</tbody></table>':'<p class="mute">Sin ingresos en este período.</p>'}
 function journeyHours(value){
@@ -3083,7 +3128,7 @@ $("exp").onclick=function(){var t=JSON.stringify(S);
 $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.readText();if(!t)return msg("No hay datos copiados");$("imp").value=t;msg("Respaldo listo para restaurar")}catch(e){msg("No se pudo leer el portapapeles; pega la copia en el campo")}};
 $("impb").onclick=null;
 </script>
-<script src="/wallet.js?v=moto-saldos-teclado-20261207"></script>
+<script src="/wallet.js?v=20261209-audit15"></script>
 <script src="/expenses.js?v=moto-lista-secreta-20261208"></script>
 <script src="/vehicleform.js?v=moto-vencimientos-formulario-20261206"></script>
 <script>
@@ -3092,7 +3137,7 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
-<script src="/sync.js?v=moto-qa-integridad-20261209"></script>
+<script src="/sync.js?v=moto-auditoria15-20261209"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=moto-perfil-en-ajustes-20261206"></script>
@@ -3100,7 +3145,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=20261207-v1"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=20261208-v1"></script>
-<script src="/fixed-goal-ui.js?v=20261209-grid"></script>
+<script src="/fixed-goal-ui.js?v=20261209-audit15"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

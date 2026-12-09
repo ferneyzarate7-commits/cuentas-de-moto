@@ -1,0 +1,89 @@
+"""End-to-end: gross rates, three nets, meaningful weeks, scoped finance, strict COP."""
+from datetime import datetime,timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+import os
+from playwright.sync_api import expect,sync_playwright
+
+root=Path(os.environ.get("MOTO_QA_PUBLIC",Path(__file__).resolve().parents[1]/"public"))
+host="integral-qa15.test"
+with sync_playwright() as w:
+    browser=w.webkit.launch()
+    for width,theme in ((320,"dark"),(390,"dark"),(430,"light")):
+        p=browser.new_page(viewport={"width":width,"height":844},is_mobile=True,has_touch=True,color_scheme=theme,timezone_id="America/Bogota")
+        p.clock.set_fixed_time(datetime(2026,12,9,16,tzinfo=timezone.utc))
+        p.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
+        errors=[];p.on("pageerror",lambda e:errors.append(str(e)))
+        def route(req):
+            u=urlsplit(req.request.url);asset=root/(u.path.lstrip("/") or "index.html")
+            if u.netloc!=host or asset.parent!=root or not asset.is_file(): return req.abort()
+            if asset.name=="supabase.js":return req.fulfill(body="window.MotoCloud={currentUser:async()=>null}",content_type="application/javascript")
+            req.fulfill(path=asset)
+        p.route("**/*",route);p.goto("https://"+host)
+        calls=p.evaluate("""()=>{
+          const f='2026-12-09';S.d=[{id:1,f,app:'Didi',ing:200000,com:20000,day:1}];
+          S.k={[f]:{km:120,h:6}};S.x={};S.s.galon=30000;S.s.kmgal=120;S.s.mant=100;
+          S.s.gmode='calc';S.s.mmode='calc';S.s.fmode='real';
+          S.g=[{id:10,c:'Gasolina',v:40000,f},{id:11,c:'Mantenimiento',v:30000,f},{id:12,c:'Parqueadero ocasional',v:15000,f}];
+          S.b.cat={Comida:420000};S.b.payDays={};S.b.cycles={};S.b.e=[];S.b.paidOutside=[];S.b.occurrenceMarks=[];
+          S.vehicleObligations=[
+            {id:'a',name:'Vencido anterior',date:'2026-11-27',amount:70000},
+            {id:'b',name:'Primer pago',date:'2026-12-11',amount:10000},
+            {id:'c',name:'Segundo pago',date:'2026-12-31',amount:20000},
+            {id:'d',name:'Tercer pago',date:'2027-01-08',amount:30000},
+            {id:'e',name:'Cuarto pago',date:'2027-01-18',amount:40000},
+            {id:'f',name:'Pago adicional',date:'2027-02-08',amount:50000}];
+          S.openingBalances={'2026-12':100000};buildBud();all();loadDay();
+          const original=calc;let count=0;calc=(...args)=>{count++;return original(...args);};renderIni();calc=original;return count;
+        }""")
+        assert calls==2,calls
+        expect(p.locator(".gross-tile .gross-rate").nth(0)).to_contain_text("$33.333 /h")
+        expect(p.locator(".gross-tile .gross-rate").nth(1)).to_contain_text("$1.667 /km")
+        expect(p.locator("#home-journey-metrics")).to_have_text("120 Km | 6 Hr")
+        expect(p.locator(".net-tile .num")).to_have_text("$95.000")
+        expect(p.locator("#fixed-metrics")).to_contain_text("$138.000")
+        p.locator(".net-basis-link").tap()
+        expect(p.locator("#detail-body")).to_contain_text("Utilidad según ajustes$123.000")
+        p.keyboard.press("Escape")
+        p.locator("#ruta-open-agenda").tap()
+        agenda=p.locator("#ruta-agenda-sheet")
+        expect(agenda.locator(".payment-week-panel:not(.payment-more-weeks) > summary")).to_have_count(5)
+        expect(agenda.locator(".next-payment-entry",has_text="Vencido anterior")).to_contain_text("Semana 48")
+        expect(agenda.locator(".payment-week-panel",has_text="Primer pago").locator(":scope > summary")).to_contain_text("SEMANA 50")
+        expect(agenda.locator(".payment-week-panel",has_text="Segundo pago").locator(":scope > summary")).to_contain_text("SEMANA 53")
+        expect(agenda.locator(".payment-week-panel",has_text="Tercer pago").locator(":scope > summary")).to_contain_text("SEMANA 1")
+        expect(agenda.get_by_text("Sin pagos",exact=True)).to_have_count(0)
+        expect(agenda.get_by_text("Pago adicional",exact=True)).to_be_hidden()
+        agenda.locator(".payment-more-weeks > summary").tap()
+        expect(agenda.get_by_text("Pago adicional",exact=True)).to_be_visible()
+        expect(agenda.locator(".next-payment-entry",has_text="Pago adicional")).to_contain_text("Semana 6")
+        p.keyboard.press("Escape")
+        p.locator('nav [data-t="res"]').tap()
+        expect(p.locator(".finance-cost-table")).to_have_count(1)
+        expect(p.locator(".finance-cost-table tr",has_text="Gasolina")).to_have_count(1)
+        p.locator(".finance-details",has=p.locator("#kv")).locator("summary").tap()
+        p.locator(".cost-share-toggle").tap()
+        expect(p.locator(".finance-cost-table th",has_text="% de costos")).to_have_count(1)
+        expect(p.locator("#ievo time")).to_have_attribute("datetime","2026-12-09")
+        p.locator('#chips [data-p="ant"]').tap()
+        assert p.locator("#ievo time").count()>1
+        assert p.locator("#ievo time").last.get_attribute("datetime")=="2026-11-30"
+        expect(p.locator("#finance-month-panel")).not_to_have_attribute("open","")
+        p.evaluate("""()=>{
+          window.planBefore=JSON.stringify(S.b);
+          $('obn').value='b';
+          const first=$('bcat').querySelector('input[id^=ba_]');
+          first.value='25,50';first.dispatchEvent(new Event('input',{bubbles:true}));$('saveB').click();
+        }""")
+        expect(p.locator('#bcat input[id^="ba_"]').first).to_have_attribute("aria-invalid","true")
+        assert p.evaluate("JSON.stringify(S.b)===planBefore")
+        p.evaluate("""()=>{S.d[0].ing=123456789;S.g[0].v=120000000;showTab('ini');renderIni();fitAmounts();}""")
+        expect(p.locator(".gross-tile .amount-text")).to_have_text("$123.456.789")
+        assert p.locator(".gross-tile .amount-text").evaluate("""e=>{
+          const r=document.createRange();r.selectNodeContents(e);
+          return r.getClientRects().length===1 && r.getBoundingClientRect().width<=e.clientWidth+1;
+        }""")
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        assert not errors,errors
+        p.close();print(f"QA15 funciones {width} {theme}",flush=True)
+    browser.close()

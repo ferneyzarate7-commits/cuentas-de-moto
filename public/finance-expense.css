@@ -12,12 +12,10 @@ body #finance-rates .tile .num {
   font-size:var(--type-metric) !important; font-weight:750; line-height:1.16; letter-spacing:-.015em;
   font-variant-numeric:tabular-nums; white-space:normal; overflow-wrap:anywhere;
 }
-#t-res .finance-breakdown { margin-top:10px; border-top:1px solid var(--line); }
 #t-res .finance-details h3 { margin:14px 0 2px; }
-#t-res .finance-details .kv, #frent .kv { gap:8px; }
-#t-res .finance-details .kv > *, #frent .kv > * { min-width:0; overflow-wrap:anywhere; }
-#t-res .finance-details .kv > b, #frent .kv > b { text-align:right; }
-#t-res .finance-details .gross-share { display:block; }
+#t-res .finance-details .kv { gap:8px; }
+#t-res .finance-details .kv > * { min-width:0; overflow-wrap:anywhere; }
+#t-res .finance-details .kv > b { text-align:right; }
 
 #expense-history .expense-search-tools {
   display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch;

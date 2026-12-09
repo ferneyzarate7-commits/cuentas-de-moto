@@ -1,0 +1,37 @@
+#ruta-wallet-sheet #wallet-list .wallet-accounts {
+  grid-template-columns: repeat(6,minmax(0,1fr));
+}
+#ruta-wallet-sheet #wallet-list .wallet-account { grid-column: span 2; }
+#ruta-wallet-sheet #wallet-list .wallet-account:nth-child(3n + 1):last-child {
+  grid-column: 3 / span 2;
+}
+#ruta-wallet-sheet #wallet-list .wallet-account:nth-child(3n + 1):nth-last-child(2) {
+  grid-column: 2 / span 2;
+}
+#ruta-wallet-sheet #wallet-list .wallet-account:nth-child(3n + 2):last-child {
+  grid-column: 4 / span 2;
+}
+#ruta-wallet-sheet #wallet-list .wallet-account label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  line-height: 1.2;
+  max-height: 2.4em;
+  min-height: 2.4em;
+  align-content: center;
+}
+#wallet-card .wallet-recovery:not([hidden]) {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  margin-top: 8px;
+  border: 1px solid var(--ruta-border);
+  border-radius: 9px;
+}
+#wallet-card #wallet-recovery-message {
+  margin: 0;
+  color: var(--ruta-neg);
+}
+#wallet-card #wallet-retry { min-height: 44px; }

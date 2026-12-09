@@ -7,9 +7,12 @@ const walletEdits = new WeakMap();
 let walletListSignature;
 let walletAvailable = 0;
 let walletDraft = false;
+let openingDraft = false;
+let failedInlineEdit = null;
+let failedRemoval = null;
 const walletKey = name => name.trim().toLocaleLowerCase("es-CO");
 const walletAccounts = () => Array.isArray(S.wallets) ? S.wallets : [];
-const walletAmountError = "Escribe un saldo en pesos enteros, por ejemplo 25.000.";
+const walletAmountError = "Escribe un saldo en pesos enteros, sin valores negativos. Ejemplo: 25.000.";
 
 function signedWalletPesos(value) {
   const match = /^([-+−]?)\$?\s*(\d+|\d{1,3}(?:\.\d{3})+)$/.exec(String(value).trim());
@@ -20,6 +23,39 @@ function signedWalletPesos(value) {
 }
 
 walletAmount.removeAttribute("data-pesos");
+$("opening-amount").removeAttribute("data-pesos");
+
+const walletRecovery=document.createElement("div");
+walletRecovery.className="wallet-recovery";
+walletRecovery.hidden=true;
+walletRecovery.innerHTML='<p class="mute" id="wallet-recovery-message" role="alert"></p><button type="button" id="wallet-retry" class="sec" hidden>Reintentar</button>';
+$("wallet-save-status").after(walletRecovery);
+const walletRetry=$("wallet-retry"), walletRecoveryText=$("wallet-recovery-message");
+let retryWalletAction=null;
+function walletError(message="", retry=null){
+  walletRecovery.hidden=!message;
+  walletRecoveryText.textContent=message;
+  retryWalletAction=retry;
+  walletRetry.hidden=!retry;
+  if(message)$("wallet-save-status").hidden=true;
+}
+walletRetry.onclick=()=>retryWalletAction?.();
+function saveWalletCandidate(changes){
+  const previous=S;
+  walletError();
+  // Nothing in the rendered ledger changes before the candidate is durable.
+  S={...previous,...changes};
+  $("wallet-save-status").hidden=false;
+  if(save({requireLocal:true}))return true;
+  S=previous;
+  $("wallet-save-status").hidden=true;
+  return false;
+}
+function clearWalletDrafts(){
+  failedInlineEdit=null;failedRemoval=null; walletDraft=false;openingDraft=false;
+  walletError(); $("wallet-save-status").hidden=true;
+}
+window.MotoWalletDrafts=Object.freeze({clear:clearWalletDrafts});
 
 function selectWallet() {
   walletDraft = false;
@@ -91,7 +127,7 @@ function renderWallet(available) {
   requestAnimationFrame(() => { if (typeof scheduleFit === "function") scheduleFit(); });
 }
 
-walletSource.onchange = selectWallet;
+walletSource.onchange = () => { walletError(); selectWallet(); };
 walletAmount.oninput = () => { walletDraft = true; walletAmount.setCustomValidity(""); };
 walletName.oninput = () => { walletDraft = true; walletName.setCustomValidity(""); };
 walletForm.onsubmit = event => {
@@ -102,17 +138,20 @@ walletForm.onsubmit = event => {
     walletName.setCustomValidity("Escribe el nombre de la cuenta.");
     return walletName.reportValidity();
   }
-  if (balance === null) {
+  if (balance === null || balance<0) {
     walletAmount.setCustomValidity(walletAmountError);
     return walletAmount.reportValidity();
   }
-  const accounts = walletAccounts();
+  const accounts = walletAccounts().map(a=>({...a}));
   const existing = accounts.find(a => walletKey(a.name) === walletKey(name));
   if (existing) existing.balance = balance;
   else accounts.push({name, balance});
-  S.wallets = accounts;
-  $("wallet-save-status").hidden=false;
-  save(); renderIni();
+  if(!saveWalletCandidate({wallets:accounts})){
+    walletDraft=true;
+    walletError("No se guardó el saldo. La cifra anterior y tu edición se conservan.",()=>walletForm.requestSubmit());
+    return;
+  }
+  renderIni();
   walletSource.value = existing?.name || name;
   selectWallet();
   $("wallet-editor").open = false;
@@ -148,18 +187,27 @@ walletList.addEventListener("focusout", event => {
   field.value=cop(account.balance);
   requestAnimationFrame(() => { if (typeof scheduleFit === "function") scheduleFit(); });
   if(!raw || raw==="$" || raw==="-" || raw==="-$"){return;}
-  if(balance===null){msg(walletAmountError);return;}
+  if(balance===null || balance<0){msg(walletAmountError);return;}
   if(balance===account.balance || balance===original) return;
   if(account.balance!==original){msg("El saldo cambió mientras editabas. Vuelve a escribirlo.");return;}
-  account.balance=balance;
-  field.value=cop(balance);
-  field.closest(".wallet-account").toggleAttribute("data-negative", balance < 0);
-  $("wallet-save-status").hidden=false;
-  save();
-  renderWalletSummary(walletAvailable);
-  updateExpenseWallets();
-  if(!walletDraft && walletKey(walletSource.value)===field.dataset.walletKey) walletAmount.value=cop(balance);
+  applyInlineWalletEdit({key:field.dataset.walletKey,name:account.name,previous:account.balance,balance});
 });
+function applyInlineWalletEdit(draft){
+  const account=walletAccounts().find(a=>walletKey(a.name)===draft.key);
+  if(!account || account.balance!==draft.previous){
+    failedInlineEdit=null;
+    return walletError("La cuenta cambió. Revisa el saldo actual antes de volver a editar.");
+  }
+  const wallets=walletAccounts().map(a=>walletKey(a.name)===draft.key?{...a,balance:draft.balance}:a);
+  if(!saveWalletCandidate({wallets})){
+    failedInlineEdit=draft;
+    return walletError("No se guardó "+cop(draft.balance)+" en "+draft.name+". Se conserva el saldo anterior.",()=>{
+      if(failedInlineEdit===draft) applyInlineWalletEdit(draft);
+    });
+  }
+  failedInlineEdit=null;
+  renderWallet(walletAvailable);
+}
 
 walletList.onclick = event => {
   const button = event.target.closest("button[data-remove]");
@@ -168,33 +216,62 @@ walletList.onclick = event => {
   const account = walletAccounts()[index];
   if (!account) return;
   const key=walletKey(account.name);
-  if ([...S.g,...S.b.e].some(record=>record.wallet===key)) return msg("Esta cuenta está vinculada a gastos. Cambia su cuenta de pago antes de quitarla.");
-  if (!confirm("¿Eliminar el saldo de " + account.name + " del cuadre?")) return;
-  S.wallets.splice(index, 1);
-  save(); renderIni(); selectWallet();
+  removeWallet({key,name:account.name,previous:account.balance});
 };
+function removeWallet(draft){
+  const account=walletAccounts().find(a=>walletKey(a.name)===draft.key);
+  if(!account||account.balance!==draft.previous){
+    failedRemoval=null;
+    return walletError("La cuenta cambió. Selecciónala de nuevo si quieres quitarla.");
+  }
+  if ([...S.g,...S.b.e].some(record=>record.wallet===draft.key)) return walletError("Esta cuenta está vinculada a gastos. Cambia su cuenta de pago antes de quitarla.");
+  if (!confirm("¿Eliminar el saldo de " + account.name + " del cuadre?")) return;
+  if(!saveWalletCandidate({wallets:walletAccounts().filter(a=>walletKey(a.name)!==draft.key)})){
+    failedRemoval=draft;
+    return walletError("No se eliminó la cuenta. Sigue en el cuadre.",()=>{
+      if(failedRemoval===draft)removeWallet(draft);
+    });
+  }
+  failedRemoval=null;
+  renderIni();
+  selectWallet();
+}
 
 function refreshOpening() {
   const month = $("opening-month").value || iso(new Date()).slice(0,7);
   $("opening-month").value = month;
   renderMonthCaption("opening-month-text", month);
   const manual = Object.hasOwn(S.openingBalances || {}, month);
-  $("opening-amount").value = cop(openingBalance(month));
+  if(!openingDraft)$("opening-amount").value = cop(openingBalance(month));
   $("opening-origin").textContent = manual ? "Saldo confirmado para este mes." : "Calculado con el cierre anterior.";
   $("opening-auto").hidden = !manual;
 }
 $("opening-editor").ontoggle = () => { if ($("opening-editor").open) refreshOpening(); };
-$("opening-month").onchange = refreshOpening;
+$("opening-amount").addEventListener("input",()=>{openingDraft=true;});
+$("opening-month").onchange = () => {openingDraft=false;walletError();refreshOpening();};
 $("opening-form").onsubmit = event => {
   event.preventDefault();
   const month = $("opening-month").value;
-  const raw = $("opening-amount").value.trim();
-  const amount = Number(raw.replace(/[$.]/g,""));
-  if (!/^-?\$?(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(raw) || !Number.isSafeInteger(amount)) return msg("Escribe un saldo en pesos enteros");
-  S.openingBalances = {...S.openingBalances, [month]:amount};
-  save(); all(); refreshOpening(); msg("Saldo inicial confirmado");
+  const raw = $("opening-amount").value.trim(), amount=signedWalletPesos(raw);
+  if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)) return walletError("Selecciona un mes válido.");
+  if (amount===null) return walletError("Escribe un saldo en pesos enteros, por ejemplo 25.000.");
+  $("opening-amount").value=cop(amount);
+  if(!saveWalletCandidate({openingBalances:{...S.openingBalances, [month]:amount}})){
+    openingDraft=true;
+    return walletError("No se guardó el saldo inicial. Tu importe sigue en el formulario.",()=>$("opening-form").requestSubmit());
+  }
+  openingDraft=false;
+  all(); refreshOpening(); msg("Saldo inicial confirmado");
 };
 $("opening-auto").onclick = () => {
-  delete S.openingBalances[$("opening-month").value];
-  save(); all(); refreshOpening(); msg("Saldo inicial recalculado");
+  const month=$("opening-month").value;
+  const openingBalances={...S.openingBalances};
+  delete openingBalances[month];
+  if(!saveWalletCandidate({openingBalances})){
+    return walletError("No se pudo usar el cierre anterior. Se conserva el saldo inicial.",()=>{
+      if($("opening-month").value===month)$("opening-auto").click();
+    });
+  }
+  openingDraft=false;
+  all(); refreshOpening(); msg("Saldo inicial recalculado");
 };

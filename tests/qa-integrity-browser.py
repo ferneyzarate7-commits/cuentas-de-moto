@@ -92,11 +92,12 @@ with sync_playwright() as w:
     assert first.evaluate(change,101)
     assert not second.evaluate(change,102), "stale tab must not overwrite the stored expense"
     assert second.evaluate("lastStatusMessage.includes('Otra pestaña')")
-    first.reload()
-    assert first.evaluate("S.g.map(e=>e.id)")==[101]
+    assert first.evaluate("JSON.parse(localStorage.getItem(cacheKey)).data.g.map(e=>e.id)")==[101]
+    first.close()
     second.reload()
+    second.wait_for_function("!canLockLocalWrites || Boolean(localWriteLease?.release)")
     assert second.evaluate(change,102)
-    first.reload()
-    assert first.evaluate("S.g.map(e=>e.id)")==[101,102]
+    second.reload()
+    assert second.evaluate("S.g.map(e=>e.id)")==[101,102]
     print("PASS stale-tab save is blocked, reload permits retry, neither expense is lost")
     browser.close()

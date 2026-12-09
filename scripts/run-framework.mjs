@@ -6,6 +6,10 @@ import { readExecutionProfile } from "./execution-profile.mjs";
 const [command, ...args] = process.argv.slice(2);
 if (!["dev", "build"].includes(command)) throw new Error("Expected dev or build.");
 await import("./portable-html.mjs");
+if (command === "build" && process.env.VERCEL === "1") {
+  const {bundleMotoCss}=await import("./bundle-moto-css.mjs");
+  await bundleMotoCss();
+}
 await Promise.all(["pdf.min.mjs", "pdf.worker.min.mjs"].map(name =>
   copyFile(new URL("../node_modules/pdfjs-dist/build/" + name, import.meta.url),
     new URL("../public/" + name, import.meta.url))

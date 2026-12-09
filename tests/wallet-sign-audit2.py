@@ -45,8 +45,13 @@ with sync_playwright() as w:
     save.click()
     assert 'pesos enteros' in amount.evaluate('(e) => e.validationMessage')
     assert not p.evaluate('walletAccounts().length')
-    amount.fill('-25000')  # Existing signed entries and hardware input remain compatible.
+    amount.fill('-25000')
     save.click()
+    assert 'sin valores negativos' in amount.evaluate('(e) => e.validationMessage')
+    assert not p.evaluate('walletAccounts().length')
+    # A legacy negative balance remains visible until the owner replaces it.
+    p.evaluate("()=>{S.wallets=[{name:'Efectivo',balance:-25000}];save({requireLocal:true});renderIni();}")
+    details.locator('summary').click()
     expect(details).not_to_have_attribute('open', '')
     cash = p.get_by_role('textbox', name='Efectivo', exact=True)
     expect(cash).to_have_value('-$25.000')
@@ -58,7 +63,7 @@ with sync_playwright() as w:
         cash.fill(raw)
         cash.press('Enter')
         expect(cash).to_have_value(formatted)
-    for name, raw in [('Nequi','0'), ('BBVA','-25.000')]:
+    for name, raw in [('Nequi','0'), ('BBVA','25.000')]:
         details.locator('summary').click()
         p.locator('#wallet-source').select_option(name)
         amount.fill(raw)
@@ -69,7 +74,7 @@ with sync_playwright() as w:
     assert len({card['y'] for card in coords}) == 1
     assert len({card['x'] for card in coords}) == 3
     assert not p.evaluate('document.documentElement.scrollWidth > innerWidth')
-    expect(p.locator('#wallet-summary .wallet-metric b').nth(1)).to_have_text('$0')
+    expect(p.locator('#wallet-summary .wallet-metric b').nth(1)).to_have_text('$50.000')
     opening = p.locator('#opening-editor')
     opening.locator('summary').click()
     p.locator('#opening-amount').fill('1500000')
@@ -80,7 +85,7 @@ with sync_playwright() as w:
     p.locator('#wallet-toggle').click()
     expect(cash).to_have_value('$25.000')
     expect(p.get_by_role('textbox', name='Nequi', exact=True)).to_have_value('$0')
-    expect(p.get_by_role('textbox', name='BBVA', exact=True)).to_have_value('-$25.000')
-    expect(p.locator('#wallet-summary .wallet-metric b').nth(1)).to_have_text('$0')
+    expect(p.get_by_role('textbox', name='BBVA', exact=True)).to_have_value('$25.000')
+    expect(p.locator('#wallet-summary .wallet-metric b').nth(1)).to_have_text('$50.000')
     assert not errors, errors
     print(engine, 'PASS: numeric hints, positive/zero and legacy signed balances, group of three, starting balance and reload.')

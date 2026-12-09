@@ -1,0 +1,47 @@
+name: Mi Moto QA
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moto-qa-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    name: Pruebas de publicación
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obtener código aprobado para este commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Preparar Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Preparar Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Instalar WebKit para pruebas
+        run: |
+          python -m pip install --disable-pip-version-check -r scripts/requirements-moto-qa.txt
+          python -m playwright install --with-deps webkit
+      - name: Validar Mi Moto
+        run: bash scripts/qa-moto.sh
+      - name: Conservar diagnóstico sintético
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: moto-qa-${{ github.run_attempt }}
+          path: .moto-qa-logs/
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 7
