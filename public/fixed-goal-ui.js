@@ -90,7 +90,7 @@
   const onSelect=()=>chooseMonth(monthIndex(Number(yearField.value),Number(monthField.value)));
   yearField.onchange=monthField.onchange=onSelect;
   todayButton.onclick=()=>{chooseMonth(indexOf(currentDay));monthField.focus();};
-  function render(today, totals){
+  function render(today, totals, todayTotals){
     const cutoff=iso(today),month=cutoff.slice(0,7);
     if(!currentDay||shown===indexOf(currentDay))shown=indexOf(cutoff);
     currentDay=cutoff;
@@ -98,15 +98,23 @@
     const monthly=monthPlan(month);
     const net=netForBudget(totals);
     const pace=MotoFixedGoal.pace(month,cutoff,monthly,net);
-    status.textContent=!monthly?"Sin presupuesto para este mes":pace.delta>0?"Adelantado "+cop(pace.delta):
-      pace.delta<0?"Faltan "+cop(-pace.delta)+" para ir al día":pace.elapsed?"Vas al día":"Aún no hay días hábiles";
-    status.dataset.pace=monthly?(pace.delta<0?"behind":pace.delta>0?"ahead":""):"";
-    stats.innerHTML=stat("Neto para presupuesto",cop(pace.actual))+stat("Meta a hoy",monthly?cop(pace.target):"—");
+    const showToday=monthly>0 && MotoFixedGoal.isBusinessDay(cutoff);
+    const projection=showToday?MotoFixedGoal.generateToday(cutoff,pace.target,totals,todayTotals,S.s,
+      MotoFixedGoal.typicalBusinessKm(cutoff,S.k,S.d)):null;
+    status.textContent=!monthly?"Sin presupuesto para este mes":"";
+    status.hidden=Boolean(monthly);
+    stats.hidden=!projection;
+    stats.innerHTML=projection?stat("Por generar hoy",projection.amount===null?"—":cop(projection.amount)):"";
     $("fixed-days").textContent=pace.elapsed+" de "+pace.days+" días hábiles";
     info.innerHTML=(monthly?
       row("Presupuesto total del mes",cop(monthly))+row("Meta neta por día",cop(monthly/pace.days))+
-      row("Falta para cubrir el presupuesto",cop(pace.remaining)):
+      row("Falta para cubrir el presupuesto",cop(pace.remaining))+row("Meta neta a hoy",cop(pace.target))+row("Neto para presupuesto",cop(pace.actual)):
       '<p>Agrega los montos de tus categorías en Presupuesto para ver la meta.</p>')+
+      (!projection?"":projection.missingFuelRate?'<p>Configura el rendimiento de la moto para estimar la gasolina.</p>':
+        projection.missingKm?'<p>Registra kilómetros de una jornada para estimar los costos de hoy.</p>':
+        '<div class="fixed-formula">'+row("Gasolina de hoy"+(todayTotals.fuelRecorded?" registrada":" estimada"),cop(projection.fuel))+
+        row("Mantenimiento de hoy"+(todayTotals.maintenanceRecorded?" registrado":" estimado"),cop(projection.maintenance))+
+        '</div><p>Por generar hoy es después de comisiones. El registro real reemplaza la estimación de ese rubro.</p>')+
       '<div class="fixed-formula">'+row("Ingreso bruto",cop(totals.ing))+row("Comisiones",cop(totals.com))+
       row("Gasolina "+(S.s.gmode==="real"?"registrada":"estimada"),cop(totals.comb))+
       row("Mantenimiento "+(S.s.mmode==="real"?"registrado":"estimado"),cop(totals.mant))+'</div>'+
@@ -115,5 +123,5 @@
   }
   window.MotoFixedGoalView=Object.freeze({render});
   const now=new Date(),day=iso(now);
-  render(now,calc([day.slice(0,7)+"-01",day,1]));
+  render(now,calc([day.slice(0,7)+"-01",day,1]),calc([day,day,1]));
 })();

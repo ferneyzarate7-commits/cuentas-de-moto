@@ -62,6 +62,35 @@ globalThis.MotoFixedGoal=(()=>{
     const d=new Date(day+"T00:00:00Z");
     return weekday(d)&&!holidays(d.getUTCFullYear()).has(day);
   }
+  function typicalBusinessKm(cutoff, journeys={}, entries=[]){
+    const daily=new Map();
+    const collect=(key,km)=>{
+      const value=Number(km);
+      if(typeof key!=="string"||key>=cutoff||!Number.isFinite(value)||value<=0)return;
+      daily.set(key,(daily.get(key)||0)+value);
+    };
+    for(const [day,journey] of Object.entries(journeys))collect(day,journey?.km);
+    for(const entry of entries)collect(entry.f,entry.km);
+    const values=[...daily.keys()].sort().reverse().filter(isBusinessDay).slice(0,7)
+      .map(day=>daily.get(day)).sort((a,b)=>a-b);
+    const middle=Math.floor(values.length/2);
+    return !values.length?0:values.length%2?values[middle]:(values[middle-1]+values[middle])/2;
+  }
+  function generateToday(cutoff, target, month, today, settings, typicalKm){
+    if(!isBusinessDay(cutoff))return null;
+    const km=Math.max(Number(today.km)||0,Number(typicalKm)||0);
+    const fuelPerKm=settings.kmgal>0?Math.max(0,Number(settings.galon)||0)/settings.kmgal:0;
+    const maintenancePerKm=Math.max(0,Number(settings.mant)||0);
+    const fuel=today.fuelRecorded?today.gs:km*fuelPerKm;
+    const maintenance=today.maintenanceRecorded?today.ms:km*maintenancePerKm;
+    const missingKm=km<=0 && ((!today.fuelRecorded&&fuelPerKm>0)||(!today.maintenanceRecorded&&maintenancePerKm>0));
+    // Replace today's component, leaving previous days and their accounting settings intact.
+    const earlierCosts=(month.comb-today.comb)+(month.mant-today.mant);
+    const incomeAfterCommissions=month.ing-month.com;
+    const missingFuelRate=!today.fuelRecorded&&!(settings.kmgal>0)&&Number(settings.galon)>0;
+    return {amount:missingKm||missingFuelRate?null:Math.max(0,Math.ceil(target-incomeAfterCommissions+earlierCosts+fuel+maintenance)),
+      fuel,maintenance,km,missingKm,missingFuelRate};
+  }
   function rangeMonths(start,end){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end)return [];
     const [year,month]=start.split("-").map(Number), out=[], endDate=new Date(end+"T00:00:00Z");
@@ -73,5 +102,5 @@ globalThis.MotoFixedGoal=(()=>{
     }
     return out;
   }
-  return Object.freeze({calendar,pace,annual,isBusinessDay,rangeMonths});
+  return Object.freeze({calendar,pace,annual,isBusinessDay,rangeMonths,typicalBusinessKm,generateToday});
 })();

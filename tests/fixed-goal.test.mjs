@@ -23,3 +23,15 @@ assert.ok(next[11].dates.some(h=>h.day==="2027-12-25"&&!h.weekday));
 assert.deepEqual(annual(2035).map(m=>m.days),
   Array.from({length:12},(_,i)=>calendar("2035-"+String(i+1).padStart(2,"0")).days));
 console.log("Meta, rangos y festivos OK");
+const {generateToday,typicalBusinessKm}=globalThis.MotoFixedGoal;
+const date="2026-12-09", settings={galon:18000,kmgal:120,mant:100};
+const history={"2026-12-04":{km:60},"2026-12-07":{km:100},"2026-12-08":{km:300},"2026-12-05":{km:600},[date]:{km:340}};
+assert.equal(typicalBusinessKm(date,history),80);
+const month={ing:410000,com:10000,comb:0,mant:0};
+const noExpense={km:0,gs:0,ms:0,comb:0,mant:0};
+assert.equal(generateToday(date,480000,month,noExpense,settings,80).amount,100000);
+const logged={...noExpense,gs:15000,comb:15000,fuelRecorded:true};
+assert.equal(generateToday(date,480000,{...month,comb:15000},logged,settings,80).amount,103000);
+assert.equal(generateToday(date,480000,{...month,comb:45000},logged,settings,80).amount,133000);
+assert.equal(generateToday(date,480000,month,noExpense,settings,0).amount,null);
+for(const excluded of ["2026-12-08","2026-12-12","2026-12-13"])assert.equal(generateToday(excluded,480000,month,noExpense,settings,80),null);

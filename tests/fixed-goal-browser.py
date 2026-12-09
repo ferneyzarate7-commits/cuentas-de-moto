@@ -58,8 +58,8 @@ with sync_playwright() as w:
               payDays:{Arriendo:5,Internet:12},cycles:{},paidOutside:[],occurrenceMarks:[]});
             buildBud();all();loadDay();
          }""")
-        expect(p.locator("#fixed-metrics")).to_have_text("Neto para presupuesto$600.000Meta a hoy$580.000")
-        expect(p.locator("#fixed-status")).to_have_text("Adelantado $20.000")
+        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy—")
+        expect(p.locator("#fixed-status")).to_be_hidden()
         expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
         expect(p.locator("#sd")).to_have_count(0)
         assert p.evaluate("""()=>{
@@ -122,7 +122,28 @@ with sync_playwright() as w:
         expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
         no_clip(p,"#home-fixed-progress")
         p.evaluate("()=>{S.b.payDays={};S.b.cycles={};renderIni();}")
-        expect(p.locator("#fixed-metrics")).to_have_text("Neto para presupuesto$600.000Meta a hoy$580.000")
+        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy$0")
+        # From the morning: net gap 80,000 and projections 12,000 + 8,000.
+        p.clock.set_fixed_time(datetime(2026,12,9,13,tzinfo=timezone.utc))
+        p.evaluate("""()=>{
+          S.d=[{id:41,f:'2026-12-07',app:'Didi',ing:410000,com:10000,day:1}];
+          S.k={'2026-12-07':{km:80,h:5},'2026-12-05':{km:250,h:8},'2026-12-08':{km:300,h:8}};
+          S.g=[];S.b.e=[];S.b.cat={Servicios:1680000};
+          Object.assign(S.s,{galon:18000,kmgal:120,mant:100,gmode:'real',mmode:'real'});
+          renderIni();
+        }""")
+        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy$100.000")
+        p.evaluate("""()=>{S.g.push({id:51,f:'2026-12-09',c:'Gasolina',v:15000});renderIni();}""")
+        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy$103.000")
+        p.evaluate("""()=>{S.g.push({id:52,f:'2026-12-09',c:'Mantenimiento',v:7000});renderIni();}""")
+        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy$102.000")
+        for day in (8,12,13):
+            p.clock.set_fixed_time(datetime(2026,12,day,16,tzinfo=timezone.utc))
+            p.evaluate("renderIni()")
+            expect(p.locator("#fixed-metrics")).to_be_hidden()
+        p.clock.set_fixed_time(datetime(2026,12,14,16,tzinfo=timezone.utc))
+        p.evaluate("renderIni()")
+        expect(p.locator("#fixed-metrics")).to_be_visible()
         assert not errors,errors
         print("Meta y Lista secreta",width,theme,flush=True)
         p.close()
