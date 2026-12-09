@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-meta-restaurada-20261209">
+<meta name="release" content="moto-meta-marcador-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -71,7 +71,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/visual-ruta.css?v=20261207-v1">
 <link rel="stylesheet" href="/wallet-qa.css?v=20261209">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
-<link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-restaurada">
+<link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-marcador">
 <link rel="stylesheet" href="/audit15-layout.css?v=4">
 </head>
 <body>
@@ -134,8 +134,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <p class="continuity-title">Sin internet</p><p>Puedes seguir en la app mientras esté abierta. No cuentes con volver a abrir el acceso directo sin conexión.</p>
 <button id="offline-open-backup" type="button" class="sec">Ver opciones de respaldo</button></aside>
 <div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><div class="ruta-hero-head"><h2 class="home-month-title" id="home-month-title">Disponible del mes</h2><time id="ruta-hero-month"></time></div><b class="big ruta-available" id="in">$0</b><div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div></section><details id="home-fixed-progress" class="fixed-progress">
-  <summary><span class="fixed-top"><b>Meta del presupuesto</b><span aria-hidden="true">›</span></span><small id="fixed-status"></small>
-  <span class="fixed-metrics" id="fixed-metrics" hidden></span></summary><small id="fixed-days"></small><div id="fixed-breakdown"></div>
+  <summary><span class="fixed-top"><b>Meta del presupuesto</b><span aria-hidden="true">›</span></span>
+  <span class="fixed-metrics" id="fixed-metrics" hidden></span>
+  <span class="fixed-result"><small id="fixed-status"></small></span>
+  <span class="fixed-month-left" id="fixed-month-left" hidden></span></summary><div id="fixed-breakdown"></div>
   <details id="fixed-calendar" class="fixed-calendar">
     <summary>Calendario de días hábiles</summary>
     <div id="fixed-calendar-controls" role="group" aria-label="Mes y año del calendario">
@@ -3167,7 +3169,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=20261207-v1"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=20261208-v1"></script>
-<script src="/fixed-goal-ui.js?v=20261209-meta-restaurada"></script>
+<script src="/fixed-goal-ui.js?v=20261209-meta-marcador"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

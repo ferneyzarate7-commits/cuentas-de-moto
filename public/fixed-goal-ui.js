@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const stat=(title,value)=>'<span class="fixed-metric"><span>'+title+'</span><strong>'+value+'</strong></span>';
-  const status=$("fixed-status"), stats=$("fixed-metrics"), info=$("fixed-breakdown");
+  const status=$("fixed-status"), stats=$("fixed-metrics"), monthLeft=$("fixed-month-left"), info=$("fixed-breakdown");
   const monthField=$("fixed-calendar-month"),yearField=$("fixed-calendar-year"), prev=$("fixed-prev-month"),next=$("fixed-next-month");
   const grid=$("fixed-calendar-grid"), daysBody=$("fixed-calendar-days"), calendar=$("fixed-calendar");
   const detail=$("fixed-calendar-detail"), todayButton=$("fixed-calendar-today");
@@ -102,28 +102,47 @@
     const projection=showToday?MotoFixedGoal.generateToday(cutoff,pace.target,totals,todayTotals,S.s,
       MotoFixedGoal.typicalBusinessKm(cutoff,S.k,S.d)):null;
     const pending=projection?.amount;
-    const surplus=projection?.surplus||0;
-    const delta=projection?(pending===null?null:surplus-pending):pace.delta;
-    status.textContent=!monthly?"Sin presupuesto para este mes":
-      delta===null?"Por generar hoy: —":
-      delta>0?"Adelantado "+cop(delta):
-      delta<0?(projection?"Por generar hoy: "+cop(-delta):"Faltan "+cop(-delta)+" para ir al día"):
-      pace.elapsed?"Vas al día":"Aún no hay días hábiles";
-    status.dataset.pace=monthly && delta!==null?(delta<0?"behind":delta>0?"ahead":""):"";
-    stats.innerHTML=stat("Neto para presupuesto",cop(pace.actual))+stat("Meta a hoy",monthly?cop(pace.target):"—");
-    $("fixed-days").textContent=pace.elapsed+" de "+pace.days+" días hábiles";
-    info.innerHTML=(monthly?
-      row("Presupuesto total del mes",cop(monthly))+row("Meta neta por día",cop(monthly/pace.days))+
-      row("Falta para cubrir el presupuesto",cop(pace.remaining)):
-      '<p>Agrega los montos de tus categorías en Presupuesto para ver la meta.</p>')+
-      (!projection?"":projection.missingFuelRate?'<p>Configura el rendimiento de la moto para estimar la gasolina.</p>':
-        projection.missingKm?'<p>Registra kilómetros de una jornada para estimar los costos de hoy.</p>':
-        '<div class="fixed-formula">'+row("Gasolina y mantenimiento de hoy",cop(projection.costs))+
-        '</div><p>'+(projection.covered?"Sin estimación adicional: ya registraste el gasto de hoy.":"Incluye lo registrado y la estimación pendiente de hoy.")+'</p>')+
-      '<div class="fixed-formula">'+row("Ingreso bruto",cop(totals.ing))+row("Comisiones",cop(totals.com))+
-      row("Gasolina y mantenimiento del mes",cop(totals.comb+totals.mant))+'</div>'+
-      '<p>El neto se compara con todo el presupuesto, antes de restar gastos personales.</p>'+
-      '<p>Si trabajas un festivo o fin de semana, el neto suma y la meta no avanza.</p>';
+    const delta=projection?(pending===null?null:projection.surplus-pending):pace.delta;
+    // Keep the displayed comparison consistent with the gap, even on days
+    // when the existing projection replaces recorded-mode costs for today.
+    const compareNet=projection && delta!==null?pace.target+delta:pace.actual;
+    const usesAdjustment=compareNet!==pace.actual;
+    const state=delta===null?"Cálculo pendiente":delta>0?"Adelantado":delta<0?"Por debajo de la meta a hoy":"Al día";
+    const tone=delta>0?"ahead":delta<0?"behind":"";
+    const signed=value=>value===null?"—":(value>0?"+":value<0?"−":"")+cop(Math.abs(value));
+    const monthlyGap=monthly?cop(pace.remaining):"";
+    status.textContent=monthly?signed(delta):"Sin presupuesto para este mes";
+    status.dataset.pace=monthly?tone:"";
+    status.setAttribute("aria-label",monthly?state+": "+signed(delta):status.textContent);
+    stats.hidden=!monthly;monthLeft.hidden=!monthly;
+    stats.innerHTML=monthly?stat(usesAdjustment?"Neto con ajuste de hoy":"Neto acumulado",cop(compareNet))+
+      '<span class="fixed-slash" aria-hidden="true">/</span>'+stat("Meta a hoy",cop(pace.target)):"";
+    monthLeft.innerHTML=monthly?'<span>Falta para el mes</span><b>'+monthlyGap+'</b>':"";
+    const days='<small id="fixed-days">'+pace.elapsed+" de "+pace.days+" días hábiles</small>";
+    const pct=(value,max)=>Math.min(100,Math.max(0,max>0?100*value/max:0));
+    const bar=(fill,style,mark=null)=>'<span class="fixed-bar '+style+'" aria-hidden="true">'+
+      '<i style="width:'+fill+'%"></i>'+(mark===null?"":'<i class="fixed-bar-mark" style="left:'+mark+'%"></i>')+'</span>';
+    const section=(title,right,html)=>'<section class="fixed-section"><h3><span>'+title+
+      '</span>'+right+'</h3>'+html+'</section>';
+    const scale=Math.max(pace.target*1.1,compareNet*1.02,1);
+    const explainToday=!projection?"":projection.missingFuelRate?
+      '<p>Configura el rendimiento para calcular el estimado de hoy.</p>':projection.missingKm?
+      '<p>Registra kilómetros para calcular el estimado de hoy.</p>':
+      projection.covered?'<p>El gasto de moto registrado hoy ya está incluido en el cálculo del ritmo. No se suma otro estimado.</p>':
+      '<p>El ritmo de hoy incluye '+cop(projection.costs)+' de gasolina y mantenimiento, entre lo registrado y lo estimado.</p>';
+    info.innerHTML=monthly?
+      section("Ritmo a hoy",'<b class="fixed-delta" data-pace="'+tone+'">'+signed(delta)+'</b>',
+        bar(pct(delta===null?0:compareNet,scale),tone,pct(pace.target,scale))+
+        row(usesAdjustment?"Neto con ajuste de hoy":"Ya generaste, neto",cop(compareNet))+
+        row("Debías llevar a hoy",cop(pace.target))+days+explainToday)+
+      section("Avance del mes",'<b>'+Math.round(pct(pace.actual,monthly))+'%</b>',
+        bar(pct(pace.actual,monthly),"month")+row("Presupuesto del mes",cop(monthly))+
+        row("Te falta generar en el mes",monthlyGap))+
+      section("Cómo salió el neto","",
+        row("Ingresos del mes",cop(totals.ing))+row("Comisiones","−"+cop(totals.com))+
+        row("Gasolina y mantenimiento","−"+cop(totals.comb+totals.mant))+
+        (usesAdjustment?row("Neto acumulado del mes",cop(pace.actual)):"")):
+      '<p>Agrega los montos de tus categorías en Presupuesto para ver la meta.</p>'+days;
   }
   window.MotoFixedGoalView=Object.freeze({render});
   const now=new Date(),day=iso(now);

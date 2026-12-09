@@ -8,20 +8,39 @@ body #t-ini .fixed-progress {
 #home-fixed-progress .fixed-top b {font-size:15px;}
 #home-fixed-progress .fixed-top span {font-size:20px;color:var(--ruta-muted);}
 #home-fixed-progress[open] .fixed-top span {transform:rotate(90deg);}
-#fixed-status {display:block;min-width:0;font-size:12px;color:var(--ruta-muted);overflow-wrap:anywhere;}
-#fixed-status[data-pace="ahead"] {color:var(--ruta-pos);}
-#fixed-status[data-pace="behind"] {color:var(--ruta-neg);}
-.fixed-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px;}
-.fixed-metrics .fixed-metric {min-width:0;padding:7px 4px 6px;background:var(--ruta-field);border:1px solid var(--ruta-border);border-radius:10px;text-align:center;}
+#fixed-status {display:inline-block;min-width:0;max-width:100%;padding:3px 8px;border-radius:7px;
+  font-size:12px;font-weight:750;color:var(--ruta-muted);background:var(--ruta-field);overflow-wrap:anywhere;}
+#fixed-status[data-pace="ahead"],.fixed-delta[data-pace="ahead"] {color:var(--ruta-pos);}
+#fixed-status[data-pace="behind"],.fixed-delta[data-pace="behind"] {color:var(--ruta-neg);}
+#fixed-status[data-pace="ahead"] {background:color-mix(in srgb,var(--ruta-pos) 14%,var(--ruta-card));}
+#fixed-status[data-pace="behind"] {background:color-mix(in srgb,var(--ruta-neg) 14%,var(--ruta-card));}
+.fixed-metrics {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;margin-top:7px;align-items:end;}
+.fixed-metrics .fixed-metric {min-width:0;padding:0 1px;text-align:center;}
 .fixed-metrics span,.fixed-metrics strong {display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
 .fixed-metrics span,#fixed-days {color:var(--ruta-muted);font-size:11px;}
-.fixed-metrics strong {font-size:clamp(12px,3.9vw,18px);color:var(--ruta-ink);}
-#fixed-days {display:block;text-align:center;padding-top:6px;}
-#fixed-breakdown {font-size:12px;color:var(--ruta-muted);padding-top:6px;}
+.fixed-metrics strong {font-size:clamp(12px,4.2vw,19px);color:var(--ruta-ink);}
+.fixed-metrics .fixed-slash {padding-bottom:2px;font-size:15px;}
+.fixed-result {display:block;text-align:center;margin:5px 0;}
+.fixed-month-left {display:flex;justify-content:space-between;gap:6px;align-items:baseline;font-size:12px;}
+.fixed-month-left span,.fixed-month-left b {min-width:0;overflow-wrap:anywhere;}
+.fixed-month-left b {text-align:right;}
+#home-fixed-progress[open] > summary {min-height:36px;}
+#home-fixed-progress[open] > summary :is(.fixed-metrics,.fixed-result,.fixed-month-left),
+#home-fixed-progress > summary :is(.fixed-metrics,.fixed-month-left)[hidden] {display:none;}
+#fixed-days {display:block;padding-top:4px;}
+#fixed-breakdown {font-size:12px;color:var(--ruta-muted);}
 #fixed-breakdown b,#fixed-breakdown span {min-width:0;overflow-wrap:anywhere;}
 #fixed-breakdown p {margin:6px 0;}
-#fixed-breakdown ul {padding-left:18px;margin:4px 0;}
-#fixed-breakdown .fixed-formula {padding-top:6px;margin-top:6px;border-top:1px solid var(--ruta-border);}
+.fixed-section {padding:8px 0;}
+.fixed-section + .fixed-section {border-top:1px solid var(--ruta-border);}
+.fixed-section h3 {display:flex;justify-content:space-between;gap:6px;margin:0 0 6px;
+  color:var(--ruta-muted);font-size:12px;letter-spacing:.035em;text-transform:uppercase;}
+.fixed-bar {display:block;position:relative;height:7px;margin:2px 0 7px;border-radius:6px;background:var(--ruta-field);}
+.fixed-bar i {display:block;height:100%;border-radius:inherit;background:var(--ruta-muted);}
+.fixed-bar.ahead i {background:var(--ruta-pos);}
+.fixed-bar.behind i {background:var(--ruta-neg);}
+.fixed-bar.month i {background:#8cb6ef;}
+.fixed-bar i.fixed-bar-mark {position:absolute;top:-2px;height:11px;width:2px;background:var(--ruta-ink);}
 #fixed-calendar{margin:8px 0 0;padding:0 0 2px;border:0;border-top:1px solid var(--ruta-border);border-radius:0;background:none;}
 #fixed-calendar > summary{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:750;font-size:13px;}
 #fixed-calendar > summary::after{display:block;content:"›";}
