@@ -77,12 +77,24 @@ with sync_playwright() as w:
         }""")
         expect(p.locator('#bcat input[id^="ba_"]').first).to_have_attribute("aria-invalid","true")
         assert p.evaluate("JSON.stringify(S.b)===planBefore")
-        p.evaluate("""()=>{S.d[0].ing=123456789;S.g[0].v=120000000;showTab('ini');renderIni();fitAmounts();}""")
+        p.evaluate("""()=>{S.d[0].ing=123456789;S.g[0].v=120000000;showTab('ini');renderIni();}""")
         expect(p.locator(".gross-tile .amount-text")).to_have_text("$123.456.789")
-        assert p.locator(".gross-tile .amount-text").evaluate("""e=>{
+        # Wait for the actual font/animation-frame fit, like a user opening
+        # Inicio. Check glyph bounds, not just whether the page can scroll.
+        p.evaluate("document.fonts.ready.then(() => true)")
+        fit_details = """selector=>Array.from(document.querySelectorAll(selector),e=>{
           const r=document.createRange();r.selectNodeContents(e);
-          return r.getClientRects().length===1 && r.getBoundingClientRect().width<=e.clientWidth+1;
-        }""")
+          const box=e.getBoundingClientRect();
+          const rects=Array.from(r.getClientRects(),x=>({left:x.left,right:x.right,width:x.width}));
+          return {text:e.textContent,font:getComputedStyle(e).fontSize,width:box.width,
+                  rects, fits:box.width>0 && rects.length===1 &&
+                    rects[0].left>=box.left-0.5 && rects[0].right<=box.right+0.5};
+        })"""
+        selector="#imini :is(.gross-tile,.net-tile,.expense-tile) .amount-text"
+        try:
+            p.wait_for_function(f"selector=>({fit_details})(selector).length===3 && ({fit_details})(selector).every(x=>x.fits)",arg=selector,timeout=2500)
+        except Exception as exc:
+            raise AssertionError((width,theme,p.evaluate(fit_details,selector))) from exc
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         assert not errors,errors
         p.close();print(f"QA15 funciones {width} {theme}",flush=True)

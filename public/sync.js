@@ -886,17 +886,24 @@ function fitAmounts() {
     el.removeAttribute("data-fit");
     el.style.removeProperty("--fit");
     const style = getComputedStyle(el);
-    const available = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    // On the compact home cards measure the same text box that must contain
+    // the amount, rather than the range of its surrounding layout elements.
+    const amount = el.closest("#t-ini #imini") && el.querySelector(".amount-text");
+    const target = amount || el;
+    const targetStyle = amount ? getComputedStyle(amount) : style;
+    const available = target.clientWidth - parseFloat(targetStyle.paddingLeft) - parseFloat(targetStyle.paddingRight);
+    const space = Math.max(1, available - (amount ? 2 : 0));
     const preferred = parseFloat(style.fontSize);
     const range = document.createRange();
-    range.selectNodeContents(el);
+    range.selectNodeContents(target);
     const widestLine = () => Math.max(0, ...Array.from(range.getClientRects(), rect => rect.width));
     let size = preferred;
-    if (widestLine() > available) {
-      size = Math.max(1, Math.floor(preferred * (available - 1) / widestLine()));
+    const width = widestLine();
+    if (width > space) {
+      size = Math.max(1, Math.floor(preferred * space / width));
       el.style.setProperty("--fit", size + "px");
       el.dataset.fit = "";
-      while (widestLine() > available && size > 1) {
+      while (widestLine() > space && size > 1) {
         size--;
         el.style.setProperty("--fit", size + "px");
       }

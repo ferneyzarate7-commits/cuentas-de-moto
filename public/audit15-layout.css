@@ -32,3 +32,9 @@
 #t-ini.on #imini .net-basis-link::after {content:"";position:absolute;inset:0;border-radius:inherit;}
 #t-res .cost-share-toggle {min-height:44px;}
 #t-ini.on .home-summary .home-card-grid :is(.amount-text,.home-operation-value) {white-space:nowrap;overflow-wrap:normal;}
+
+/* Constrain the amount itself so WebKit cannot size the measurement to the
+   unwrapped text. Keep the whole figure legible without masking overflow. */
+#t-ini.on .home-summary .home-card-grid #imini .amount-text {
+  width:100%; font-size:inherit; -webkit-text-size-adjust:100%; text-size-adjust:100%;
+}
