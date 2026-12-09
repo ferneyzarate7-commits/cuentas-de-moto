@@ -1,5 +1,16 @@
 const rootDataKey = K;
 let cacheKey = K + "_cloud";
+let cacheBaseline=storageGet(cacheKey);
+const otherTabHint="Otra pestaña guardó cambios. Guarda un respaldo si tienes cambios pendientes y vuelve a abrir Mi Moto.";
+function cacheChanged(){return storageGet(cacheKey)!==cacheBaseline;}
+function selectCache(key){cacheKey=key;cacheBaseline=storageGet(key);}
+function persistCache(value){
+  // Compare the last copy this tab read or wrote. Never replace an observed
+  // newer copy automatically, even while offline or on guest accounts.
+  if(cacheChanged()||!storageSet(cacheKey,value))return false;
+  cacheBaseline=value;
+  return true;
+}
 let revision = 0, dirty = false, busy = false, conflict = false, cloudUser = null;
 let authGeneration = 0, localSaveFailed = false, cloudCopyConfirmed = false, lastStatusMessage = "";
 function storageGet(key) {
@@ -105,8 +116,8 @@ const statusText = text => {
 };
 function persist() {
   try {
-    localStorage.setItem(cacheKey, JSON.stringify({ revision, dirty, data:S }));
-    localSaveFailed=false; return true;
+    localSaveFailed=!persistCache(JSON.stringify({revision,dirty,data:S}));
+    return !localSaveFailed;
   } catch { localSaveFailed=true; return false; }
 }
 function migrateLegacyCreditQuotes(data) {
@@ -437,7 +448,7 @@ function activateCloudUser(user) {
   cloudUser = user;
   refreshGuestImport(false);
   K = rootDataKey + "_user_" + user.id;
-  cacheKey = K + "_cloud";
+  selectCache(K + "_cloud");
   revision = 0; dirty = false; conflict = false; resolveButton.hidden = true;
   localSaveFailed=false;
   cloudCopyConfirmed=false;
@@ -613,7 +624,7 @@ function setupCloudLogin() {
       profileNotice("No se pudo cerrar la sesión en este dispositivo. Revisa el almacenamiento e inténtalo de nuevo.");
       return;
     }
-    cloudUser = null; K = rootDataKey; cacheKey = K + "_cloud";
+    cloudUser = null; K = rootDataKey; selectCache(K + "_cloud");
     revision=0; dirty=false; conflict=false; localSaveFailed=false; cloudCopyConfirmed=false; resolveButton.hidden=true;
     const local = guestSnapshot();
     displayData(local || blankAccountData());
@@ -632,6 +643,11 @@ function setupCloudLogin() {
   });
 }
 function queueSave({requireLocal=false}={}) {
+  if(cacheChanged()){
+    if(!requireLocal)localSaveFailed=true;
+    statusText(otherTabHint);
+    return false;
+  }
   const previousDirty=dirty, previousLocalSaveFailed=localSaveFailed;
   dirty = !portable && !!cloudUser;
   const cached = persist();
@@ -658,6 +674,7 @@ function queueSave({requireLocal=false}={}) {
 async function synchronize() {
   if (portable || !cloudUser) return;
   if (busy || conflict) return;
+  if(cacheChanged()){statusText(otherTabHint);return;}
   busy=true;
   const owner=cloudUser.id, generation=authGeneration;
   const sameOwner=()=>cloudUser?.id===owner && authGeneration===generation;
@@ -666,6 +683,7 @@ async function synchronize() {
     if (!dirty) {
       const remote = await readAccount();
       if (!sameOwner()) return;
+      if(cacheChanged())return statusText(otherTabHint);
       if (dirty && revision !== remote.version) return markConflict();
       if (!dirty && remote.version !== revision) displayData(remote.data || blankAccountData(),{preserveJourney:true});
       revision = remote.version;
@@ -673,6 +691,7 @@ async function synchronize() {
       persist();
     }
     while (dirty) {
+      if(cacheChanged())return statusText(otherTabHint);
       const snapshot = JSON.stringify(S);
       let result;
       try {
@@ -696,7 +715,7 @@ async function synchronize() {
     refreshGuestImport(remoteEmpty);
     $("export-full").disabled = false;
     storageSet(K+"_last_synced",new Date().toISOString());
-    statusText("✓ Sincronizado con tu cuenta");
+    statusText(cacheChanged()?otherTabHint:"✓ Sincronizado con tu cuenta");
   } catch {
     if (!sameOwner()) return;
     statusText(dirty && !persist()
@@ -887,6 +906,7 @@ confirmReset.onclick = async () => {
     result.textContent = conflict ? "Revisa las versiones antes de limpiar los datos." : "Espera a que termine la sincronización.";
     return;
   }
+  if(cacheChanged()){result.textContent=otherTabHint;return;}
   const scope=$("reset-scope").value;
   const empty = resetSnapshot(scope,S,scope==="activity"?odometerValue():null);
   busy = true;
@@ -904,7 +924,7 @@ confirmReset.onclick = async () => {
       else statusText("✓ Sincronizado con tu cuenta");
     } else {
       // Never delete the only prior copy before confirming that its replacement can be saved.
-      if (!storageSet(cacheKey,JSON.stringify({revision:0,dirty:false,data:empty}))) throw Error("storage");
+      if (!persistCache(JSON.stringify({revision:0,dirty:false,data:empty}))) throw Error("storage");
       dirty=false;
       displayData(empty);
       localStatus();

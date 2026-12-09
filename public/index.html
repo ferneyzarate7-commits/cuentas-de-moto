@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-calendario-cuadricula-20261209">
+<meta name="release" content="moto-qa-integridad-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -464,7 +464,7 @@ function cop(n) {
   return (value < 0 ? "-$" : "$") + pesos.format(Math.abs(value));
 }
 function moneyField(value) { return value === "" || value == null ? "" : cop(value); }
-const strictMoneyField=field=>field.matches?.('#gv, #mv, #approws input[data-pesos], #t-set input[data-pesos]');
+const strictMoneyField=field=>field.matches?.('#gv, #mv, #obb, #approws input[data-pesos], #t-set input[data-pesos]');
 document.addEventListener("beforeinput",event=>{
   const field=event.target;
   if(!strictMoneyField(field) || !event.cancelable || event.isComposing ||
@@ -2960,13 +2960,21 @@ function setObligationCreateMode(enabled){
   if(enabled)$("ob-name").focus();
 }
 $("obn").onchange=()=>{creatingVehicleObligation=false;loadOb();};
+function applyVehicleObligations(records){
+  const previous=S;
+  S={...previous,vehicleObligations:records,doc:{...previous.doc},p27:{...previous.p27},ob:{...previous.ob}};
+  syncVehicleObligationLegacy(records);
+  if(save({requireLocal:true}))return true;
+  S=previous;
+  return false;
+}
 $("obs").onclick=()=>{
   const name=$("ob-name").value.trim();
   const date=$("obv").value;
-  const amount=money($("obb").value);
+  const amount=positivePesos($("obb").value);
   if(!name)return msg("Escribe el nombre de la obligación.");
-  if(!date)return msg("Selecciona la fecha de vencimiento.");
-  if(!(amount>=0))return msg("Revisa el valor proyectado.");
+  if(!validISODate(date))return msg("Selecciona una fecha de vencimiento válida.");
+  if(amount===null||!$("obb").value.trim())return msg("Escribe un monto en pesos enteros sin signo, por ejemplo 370.000.");
   const records=vehicleObligationRecords().map(item=>({...item}));
   const normalized=value=>value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase("es-CO");
   if(records.some(item=>normalized(item.name)===normalized(name)&&
@@ -2980,7 +2988,8 @@ $("obs").onclick=()=>{
     if(index<0)return msg("Selecciona una obligación o crea una nueva.");
     selectedId=records[index].id; records[index]={...records[index],name,date,amount};
   }
-  S.vehicleObligations=records;syncVehicleObligationLegacy(records);creatingVehicleObligation=false;save();all();$("obn").value=selectedId;loadOb();
+  if(!applyVehicleObligations(records))return msg("No se guardó la obligación. Conservamos el formulario y los datos anteriores.");
+  creatingVehicleObligation=false;all();$("obn").value=selectedId;loadOb();
   msg("Obligación guardada");
 };
 $("add-obligation").onclick=()=>setObligationCreateMode(true);
@@ -2989,7 +2998,8 @@ $("delete-obligation").onclick=()=>{
   const record=vehicleObligationRecords().find(item=>item.id===$("obn").value);
   if(!record||!confirm("¿Eliminar la obligación “"+record.name+"”?"))return;
   const records=vehicleObligationRecords().filter(item=>item.id!==record.id);
-  S.vehicleObligations=records;syncVehicleObligationLegacy(records);creatingVehicleObligation=false;save();all();
+  if(!applyVehicleObligations(records))return msg("No se eliminó la obligación. Tus datos no cambiaron.");
+  creatingVehicleObligation=false;all();
   msg("Obligación eliminada");
 };
 
@@ -3081,8 +3091,8 @@ setupDateWeekdays();
 all();
 loadPartQuote();
 </script>
-<script src="/supabase.js"></script>
-<script src="/sync.js?v=moto-auditoria07-20261207"></script>
+<script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
+<script src="/sync.js?v=moto-qa-integridad-20261209"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=moto-perfil-en-ajustes-20261206"></script>
@@ -3096,30 +3106,46 @@ loadPartQuote();
   const input = document.getElementById("imp");
   const button = document.getElementById("impb");
   const status = document.getElementById("backup-import-status");
-  const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value||"")) &&
-    (()=>{const [y,m,d]=value.split("-").map(Number),date=new Date(Date.UTC(y,m-1,d));return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d;})();
-  const validNumber = value => typeof value==="number" && Number.isFinite(value) && value>=0;
+  const validDate = value=>typeof value==="string" && validISODate(value);
+  const validNumber = value=>typeof value==="number" && Number.isFinite(value) && value>=0;
+  const object=value=>Boolean(value)&&typeof value==="object"&&!Array.isArray(value);
+  const numberLike=value=>(typeof value==="number"||(typeof value==="string"&&value.trim()!==""))&&Number.isFinite(Number(value))&&Number(value)>=0;
+  const text=value=>typeof value==="string"&&value.trim()!=="";
+  const key=value=>text(value)||Number.isSafeInteger(value);
+  function checkList(owner,name,valid,label){
+    if(owner[name]!=null&&(!Array.isArray(owner[name])||owner[name].some(x=>!valid(x))))throw new Error(label);
+  }
+  const validExpense=item=>object(item)&&validDate(item.f)&&validNumber(item.v)&&text(item.c);
   function validate(data) {
-    if(!data || typeof data!=="object" || !data.s || typeof data.s!=="object" ||
-       !Array.isArray(data.d) || !Array.isArray(data.g)) throw new Error("La copia debe incluir ajustes, ingresos y gastos.");
-    if(data.d.some(item=>!item || !validDate(item.f) || !validNumber(item.ing) ||
-      (item.km!=null && (!Number.isFinite(Number(item.km)) || Number(item.km)<0)) ||
-      (item.h!=null && (!Number.isFinite(Number(item.h)) || Number(item.h)<0 || Number(item.h)>24)))) {
-      throw new Error("Hay ingresos con fecha, monto, kilómetros u horas inválidos.");
+    if(!object(data)||!object(data.s)||!Array.isArray(data.d)||!Array.isArray(data.g))
+      throw new Error("La copia debe incluir ajustes, ingresos y gastos.");
+    if(data.d.some(item=>!object(item)||!validDate(item.f)||!validNumber(item.ing)||!text(item.app)||
+       (item.km!=null&&!numberLike(item.km))||(item.h!=null&&(!numberLike(item.h)||Number(item.h)>24)))) {
+      throw new Error("Hay ingresos con app, fecha, monto, kilómetros u horas inválidos.");
     }
-    if(data.g.some(item=>!item || !validDate(item.f) || !validNumber(item.v) || typeof item.c!=="string")) {
-      throw new Error("Hay gastos con fecha, valor o categoría inválidos.");
+    if(data.g.some(item=>!validExpense(item)))throw new Error("Hay gastos con fecha, valor o categoría inválidos.");
+    if(data.wishlist!==undefined&&!MotoWishlistModel.valid(data.wishlist))throw new Error("La Lista secreta del respaldo no tiene un formato válido.");
+    for(const name of ["mo","doc","ob","p27","k","x","iv","pc","vehicleNotes","vehiclePdfs","vehicleInsurance","openingBalances"]){
+      if(data[name]!=null&&!object(data[name]))throw new Error("Hay una sección del respaldo con formato inválido: "+name+".");
     }
-    if(data.wishlist!==undefined&&!MotoWishlistModel.valid(data.wishlist)) throw new Error("La Lista secreta del respaldo no tiene un formato válido.");
+    checkList(data,"vehicleObligations",item=>object(item)&&key(item.id)&&text(item.name)&&
+      (item.date===""||validDate(item.date))&&validNumber(item.amount),
+      "Hay obligaciones de la moto con nombre, fecha o monto inválidos.");
+    checkList(data,"m",item=>object(item)&&text(item.c)&&validDate(item.f)&&numberLike(item.km)&&numberLike(item.v),"Hay mantenimientos con campos inválidos.");
+    checkList(data,"t",item=>object(item)&&validDate(item.f)&&numberLike(item.km)&&numberLike(item.v)&&numberLike(item.gal),"Hay tanqueadas con campos inválidos.");
+    checkList(data,"wallets",item=>object(item)&&text(item.name)&&typeof item.balance==="number"&&Number.isFinite(item.balance),"Hay cuentas con saldos inválidos.");
+    for(const name of ["ax","cx","gc"])checkList(data,name,text,"Hay categorías o nombres de aplicaciones inválidos.");
     if(data.b!=null) {
-      if(typeof data.b!=="object" || (data.b.e!=null && !Array.isArray(data.b.e)) ||
-        (data.b.cat!=null && (typeof data.b.cat!=="object" || Object.values(data.b.cat).some(value=>!Number.isFinite(Number(value)) || Number(value)<0)))) {
+      if(!object(data.b)||(data.b.cat!=null&&(!object(data.b.cat)||Object.values(data.b.cat).some(value=>!numberLike(value)))))
         throw new Error("La sección del presupuesto no tiene una estructura válida.");
-      }
-      if((data.b.e||[]).some(item=>!item || !validDate(item.f) || !validNumber(item.v) || typeof item.c!=="string")) {
-        throw new Error("Hay gastos personales con fecha, valor o categoría inválidos.");
-      }
+      checkList(data.b,"e",validExpense,"Hay gastos personales con fecha, valor o categoría inválidos.");
+      checkList(data.b,"credits",item=>object(item)&&(item.purchases==null||
+        (Array.isArray(item.purchases)&&item.purchases.every(object))),"Hay cuotas o compras de crédito con formato inválido.");
+      for(const name of ["occurrenceMarks","paidOutside"])checkList(data.b,name,object,"Hay marcas de pagos inválidas.");
     }
+  }
+  function renderRestoredState(){
+    fix();buildBud();buildDay();loadDay();all();loadPartQuote();
   }
   button.addEventListener("click", () => {
     button.disabled = true;
@@ -3134,28 +3160,33 @@ loadPartQuote();
       const consequence=localRestore
         ? "Se reemplazarán los datos guardados en este dispositivo. No se enviarán a una cuenta sin tu confirmación."
         : "Se reemplazarán los datos de la app y se sincronizarán con la cuenta activa.";
-      const accepted=window.confirm("Vas a restaurar "+count+" registros ("+imported.d.length+" ingresos, "+imported.g.length+" gastos de moto y "+personal+" gastos personales). "+consequence+" Esta acción no se puede deshacer desde la app. ¿Continuar?");
+      const accepted=window.confirm("Vas a restaurar "+count+" registros ("+imported.d.length+" ingresos, "+imported.g.length+" gastos de moto y "+personal+" gastos personales). "+consequence+" Hazlo solo si quieres reemplazar la copia actual. ¿Continuar?");
       if(!accepted) {
         status.textContent="Restauración cancelada. No se modificaron los datos.";
         return;
       }
       const previous=S;
+      const draft=journeyFormSnapshot()!==journeyFormBaseline?captureJourneyForm():null;
+      const expenseDraft=window.MotoExpenseRefresh?.capture();
+      const rollback=()=>{
+        S=previous;
+        renderRestoredState();
+        if(draft)restoreJourneyForm(draft);
+        window.MotoExpenseRefresh?.restore(expenseDraft);
+      };
       S=imported;
-      try { fix(); }
-      catch(error) { S=previous; throw error; }
-      const persisted=save();
-      try {
-        buildBud(); buildDay(); loadDay(); all(); loadPartQuote();
-      } catch(error) {
-        console.error("Backup saved; view refresh failed",error);
-        status.textContent="Los datos se guardaron, pero la vista tuvo un error. Recarga el preview.";
-        return;
+      try { renderRestoredState(); }
+      catch(error) {
+        rollback();
+        throw new Error("No se restauró la copia: contiene datos incompatibles. Conservamos tus registros anteriores.",{cause:error});
       }
-      status.textContent=!persisted
-        ? "No se pudo confirmar el almacenamiento local. No cierres la app y revisa el estado de guardado."
-        : localRestore
-          ? "Respaldo restaurado en este dispositivo, sin sincronizar."
-          : "Respaldo restaurado en este dispositivo. Revisa el indicador de nube para confirmar la sincronización.";
+      if(!save({requireLocal:true})){
+        rollback();
+        throw new Error("No se restauró la copia. El navegador no pudo guardarla y tus registros anteriores siguen intactos.");
+      }
+      status.textContent=localRestore
+        ? "Respaldo restaurado en este dispositivo, sin sincronizar."
+        : "Respaldo restaurado en este dispositivo. Revisa el indicador de nube para confirmar la sincronización.";
       msg("Datos restaurados");
     } catch(error) {
       console.error("Backup import failed",error);
