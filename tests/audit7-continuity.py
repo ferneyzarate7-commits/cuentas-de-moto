@@ -66,7 +66,7 @@ with sync_playwright() as w:
         page.evaluate("showTab('ini')")
         expect(page.locator("#home-journey-metrics")).to_have_text("0 Km | 0 Hr")
         expect(page.locator("#home-activity-dates")).to_be_hidden()  # La cabecera ya muestra la fecha de hoy.
-        expect(next_week.locator("summary").first).to_contain_text("SEMANA 50 · ACTUAL")
+        expect(next_week.locator("summary").first).to_contain_text("SEMANA 50")
         expect(next_week).to_have_attribute("open","")
         expect(page.locator('[data-payment-panel="due-week-2026-11-30"]')).to_have_count(0)
         # An explicit Home range is not rewritten on the next day or replaced by Hoy.

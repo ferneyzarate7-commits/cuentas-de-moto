@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-pagos-semanales-20261209")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-agenda-meses-20261209")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -71,7 +71,7 @@ with sync_playwright() as w:
         p.keyboard.press("Escape")
         expect(p.locator("#wallet-toggle")).to_be_focused()
         p.locator("#ruta-open-agenda").tap()
-        expect(p.locator("#ruta-agenda-sheet [data-payment-panel='due-week-2026-12-07']")).to_contain_text("SEMANA 50 · ACTUAL")
+        expect(p.locator("#ruta-agenda-sheet [data-payment-panel='due-week-2026-12-07']")).to_contain_text("SEMANA 50")
         snap(p,"03-agenda",width,theme)
         p.locator("#plan-payments").tap()
         expect(p.locator("#ruta-agenda-sheet")).to_be_hidden()

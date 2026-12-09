@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-pagos-semanales-20261209">
+<meta name="release" content="moto-agenda-meses-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -72,7 +72,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/wallet-qa.css?v=20261209">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=20261209-audit15">
-<link rel="stylesheet" href="/audit15-layout.css?v=3">
+<link rel="stylesheet" href="/audit15-layout.css?v=4">
 </head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
@@ -2201,12 +2201,16 @@ function renderNextPayment(today, available) {
   const currentWeekData=currentWeek(today);
   const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
   const agendaMonth=new Intl.DateTimeFormat("es-CO",{month:"short",year:"numeric"});
+  const monthShort=new Intl.DateTimeFormat("es-CO",{month:"short"});
+  const monthLong=new Intl.DateTimeFormat("es-CO",{month:"long"});
+  const dateObject=day=>new Date(day+"T12:00:00");
+  const readableDate=day=>Number(day.slice(8))+" "+monthShort.format(dateObject(day)).replace(/\.$/,"");
   const paymentDay=p=>p.paidDate||p.date;
 
   const renderPaymentList=(entries,empty,withWeek=true)=>entries.length?entries.slice().sort((a,b)=>paymentDay(a).localeCompare(paymentDay(b))||a.name.localeCompare(b.name)).map(payment=>{
     const paid=Boolean(payment.paid||isMarked(payment));
     const day=paymentDay(payment);
-    const dateText=weekdaysShort[weekdayIndex(day)]+' '+shortDate(day);
+    const dateText=weekdaysShort[weekdayIndex(day)]+' '+(withWeek?shortDate(day):readableDate(day));
     const attrs=paymentControlData(payment,payment.month||payment.date.slice(0,7));
     const amountRow=row(esc(payment.name),cop(payment.amount));
     if(paid){
@@ -2235,7 +2239,22 @@ function renderNextPayment(today, available) {
   }
   const sumDue=entries=>entries.reduce((total,payment)=>total+Number(payment.amount||0),0);
   const dateRange=(from,to)=>from.slice(0,7)===to.slice(0,7)
-    ? Number(from.slice(8))+'–'+shortDate(to) : shortDate(from)+'–'+shortDate(to);
+    ? Number(from.slice(8))+'–'+readableDate(to) : readableDate(from)+'–'+readableDate(to);
+  const renderWeeklyPayments=due=>{
+    const months=new Map();
+    for(const item of due){
+      const key=paymentDay(item).slice(0,7);
+      if(!months.has(key))months.set(key,[]);
+      months.get(key).push(item);
+    }
+    if(months.size<2)return renderPaymentList(due,"",false);
+    const keys=[...months.keys()].sort();
+    const spansYears=keys[0].slice(0,4)!==keys.at(-1).slice(0,4);
+    return keys.map(key=>{
+      const label=monthLong.format(dateObject(key+"-01"))+(spansYears?' '+key.slice(0,4):'');
+      return '<h3 class="agenda-month-divider">'+esc(label)+'</h3>'+renderPaymentList(months.get(key),"",false);
+    }).join("");
+  };
   const panel=(week,due,label,open,shortfall=null)=>{
     const total=sumDue(due);
     const key=week?'due-week-'+week.start:'due-overdue';
@@ -2245,7 +2264,7 @@ function renderNextPayment(today, available) {
       '" data-payment-panel="'+key+'" data-payment-has-items'+(week&&open?' data-payment-current':'')+(open?' open':'')+
       '><summary><span class="payment-week-title"><strong>'+esc(label)+'</strong><small class="agenda-week-period">'+
       esc(period)+'</small></span><strong class="agenda-week-total'+(week?'':' neg')+'">'+cop(total)+
-      '</strong></summary><div class="payment-week-content">'+renderPaymentList(due,"",!week)+
+      '</strong></summary><div class="payment-week-content">'+(week?renderWeeklyPayments(due):renderPaymentList(due,""))+
       (shortfall>0?row("Falta para cubrir",cop(shortfall),"neg"):'')+'</div></details>';
   };
   let fundsRemaining=Math.max(0,available-sumDue(overdue));
@@ -2261,7 +2280,7 @@ function renderNextPayment(today, available) {
     const shortfall=Math.max(0,total-fundsRemaining);
     fundsRemaining=Math.max(0,fundsRemaining-total);
     const current=week.start===currentWeekData.start;
-    return panel(week,due,"SEMANA "+week.number+(current?" · ACTUAL":""),current,shortfall);
+    return panel(week,due,"SEMANA "+week.number,current,shortfall);
   });
   const upcomingLimit=4;
   const extraWeeks=weekCards.slice(upcomingLimit);

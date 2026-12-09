@@ -121,6 +121,31 @@ with sync_playwright() as w:
         except Exception as exc:
             raise AssertionError((width,theme,p.evaluate(fit_details,selector))) from exc
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        # One accordion and one total even across two months or two years.
+        p.clock.set_fixed_time(datetime(2026,11,30,16,tzinfo=timezone.utc))
+        p.evaluate("""()=>{
+          S.vehicleObligations=[
+            {id:'nov',name:'Pago noviembre',date:'2026-11-30',amount:45000},
+            {id:'dic',name:'Pago diciembre',date:'2026-12-02',amount:35000},
+            {id:'dic2',name:'Fin de año',date:'2026-12-31',amount:20000},
+            {id:'ene',name:'Año nuevo',date:'2027-01-02',amount:30000}];
+          renderIni();
+        }""")
+        p.locator("#ruta-open-agenda").tap()
+        boundary=agenda.locator('[data-payment-panel="due-week-2026-11-30"]')
+        expect(boundary).to_have_attribute("open","")
+        expect(boundary.locator(".payment-week-title > strong")).to_have_text("SEMANA 49")
+        expect(boundary.locator(".agenda-week-period")).to_have_text("30 nov–6 dic · 2 pagos")
+        expect(boundary.locator(".agenda-week-total")).to_have_text("$80.000")
+        expect(boundary.locator(".agenda-month-divider")).to_have_text(["noviembre","diciembre"])
+        assert boundary.locator("time").evaluate_all("times=>times.map(x=>x.dateTime)")==["2026-11-30","2026-12-02"]
+        new_year=agenda.locator('[data-payment-panel="due-week-2026-12-28"]')
+        expect(new_year).not_to_have_attribute("open","")
+        expect(new_year.locator(".agenda-week-total")).to_have_text("$50.000")
+        new_year.locator("summary").tap()
+        expect(new_year.locator(".agenda-month-divider")).to_have_text(["diciembre 2026","enero 2027"])
+        assert all("ACTUAL" not in title for title in agenda.locator(".agenda-week-card .payment-week-title").all_text_contents())
+        assert agenda.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
         assert not errors,errors
         p.close();print(f"QA15 funciones {width} {theme}",flush=True)
     browser.close()

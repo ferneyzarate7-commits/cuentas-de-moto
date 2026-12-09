@@ -80,3 +80,10 @@
 #next-payment :is(.agenda-week-card,.agenda-overdue-card) .next-payment-entry {padding:7px 0;}
 #next-payment :is(.agenda-week-card,.agenda-overdue-card) .payment-check {min-block-size:44px;}
 #next-payment .payment-more-weeks > .payment-week-content {padding-inline:0;}
+
+/* Mark a month boundary within a single week, without repeating its total. */
+#next-payment .agenda-month-divider {
+  margin:8px 0 1px; padding:5px 8px; border-radius:7px;
+  background:color-mix(in srgb,var(--acc) 11%,var(--card)); color:var(--acc);
+  font-size:11px; font-weight:750; line-height:1.25; text-transform:uppercase;
+}
