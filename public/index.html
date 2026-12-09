@@ -2242,7 +2242,7 @@ function renderNextPayment(today, available) {
     const count=due.length+' '+(due.length===1?'pago':'pagos');
     const period=(week?dateRange(week.start,week.end)+' · ':'')+count;
     return '<details class="payment-week-panel '+(week?'agenda-week-card':'agenda-overdue-card')+
-      '" data-payment-panel="'+key+'" data-payment-has-items'+(open?' open':'')+
+      '" data-payment-panel="'+key+'" data-payment-has-items'+(week&&open?' data-payment-current':'')+(open?' open':'')+
       '><summary><span class="payment-week-title"><strong>'+esc(label)+'</strong><small class="agenda-week-period">'+
       esc(period)+'</small></span><strong class="agenda-week-total'+(week?'':' neg')+'">'+cop(total)+
       '</strong></summary><div class="payment-week-content">'+renderPaymentList(due,"",!week)+
@@ -2343,7 +2343,7 @@ function renderNextPayment(today, available) {
     cop(paidTotal(paidThisMonth))+'</strong></summary><p class="paid-month-intro mute">Pagos fijos y obligaciones. Se muestran por fecha real cuando está registrada.</p>'+
     historyContent+paidArchive+'</details>';
   const container=$("next-payment");
-  const expanded=new Map([...container.querySelectorAll("[data-payment-panel]")].map(node=>[node.dataset.paymentPanel,{open:node.open,hadItems:node.hasAttribute("data-payment-has-items")} ]));
+  const expanded=new Map([...container.querySelectorAll("[data-payment-panel]")].map(node=>[node.dataset.paymentPanel,{open:node.open,hadItems:node.hasAttribute("data-payment-has-items"),current:node.hasAttribute("data-payment-current")} ]));
   const activeElement=document.activeElement;
   const focusedSummary=activeElement?.matches("summary") && container.contains(activeElement)
     ? activeElement.parentElement.dataset.paymentPanel : null;
@@ -2356,7 +2356,8 @@ function renderNextPayment(today, available) {
     const key=node.dataset.paymentPanel;
     const previous=expanded.get(key);
     const newlyPopulated=node.open && node.hasAttribute("data-payment-has-items") && !previous?.hadItems;
-    if(previous && !newlyPopulated) node.open=previous.open;
+    const becameCurrent=node.hasAttribute("data-payment-current") && !previous?.current;
+    if(previous && !newlyPopulated && !becameCurrent) node.open=previous.open;
     if(focusedSummary===key) {
       const summary=node.querySelector(":scope > summary");
       if(summary?.getClientRects().length) { summary.focus({preventScroll:true}); restored=true; }
