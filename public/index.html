@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-dias-habiles-reales-20261209">
+<meta name="release" content="moto-calendario-cuadricula-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -70,7 +70,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
 <link rel="stylesheet" href="/visual-ruta.css?v=20261207-v1">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
-<link rel="stylesheet" href="/fixed-goal.css?v=20261209-v1">
+<link rel="stylesheet" href="/fixed-goal.css?v=20261209-grid">
 </head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
@@ -136,15 +136,21 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <span class="fixed-metrics" id="fixed-metrics"></span><small id="fixed-days"></small></summary><div id="fixed-breakdown"></div>
   <details id="fixed-calendar" class="fixed-calendar">
     <summary>Calendario de días hábiles</summary>
-    <form id="fixed-calendar-form">
-      <button type="button" class="sec" id="fixed-prev-year" aria-label="Año anterior">‹</button>
-      <div><label for="fixed-calendar-year">Año</label><input id="fixed-calendar-year" type="number" step="1" inputmode="numeric" enterkeyhint="go" required></div>
-      <button type="button" class="sec" id="fixed-next-year" aria-label="Año siguiente">›</button>
-      <button type="submit" class="sec">Ir</button>
-    </form>
-    <p class="fixed-calendar-note" id="fixed-calendar-note"></p>
-    <div class="fixed-calendar-columns" aria-hidden="true"><span>Mes</span><span>Días hábiles</span></div>
-    <div id="fixed-calendar-months" aria-label="Meses del año"></div>
+    <div id="fixed-calendar-controls" role="group" aria-label="Mes y año del calendario">
+      <button type="button" class="sec" id="fixed-prev-month" aria-label="Mes anterior">‹</button>
+      <select id="fixed-calendar-month" aria-label="Mes"></select>
+      <select id="fixed-calendar-year" aria-label="Año"></select>
+      <button type="button" class="sec" id="fixed-next-month" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="fixed-calendar-count">
+      <strong id="fixed-calendar-count" role="status"></strong>
+      <button type="button" class="sec" id="fixed-calendar-today" hidden>Hoy</button>
+    </div>
+    <table id="fixed-calendar-grid" aria-label="Calendario mensual">
+      <thead><tr><th scope="col" aria-label="Lunes">Lun</th><th scope="col" aria-label="Martes">Mar</th><th scope="col" aria-label="Miércoles">Mié</th><th scope="col" aria-label="Jueves">Jue</th><th scope="col" aria-label="Viernes">Vie</th><th scope="col" aria-label="Sábado">Sáb</th><th scope="col" aria-label="Domingo">Dom</th></tr></thead>
+      <tbody id="fixed-calendar-days"></tbody>
+    </table>
+    <p class="fixed-calendar-note" id="fixed-calendar-detail" aria-live="polite"></p>
     <p class="fixed-calendar-source">Proyección con los festivos nacionales de la <a href="https://jurinfo.jep.gov.co/Normograma/Compilacion/docs/ley_0051_1983.htm" target="_blank" rel="noopener noreferrer">Ley 51 de 1983</a>.</p>
   </details>
 </details><div class="home-activity-heading"><h2 id="home-activity-title">Actividad de hoy</h2><span id="home-activity-dates"></span></div><div class="home-card-grid" aria-labelledby="home-activity-title"><div id="imini"></div><div class="home-operations" aria-label="Resumen de operación">
@@ -3084,7 +3090,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=20261207-v1"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=20261208-v1"></script>
-<script src="/fixed-goal-ui.js?v=20261209-v1"></script>
+<script src="/fixed-goal-ui.js?v=20261209-grid"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

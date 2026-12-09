@@ -2,42 +2,78 @@
   "use strict";
   const stat=(title,value)=>'<span class="fixed-metric"><span>'+title+'</span><strong>'+value+'</strong></span>';
   const status=$("fixed-status"), stats=$("fixed-metrics"), info=$("fixed-breakdown");
-  const yearForm=$("fixed-calendar-form"), yearField=$("fixed-calendar-year");
-  const list=$("fixed-calendar-months"), calendar=$("fixed-calendar");
-  let year=0,currentYear=0,calendarKey="";
+  const monthField=$("fixed-calendar-month"),yearField=$("fixed-calendar-year"), prev=$("fixed-prev-month"),next=$("fixed-next-month");
+  const grid=$("fixed-calendar-grid"), daysBody=$("fixed-calendar-days"), calendar=$("fixed-calendar");
+  const detail=$("fixed-calendar-detail"), todayButton=$("fixed-calendar-today");
+  let shown=0,currentDay="",yearsFrom=0,calendarKey="";
   const monthLabel=new Intl.DateTimeFormat("es-CO",{month:"long",timeZone:"UTC"});
+  const dateLabel=new Intl.DateTimeFormat("es-CO",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+  const titleCase=text=>text[0].toLocaleUpperCase("es-CO")+text.slice(1);
+  const monthIndex=(year,i)=>year*12+i;
+  const indexOf=day=>monthIndex(Number(day.slice(0,4)),Number(day.slice(5,7))-1);
+  const dateOf=day=>new Date(day+"T12:00:00Z");
+  const idleDetail="Toca un festivo para ver su nombre.";
+  monthField.replaceChildren(...Array.from({length:12},(_,i)=>new Option(titleCase(monthLabel.format(new Date(Date.UTC(2026,i,1)))),String(i))));
   function renderCalendar(){
-    yearField.min=String(currentYear);
-    yearField.max=String(currentYear+30);
-    if(yearField!==document.activeElement)yearField.value=String(year);
-    $("fixed-prev-year").disabled=year<=currentYear;
-    $("fixed-next-year").disabled=year>=currentYear+30;
-    if(!calendar.open || calendarKey===String(year))return;
-    calendarKey=String(year);
-    const openMonths=new Set([...list.querySelectorAll("details[open]")].map(el=>el.dataset.month));
-    const annual=MotoFixedGoal.annual(year);
-    $("fixed-calendar-note").textContent="La meta usa los lunes a viernes, sin festivos. Toca un mes para ver las fechas.";
-    list.innerHTML=annual.map(m=>{
-      const month=monthLabel.format(new Date(m.month+"-01T12:00:00Z")), number=m.month.slice(5);
-      const detail=m.dates.length?'<ul>'+m.dates.map(h=>'<li><time datetime="'+h.day+'">'+h.day.slice(8)+'/'+number+'</time> · '+esc(h.name)+
-        (h.weekday?"":" <small>(fin de semana)</small>")+'</li>').join("")+'</ul>':'<p>No hay festivos nacionales en este mes.</p>';
-      return '<details class="fixed-calendar-month" data-month="'+number+'"'+(openMonths.has(number)?" open":"")+
-        '><summary><span>'+month+'</span><strong aria-label="'+m.days+' días hábiles">'+m.days+
-        '</strong></summary>'+detail+'</details>';
-    }).join("");
+    if(!calendar.open||!currentDay)return;
+    const currentYear=Number(currentDay.slice(0,4));
+    const first=monthIndex(currentYear,0),last=monthIndex(currentYear+30,11);
+    if(shown<first||shown>last)shown=indexOf(currentDay);
+    const key=shown+":"+currentDay;
+    if(calendarKey===key)return;
+    calendarKey=key;
+    if(yearsFrom!==currentYear){
+      yearField.replaceChildren(...Array.from({length:31},(_,i)=>new Option(String(currentYear+i),String(currentYear+i))));
+      yearsFrom=currentYear;
+    }
+    const year=Math.floor(shown/12),i=shown%12;
+    yearField.value=String(year);monthField.value=String(i);
+    prev.disabled=shown===first;next.disabled=shown===last;
+    todayButton.hidden=shown===indexOf(currentDay);
+    const item=MotoFixedGoal.annual(year)[i];
+    const firstDate=dateOf(item.month+"-01"), offset=(firstDate.getUTCDay()+6)%7;
+    const length=new Date(Date.UTC(year,i+1,0)).getUTCDate();
+    const holidays=new Map(item.dates.map(h=>[h.day,h]));
+    $("fixed-calendar-count").textContent=item.days+" días hábiles";
+    grid.setAttribute("aria-label",titleCase(monthLabel.format(firstDate))+" de "+year);
+    const rows=[];
+    for(let n=0;n<Math.ceil((offset+length)/7)*7;n++){
+      const index=n-offset+1;
+      if(n%7===0)rows.push("<tr>");
+      if(index<1||index>length)rows.push('<td class="cal-empty"></td>');
+      else{
+        const day=item.month+"-"+String(index).padStart(2,"0"), weekend=n%7>=5, holiday=holidays.get(day);
+        const classes=[weekend?"cal-weekend":"",day===currentDay?"cal-today":"",holiday?"cal-holiday":""].filter(Boolean).join(" ");
+        const dateName=titleCase(dateLabel.format(dateOf(day)));
+        const current=day===currentDay?' aria-current="date"':"";
+        rows.push('<td class="'+classes+'" data-day="'+day+'">'+(holiday?
+          '<button class="cal-date" type="button"'+current+' aria-label="'+esc(dateName+", festivo: "+holiday.name)+'" aria-pressed="false">'+index+'</button>':
+          '<time class="cal-date" datetime="'+day+'"'+current+' aria-label="'+dateName+'">'+index+'</time>')+'</td>');
+      }
+      if(n%7===6)rows.push("</tr>");
+    }
+    daysBody.innerHTML=rows.join("");
+    detail.textContent=holidays.size?idleDetail:"Este mes no tiene festivos nacionales.";
+    for(const button of daysBody.querySelectorAll("button")){
+      button.onclick=()=>{
+        const day=button.closest("td").dataset.day, holiday=holidays.get(day);
+        for(const cell of daysBody.querySelectorAll('button[aria-pressed="true"]'))cell.setAttribute("aria-pressed","false");
+        button.setAttribute("aria-pressed","true");
+        detail.textContent=day.slice(8)+"/"+day.slice(5,7)+" · "+holiday.name+(holiday.weekday?"":" (fin de semana)");
+      };
+    }
   }
-  function chooseYear(next){
-    if(!Number.isInteger(next)||next<currentYear||next>currentYear+30)return;
-    year=next;yearField.value=String(year);renderCalendar();
-  }
+  function chooseMonth(value){shown=value;renderCalendar();}
   calendar.addEventListener("toggle",renderCalendar);
-  $("fixed-prev-year").onclick=()=>chooseYear(year-1);
-  $("fixed-next-year").onclick=()=>chooseYear(year+1);
-  yearForm.onsubmit=event=>{event.preventDefault();if(yearField.reportValidity())chooseYear(Number(yearField.value));};
+  prev.onclick=()=>chooseMonth(shown-1);
+  next.onclick=()=>chooseMonth(shown+1);
+  const onSelect=()=>chooseMonth(monthIndex(Number(yearField.value),Number(monthField.value)));
+  yearField.onchange=monthField.onchange=onSelect;
+  todayButton.onclick=()=>{chooseMonth(indexOf(currentDay));monthField.focus();};
   function render(today, totals){
     const cutoff=iso(today),month=cutoff.slice(0,7);
-    currentYear=Number(month.slice(0,4));
-    if(year<currentYear||year>currentYear+30)year=currentYear;
+    if(!currentDay||shown===indexOf(currentDay))shown=indexOf(cutoff);
+    currentDay=cutoff;
     renderCalendar();
     const monthly=monthPlan(month);
     const net=totals.ing-totals.com-totals.comb-totals.mant;
