@@ -58,8 +58,10 @@ with sync_playwright() as w:
               payDays:{Arriendo:5,Internet:12},cycles:{},paidOutside:[],occurrenceMarks:[]});
             buildBud();all();loadDay();
          }""")
-        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy—")
-        expect(p.locator("#fixed-status")).to_be_hidden()
+        expect(p.locator("#fixed-status")).to_have_text("Por generar hoy: —")
+        expect(p.locator("#fixed-metrics .fixed-metric")).to_have_count(2)
+        assert p.locator("#fixed-metrics .fixed-metric").first.evaluate(
+            "e=>Math.abs(e.getBoundingClientRect().top-e.nextElementSibling.getBoundingClientRect().top)<1")
         expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
         expect(p.locator("#sd")).to_have_count(0)
         assert p.evaluate("""()=>{
@@ -122,7 +124,7 @@ with sync_playwright() as w:
         expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
         no_clip(p,"#home-fixed-progress")
         p.evaluate("()=>{S.b.payDays={};S.b.cycles={};renderIni();}")
-        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy$0")
+        expect(p.locator("#fixed-status")).to_have_attribute("data-pace","ahead")
         # From the morning: net gap 80,000 and projections 12,000 + 8,000.
         p.clock.set_fixed_time(datetime(2026,12,9,13,tzinfo=timezone.utc))
         p.evaluate("""()=>{
@@ -132,18 +134,31 @@ with sync_playwright() as w:
           Object.assign(S.s,{galon:18000,kmgal:120,mant:100,gmode:'real',mmode:'real'});
           renderIni();
         }""")
-        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy$100.000")
+        expect(p.locator("#fixed-status")).to_have_text("Por generar hoy: $100.000")
         p.evaluate("""()=>{S.g.push({id:51,f:'2026-12-09',c:'Gasolina',v:15000});renderIni();}""")
-        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy$103.000")
+        expect(p.locator("#fixed-status")).to_have_text("Por generar hoy: $95.000")
         p.evaluate("""()=>{S.g.push({id:52,f:'2026-12-09',c:'Mantenimiento',v:7000});renderIni();}""")
-        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy$102.000")
+        expect(p.locator("#fixed-status")).to_have_text("Por generar hoy: $102.000")
+        p.evaluate("""()=>{
+          S.d[0].ing=513000;
+          S.k['2026-12-07'].km=150;
+          S.g=[{id:51,f:'2026-12-09',c:'Moto',d:'Gasolina y mantenimiento',v:15000}];
+          renderIni();
+        }""")
+        expect(p.locator("#fixed-status")).to_have_text("Adelantado $8.000")
+        expect(p.locator("#fixed-status")).to_have_attribute("data-pace","ahead")
+        expect(p.get_by_text("Gasolina y mantenimiento de hoy",exact=True)).to_have_count(1)
+        expect(p.get_by_text("Gasolina y mantenimiento del mes",exact=True)).to_have_count(1)
+        p.evaluate("""()=>{S.g=[{id:51,f:'2026-12-09',c:'Gasolina',v:15000}];renderIni();}""")
+        expect(p.locator("#fixed-status")).to_have_text("Adelantado $8.000")
+        expect(p.locator("#fixed-status")).to_have_attribute("data-pace","ahead")
         for day in (8,12,13):
             p.clock.set_fixed_time(datetime(2026,12,day,16,tzinfo=timezone.utc))
             p.evaluate("renderIni()")
-            expect(p.locator("#fixed-metrics")).to_be_hidden()
+            expect(p.locator("#fixed-status")).not_to_contain_text("Por generar hoy")
         p.clock.set_fixed_time(datetime(2026,12,14,16,tzinfo=timezone.utc))
         p.evaluate("renderIni()")
-        expect(p.locator("#fixed-metrics")).to_be_visible()
+        expect(p.locator("#fixed-status")).to_contain_text("Por generar hoy")
         assert not errors,errors
         print("Meta y Lista secreta",width,theme,flush=True)
         p.close()

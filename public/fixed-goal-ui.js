@@ -101,23 +101,27 @@
     const showToday=monthly>0 && MotoFixedGoal.isBusinessDay(cutoff);
     const projection=showToday?MotoFixedGoal.generateToday(cutoff,pace.target,totals,todayTotals,S.s,
       MotoFixedGoal.typicalBusinessKm(cutoff,S.k,S.d)):null;
-    status.textContent=!monthly?"Sin presupuesto para este mes":"";
-    status.hidden=Boolean(monthly);
-    stats.hidden=!projection;
-    stats.innerHTML=projection?stat("Por generar hoy",projection.amount===null?"—":cop(projection.amount)):"";
+    const pending=projection?.amount;
+    const surplus=projection?.surplus||0;
+    const delta=projection?(pending===null?null:surplus-pending):pace.delta;
+    status.textContent=!monthly?"Sin presupuesto para este mes":
+      delta===null?"Por generar hoy: —":
+      delta>0?"Adelantado "+cop(delta):
+      delta<0?(projection?"Por generar hoy: "+cop(-delta):"Faltan "+cop(-delta)+" para ir al día"):
+      pace.elapsed?"Vas al día":"Aún no hay días hábiles";
+    status.dataset.pace=monthly && delta!==null?(delta<0?"behind":delta>0?"ahead":""):"";
+    stats.innerHTML=stat("Neto para presupuesto",cop(pace.actual))+stat("Meta a hoy",monthly?cop(pace.target):"—");
     $("fixed-days").textContent=pace.elapsed+" de "+pace.days+" días hábiles";
     info.innerHTML=(monthly?
       row("Presupuesto total del mes",cop(monthly))+row("Meta neta por día",cop(monthly/pace.days))+
-      row("Falta para cubrir el presupuesto",cop(pace.remaining))+row("Meta neta a hoy",cop(pace.target))+row("Neto para presupuesto",cop(pace.actual)):
+      row("Falta para cubrir el presupuesto",cop(pace.remaining)):
       '<p>Agrega los montos de tus categorías en Presupuesto para ver la meta.</p>')+
       (!projection?"":projection.missingFuelRate?'<p>Configura el rendimiento de la moto para estimar la gasolina.</p>':
         projection.missingKm?'<p>Registra kilómetros de una jornada para estimar los costos de hoy.</p>':
-        '<div class="fixed-formula">'+row("Gasolina de hoy"+(todayTotals.fuelRecorded?" registrada":" estimada"),cop(projection.fuel))+
-        row("Mantenimiento de hoy"+(todayTotals.maintenanceRecorded?" registrado":" estimado"),cop(projection.maintenance))+
-        '</div><p>Por generar hoy es después de comisiones. El registro real reemplaza la estimación de ese rubro.</p>')+
+        '<div class="fixed-formula">'+row("Gasolina y mantenimiento de hoy",cop(projection.costs))+
+        '</div><p>'+(projection.covered?"Sin estimación adicional: ya registraste el gasto de hoy.":"Incluye lo registrado y la estimación pendiente de hoy.")+'</p>')+
       '<div class="fixed-formula">'+row("Ingreso bruto",cop(totals.ing))+row("Comisiones",cop(totals.com))+
-      row("Gasolina "+(S.s.gmode==="real"?"registrada":"estimada"),cop(totals.comb))+
-      row("Mantenimiento "+(S.s.mmode==="real"?"registrado":"estimado"),cop(totals.mant))+'</div>'+
+      row("Gasolina y mantenimiento del mes",cop(totals.comb+totals.mant))+'</div>'+
       '<p>El neto se compara con todo el presupuesto, antes de restar gastos personales.</p>'+
       '<p>Si trabajas un festivo o fin de semana, el neto suma y la meta no avanza.</p>';
   }

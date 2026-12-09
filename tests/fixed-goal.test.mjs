@@ -31,7 +31,19 @@ const month={ing:410000,com:10000,comb:0,mant:0};
 const noExpense={km:0,gs:0,ms:0,comb:0,mant:0};
 assert.equal(generateToday(date,480000,month,noExpense,settings,80).amount,100000);
 const logged={...noExpense,gs:15000,comb:15000,fuelRecorded:true};
-assert.equal(generateToday(date,480000,{...month,comb:15000},logged,settings,80).amount,103000);
-assert.equal(generateToday(date,480000,{...month,comb:45000},logged,settings,80).amount,133000);
+assert.equal(generateToday(date,480000,{...month,comb:15000},logged,settings,80).amount,95000);
+assert.equal(generateToday(date,480000,{...month,comb:45000},logged,settings,80).amount,125000);
 assert.equal(generateToday(date,480000,month,noExpense,settings,0).amount,null);
 for(const excluded of ["2026-12-08","2026-12-12","2026-12-13"])assert.equal(generateToday(excluded,480000,month,noExpense,settings,80),null);
+
+// With the $15,000 joint charge already paid, do not add $15,000 of wear again.
+const ahead={...month,ing:513000,comb:15000};
+const result=generateToday(date,480000,ahead,logged,settings,150);
+assert.deepEqual([result.amount,result.surplus,result.costs,result.covered],[0,8000,15000,true]);
+// Neither missing rates nor a lack of mileage prevent using a real payment.
+assert.equal(generateToday(date,480000,ahead,logged,{...settings,kmgal:0},0).surplus,8000);
+const maintenanceOnly={...noExpense,ms:7000,mant:7000,maintenanceRecorded:true};
+assert.equal(generateToday(date,480000,{...month,mant:7000},maintenanceOnly,settings,80).amount,99000);
+const combinedUnderMaintenance={...maintenanceOnly,runningCostRecorded:true};
+assert.equal(generateToday(date,480000,{...month,mant:7000},combinedUnderMaintenance,settings,80).amount,87000);
+// A manually unposted or scheduled cost is handled by the paid-record filter upstream.

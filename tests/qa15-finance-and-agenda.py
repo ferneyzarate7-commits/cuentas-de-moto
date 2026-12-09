@@ -42,7 +42,7 @@ with sync_playwright() as w:
         expect(p.locator(".gross-tile .gross-rate").nth(1)).to_contain_text("$1.667 /km")
         expect(p.locator("#home-journey-metrics")).to_have_text("120 Km | 6 Hr")
         expect(p.locator(".net-tile .num")).to_have_text("$95.000")
-        expect(p.locator("#fixed-metrics")).to_have_text("Por generar hoy$10.000")
+        expect(p.locator("#fixed-status")).to_have_text("Por generar hoy: $10.000")
         p.locator(".net-basis-link").tap()
         expect(p.locator("#detail-body")).to_contain_text("Utilidad según ajustes$123.000")
         p.keyboard.press("Escape")

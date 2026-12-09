@@ -81,15 +81,21 @@ globalThis.MotoFixedGoal=(()=>{
     const km=Math.max(Number(today.km)||0,Number(typicalKm)||0);
     const fuelPerKm=settings.kmgal>0?Math.max(0,Number(settings.galon)||0)/settings.kmgal:0;
     const maintenancePerKm=Math.max(0,Number(settings.mant)||0);
-    const fuel=today.fuelRecorded?today.gs:km*fuelPerKm;
-    const maintenance=today.maintenanceRecorded?today.ms:km*maintenancePerKm;
-    const missingKm=km<=0 && ((!today.fuelRecorded&&fuelPerKm>0)||(!today.maintenanceRecorded&&maintenancePerKm>0));
-    // Replace today's component, leaving previous days and their accounting settings intact.
+    // A fuel charge can already cover the combined daily reserve. Do not
+    // add estimated wear on top of it; keep any separately paid maintenance.
+    const covered=Boolean(today.fuelRecorded || today.runningCostRecorded);
+    const estimateFuel=!covered;
+    const estimateMaintenance=!covered && !today.maintenanceRecorded;
+    const missingKm=km<=0 && ((estimateFuel&&fuelPerKm>0)||(estimateMaintenance&&maintenancePerKm>0));
+    const missingFuelRate=estimateFuel&&!(settings.kmgal>0)&&Number(settings.galon)>0;
+    const costs=(Number(today.gs)||0)+(Number(today.ms)||0)
+      +(estimateFuel?km*fuelPerKm:0)+(estimateMaintenance?km*maintenancePerKm:0);
+    // Replace today's component once, leaving previous days intact.
     const earlierCosts=(month.comb-today.comb)+(month.mant-today.mant);
     const incomeAfterCommissions=month.ing-month.com;
-    const missingFuelRate=!today.fuelRecorded&&!(settings.kmgal>0)&&Number(settings.galon)>0;
-    return {amount:missingKm||missingFuelRate?null:Math.max(0,Math.ceil(target-incomeAfterCommissions+earlierCosts+fuel+maintenance)),
-      fuel,maintenance,km,missingKm,missingFuelRate};
+    const gap=missingKm||missingFuelRate?null:Math.ceil(target-incomeAfterCommissions+earlierCosts+costs);
+    return {amount:gap===null?null:Math.max(0,gap),surplus:gap===null?0:Math.max(0,-gap),
+      costs,covered,missingKm,missingFuelRate};
   }
   function rangeMonths(start,end){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end)return [];

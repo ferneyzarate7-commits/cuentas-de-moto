@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-meta-hoy-20261209">
+<meta name="release" content="moto-meta-restaurada-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -71,7 +71,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/visual-ruta.css?v=20261207-v1">
 <link rel="stylesheet" href="/wallet-qa.css?v=20261209">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
-<link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-hoy">
+<link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-restaurada">
 <link rel="stylesheet" href="/audit15-layout.css?v=4">
 </head>
 <body>
@@ -403,7 +403,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
 <script id="portable-data" type="application/json">null</script>
 <script src="/running-costs.js"></script>
-<script src="/fixed-goal.js?v=20261209-meta-hoy"></script>
+<script src="/fixed-goal.js?v=20261209-meta-restaurada"></script>
 <script>
 const previewIsolated = location.hostname.includes("git-codex-apple-ui-refresh-20261129");
 const portable = document.documentElement.hasAttribute("data-portable");
@@ -609,7 +609,7 @@ function calc(rr, dates, movements){var r=rr||range(),s=S.s;
   const today=iso(new Date());
   var g=S.g.filter(function(x){return expenseWasPaid(x,today) && included(x.f)});
   const worked=new Set(), commissions=resolvedCommissions(d,s);
-  var o={ing:0,bonus:0,com:0,km:0,h:0,gas:0,fuelRecorded:false,maintenanceRecorded:false,apps:Object.create(null)};
+  var o={ing:0,bonus:0,com:0,km:0,h:0,gas:0,fuelRecorded:false,maintenanceRecorded:false,runningCostRecorded:false,apps:Object.create(null)};
   d.forEach(function(x,index){const c=commissions[index].amount, km=Number(x.km)||0,h=Number(x.h)||0,ing=Number(x.ing)||0;
     worked.add(x.f);
     if(movements && c) movements.push({f:x.f,label:"Comisión · "+x.app,v:c});o.ing+=ing;o.com+=c;o.km+=km;o.h+=h;
@@ -627,7 +627,7 @@ function calc(rr, dates, movements){var r=rr||range(),s=S.s;
   }
   o.comb=s.kmgal>0?o.km/s.kmgal*s.galon:0;
   o.mant=o.km*s.mant;
-  var gs=0,ms=0,fs=0;o.cats=Object.create(null);g.forEach(function(x){const group=motoGroup(x.c);if(group==="fuel"){gs+=x.v;o.fuelRecorded=true;}else if(group==="maintenance"){ms+=x.v;o.maintenanceRecorded=true;}else if(group==="fixed")fs+=x.v;else{o.gas+=x.v;o.cats[x.c]=(o.cats[x.c]||0)+x.v}});o.eg=o.comb;o.em=o.mant;o.gs=gs;o.ms=ms;if(s.gmode=="real")o.comb=gs;if(s.mmode=="real")o.mant=ms;
+  var gs=0,ms=0,fs=0;o.cats=Object.create(null);g.forEach(function(x){const group=motoGroup(x.c);if((group==="fuel" || group==="maintenance") && x.d===RunningCosts.CONCEPT)o.runningCostRecorded=true;if(group==="fuel"){gs+=x.v;o.fuelRecorded=true;}else if(group==="maintenance"){ms+=x.v;o.maintenanceRecorded=true;}else if(group==="fixed")fs+=x.v;else{o.gas+=x.v;o.cats[x.c]=(o.cats[x.c]||0)+x.v}});o.eg=o.comb;o.em=o.mant;o.gs=gs;o.ms=ms;if(s.gmode=="real")o.comb=gs;if(s.mmode=="real")o.mant=ms;
   const monthDays=new Map();
   let workFraction=0;
   for(const day of worked){
@@ -3167,7 +3167,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=20261207-v1"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=20261208-v1"></script>
-<script src="/fixed-goal-ui.js?v=20261209-meta-hoy"></script>
+<script src="/fixed-goal-ui.js?v=20261209-meta-restaurada"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
