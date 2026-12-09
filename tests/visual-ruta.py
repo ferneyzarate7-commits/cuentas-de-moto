@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-ingresos-turnos-20261209")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-auditoria-integral-20261209")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -116,7 +116,7 @@ with sync_playwright() as w:
         p.locator('nav [data-t="res"]').tap()
         expect(p.locator("#finance-rates .tile")).to_have_count(2)
         p.locator("#ievo").evaluate("e=>e.closest('details').open=true")
-        expect(p.locator("#ruta-trend-graphic .ruta-column-chart")).to_be_visible()
+        expect(p.locator("#ruta-trend-graphic .ruta-day-number")).to_be_visible()
         check_box(p,"#t-res")
         snap(p,"09-finanzas",width,theme)
         p.locator("#moto-trigger").tap()

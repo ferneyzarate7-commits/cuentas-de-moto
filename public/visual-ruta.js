@@ -36,10 +36,10 @@
   const links=origin.querySelector(".payment-links");
   const agendaSheet=makeSheet("ruta-agenda-sheet","Próximos pagos","Inicio");
   origin.after(agendaSheet);
+  agendaSheet.append(agenda,links);
   agendaButton.setAttribute("aria-controls",agendaSheet.id);
   agendaButton.setAttribute("aria-expanded","false");
   agendaButton.onclick=()=>{
-    agendaSheet.append(agenda,links);
     agendaSheet.showModal();
     agendaButton.setAttribute("aria-expanded","true");
     agendaSheet.querySelector(".ruta-sheet-close").focus();
@@ -49,7 +49,6 @@
     if(agendaSheet.open && event.target.closest("button"))agendaSheet.close();
   },true);
   agendaSheet.addEventListener("close",()=>{
-    origin.append(agenda,links);
     agendaButton.setAttribute("aria-expanded","false");
     if($("t-ini").classList.contains("on")&&!$("moto-panel").open)agendaButton.focus({preventScroll:true});
   });

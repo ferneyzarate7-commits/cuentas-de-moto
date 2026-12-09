@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-ingresos-turnos-20261209">
+<meta name="release" content="moto-auditoria-integral-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -68,7 +68,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/redesign-shell.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-moto.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
-<link rel="stylesheet" href="/visual-ruta.css?v=ingresos-turnos-20261209">
+<link rel="stylesheet" href="/visual-ruta.css?v=moto-auditoria-integral-20261209">
 <link rel="stylesheet" href="/wallet-qa.css?v=20261209">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-duo">
@@ -189,7 +189,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="numeric" enterkeyhint="done" required placeholder="$0">
 <small class="mute" id="opening-origin"></small><button>Confirmar saldo inicial</button><button type="button" class="sec" id="opening-auto" hidden>Usar cierre anterior</button></form></details>
 
-</section></section><div class="card" id="ruta-payments"><div class="ruta-section-head"><h2 id="ruta-payments-title">Próximos pagos</h2><button type="button" class="sec ruta-inline" id="ruta-open-agenda" aria-haspopup="dialog">Ver agenda <svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
+</section></section><div class="card" id="ruta-payments"><div class="ruta-section-head"><h2 id="ruta-payments-title">Próximos pagos</h2><button type="button" class="sec ruta-inline" id="ruta-open-agenda" aria-haspopup="dialog">Ver agenda <svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div><div id="home-payment-summary" class="home-payment-summary"></div><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
   <div class="moto-panel-bar"><button type="button" class="sec settings-close" id="moto-close" aria-label="Cerrar Mi moto" autofocus>×</button></div>
   <section id="t-mot" class="sec-tab on"><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><div id="vehicle-provision" class="vehicle-provision"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden>
   <label for="obn">Selecciona una obligación</label><select id="obn"></select>
@@ -322,7 +322,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     </div><div id="gsum" aria-live="polite"></div>
     <div id="expense-budget-pager" class="audit3-history-pager" hidden>
       <span id="expense-budget-count" class="mute audit3-history-count" role="status" tabindex="-1"></span>
-      <div class="audit3-history-buttons" role="group" aria-label="Páginas de gastos del presupuesto">
+      <div class="audit3-history-buttons" role="group" aria-label="Páginas de movimientos de gastos">
         <button type="button" class="sec" id="expense-budget-page-prev" aria-controls="hist">Anterior</button>
         <button type="button" class="sec" id="expense-budget-page-next" aria-controls="hist">Siguiente</button>
       </div>
@@ -438,12 +438,14 @@ function undoLastChange(){
   msg("Último cambio deshecho");
 }
 function save({requireLocal=false}={}){
+  const addedMonthlyFloor=initializeMonthlyDueFloor(S);
   const current=JSON.stringify(S);
   const beforeTimestamp=S.ts;
   S.ts=Date.now();
   const persisted=queueSave({requireLocal});
   lastPersistFailed=persisted===false;
   if(requireLocal && lastPersistFailed){
+    if(addedMonthlyFloor) delete S.b.monthlyDueFrom;
     if(beforeTimestamp===undefined) delete S.ts;
     else S.ts=beforeTimestamp;
     return false;
@@ -936,7 +938,7 @@ function renderBud() {
     (future.length?row("Programados (fuera del saldo)",cop(futureTotal)):"");
 
 }
-let journeyFormDate="", journeyFormBaseline="", manualJourneyHours="";
+let journeyFormDate="", journeyFormBaseline="", manualJourneyHours="", journeyFollowsToday=true;
 let journeyHistoryPage=0;
 $("f").onchange=()=>selectJourneyDate($("f").value);
 $("journey-history-month").onchange=()=>{journeyHistoryPage=0;renderJ();};
@@ -1073,7 +1075,7 @@ function categorySchedule(name,month){
   return {day,frequency,fixed:Boolean(cycle||payDay)};
 }
 function paymentWasFixed(record,name,month){
-  return typeof record.budgetFixed==="boolean"?record.budgetFixed:categorySchedule(name,month).fixed;
+  return typeof record.budgetFixed==="boolean"?record.budgetFixed:Boolean(monthlyDueTerm(name,month))||cycleDueTerms(name,month).length>0||categorySchedule(name,month).fixed;
 }
 function preserveFixedPaymentHistory(rows,today){
   const oldKinds=new Map(rows.filter(row=>row.previous).flatMap(row=>{
@@ -1151,17 +1153,20 @@ function applyBud(added) {
   if(rows.some(entry=>entry.day==="cycle" && (!Number.isSafeInteger(entry.cycle.days)||entry.cycle.days<1||!entry.cycle.start))) {msg("Indica el primer pago y un intervalo entero de al menos un día"); return false;}
   if(rows.some(entry => entry.day && entry.day!=="cycle" && (!Number.isInteger(+entry.day) || +entry.day<1 || +entry.day>31))) { msg("Elige un día entre 1 y 31"); return false; }
   const currentMonth=$("bm").value||iso(new Date()).slice(0,7);
-  const todayMonth=iso(new Date()).slice(0,7);
+  const todayKey=iso(new Date()), todayMonth=todayKey.slice(0,7);
+  const effectiveMonth=currentMonth>todayMonth?currentMonth:todayMonth;
   // Materialize earlier periods before changing a habitual value or its schedule.
-  const historicalMonths=new Set([...S.b.e.map(expenseBudgetMonth),...Object.keys(S.b.monthlyCat||{})]);
+  const historicalMonths=new Set([...S.b.e.map(expenseBudgetMonth),...Object.keys(S.b.monthlyCat||{}),
+    ...monthlyDueMonths(monthlyDueFloor(S),effectiveMonth)]);
   S.b.planHistory ||= {};
   for(const month of historicalMonths){
-    if(!/^\d{4}-\d{2}$/.test(month)||month>=todayMonth)continue;
+    if(!validMonthlyDueMonth(month)||month>=effectiveMonth)continue;
     const snapshot=Object.hasOwn(S.b.planHistory,month)?S.b.planHistory[month]:null;
     if(snapshot)continue;
     S.b.planHistory[month]=Object.fromEntries(Object.keys(S.b.cat).map(name=>[name,categoryPlan(name,month)]));
   }
-  preserveFixedPaymentHistory(rows,iso(new Date()));
+  preserveFixedPaymentHistory(rows,todayKey);
+  freezeMonthlyDueHistory(todayKey,effectiveMonth);
   const priorPayDays=S.b.payDays||{}, priorCycles=S.b.cycles||{};
   S.b.payDays=Object.fromEntries([...untouched.filter(name=>priorPayDays[name]).map(name=>[name,priorPayDays[name]]),...rows.filter(entry=>entry.day && entry.day!=="cycle").map(entry=>[entry.name,+entry.day])]);
   S.b.cycles=Object.fromEntries([...untouched.filter(name=>priorCycles[name]).map(name=>[name,priorCycles[name]]),...rows.filter(entry=>entry.day==="cycle").map(entry=>[entry.name,entry.cycle])]);
@@ -1177,6 +1182,10 @@ function applyBud(added) {
   S.b.archivedCategories=Object.fromEntries(Object.entries(S.b.archivedCategories||{}).map(([name,value])=>[renames.get(name)??name,value]));
   S.b.planHistory=Object.fromEntries(Object.entries(S.b.planHistory).map(([month,values])=>[
     month,Object.fromEntries(Object.entries(values).map(([name,value])=>[renames.get(name)??name,value]))
+  ]));
+  const renameDueNames=terms=>Object.fromEntries(Object.entries(terms||{}).map(([name,due])=>[renames.get(name)??name,due]));
+  S.b.monthlyDueHistory=Object.fromEntries(Object.entries(S.b.monthlyDueHistory||{}).map(([month,terms])=>[
+    month,{...terms,dues:renameDueNames(terms.dues),cycles:renameDueNames(terms.cycles)}
   ]));
   const monthly={};
   for(const [month,values] of Object.entries(S.b.monthlyCat||{})){
@@ -1367,9 +1376,21 @@ function evo(count) {
 function renderIni2(){
   if(!$("t-res").classList.contains("on"))return;
   $("ievo").innerHTML=evo(chartDays);
-  const bars=$("ievo").querySelector(".ruta-column-chart"), days=$("ievo").querySelectorAll(".daily-row").length;
-  $("ruta-trend-graphic").replaceChildren(...(bars?[bars]:[]));
-  $("chart-title").textContent="Resultado diario según ajustes"+(days>1?" · "+days+" días":"");
+  const bars=$("ievo").querySelector(".ruta-column-chart"), rows=$("ievo").querySelectorAll(".daily-row");
+  const days=rows.length, graphic=$("ruta-trend-graphic");
+  if(days===1){
+    const summary=document.createElement("div");
+    summary.className="ruta-day-number";
+    const date=rows[0].querySelector("time").cloneNode(true);
+    date.textContent=new Intl.DateTimeFormat("es-CO",{weekday:"long",day:"numeric",month:"short"})
+      .format(new Date(date.dateTime+"T12:00:00"));
+    summary.append(date,rows[0].querySelector(".daily-value").cloneNode(true));
+    graphic.replaceChildren(summary);
+  }else graphic.replaceChildren(...(bars?[bars]:[]));
+  $("chart-title").textContent=days===1?"Resultado del día":"Resultado diario según ajustes"+(days>1?" · "+days+" días":"");
+  document.querySelector(".ruta-trend-card .finance-basis").textContent=days===1
+    ?"Según tus ajustes, después de gastos personales."
+    :"Últimos días del período seleccionado. Incluye gastos personales registrados.";
   const period=range(),end=[period[1],iso(new Date())].sort()[0];
   $("chart-days").hidden=(Date.parse(end)-Date.parse(period[0]))/864e5+1<=7;
   $("chart-days").textContent=chartDays===7?"Ver 14 días":"Ver 7 días";
@@ -1762,10 +1783,12 @@ function refreshShifts(){
     input.nextElementSibling.textContent=input.value?
       (hour%12||12)+":"+String(minute).padStart(2,"0")+(hour<12?" a. m.":" p. m."):"Elegir hora";
   }
-  const result=calculateShifts(shiftPairs(),shiftStartsNextDay());
+  const pairs=shiftPairs(), missing=pairs.some(pair=>pair.some(time=>!time));
+  const result=calculateShifts(pairs,shiftStartsNextDay());
   const minutes=result?.minutes;
   $("h").value=minutes==null?"":String(Number((minutes/60).toFixed(2))).replace(".",",");
-  $("shift-total").textContent=!result?"Revisa la salida y llegada. Los turnos no pueden solaparse ni abarcar más de 24 horas.":
+  $("shift-total").textContent=missing?"Completa la salida y la llegada de cada turno activo.":!result?
+    "Revisa la salida y llegada. Los turnos no pueden solaparse ni abarcar más de 24 horas.":
     "Tiempo trabajado · "+Math.floor(minutes/60)+" h "+minutes%60+" min"+(result.overnight?" · Llega al día siguiente":"");
 }
 function expandShifts(expanded){
@@ -1778,12 +1801,11 @@ function loadShifts(saved,secondStartsNextDay=false){
   $("shift-mode").checked=Boolean(saved?.length);
   $("shift-second").checked=saved?.length===2;
   $("shift-next-day").checked=saved?.length===2 && secondStartsNextDay===true;
-  const defaults=[["05:00","11:00"],["14:00","18:00"]];
-  defaults.forEach((pair,i)=>{
-    const [start,end]=saved?.[i]||pair;
+  for(let i=0;i<2;i++){
+    const [start,end]=saved?.[i]||["",""];
     $("shift-start-"+(i+1)).value=start;
     $("shift-end-"+(i+1)).value=end;
-  });
+  }
   refreshShifts();
 }
 $("shift-mode").onchange=function(){
@@ -1794,10 +1816,36 @@ $("shift-mode").onchange=function(){
 $("shift-fields").addEventListener("click",event=>{
   const button=event.target.closest("[data-shift-now]");
   if(!button || !$("shift-mode").checked) return;
+  const n=button.dataset.shiftNow==="shift-end-2"?2:1;
+  if(n===2 && !$("shift-second").checked) return;
+  const message=$("shift-total"), selected=$("f").value, now=new Date();
+  if(!validISODate(selected) || selected!==journeyFormDate) {
+    message.textContent="Selecciona una fecha válida para poder usar Ahora.";
+    return;
+  }
+  const pairs=shiftPairs(), [start]=pairs[n-1], first=pairs[0];
+  if(!start || (n===2 && first.some(time=>!time))) {
+    message.textContent=n===2?"Completa primero el turno 1 y la salida del turno 2.":"Completa la salida antes de usar Ahora.";
+    return;
+  }
+  const pad=value=>String(value).padStart(2,"0");
+  const time=pad(now.getHours())+":"+pad(now.getMinutes());
+  // Keep the start-day inference consistent with legacy two-turn schedules.
+  const startsNext=n===2 && (shiftStartsNextDay() || (first[1]<first[0] && start<first[0]));
+  const arrivalDay=new Date(selected+"T12:00:00");
+  arrivalDay.setDate(arrivalDay.getDate()+Number(startsNext)+Number(time<start));
+  if(iso(arrivalDay)!==iso(now) || time===start) {
+    message.textContent="La hora actual no coincide con la fecha y la salida de este turno. Puedes escribir la llegada.";
+    return;
+  }
+  const candidate=pairs.slice(0,n).map(([from,to],index)=>[from,index===n-1?time:to]);
+  if(!calculateShifts(candidate,shiftStartsNextDay())) {
+    message.textContent="Esa llegada se solapa con el otro turno o excede las 24 horas.";
+    return;
+  }
+  if(iso(now)!==selected && !confirm("La llegada se registrará el "+fd(iso(now))+", al día siguiente de la jornada. ¿Usar la hora actual?")) return;
   const arrival=$(button.dataset.shiftNow);
-  const now=new Date();
-  const two=value=>String(value).padStart(2,"0");
-  arrival.value=two(now.getHours())+":"+two(now.getMinutes());
+  arrival.value=time;
   arrival.dispatchEvent(new Event("input",{bubbles:true}));
 });
 $("shift-fields").oninput=refreshShifts;
@@ -1810,7 +1858,16 @@ function journeyFormSnapshot(){
     Boolean(shifts && shiftStartsNextDay()),...$("approws").querySelectorAll("input")].map(value=>
       value instanceof HTMLInputElement?(positivePesos(value.value) ?? value.value):value));
 }
-function selectJourneyDate(date){
+function refreshJourneyDateForToday(day){
+  // Keep explicit dates, uncommitted date selections, and pending edits intact.
+  if(!journeyFollowsToday || !journeyFormDate || journeyFormDate===day ||
+    $("f").value!==journeyFormDate || journeyFormSnapshot()!==journeyFormBaseline ||
+    window.MotoJourneyRefresh?.hasConflict?.()) return false;
+  $("f").value=day;
+  loadDay();
+  return true;
+}
+function selectJourneyDate(date,{fromHistory=false}={}){
   if(!validISODate(date) || (date!==journeyFormDate &&
     journeyFormSnapshot()!==journeyFormBaseline &&
     !confirm("Tienes cambios sin guardar en la jornada del "+fd(journeyFormDate)+
@@ -1819,6 +1876,7 @@ function selectJourneyDate(date){
     updateDateWeekday($("f"));
     return false;
   }
+  journeyFollowsToday=!fromHistory && date===iso(new Date());
   if(date!==journeyFormDate){$("f").value=date;loadDay();}
   return true;
 }
@@ -1860,7 +1918,14 @@ $("addD").onclick=function(){
   const shifts=$("shift-mode").checked?shiftPairs():null;
   const shiftNextDay=Boolean(shifts && shiftStartsNextDay());
   const minutes=shifts?shiftMinutes(shifts,shiftNextDay):null;
-  if(shifts && minutes===null) return msg("Revisa los horarios de los turnos");
+  if(shifts && minutes===null) {
+    expandShifts(true);
+    const missing=shifts.flatMap(([start,end],index)=>[
+      !start&&$("shift-start-"+(index+1)),!end&&$("shift-end-"+(index+1))
+    ]).find(Boolean);
+    if(missing) missing.focus();
+    return msg(missing?"Completa la salida y la llegada antes de guardar.":"Revisa los horarios de los turnos");
+  }
   const f=$("f").value;
   if(!validISODate(f) || f!==journeyFormDate) return msg("Elige una fecha válida para la jornada");
   const kmValue=decimalInput($("km").value),hoursValue=shifts?minutes/60:decimalInput($("h").value);
@@ -1914,7 +1979,7 @@ $("histI").onclick=function(event){
   if(!button)return;
   const date=button.dataset.f;
   if(button.dataset.a==="e"){
-    if(!selectJourneyDate(date)) return;
+    if(!selectJourneyDate(date,{fromHistory:true})) return;
     button.closest("details")?.removeAttribute("open");
     window.MotoTabs?.select("reg","register");
     window.scrollTo(0,0);msg("Jornada cargada para editar");return;
@@ -2060,7 +2125,7 @@ function missingDays(period) {
     .sort(([a],[b]) => b.localeCompare(a)).map(([f,d]) => ({f,label:!d.km && !d.h ? "Faltan km y horas" : !d.km ? "Faltan km" : "Faltan horas"}));
 }
 function editMissingDay(f) {
-  if(!selectJourneyDate(f)) return;
+  if(!selectJourneyDate(f,{fromHistory:true})) return;
   if($("home-detail").open) $("home-detail").close();
   showTab("reg"); window.MotoTabs?.select("reg","register");
   ($("km").value ? $("h") : $("km")).focus();
@@ -2110,9 +2175,14 @@ function categoryPlan(name,month){
   if(budgetCategoryArchived(name,month))return 0;
   const saved=S.b.planHistory?.[month];
   if(saved)return Object.hasOwn(saved,name)?Number(saved[name])||0:0;
+  const history=S.b.monthlyDueHistory?.[month];
+  const frozen=history?.dues?.[name];
+  const hasFrozen=validMonthlyDueTerm(frozen,month);
+  const cycles=cycleDueTerms(name,month);
+  if(hasFrozen || cycles.length || (S.b.cycles?.[name]&&!history?.closed))
+    return (hasFrozen?frozen.amount:0)+cycles.reduce((sum,term)=>sum+term.amount,0);
   const monthValues=S.b.monthlyCat?.[month]||{};
-  const value=Object.prototype.hasOwnProperty.call(monthValues,name)?monthValues[name]:S.b.cat[name];
-  return (Number(value)||0)*(S.b.cycles?.[name]?cycleDates(name,month).length:1);
+  return Number(Object.prototype.hasOwnProperty.call(monthValues,name)?monthValues[name]:S.b.cat[name])||0;
 }
 function budgetCategoryAmount(name,month){
   return categoryPlan(name,month);
@@ -2127,15 +2197,16 @@ function matchesOccurrenceMark(mark,payment){
 }
 function occurrenceMark(payment){return (S.b.occurrenceMarks||[]).find(mark=>matchesOccurrenceMark(mark,payment))}
 function isMarked(payment){return Boolean(occurrenceMark(payment))}
-function budgetPaymentRemaining(name, month, todayKey) {
-  if (typeof budgetCategoryArchived==="function" && budgetCategoryArchived(name,month)) return 0;
-  if ((S.b.paidOutside || []).some(payment=>payment.name===name && payment.month===month)) return 0;
-  const paid=S.b.e.reduce((sum,expense)=>
+function budgetPaymentRemaining(name, month, todayKey, terms=monthlyDueTerm(name,month), indexed=null) {
+  if (!terms && budgetCategoryArchived(name,month)) return 0;
+  if (indexed?indexed.marks.get(month)?.has(name):(S.b.paidOutside||[]).some(payment=>payment.name===name&&payment.month===month)) return 0;
+  const paid=indexed?(indexed.paid.get(month)?.get(name)||0):S.b.e.reduce((sum,expense)=>
     expense.c===name && expenseBudgetMonth(expense)===month && expenseWasPaid(expense,todayKey) ? sum+expense.v : sum,0);
-  const planned=Number(S.b.monthlyCat?.[month]?.[name] ?? S.b.cat[name])||0;
+  const planned=terms?.amount??categoryPlan(name,month);
   return Math.max(0,planned-paid);
 }
 function recordedPaymentExpense(mark, expenses, claimed=new Set()) {
+  if(mark.expenseDetached===true) return;
   const month=mark.month||mark.date?.slice(0,7);
   const matches=expenses.filter(e=>expenseWasPaid(e) && !claimed.has(e) && e.c===mark.name && expenseBudgetMonth(e)===month);
   if(mark.expenseId!=null){
@@ -2150,9 +2221,9 @@ function recordedPaymentExpense(mark, expenses, claimed=new Set()) {
   // Older cycle marks stored a due date but no date/ID for the actual payment.
   // Reconcile only an unambiguous payment for that cycle, without editing either record.
   if(mark.kind!=="cycle" || mark.paidAt || mark.amount!=null || !validISODate(mark.date)) return;
-  const dates=cycleDates(mark.name,month);
-  if(dates.length!==1 || dates[0]!==mark.date) return;
-  const planned=Number(S.b.monthlyCat?.[month]?.[mark.name]??S.b.cat?.[mark.name]);
+  const dates=cycleDueTerms(mark.name,month);
+  if(dates.length!==1 || dates[0].date!==mark.date) return;
+  const planned=dates[0].amount;
   if(!Number.isSafeInteger(planned) || planned<=0) return;
   const candidates=matches.filter(e=>e.f.slice(0,7)===month && e.f<=mark.date &&
     Number(e.v)===planned && paymentWasFixed(e,mark.name,month));
@@ -2160,35 +2231,134 @@ function recordedPaymentExpense(mark, expenses, claimed=new Set()) {
   const [expense]=candidates;
   // Existing explicit links take precedence regardless of the order of the marks.
   const reserved=[...(S.b.occurrenceMarks||[]),...(S.b.paidOutside||[])].some(other=>
-    other.kind!=="vehicle" && other.name===mark.name &&
+    other.kind!=="vehicle" && other.expenseDetached!==true && other.name===mark.name &&
     (other.month||other.date?.slice(0,7))===month &&
     (other.expenseId!=null ? other.expenseId===expense.id :
       other.paidAt===expense.f && Number(other.amount)===planned));
   return reserved ? undefined : expense;
 }
-function budgetDueDate(name,month){
+// Keep the same oldest month that legacy Agenda already displayed. Derive
+// it from the snapshot time, not every time the browser opens a month later.
+function validMonthlyDueMonth(value){
+  return typeof value==="string" && /^(?:20|21)\d{2}-(?:0[1-9]|1[0-2])$/.test(value);
+}
+function validMonthlyDueTerm(value,month){
+  return Boolean(value && validISODate(value.date) && value.date.slice(0,7)===month &&
+    Number.isSafeInteger(value.amount) && value.amount>=0);
+}
+function monthlyDueFloor(state, today=new Date()){
+  const explicit=state.b?.monthlyDueFrom;
+  if(validMonthlyDueMonth(explicit)) return explicit;
+  const stamp=Number(state.ts);
+  const reference=Number.isSafeInteger(stamp)&&stamp>=Date.UTC(2000,0,1)&&stamp<=today.getTime()?new Date(stamp):today;
+  return iso(new Date(reference.getFullYear(),reference.getMonth()-1,1)).slice(0,7);
+}
+function initializeMonthlyDueFloor(state){
+  if(!state.b || (!Object.keys(state.b.payDays||{}).length && !Object.keys(state.b.cycles||{}).length) || validMonthlyDueMonth(state.b.monthlyDueFrom)) return false;
+  state.b.monthlyDueFrom=monthlyDueFloor(state);
+  return true;
+}
+function monthlyDueDate(month,payDay){
   const last=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();
-  const day=Math.max(1,Math.min(last,Math.floor(Number(S.b.payDays?.[name])||1)));
+  const day=Math.max(1,Math.min(last,Math.floor(Number(payDay)||1)));
   return month+"-"+String(day).padStart(2,"0");
+}
+function monthlyDueTerm(name,month){
+  const history=S.b.monthlyDueHistory?.[month];
+  if(history?.dues && Object.hasOwn(history.dues,name) && validMonthlyDueTerm(history.dues[name],month)) return history.dues[name];
+  // Once this category has reached a cycle due in the month, replacing
+  // its frequency takes effect next month rather than charging it twice.
+  if(history?.closed===true || budgetCategoryArchived(name,month) ||
+    (Array.isArray(history?.cycles?.[name])&&history.cycles[name].some(term=>validMonthlyDueTerm(term,month)))) return null;
+  const day=Number(S.b.payDays?.[name]);
+  if(!Number.isInteger(day) || day<1 || day>31) return null;
+  const plan=S.b.planHistory?.[month];
+  const amount=plan && Object.hasOwn(plan,name)?Number(plan[name])||0:
+    Number(S.b.monthlyCat?.[month]?.[name]??S.b.cat?.[name])||0;
+  return {date:monthlyDueDate(month,day),amount};
+}
+function monthlyDueNames(month){
+  const history=S.b.monthlyDueHistory?.[month];
+  return new Set([...Object.keys(history?.dues||{}),...(!history?.closed?Object.keys(S.b.payDays||{}):[])]);
+}
+function cycleDueNames(month){
+  const history=S.b.monthlyDueHistory?.[month];
+  return new Set([...Object.keys(history?.cycles||{}),...(!history?.closed?Object.keys(S.b.cycles||{}):[])]);
+}
+function cycleDueTerms(name,month){
+  const history=S.b.monthlyDueHistory?.[month];
+  const frozen=Array.isArray(history?.cycles?.[name])?history.cycles[name].filter(term=>validMonthlyDueTerm(term,month)):[];
+  if(history?.closed===true || !S.b.cycles?.[name] || budgetCategoryArchived(name,month) ||
+    validMonthlyDueTerm(history?.dues?.[name],month)) return frozen;
+  const amount=Number(S.b.monthlyCat?.[month]?.[name]??S.b.cat?.[name])||0;
+  const cutoff=history?.cycleCutoff||"";
+  const recorded=new Set(frozen.map(term=>term.date));
+  return [...frozen,...cycleDates(name,month).filter(date=>date>=cutoff&&!recorded.has(date)).map(date=>({date,amount}))];
+}
+function monthlyDueMonths(from,through){
+  const result=[];
+  if(!validMonthlyDueMonth(from)||!validMonthlyDueMonth(through)) return result;
+  const end=new Date(through+"-01T12:00:00");
+  for(let d=new Date(from+"-01T12:00:00");d<=end;d.setMonth(d.getMonth()+1)) result.push(iso(d).slice(0,7));
+  return result;
+}
+function freezeMonthlyDueHistory(todayKey,month=todayKey.slice(0,7)){
+  // A full snapshot records absence as well as presence. A new fixed
+  // category must never generate invoices in a period already closed.
+  S.b.monthlyDueFrom=monthlyDueFloor(S,new Date(todayKey+"T23:59:59"));
+  const history=S.b.monthlyDueHistory ||= {};
+  for(const key of monthlyDueMonths(S.b.monthlyDueFrom,month)){
+    const previous=history[key];
+    if(previous?.closed)continue;
+    const closed=key<month;
+    const values=new Map(Object.entries(previous?.dues||{}));
+    for(const name of monthlyDueNames(key)){
+      if(values.has(name)) continue;
+      const due=monthlyDueTerm(name,key);
+      if(due && (closed||due.date<todayKey)) values.set(name,due);
+    }
+    const cycles=new Map();
+    for(const name of cycleDueNames(key)){
+      const elapsed=cycleDueTerms(name,key).filter(due=>closed||due.date<todayKey);
+      if(elapsed.length)cycles.set(name,elapsed);
+    }
+    history[key]={closed,dues:Object.fromEntries(values),cycles:Object.fromEntries(cycles),...(!closed?{cycleCutoff:todayKey.slice(0,7)===key?todayKey:key+"-01"}:{})};
+  }
+}
+function budgetDueDate(name,month){
+  return monthlyDueTerm(name,month)?.date??monthlyDueDate(month,S.b.payDays?.[name]);
 }
 function nextBudgetPayment(today, onlyMonth) {
   const todayKey=iso(today), pending=[];
+  const paid=new Map(), cyclePaid=new Map(), marks=new Map();
+  const addIndexedExpense=(map,expense)=>{
+    if(!expenseWasPaid(expense,todayKey))return;
+    const month=expenseBudgetMonth(expense);
+    if(!map.has(month))map.set(month,new Map());
+    const categories=map.get(month);
+    categories.set(expense.c,(categories.get(expense.c)||0)+(Number(expense.v)||0));
+  };
+  for(const expense of S.b.e)addIndexedExpense(paid,expense);
+  for(const mark of S.b.paidOutside||[]){
+    if(!marks.has(mark.month))marks.set(mark.month,new Set());
+    marks.get(mark.month).add(mark.name);
+  }
+  const indexed={paid,marks};
   const markedCycleExpenses=new Set();
   for(const mark of S.b.occurrenceMarks||[]){
     if(mark.kind!=="cycle")continue;
     const expense=recordedPaymentExpense(mark,S.b.e,markedCycleExpenses);
     if(expense)markedCycleExpenses.add(expense);
   }
-  const months=onlyMonth?[onlyMonth]:Array.from({length:6},(_,i)=>
-    iso(new Date(today.getFullYear(),today.getMonth()+i-1,1)).slice(0,7));
+  for(const expense of markedCycleExpenses)addIndexedExpense(cyclePaid,expense);
+  const lastAgendaMonth=iso(new Date(today.getFullYear(),today.getMonth()+4,1)).slice(0,7);
+  const firstFixedMonth=monthlyDueFloor(S,today);
+  const months=onlyMonth?[onlyMonth]:monthlyDueMonths(firstFixedMonth,lastAgendaMonth);
   for (const month of months) {
-    for(const name of Object.keys(S.b.cycles||{})){
-      if(typeof budgetCategoryArchived==="function" && budgetCategoryArchived(name,month)) continue;
-      let paid=S.b.e.reduce((sum,e)=>!markedCycleExpenses.has(e) && e.c===name && expenseBudgetMonth(e)===month && expenseWasPaid(e,todayKey)?sum+e.v:sum,0);
-      for(const date of cycleDates(name,month)){
-        const monthValues=S.b.monthlyCat?.[month]||{};
-        const planned=Number(Object.prototype.hasOwnProperty.call(monthValues,name)?monthValues[name]:S.b.cat[name])||0;
-        const payment={kind:"cycle",name,date,amount:Math.max(0,planned)};
+    for(const name of (month>=firstFixedMonth?cycleDueNames(month):[])){
+      let paid=Math.max(0,(indexed.paid.get(month)?.get(name)||0)-(cyclePaid.get(month)?.get(name)||0));
+      for(const term of cycleDueTerms(name,month)){
+        const payment={kind:"cycle",name,date:term.date,amount:Math.max(0,term.amount)};
         if(!isMarked(payment)){
           const applied=Math.min(paid,payment.amount);
           payment.amount-=applied;
@@ -2197,11 +2367,11 @@ function nextBudgetPayment(today, onlyMonth) {
         if(payment.amount>0) pending.push(payment);
       }
     }
-    for (const name of Object.keys(S.b.payDays || {})) {
-      const amount=budgetPaymentRemaining(name,month,todayKey);
-      if(amount>0) {
-        pending.push({name,amount,date:budgetDueDate(name,month)});
-      }
+    for (const name of (month>=firstFixedMonth?monthlyDueNames(month):[])) {
+      const terms=monthlyDueTerm(name,month);
+      if(!terms)continue;
+      const amount=budgetPaymentRemaining(name,month,todayKey,terms,indexed);
+      if(amount>0) pending.push({name,amount,date:terms.date});
     }
   }
   for(const item of onlyMonth?[]:vehicleObligationRecords()){
@@ -2243,7 +2413,7 @@ function renderNextPayment(today, available) {
     }
     const overdue=day<todayKey;
     const check='<label class="payment-check"><input type="checkbox" data-payment-check'+attrs+
-      ' aria-label="Marcar como pagado: '+esc(payment.name)+'">Pagado</label>';
+      ' aria-label="Marcar como pagado: '+esc(payment.name)+'">Marcar pagado</label>';
     const week=currentWeek(new Date(day+"T12:00:00"));
     return '<div class="next-payment-entry">'+amountRow+'<div class="next-payment-meta"><small class="'+
       (overdue?"neg":"mute")+'">'+(overdue?'Vencido · ':'Vence · ')+'<time datetime="'+esc(day)+'">'+dateText+
@@ -2275,13 +2445,13 @@ function renderNextPayment(today, available) {
       return '<h3 class="agenda-month-divider">'+esc(label)+'</h3>'+renderPaymentList(months.get(key),"",false);
     }).join("");
   };
-  const panel=(week,due,label,open,shortfall=null)=>{
+  const panel=(week,due,label,open,shortfall=null,current=false)=>{
     const total=sumDue(due);
     const key=week?'due-week-'+week.start:'due-overdue';
     const count=due.length+' '+(due.length===1?'pago':'pagos');
     const period=(week?dateRange(week.start,week.end)+' · ':'')+count;
     return '<details class="payment-week-panel '+(week?'agenda-week-card':'agenda-overdue-card')+
-      '" data-payment-panel="'+key+'" data-payment-has-items'+(week&&open?' data-payment-current':'')+(open?' open':'')+
+      '" data-payment-panel="'+key+'" data-payment-has-items'+(current?' data-payment-current':'')+(open?' open':'')+
       '><summary><span class="payment-week-title"><strong>'+esc(label)+'</strong><small class="agenda-week-period">'+
       esc(period)+'</small></span><strong class="agenda-week-total'+(week?'':' neg')+'">'+cop(total)+
       '</strong></summary><div class="payment-week-content">'+(week?renderWeeklyPayments(due):renderPaymentList(due,""))+
@@ -2295,25 +2465,25 @@ function renderNextPayment(today, available) {
     weeks.get(week.start).due.push(payment);
   }
   // Keep every payment in its week so a disclosure never shows a partial total.
-  const weekCards=[...weeks.values()].map(({week,due})=>{
+  const weekCards=[...weeks.values()].map(({week,due},index)=>{
     const total=sumDue(due);
     const shortfall=Math.max(0,total-fundsRemaining);
     fundsRemaining=Math.max(0,fundsRemaining-total);
     const current=week.start===currentWeekData.start;
-    return panel(week,due,"SEMANA "+week.number,current,shortfall);
+    return panel(week,due,"SEMANA "+week.number,index===0||current,shortfall,current);
   });
   const upcomingLimit=4;
   const extraWeeks=weekCards.slice(upcomingLimit);
   const later=extraWeeks.length?'<details class="payment-week-panel payment-more-weeks" data-payment-panel="due-more">'+
     '<summary><span class="payment-week-title"><strong>VER MÁS SEMANAS</strong></span></summary>'+
     '<div class="payment-week-content">'+extraWeeks.join("")+'</div></details>':"";
-  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",true):"")+weekCards.slice(0,upcomingLimit).join("")+later+
+  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",false):"")+weekCards.slice(0,upcomingLimit).join("")+later+
     (!overdue.length&&!upcoming.length?'<p class="mute agenda-empty">No hay pagos pendientes.</p>':"");
   const currentMonth=todayKey.slice(0,7);
   const monthlySpecial=scheduled.filter(payment=>payment.kind&&payment.date.startsWith(currentMonth));
   const monthTotal=monthPlan(currentMonth)+monthlySpecial.reduce((sum,payment)=>sum+(payment.kind==="vehicle"?payment.amount:0),0);
   const monthPending=Object.keys(S.b.cat||{}).reduce((sum,name)=>
-    sum+(S.b.cycles?.[name]?0:budgetPaymentRemaining(name,currentMonth,todayKey)),0)+
+    sum+((S.b.cycles?.[name]||cycleDueTerms(name,currentMonth).length)&&!monthlyDueTerm(name,currentMonth)?0:budgetPaymentRemaining(name,currentMonth,todayKey)),0)+
     monthlySpecial.reduce((sum,payment)=>sum+(isMarked(payment)?0:payment.amount),0);
   const funds=Math.max(0,available);
   const monthShortfall=Math.max(0,monthPending-funds);
@@ -2340,7 +2510,10 @@ function renderNextPayment(today, available) {
     const linked=mark.kind==="vehicle"?null:recordedPaymentExpense({...mark,date,month},cashExpenses,usedExpenses);
     const paidDate=linked?.f||(validISODate(mark.paidAt)?mark.paidAt:null);
     if(paidDate && paidDate>todayKey) continue;
-    const planned=mark.kind==="vehicle"?Number(obligation?.amount)||0:Number(S.b.monthlyCat?.[month]?.[mark.name]??S.b.cat?.[mark.name])||0;
+    const planned=mark.kind==="vehicle"?Number(obligation?.amount)||0:
+      (mark.kind==="cycle"?cycleDueTerms(mark.name,month).find(term=>term.date===date)?.amount:
+        !mark.kind?monthlyDueTerm(mark.name,month)?.amount:undefined)??
+      (Number(S.b.monthlyCat?.[month]?.[mark.name]??S.b.cat?.[mark.name])||0);
     const applied=!mark.kind?expenses.reduce((sum,e)=>e.c===mark.name&&expenseBudgetMonth(e)===month?sum+Number(e.v):sum,0):0;
     const amount=linked?Number(linked.v):Number.isFinite(mark.amount)?mark.amount:Math.max(0,planned-applied);
     if(!amount) continue;
@@ -2381,6 +2554,13 @@ function renderNextPayment(today, available) {
   const paidPanel='<details class="paid-payments" data-payment-panel="paid"><summary><span>PAGADOS DEL MES</span><strong class="pos">'+
     cop(paidTotal(paidThisMonth))+'</strong></summary><p class="paid-month-intro mute">Pagos fijos y obligaciones. Se muestran por fecha real cuando está registrada.</p>'+
     historyContent+paidArchive+'</details>';
+  // Inicio summarizes due items; only the agenda exposes the full list and payment actions.
+  const nextGroup=weeks.values().next().value;
+  const dueLabel=count=>count+" "+(count===1?"pago":"pagos");
+  $("home-payment-summary").innerHTML=
+    (overdue.length?row("Vencidos · "+dueLabel(overdue.length),cop(sumDue(overdue)),"neg"):"")+
+    (nextGroup?row("Semana "+nextGroup.week.number+" · "+dueLabel(nextGroup.due.length),cop(sumDue(nextGroup.due))):"")+
+    (!overdue.length&&!nextGroup?'<p class="mute">No hay pagos pendientes.</p>':"");
   const container=$("next-payment");
   const expanded=new Map([...container.querySelectorAll("[data-payment-panel]")].map(node=>[node.dataset.paymentPanel,{open:node.open,hadItems:node.hasAttribute("data-payment-has-items"),current:node.hasAttribute("data-payment-current")} ]));
   const activeElement=document.activeElement;
@@ -2769,6 +2949,14 @@ warning.hidden=!gaps.length;
 warning.textContent=gaps.length===1?"1 pendiente":gaps.length+" pendientes";
 warning.onclick=()=>openHomeDetail(false,period);
 }
+// Some mobile engines retarget a tap on a button's decorative overlay to the card.
+document.querySelector("#t-ini .home-card-grid").addEventListener("click",event=>{
+  if(event.defaultPrevented || event.target.closest("button,a,input,summary,label")) return;
+  const card=event.target.closest(".net-tile,.expense-tile,#finance-costs,#odometer-card");
+  if(!card) return;
+  const actions=card.querySelectorAll("button:not([hidden]):not(:disabled)");
+  if(actions.length===1) actions[0].click();
+});
 $("finance-costs").addEventListener("click",function(event){
   if(!event.target.closest("#running-cost-open"))return;
   const period=homeSelectedPeriod(), data=calc(period);
@@ -2946,10 +3134,8 @@ function renderJ(){
     '<div><b>'+formatKm.format(totals.km)+' km</b><small>'+journeyHours(totals.hours)+' hr · '+filtered.length+' '+(filtered.length===1?"jornada":"jornadas")+'</small></div></div>'+
     '<div class="tbl"><table class="jt" aria-label="Historial de jornadas">'+
     '<thead><tr><th scope="col">Fecha</th><th scope="col">Ingreso</th><th scope="col">KM</th><th scope="col">HR</th><th scope="col" aria-label="Acciones"></th></tr></thead>'+
-    '<tbody>'+html+'</tbody><tfoot><tr class="tot"><th scope="row">Total</th><td class="journey-income">'+cop(totals.net)+'</td>'+
-    '<td>'+formatKm.format(totals.km)+'</td><td>'+journeyHours(totals.hours)+'</td><td></td></tr></tfoot></table></div>'+
-    '<p class="mute">Total '+(filter.value?"del mes seleccionado":"de todos los meses")+
-    ' ('+filtered.length+' '+(filtered.length===1?"jornada":"jornadas")+'). Ingreso después de comisiones. HR en horas y minutos.</p>';
+    '<tbody>'+html+'</tbody></table></div>'+
+    '<p class="mute journey-history-note">Ingreso después de comisiones · Horas en h:mm</p>';
 }
 var OBL=["SOAT","Tecnomecánica","Impuesto vehicular","Seguro"],OK={"SOAT":"soat","Tecnomecánica":"tec","Impuesto vehicular":"imp","Seguro":"seg"};
 function vehicleObligationRecords(){
@@ -3171,7 +3357,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=20261209-meta-hoy"></script>
-<script src="/expenses.js?v=moto-lista-secreta-20261208"></script>
+<script src="/expenses.js?v=moto-auditoria-integral-20261209"></script>
 <script src="/vehicleform.js?v=moto-vencimientos-formulario-20261206"></script>
 <script>
 setupDateWeekdays();
@@ -3179,14 +3365,14 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
-<script src="/sync.js?v=moto-auditoria15-fit-20261209"></script>
+<script src="/sync.js?v=moto-auditoria-integral-20261209"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=moto-perfil-en-ajustes-20261206"></script>
 <script src="/ui-audit.js?v=moto-paneles-20261206"></script>
-<script src="/visual-ruta.js?v=20261207-v1"></script>
+<script src="/visual-ruta.js?v=moto-auditoria-integral-20261209"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
-<script src="/wishlist.js?v=20261208-v1"></script>
+<script src="/wishlist.js?v=moto-auditoria-integral-20261209"></script>
 <script src="/fixed-goal-ui.js?v=20261209-meta-duo"></script>
 <script>
 (() => {
@@ -3226,6 +3412,18 @@ loadPartQuote();
       if(!object(data.b)||(data.b.cat!=null&&(!object(data.b.cat)||Object.values(data.b.cat).some(value=>!numberLike(value)))))
         throw new Error("La sección del presupuesto no tiene una estructura válida.");
       checkList(data.b,"e",validExpense,"Hay gastos personales con fecha, valor o categoría inválidos.");
+      if(data.b.monthlyDueFrom!=null && !validMonthlyDueMonth(data.b.monthlyDueFrom))
+        throw new Error("El inicio del historial de vencimientos no tiene un mes válido.");
+      const history=data.b.monthlyDueHistory;
+      if(history!=null && (!object(history) || Object.entries(history).some(([month,entry])=>
+        !validMonthlyDueMonth(month) || !object(entry) || typeof entry.closed!=="boolean" ||
+        !object(entry.dues) || Object.entries(entry.dues).some(([name,term])=>!text(name)||!validMonthlyDueTerm(term,month)) ||
+        (entry.cycleCutoff!=null&&(!validDate(entry.cycleCutoff)||entry.cycleCutoff.slice(0,7)!==month)) ||
+        (entry.cycles!=null&&(!object(entry.cycles)||Object.entries(entry.cycles).some(([name,terms])=>
+          !text(name)||!Array.isArray(terms)||terms.length>31||
+          new Set(terms.map(term=>term?.date)).size!==terms.length||
+          terms.some(term=>!validMonthlyDueTerm(term,month))))))))
+        throw new Error("El historial de vencimientos tiene una fecha o importe inválido.");
       checkList(data.b,"credits",item=>object(item)&&(item.purchases==null||
         (Array.isArray(item.purchases)&&item.purchases.every(object))),"Hay cuotas o compras de crédito con formato inválido.");
       for(const name of ["occurrenceMarks","paidOutside"])checkList(data.b,name,object,"Hay marcas de pagos inválidas.");

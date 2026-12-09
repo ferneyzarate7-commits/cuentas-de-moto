@@ -39,6 +39,9 @@ with sync_playwright() as pw:
         }""")
         paid=p.locator(".paid-payments")
         current=p.locator(".payment-week-panel").filter(has_text="VENCIDOS")
+        p.locator("#ruta-open-agenda").tap()
+        expect(current).not_to_have_attribute("open","")
+        current.locator(":scope > summary").tap()
         pending=current.locator('input[data-name="Internet"][data-month="2026-12"]')
         overdue=current.locator(".next-payment-entry").filter(has=p.locator('input[data-name="Internet"][data-month="2026-12"]')).locator(".next-payment-meta .neg")
         expect(overdue).to_contain_text("Vencido")
@@ -62,6 +65,7 @@ with sync_playwright() as pw:
         expect(paid.locator("time",has_text="DOM 06/12")).to_have_count(1)
         assert p.evaluate("S.b.e.filter(e=>e.c==='Internet').length === 1 && S.b.paidOutside.length === 1 && S.wallets[0].balance===200000")
         p.reload()
+        p.locator("#ruta-open-agenda").tap()
         expect(paid.locator(":scope > summary")).to_contain_text("$120.000")
         paid.locator(":scope > summary").tap(); paid.locator(".paid-week-group > summary").tap()
         p.evaluate("""()=>{window.originalPut=Storage.prototype.setItem;

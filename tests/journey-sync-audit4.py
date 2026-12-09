@@ -56,6 +56,10 @@ with sync_playwright() as pw:
     page.locator("#h").fill("4,5")
     page.locator("#shift-toggle").click()
     page.locator("#shift-mode").check()
+    page.locator("#shift-start-1").fill("05:00")
+    page.locator("#shift-end-1").fill("11:00")
+    page.locator("#shift-second").check()
+    page.locator("#shift-start-2").fill("14:00")
     page.locator("#shift-end-2").fill("18:30")
     page.locator("#i_Didi").fill("120000")
     page.locator("#xb").fill("1500")
@@ -108,6 +112,7 @@ with sync_playwright() as pw:
     expect(page.locator("#km")).to_have_value("")
     assert page.evaluate("mockWrites.length===1")
 
+    page.locator("#toggle-journey-apps").click()
     page.locator("#i_Pruebas").fill("6543")
     refresh(6, "mockRemote.data.ax=[];", "window.dispatchEvent(new Event('focus'));")
     expect(page.locator("#journey-sync-conflict")).to_contain_text("Pruebas: 6543")

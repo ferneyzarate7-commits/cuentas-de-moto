@@ -252,6 +252,7 @@ function clearJourneyConflict() {
 }
 window.MotoJourneyRefresh={
   onLoad:clearJourneyConflict,
+  hasConflict:()=>Boolean(journeyConflict),
   canSave() {
     if (!journeyConflict) return true;
     journeySyncPanel.scrollIntoView({block:"nearest"});
@@ -275,6 +276,7 @@ journeyUseDraft.onclick=()=>{
 };
 function captureJourneyForm() {
   const inputs=[...$("journey-register").querySelectorAll("input")].filter(input=>input.id);
+  const active=document.activeElement, platforms=$("more-journey-apps");
   return {
     date:journeyFormDate,
     values:new Map(inputs.map(input=>[input.id,input.type==="checkbox"?input.checked:input.value])),
@@ -283,8 +285,9 @@ function captureJourneyForm() {
     signature:compareJourneyDate(S,journeyFormDate),
     manualHours:manualJourneyHours,
     expanded:!$("shift-options").hidden,
-    platformsOpen:$("approws").querySelector("details")?.open,
-    focus:inputs.includes(document.activeElement)?document.activeElement.id:null
+    platformsOpen:platforms ? !platforms.hidden : false,
+    focusInPlatforms:Boolean(platforms?.contains(active)),
+    focus:active && (inputs.includes(active) || active===$("toggle-journey-apps")) ? active.id : null
   };
 }
 function restoreJourneyForm(draft) {
@@ -296,11 +299,20 @@ function restoreJourneyForm(draft) {
   }
   manualJourneyHours=draft.manualHours;
   expandShifts(draft.expanded);
-  const extra=$("approws").querySelector("details");
-  if(extra) extra.open=Boolean(draft.platformsOpen || [...extra.querySelectorAll("input")].some(input=>draft.values.get(input.id)));
   refreshShifts();
   updateDayValue();
-  if(draft.focus && $(draft.focus) && document.activeElement!==$(draft.focus)) $(draft.focus).focus({preventScroll:true});
+}
+function restoreJourneyPlatformState(draft,{revealNewStored=false}={}) {
+  const fields=$("more-journey-apps")?.querySelectorAll("input") || [];
+  const newStored=revealNewStored && [...fields].some(field=>{
+    const amount=positivePesos(field.value);
+    return amount>0 && amount!==positivePesos(draft.values.get(field.id)??"");
+  });
+  toggleMoreJourneyApps(draft.platformsOpen || newStored);
+  const focused=draft.focus && $(draft.focus);
+  const target=focused?.getClientRects().length ? focused :
+    draft.focusInPlatforms ? $("toggle-journey-apps") : null;
+  if(target?.getClientRects().length && document.activeElement!==target) target.focus({preventScroll:true});
 }
 function displayData(data,{preserveJourney=false,preserveExpense=preserveJourney}={}) {
   if (data.clearedAt) clearLegacyCopies();
@@ -355,6 +367,7 @@ function displayData(data,{preserveJourney=false,preserveExpense=preserveJourney
       journeyUseDraft.disabled=Boolean(removed.length);
       journeySyncPanel.hidden=false;
     } else clearJourneyConflict();
+    if(appsChanged || remoteChanged) restoreJourneyPlatformState(draft,{revealNewStored:!activeDraft && remoteChanged});
   }
   all();
   window.MotoExpenseRefresh?.restore(expenseDraft);
@@ -493,6 +506,7 @@ function blankAccountData() {
 function clearIdentityDrafts() {
   window.MotoWalletDrafts?.clear();
   // A draft (including its selected date) belongs only to the account that opened it.
+  journeyFollowsToday=true;
   $("f").value=iso(new Date());
   loadDay();
   clearExpenseForm("moto");
@@ -812,7 +826,7 @@ $("offline-open-backup").onclick=()=>{
   if(window.MotoSettingsRedesign) window.MotoSettingsRedesign.open("respaldo",$("offline-open-backup"));
   else showTab("set");
 };
-// Update calendar-dependent views without rebuilding an editing form.
+// Update calendar-dependent views; only a clean form following Hoy advances.
 let calendarDay=iso(new Date()), rolloverTimer;
 function refreshCalendarOnReturn() {
   const now=new Date(), day=iso(now);
@@ -829,6 +843,8 @@ function refreshCalendarOnReturn() {
     if($("t-res").classList.contains("on")) renderRes();
     renderIni2();
   }
+  refreshJourneyDateForToday(day);
+  window.MotoExpenseRefresh?.refreshDateForToday?.(day);
   clearTimeout(rolloverTimer);
   if(!document.hidden) {
     const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
@@ -964,7 +980,9 @@ function resetSnapshot(scope,current,reading=null,cut=scope==="activity"?activit
   const zero={soat:0,tec:0,imp:0,seg:0};
   if(scope==="all") return {s:{},d:[],g:[],p27:zero,clearedAt};
   if(scope==="activity") {
-    const next={...current,d:[],g:[],k:{},x:{},b:{...current.b,e:[]},
+    const currentDueHistory=current.b?.monthlyDueHistory?.[cut.month];
+    const next={...current,d:[],g:[],k:{},x:{},b:{...current.b,e:[],
+      monthlyDueFrom:cut.month,monthlyDueHistory:currentDueHistory?{[cut.month]:currentDueHistory}:{}},
       openingBalances:{...current.openingBalances,[cut.month]:cut.available}};
     if(Number.isFinite(reading)) {
       next.mo={...current.mo,km:reading};

@@ -13,20 +13,27 @@
     const confirmed=accounts.length>0 && accounts.length===list.liquid.length &&
       list.checked?.date===today && list.checked.signature===signature(accounts);
     const available=typeof homeAvailable==="number"?homeAvailable:openingBalance(month)+calc([month+"-01",today,1]).cashMovement;
-    const current=nextBudgetPayment(now,month);
-    const vehicle=vehicleObligationRecords().map(vehiclePaymentOccurrence)
-      .filter(p=>p.amount>0&&matchesMonth(p.date,month)&&!isMarked(p));
+    // Use the same persisted due dates, balances and marks as Agenda. Include
+    // outstanding prior months and all payments of this month, not next month.
+    const agenda=nextBudgetPayment(now).filter(p=>
+      p.amount>0&&matchesMonth(p.date,month)&&!isMarked(p));
+    const covered=new Set(agenda.filter(p=>p.kind!=="vehicle").map(p=>
+      JSON.stringify([p.name,p.kind==="cycle"?p.date:p.date.slice(0,7)])));
     const scheduled=S.b.e.filter(e=>!expenseWasPaid(e,today)&&
       (matchesMonth(e.f,month)||expenseBudgetMonth(e)===month));
     const dueMoto=S.g.filter(e=>!expenseWasPaid(e,today)&&matchesMonth(e.f,month));
     const paid=new Map(), pendingFlex=new Map(), flexCategory=name=>!categorySchedule(name,month).fixed;
     for(const e of S.b.e) if(expenseBudgetMonth(e)===month&&expenseWasPaid(e,today))
       paid.set(e.c,(paid.get(e.c)||0)+e.v);
-    const pendingFixed=[...current,...vehicle];
+    const pendingFixed=[...agenda];
     for(const e of scheduled){
       // Unconfirmed old debits block recommendations but are not subtracted twice.
       if(!flexCategory(e.c)||e.paymentState==="legacy-debit"){
-        pendingFixed.push({name:e.c,amount:e.v,extra:true,date:e.f});
+        const byMonth=JSON.stringify([e.c,expenseBudgetMonth(e)]);
+        const byDay=JSON.stringify([e.c,e.scheduledFor||e.f]);
+        if(!covered.has(byMonth)&&!covered.has(byDay)){
+          pendingFixed.push({name:e.c,amount:e.v,extra:true,date:e.f});
+        }
       }else pendingFlex.set(e.c,(pendingFlex.get(e.c)||0)+e.v);
     }
     for(const e of dueMoto)pendingFixed.push({name:e.c,amount:e.v,extra:true,date:e.f});
@@ -100,7 +107,7 @@
     title.textContent=s.gate==="budget"?"Pagos por cubrir":s.gate==="unavailable"?"Deseos y metas de ahorro":cop(s.free)+" de plata libre";
     if(!dialog.open||mode!=="list")return;
     $("wishlist-free").textContent=s.gate?"—":cop(s.free);
-    $("wishlist-funds-note").textContent=s.gate==="budget"?"Ponte al día con los pagos de este mes antes de comprar.":
+    $("wishlist-funds-note").textContent=s.gate==="budget"?"Ponte al día con los pagos pendientes o vencidos antes de comprar.":
       s.gate==="unavailable"?(s.confirmed?"No se puede confirmar tu plata libre con el estado actual de los datos.":"Confirma hoy los saldos que sí puedes usar."):"Después de tus pagos, presupuesto y reservas.";
     $("wishlist-settings").textContent=s.confirmed?"Configurar":"Confirmar saldos";
     const lines=[
