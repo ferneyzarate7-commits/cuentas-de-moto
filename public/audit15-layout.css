@@ -44,3 +44,39 @@
   word-break:normal !important;
   -webkit-text-size-adjust:100%; text-size-adjust:100%;
 }
+
+/* Próximos pagos: each disclosure is a complete week with a fixed summary. */
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) {
+  margin-block:0 9px; padding:0 10px; border:1px solid var(--line);
+  border-radius:14px; background:var(--card);
+}
+#next-payment .agenda-week-card[open] {border-color:color-mix(in srgb,var(--acc) 46%,var(--line));}
+#next-payment .agenda-overdue-card {background:color-mix(in srgb,var(--neg) 9%,var(--card));}
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) > summary {
+  min-height:60px; padding:9px 1px; gap:8px;
+  grid-template-columns:minmax(0,1fr) minmax(0,45%) 12px;
+}
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) > summary > .payment-week-title {
+  display:grid; gap:4px; line-height:1.15;
+}
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) > summary > .payment-week-title > strong {
+  font-size:clamp(11px,3.35vw,14px); color:var(--acc);
+  white-space:normal !important; overflow-wrap:anywhere !important;
+}
+#next-payment .agenda-overdue-card > summary > .payment-week-title > strong {color:var(--neg);}
+#next-payment .agenda-week-period {font-size:11px; color:var(--mute); overflow-wrap:normal;}
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) > summary > .agenda-week-total {
+  font-size:clamp(12px,3.75vw,17px); font-weight:750;
+  white-space:nowrap !important; overflow-wrap:normal !important;
+}
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) > summary::after {
+  content:""; width:5px; height:5px; margin-inline-end:2px;
+  border:solid var(--acc); border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+#next-payment :is(.agenda-week-card,.agenda-overdue-card)[open] > summary::after {
+  content:""; transform:rotate(225deg);
+}
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) > .payment-week-content {border-top:1px solid var(--line);}
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) .next-payment-entry {padding:7px 0;}
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) .payment-check {min-block-size:44px;}
+#next-payment .payment-more-weeks > .payment-week-content {padding-inline:0;}

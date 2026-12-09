@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-auditoria15-fit-20261209">
+<meta name="release" content="moto-pagos-semanales-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -72,7 +72,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/wallet-qa.css?v=20261209">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=20261209-audit15">
-<link rel="stylesheet" href="/audit15-layout.css?v=2">
+<link rel="stylesheet" href="/audit15-layout.css?v=3">
 </head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
@@ -2233,40 +2233,42 @@ function renderNextPayment(today, available) {
     seen.add(key);
     (payment.date<todayKey?overdue:upcoming).push(payment);
   }
-  const panel=(week,due,label,open=false,shortfall=null)=>{
-    const total=due.reduce((sum,payment)=>sum+Number(payment.amount||0),0);
+  const sumDue=entries=>entries.reduce((total,payment)=>total+Number(payment.amount||0),0);
+  const dateRange=(from,to)=>from.slice(0,7)===to.slice(0,7)
+    ? Number(from.slice(8))+'–'+shortDate(to) : shortDate(from)+'–'+shortDate(to);
+  const panel=(week,due,label,open,shortfall=null)=>{
+    const total=sumDue(due);
     const key=week?'due-week-'+week.start:'due-overdue';
-    return '<details class="payment-week-panel" data-payment-panel="'+key+'"'+(due.length?' data-payment-has-items':'')+(open?' open':'')+'><summary><span class="payment-week-title"><strong>'+
-      esc(label)+'</strong>'+(week?'<small class="payment-month-tag">'+shortDate(week.start)+' · '+shortDate(week.end)+'</small>':'')+
-      '</span><strong class="'+(total?"neg":"mute")+'">'+(due.length?cop(total):'Sin pagos')+'</strong></summary><div class="payment-week-content">'+
-      renderPaymentList(due,"No hay pagos pendientes esta semana.",!week)+
-      (shortfall===null?'':row("Falta para cubrir",cop(shortfall),shortfall?"neg":"pos"))+'</div></details>';
+    const count=due.length+' '+(due.length===1?'pago':'pagos');
+    const period=(week?dateRange(week.start,week.end)+' · ':'')+count;
+    return '<details class="payment-week-panel '+(week?'agenda-week-card':'agenda-overdue-card')+
+      '" data-payment-panel="'+key+'" data-payment-has-items'+(open?' open':'')+
+      '><summary><span class="payment-week-title"><strong>'+esc(label)+'</strong><small class="agenda-week-period">'+
+      esc(period)+'</small></span><strong class="agenda-week-total'+(week?'':' neg')+'">'+cop(total)+
+      '</strong></summary><div class="payment-week-content">'+renderPaymentList(due,"",!week)+
+      (shortfall>0?row("Falta para cubrir",cop(shortfall),"neg"):'')+'</div></details>';
   };
-  const overdueTotal=overdue.reduce((sum,item)=>sum+item.amount,0);
-  let fundsRemaining=Math.max(0,available-overdueTotal);
-  const groupWeeks=list=>{
-    const weeks=new Map();
-    for(const payment of list){
-      const week=currentWeek(new Date(payment.date+"T12:00:00"));
-      if(!weeks.has(week.start))weeks.set(week.start,{week,due:[]});
-      weeks.get(week.start).due.push(payment);
-    }
-    return [...weeks.values()];
-  };
-  const visible=upcoming.slice(0,4), extra=upcoming.slice(4);
-  const extraWeeks=new Set(groupWeeks(extra).map(x=>x.week.start));
-  const visibleWeeks=groupWeeks(visible).map(({week,due})=>{
-    const total=due.reduce((sum,item)=>sum+item.amount,0);
+  let fundsRemaining=Math.max(0,available-sumDue(overdue));
+  const weeks=new Map();
+  for(const payment of upcoming){
+    const week=currentWeek(new Date(payment.date+"T12:00:00"));
+    if(!weeks.has(week.start))weeks.set(week.start,{week,due:[]});
+    weeks.get(week.start).due.push(payment);
+  }
+  // Keep every payment in its week so a disclosure never shows a partial total.
+  const weekCards=[...weeks.values()].map(({week,due})=>{
+    const total=sumDue(due);
     const shortfall=Math.max(0,total-fundsRemaining);
     fundsRemaining=Math.max(0,fundsRemaining-total);
     const current=week.start===currentWeekData.start;
-    return panel(week,due,"SEMANA "+week.number+(current?" · ACTUAL":""),true,extraWeeks.has(week.start)?null:shortfall);
+    return panel(week,due,"SEMANA "+week.number+(current?" · ACTUAL":""),current,shortfall);
   });
-  // Keep remaining payments accessible even when four fall in the same week.
-  const later=extra.length?'<details class="payment-week-panel payment-more-weeks" data-payment-panel="due-more">'+
-    '<summary><span class="payment-week-title"><strong>VER '+extra.length+(extra.length===1?' PAGO MÁS':' PAGOS MÁS')+'</strong></span></summary>'+
-    '<div class="payment-week-content">'+renderPaymentList(extra,"")+'</div></details>':"";
-  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",true):"")+visibleWeeks.join("")+later+
+  const upcomingLimit=4;
+  const extraWeeks=weekCards.slice(upcomingLimit);
+  const later=extraWeeks.length?'<details class="payment-week-panel payment-more-weeks" data-payment-panel="due-more">'+
+    '<summary><span class="payment-week-title"><strong>VER MÁS SEMANAS</strong></span></summary>'+
+    '<div class="payment-week-content">'+extraWeeks.join("")+'</div></details>':"";
+  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",true):"")+weekCards.slice(0,upcomingLimit).join("")+later+
     (!overdue.length&&!upcoming.length?'<p class="mute agenda-empty">No hay pagos pendientes.</p>':"");
   const currentMonth=todayKey.slice(0,7);
   const monthlySpecial=scheduled.filter(payment=>payment.kind&&payment.date.startsWith(currentMonth));

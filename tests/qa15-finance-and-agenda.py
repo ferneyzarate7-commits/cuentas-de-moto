@@ -29,6 +29,7 @@ with sync_playwright() as w:
           S.vehicleObligations=[
             {id:'a',name:'Vencido anterior',date:'2026-11-27',amount:70000},
             {id:'b',name:'Primer pago',date:'2026-12-11',amount:10000},
+            ...Array.from({length:5},(_,i)=>({id:'sem'+i,name:'Pago de semana '+(i+1),date:i<2?'2026-12-12':'2026-12-13',amount:1000})),
             {id:'c',name:'Segundo pago',date:'2026-12-31',amount:20000},
             {id:'d',name:'Tercer pago',date:'2027-01-08',amount:30000},
             {id:'e',name:'Cuarto pago',date:'2027-01-18',amount:40000},
@@ -47,16 +48,38 @@ with sync_playwright() as w:
         p.keyboard.press("Escape")
         p.locator("#ruta-open-agenda").tap()
         agenda=p.locator("#ruta-agenda-sheet")
-        expect(agenda.locator(".payment-week-panel:not(.payment-more-weeks) > summary")).to_have_count(5)
+        expect(agenda.locator("#next-payment > .payment-week-panel:not(.payment-more-weeks) > summary")).to_have_count(5)
+        current=agenda.locator('[data-payment-panel="due-week-2026-12-07"]')
+        expect(current).to_have_attribute("open","")
+        expect(current.locator(":scope > summary")).to_contain_text("6 pagos")
+        expect(current.locator(":scope > summary")).to_contain_text("$15.000")
+        expect(current.locator(".next-payment-entry")).to_have_count(6)
+        assert current.locator("time").evaluate_all("times=>times.map(x=>x.dateTime)")==[
+            "2026-12-11","2026-12-12","2026-12-12","2026-12-13","2026-12-13","2026-12-13"]
+        expect(current.get_by_text("Vencido anterior",exact=True)).to_have_count(0)
+        future=agenda.locator('[data-payment-panel="due-week-2026-12-28"]')
+        expect(future).not_to_have_attribute("open","")
+        expect(future.locator(":scope > summary")).to_contain_text("1 pago")
+        expect(future.locator(":scope > summary")).to_contain_text("$20.000")
+        expect(future.get_by_text("Segundo pago",exact=True)).to_be_hidden()
+        future.locator(":scope > summary").tap()
+        expect(future.get_by_text("Segundo pago",exact=True)).to_be_visible()
+        p.evaluate("renderIni()")
+        expect(future).to_have_attribute("open","")
+        future.locator(":scope > summary").press("Enter")
+        expect(future).not_to_have_attribute("open","")
         expect(agenda.locator(".next-payment-entry",has_text="Vencido anterior")).to_contain_text("Semana 48")
-        expect(agenda.locator(".payment-week-panel",has_text="Primer pago").locator(":scope > summary")).to_contain_text("SEMANA 50")
-        expect(agenda.locator(".payment-week-panel",has_text="Segundo pago").locator(":scope > summary")).to_contain_text("SEMANA 53")
-        expect(agenda.locator(".payment-week-panel",has_text="Tercer pago").locator(":scope > summary")).to_contain_text("SEMANA 1")
+        expect(agenda.locator(".agenda-week-card",has_text="Primer pago").locator(":scope > summary")).to_contain_text("SEMANA 50")
+        expect(agenda.locator(".agenda-week-card",has_text="Segundo pago").locator(":scope > summary")).to_contain_text("SEMANA 53")
+        expect(agenda.locator(".agenda-week-card",has_text="Tercer pago").locator(":scope > summary")).to_contain_text("SEMANA 1")
         expect(agenda.get_by_text("Sin pagos",exact=True)).to_have_count(0)
         expect(agenda.get_by_text("Pago adicional",exact=True)).to_be_hidden()
         agenda.locator(".payment-more-weeks > summary").tap()
-        expect(agenda.get_by_text("Pago adicional",exact=True)).to_be_visible()
-        expect(agenda.locator(".next-payment-entry",has_text="Pago adicional")).to_contain_text("Semana 6")
+        extra=agenda.locator('.agenda-week-card',has_text="Pago adicional")
+        expect(extra.locator(":scope > summary")).to_contain_text("SEMANA 6")
+        expect(extra.get_by_text("Pago adicional",exact=True)).to_be_hidden()
+        extra.locator(":scope > summary").tap()
+        expect(extra.get_by_text("Pago adicional",exact=True)).to_be_visible()
         p.keyboard.press("Escape")
         p.locator('nav [data-t="res"]').tap()
         expect(p.locator(".finance-cost-table")).to_have_count(1)
