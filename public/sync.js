@@ -1064,7 +1064,7 @@ function downloadRecovery(){
       return [id,field?.type==="checkbox"?Boolean(field.checked):field?.value??""];
     }));
     const drafts={
-      jornada:take(["f","km","h","xb","xp","xo","shift-start-1","shift-end-1","shift-start-2","shift-end-2",...Array.from(document.querySelectorAll("#approws input[id^='i_']"),input=>input.id)]),
+      jornada:take(["f","km","h","xb","xo","shift-start-1","shift-end-1","shift-start-2","shift-end-2",...Array.from(document.querySelectorAll("#approws input[id^='i_']"),input=>input.id)]),
       gasto:take(["gt","gf","gc","gv","expense-note","expense-wallet","expense-budget-next"]),
       saldos:Object.fromEntries(Array.from(document.querySelectorAll(".wallet-inline-amount"),input=>[input.dataset.walletKey,input.value])),
       saldoInicial:take(["opening-month","opening-amount"])

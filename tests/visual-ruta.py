@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-meta-duo-20261209")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-ingresos-turnos-20261209")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -48,7 +48,7 @@ with sync_playwright() as w:
           S.d=[{id:1,f:td,app:'Didi',ing:86000,com:3000,day:1},{id:2,f:td,app:'Picap',ing:30000,com:1000,day:1},
           {id:3,f:'2026-12-05',app:'Didi',ing:125000,com:4000,day:1}];
           S.k={[td]:{km:74,h:4.5},'2026-12-05':{km:61,h:4}};
-          S.x={[td]:{bon:10000}}; S.g=[{id:4,f:td,c:'Gasolina',v:15000,wallet:'nequi'}];
+          S.x={[td]:{bon:7500,prop:2500}}; S.g=[{id:4,f:td,c:'Gasolina',v:15000,wallet:'nequi'}];
           S.b.cat={Mercado:300000,Internet:45000,Parqueadero:20000};S.b.payDays={Internet:10,Parqueadero:12};S.b.cycles={};
           S.b.e=[{id:5,f:td,c:'Mercado',v:15000,wallet:'nequi',budgetFixed:false}];
           S.m=[{id:6,f:'2026-11-20',c:'Aceite y filtro',km:40500,v:85000}];
@@ -80,6 +80,23 @@ with sync_playwright() as w:
         snap(p,"04-presupuesto",width,theme)
         p.locator('nav [data-t="reg"]').tap()
         assert p.locator("#i_Didi").evaluate("e=>getComputedStyle(e).textAlign")== "center"
+        expect(p.locator('#t-reg [data-work-switch="register"]')).to_have_text("Registrar jornada")
+        expect(p.locator("#journey-app-title")).to_have_text("Ingresos por app")
+        expect(p.locator("#journey-edit-date")).to_have_text("Editando jornada")
+        assert p.locator("#f").input_value()=="2026-12-07"
+        assert p.locator("#i_Didi").evaluate("e=>e.getBoundingClientRect().height>=44")
+        primary=p.locator(".journey-primary-apps input")
+        assert primary.evaluate_all("els=>els.map(e=>e.id)")==["i_Didi","i_Picap","i_inDrive"]
+        rows=primary.evaluate_all("els=>els.map(e=>e.getBoundingClientRect().top)")
+        assert max(rows)-min(rows)<1,rows
+        more=p.locator("#toggle-journey-apps")
+        expect(p.locator("#i_Uber")).to_be_hidden()
+        more.tap()
+        expect(p.locator("#i_Uber")).to_be_visible()
+        expect(p.locator("#i_Yango")).to_be_visible()
+        more.tap()
+        expect(p.locator("#i_Yango")).to_be_hidden()
+        check_box(p,"#journey-register")
         shift=p.locator("#shift-toggle")
         expect(shift).to_have_attribute("aria-expanded","false")
         snap(p,"05-ingresos",width,theme)
@@ -130,10 +147,28 @@ with sync_playwright() as w:
         assert p.evaluate("JSON.stringify(S)===window.routeBaseline")
         p.locator('nav [data-t="reg"]').tap()
         p.locator('#t-reg [data-work-switch="register"]').tap()
-        p.locator("#xb").fill("13000")
-        p.locator("#xp").fill("2500")
+        expect(p.get_by_role("textbox", name="Bono",exact=True)).to_have_value("$10.000")
+        assert p.locator("#xp").count()==0
+        old_total=p.locator("#day-value").inner_text()
         p.locator("#addD").tap()
-        assert p.evaluate("S.x['2026-12-07'].bon===13000 && S.x['2026-12-07'].prop===2500")
+        assert p.evaluate("S.x['2026-12-07'].bon===10000 && S.x['2026-12-07'].prop===0")
+        assert p.locator("#day-value").inner_text()==old_total
+        p.locator("#xb").fill("15500")
+        p.locator("#addD").tap()
+        assert p.evaluate("S.x['2026-12-07'].bon===15500 && S.x['2026-12-07'].prop===0")
+        expect(p.locator("#day-value")).to_have_text("$131.500")
+        more=p.locator("#toggle-journey-apps")
+        more.tap()
+        p.locator("#i_Uber").fill("5000")
+        more.tap()
+        expect(p.locator("#i_Uber")).to_be_hidden()
+        p.locator("#addD").tap()
+        assert p.evaluate("S.d.some(e=>e.f==='2026-12-07' && e.app==='Uber' && e.ing===5000)")
+        p.evaluate("loadDay()")
+        expect(more).to_have_attribute("aria-expanded","true")
+        expect(p.locator("#i_Uber")).to_have_value("$5.000")
+        expect(p.locator("#day-value")).to_have_text("$136.500")
+
         assert not errors,errors
         print(engine,width,theme,"5 tabs + modal flows, preservation of current records",flush=True)
         p.close()

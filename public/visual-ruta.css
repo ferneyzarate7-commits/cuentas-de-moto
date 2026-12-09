@@ -285,3 +285,48 @@ body #home-detail.ruta-detail{padding-top:13px;}
 #moto-panel .ruta-moto-detail > summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
 #moto-panel .ruta-reserve-metric {color:var(--ruta-pos);}
 #moto-panel .ruta-due-amount{font-weight:750;font-size:var(--type-label);font-variant-numeric:tabular-nums;max-width:33%;overflow-wrap:anywhere;}
+
+/* Registro de jornada: menos espacio vacío, sin reducir los controles táctiles. */
+#t-reg #journey-register { gap:6px; margin-block-start:6px; }
+#t-reg #journey-register > .card { padding:8px 10px; }
+#t-reg #journey-register .journey-meta-top { padding-block-end:3px; }
+#t-reg #journey-register .journey-edit-date { margin-block-start:3px; }
+#t-reg #journey-register .journey-pair { margin-block-start:4px; }
+#t-reg #journey-register .journey-app-card h2 { margin-block-end:4px; }
+#t-reg #journey-register :is(.journey-app-fields,.journey-pair) > label { gap:2px; }
+#t-reg #journey-register #addD { margin-block-start:4px; }
+
+#t-reg #journey-register .journey-meta-top {
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:6px;
+}
+#t-reg #journey-register .journey-meta-top > h2 { font-size:var(--type-label); }
+#t-reg #journey-register #shift-toggle { min-width:56px; margin:0; padding-inline:4px; }
+#t-reg #journey-register .journey-edit-date:not([hidden]) {
+  position:absolute; width:1px; height:1px; padding:0; margin:0;
+  overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
+#t-reg #journey-register .journey-primary-apps { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#t-reg #journey-register .journey-primary-apps > label:last-child {
+  grid-column:auto; width:auto; justify-self:stretch;
+}
+#t-reg #journey-register .ruta-extras { align-items:end; gap:5px 8px; margin-block-start:5px; }
+#t-reg #journey-register .ruta-extras:has(.journey-more-toggle) > label:first-child {
+  grid-column:1; width:auto; justify-self:stretch;
+}
+#t-reg #journey-register .journey-more-toggle {
+  min-height:44px; margin:0; padding:4px; display:flex; align-items:center; justify-content:center;
+  gap:6px; color:var(--acc); background:var(--ruta-field);
+}
+#journey-register .journey-more-toggle::after { content:"+"; }
+#journey-register .journey-more-toggle[aria-expanded="true"]::after { content:"−"; }
+#t-reg #journey-register #more-journey-apps { grid-column:1/-1; padding-block-start:4px; }
+#t-reg #journey-register #more-journey-apps[hidden] { display:none; }
+#t-reg #journey-register .journey-save {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.65fr); gap:6px; align-items:center;
+}
+#t-reg #journey-register .journey-live-total {
+  grid-template-columns:minmax(0,1fr); justify-items:center; text-align:center; gap:0;
+}
+#t-reg #journey-register .journey-live-total output { text-align:center; }
+#t-reg #journey-register #addD { margin:0; padding-inline:6px; }
+#t-reg #journey-register #journey-storage-error:not([hidden]) { grid-column:1/-1; grid-row:2; }

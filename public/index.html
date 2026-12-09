@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-meta-duo-20261209">
+<meta name="release" content="moto-ingresos-turnos-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -53,7 +53,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
 <link rel="stylesheet" href="/tipografia.css?v=mejoras-auditoria-20261206">
 <link rel="stylesheet" href="/audit-budget-improvements.css?v=1">
-<link rel="stylesheet" href="/journey-audit.css?v=1">
+<link rel="stylesheet" href="/journey-audit.css?v=turno-ahora-20261209">
 <link rel="stylesheet" href="/finance-expense.css?v=moto-auditoria06-20261206">
 <link rel="stylesheet" href="/audit2-forms.css?v=1">
 <link rel="stylesheet" href="/audit2-draft.css?v=1">
@@ -68,7 +68,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/redesign-shell.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-moto.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
-<link rel="stylesheet" href="/visual-ruta.css?v=20261207-v1">
+<link rel="stylesheet" href="/visual-ruta.css?v=ingresos-turnos-20261209">
 <link rel="stylesheet" href="/wallet-qa.css?v=20261209">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-duo">
@@ -233,7 +233,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   </div>
 </div><div id="mhist"></div></details><details class="card budget-panel"><summary>Repuestos y precios</summary><div id="parts-list" class="parts-list"></div><details class="part-editor"><summary>Agregar o editar cotización</summary><label for="pcc">Componente</label><select id="pcc"></select><label for="pdesc">Descripción del repuesto</label><textarea id="pdesc" rows="2" maxlength="300" placeholder="Marca, referencia o especificación"></textarea><div class="row"><div><label for="pr1">Repuesto mín.</label><input data-pesos id="pr1" inputmode="numeric"></div><div><label for="pr2">Repuesto máx.</label><input data-pesos id="pr2" inputmode="numeric"></div></div><div class="row"><div><label for="pl1">Mano de obra mín.</label><input data-pesos id="pl1" inputmode="numeric"></div><div><label for="pl2">Mano de obra máx.</label><input data-pesos id="pl2" inputmode="numeric"></div></div><button id="addP" class="sec">Guardar cotización</button><div class="brow" style="grid-template-columns:1fr auto"><input id="mcn" placeholder="Nuevo componente"><button id="mca" class="x" style="color:var(--acc)">Agregar</button></div></details></details></section></dialog><section id="t-reg" class="sec-tab">
   <div class="work-toggle" role="group" aria-label="Vistas de ingresos">
-   <button type="button" data-work-switch="register" aria-pressed="true" aria-controls="journey-register">Registrar</button>
+   <button type="button" data-work-switch="register" aria-pressed="true" aria-controls="journey-register">Registrar jornada</button>
    <button type="button" data-work-switch="history" aria-pressed="false" aria-controls="journey-history" class="sec">Historial</button>
  </div>
   <div id="journey-register" data-work-pane="register">
@@ -245,18 +245,18 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
           <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
           <input id="f" type="date" aria-label="Fecha de la jornada">
         </div>
+      <button type="button" class="sec journey-shift-control" id="shift-toggle" aria-expanded="false" aria-controls="shift-options" aria-label="Calcular horas por turnos">
+        Turnos <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
       </div>
       <p id="journey-edit-date" class="journey-edit-date" role="status" hidden></p>
       <div class="journey-pair">
         <label for="km"><span>Km recorridos</span><input id="km" inputmode="decimal" placeholder="0"></label>
         <label for="h"><span>Horas trabajadas</span><input id="h" inputmode="decimal" placeholder="0"></label>
       </div>
-      <button type="button" class="sec journey-shift-control" id="shift-toggle" aria-expanded="false" aria-controls="shift-options">
-        Calcular horas por turnos <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-      </button>
       <div id="shift-options" hidden>
         <label class="shift-toggle"><input type="checkbox" id="shift-mode" aria-controls="shift-fields"> Usar horarios de entrada y salida</label>
-      <div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span></label></div><label class="shift-toggle"><input type="checkbox" id="shift-second" aria-controls="shift-extra"> Segundo turno</label><div id="shift-extra"><label class="shift-toggle"><input type="checkbox" id="shift-next-day"> El segundo turno empieza al día siguiente</label><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span></label></div></div><small id="shift-total" aria-live="polite"></small></div>
+      <div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></label><div class="shift-arrival"><label for="shift-end-1">Llegada a casa</label><span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span><button type="button" class="sec shift-now" data-shift-now="shift-end-1" aria-label="Ahora: poner la hora actual de llegada del turno 1">Ahora</button></div></div><label class="shift-toggle"><input type="checkbox" id="shift-second" aria-controls="shift-extra"> Segundo turno</label><div id="shift-extra"><label class="shift-toggle"><input type="checkbox" id="shift-next-day"> El segundo turno empieza al día siguiente</label><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></label><div class="shift-arrival"><label for="shift-end-2">Llegada a casa</label><span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span><button type="button" class="sec shift-now" data-shift-now="shift-end-2" aria-label="Ahora: poner la hora actual de llegada del turno 2">Ahora</button></div></div></div><small id="shift-total" aria-live="polite"></small></div>
       </div>
     </section>
     <section class="card journey-app-card" aria-labelledby="journey-app-title">
@@ -334,7 +334,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <section class="card finance-section" aria-labelledby="finance-rates-title">
     <p class="finance-context" id="finance-selected-period"></p>
     <h2 id="finance-rates-title">Rentabilidad de la moto</h2>
-    <p class="mute finance-basis">Utilidad según ajustes, sin bonos ni propinas. Incluye otros ingresos y no descuenta gastos personales.</p>
+    <p class="mute finance-basis">Utilidad según ajustes, sin bonos. Incluye otros ingresos y no descuenta gastos personales.</p>
     <div id="finance-rates" class="finance-overview"></div>
 
   </section>
@@ -350,7 +350,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <h3>Rentabilidad por día de la semana</h3><div id="weekday-profit"></div>
     <h3>Cifras por fecha</h3><div id="ievo"></div>
   </details>
-  <details class="card budget-panel finance-details"><summary>Ingresos por aplicación</summary><div class="tbl" id="apps"></div></details>
+  <details class="card budget-panel finance-details"><summary>Ingresos por app</summary><div class="tbl" id="apps"></div></details>
 </section>
 
 <section id="t-bud" class="sec-tab">
@@ -466,6 +466,7 @@ function cop(n) {
   const value = Math.round(Number(n) || 0);
   return (value < 0 ? "-$" : "$") + pesos.format(Math.abs(value));
 }
+function journeyBonus(extra) { return (Number(extra?.bon)||0)+(Number(extra?.prop)||0); }
 function moneyField(value) { return value === "" || value == null ? "" : cop(value); }
 const strictMoneyField=field=>field.matches?.('#gv, #mv, #obb, #bcat input[id^="ba_"], #approws input[data-pesos], #t-set input[data-pesos]');
 document.addEventListener("beforeinput",event=>{
@@ -624,8 +625,8 @@ function calc(rr, dates, movements){var r=rr||range(),s=S.s;
   }
   for(const [date,extra] of Object.entries(S.x||{})){
     if(!included(date)) continue;
-    const bonus=Number(extra.bon)||0, tip=Number(extra.prop)||0, other=Number(extra.otr)||0;
-    o.bonus+=bonus+tip;o.ing+=bonus+tip+other;
+    const bonus=journeyBonus(extra), other=Number(extra.otr)||0;
+    o.bonus+=bonus;o.ing+=bonus+other;
   }
   o.comb=s.kmgal>0?o.km/s.kmgal*s.galon:0;
   o.mant=o.km*s.mant;
@@ -732,6 +733,7 @@ $("saveS").onclick=function(){
 };
 $("chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;P=b.dataset.p;$("fcus").hidden=P!="cus";
   setPeriodSelection("chips",P);renderRes()};
+const PRIMARY_JOURNEY_APPS=["Didi","Picap","inDrive"];
 var APPS=["Didi","Picap","Uber","Yango","inDrive"];var COL=["#1b4fd8","#0b7d56","#e08a00","#c23b2e","#7a4fd0","#0097a7","#b0408a","#7d8a96"];
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function separateParkingCategories(state){
@@ -968,8 +970,7 @@ function buildMovementRows(month,personalByBudget=false){
   });
   for(const [date,extra] of Object.entries(S.x||{})){
     if(!include(date))continue;
-    for(const [field,label] of [["bon","Bono"],["prop","Propina"],["otr","Otro ingreso"]]){
-      const amount=Number(extra[field])||0;
+    for(const [label,amount] of [["Bono",journeyBonus(extra)],["Otro ingreso",Number(extra.otr)||0]]){
       if(amount)rows.push([date,status(date),"Ingreso adicional",label,"","",amount,0,"","",""]);
     }
   }
@@ -1666,18 +1667,27 @@ function showTab(t){
 document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b){showTab(b.dataset.t)}});
 function syncApps(){APPS=["Didi","Picap","Uber","Yango","inDrive"].concat(S.ax||[])}
 function cn(n){return new Intl.NumberFormat("es-CO",{maximumFractionDigits:0}).format(Math.round(n||0))}
+function toggleMoreJourneyApps(open){
+  const panel=$("more-journey-apps");
+  const button=$("toggle-journey-apps");
+  if(!panel || !button) return;
+  panel.hidden=!open;
+  button.setAttribute("aria-expanded",String(open));
+}
 function buildDay() {
-  const fields = APPS.map(name => ({id:"i_" + name, name}));
-  const used=new Set(S.d.map(entry=>entry.app));
-  const active=used.size?fields.filter(field=>used.has(field.name)):fields;
-  const inactive=used.size?fields.filter(field=>!used.has(field.name)):[];
+  const fields=APPS.map(name=>({id:"i_"+name,name}));
+  const byName=new Map(fields.map(field=>[field.name,field]));
+  const active=PRIMARY_JOURNEY_APPS.map(name=>byName.get(name)).filter(Boolean);
+  const inactive=fields.filter(field=>!PRIMARY_JOURNEY_APPS.includes(field.name));
   const render=items=>items.map(({id,name})=>
-    '<label class="income-field"><span>'+esc(name)+'</span><input id="'+esc(id)+
+    '<label class="income-field"><span>'+esc(name==="Didi"?"DiDi":name)+'</span><input id="'+esc(id)+
     '" data-pesos inputmode="numeric" placeholder="$0"></label>').join("");
-  $("approws").innerHTML='<div class="journey-app-fields">'+render(active)+'</div>'+(inactive.length
-    ?'<details class="more-platforms"><summary>Más plataformas</summary><div class="journey-app-fields">'+render(inactive)+'</div></details>'
-    :"")+'<h3 class="ruta-extras-heading">Extras</h3><div class="journey-app-fields ruta-extras">'+
-    render([{id:"xb",name:"Bono"},{id:"xp",name:"Propinas"}])+'</div>';
+  $("approws").innerHTML='<div class="journey-app-fields journey-primary-apps">'+render(active)+'</div>'+
+    '<div class="journey-app-fields ruta-extras">'+render([{id:"xb",name:"Bono"}])+
+    (inactive.length?'<button type="button" class="sec journey-more-toggle" id="toggle-journey-apps" aria-expanded="false" aria-controls="more-journey-apps">Más apps</button>'+
+      '<div id="more-journey-apps" class="journey-app-fields" hidden>'+render(inactive)+'</div>':"")+'</div>';
+  const button=$("toggle-journey-apps");
+  if(button) button.onclick=()=>toggleMoreJourneyApps(button.getAttribute("aria-expanded")!=="true");
 }
 function setJourneyStorageError(failed){
   const error=$("journey-storage-error"), button=$("addD");
@@ -1694,7 +1704,7 @@ function updateDayValue() {
   $("ruta-save-journey-text").textContent=!$("journey-storage-error").hidden?"Reintentar guardado":editing?"Actualizar jornada":"Guardar jornada";
   const indicator=$("journey-edit-date");
   indicator.hidden=!editing;
-  const label=editing?"Editando jornada del "+fd(date):"";
+  const label=editing?"Editando jornada":"";
   if(indicator.textContent!==label) indicator.textContent=label;
   updateJourneyAmountErrors();
 }
@@ -1766,7 +1776,7 @@ $("shift-toggle").onclick=()=>expandShifts($("shift-options").hidden);
 function loadShifts(saved,secondStartsNextDay=false){
   expandShifts(false);
   $("shift-mode").checked=Boolean(saved?.length);
-  $("shift-second").checked=saved?saved.length===2:true;
+  $("shift-second").checked=saved?.length===2;
   $("shift-next-day").checked=saved?.length===2 && secondStartsNextDay===true;
   const defaults=[["05:00","11:00"],["14:00","18:00"]];
   defaults.forEach((pair,i)=>{
@@ -1781,6 +1791,15 @@ $("shift-mode").onchange=function(){
   refreshShifts();
   if(!this.checked) $("h").value=manualJourneyHours;
 };
+$("shift-fields").addEventListener("click",event=>{
+  const button=event.target.closest("[data-shift-now]");
+  if(!button || !$("shift-mode").checked) return;
+  const arrival=$(button.dataset.shiftNow);
+  const now=new Date();
+  const two=value=>String(value).padStart(2,"0");
+  arrival.value=two(now.getHours())+":"+two(now.getMinutes());
+  arrival.dispatchEvent(new Event("input",{bubbles:true}));
+});
 $("shift-fields").oninput=refreshShifts;
 $("shift-fields").onchange=event=>{
   if(event.target.type==="checkbox") refreshShifts();
@@ -1814,10 +1833,10 @@ function loadDay(){
     if(!entry.day){km+=Number(entry.km)||0;hours+=Number(entry.h)||0;}
   }
   for(const app of APPS) $("i_"+app).value=moneyField(incomes.get(app)||"");
+  toggleMoreJourneyApps(APPS.some(app=>!PRIMARY_JOURNEY_APPS.includes(app) && (incomes.get(app)||0)>0));
   $("km").value=(stats.km ?? km)||"";
   $("h").value=String((stats.h ?? hours)||"").replace(".",",");
-  $("xb").value=moneyField(Number(extra.bon)||0);
-  $("xp").value=moneyField(Number(extra.prop)||0);
+  $("xb").value=moneyField(journeyBonus(extra));
   manualJourneyHours=$("h").value;
   loadShifts(stats.shifts,stats.shiftNextDay);updateDayValue();
   journeyFormDate=date;
@@ -1846,13 +1865,12 @@ $("addD").onclick=function(){
   if(!validISODate(f) || f!==journeyFormDate) return msg("Elige una fecha válida para la jornada");
   const kmValue=decimalInput($("km").value),hoursValue=shifts?minutes/60:decimalInput($("h").value);
   if(kmValue===null || hoursValue===null || hoursValue>24) return msg("Los kilómetros deben ser positivos y las horas deben estar entre 0 y 24");
-  const fields=[...APPS.map(app=>[$("i_"+app),app]),[$("xb"),null],[$("xp"),null]];
+  const fields=[...APPS.map(app=>[$("i_"+app),app]),[$("xb"),null]];
   const values=fields.map(([field])=>positivePesos(field.value));
   const invalid=values.indexOf(null);
   if(invalid>=0){
     const field=fields[invalid][0];
-    const platformGroup=field.closest("details");
-    if(platformGroup) platformGroup.open=true;
+    if(field.closest("#more-journey-apps")) toggleMoreJourneyApps(true);
     updateJourneyAmountErrors();
     field.focus();
     return;
@@ -1868,13 +1886,13 @@ $("addD").onclick=function(){
     const {amount,policy}=jornadaCommission(app,ing,previous?.rows||[],previous?.resolved||[]);
     return [{id:previous?.rows[0]?.id ?? uid(),f,app,ing,com:amount,...(policy?{comPolicy:policy}:{}),km:0,h:0,day:1}];
   });
-  const extras={...S.x[f]}, bon=values.at(-2), prop=values.at(-1);
-  if(!rows.length && !bon && !prop && !extras.otr && !kmValue && !hoursValue){msg("Ingresa un valor, kilómetros u horas para guardar la jornada");return;}
+  const extras={...S.x[f]}, bon=values.at(-1);
+  if(!rows.length && !bon && !extras.otr && !kmValue && !hoursValue){msg("Ingresa un valor, kilómetros u horas para guardar la jornada");return;}
   const previous=S;
   S={...previous,
     d:previous.d.filter(entry=>entry.f!==f).concat(rows),
     k:{...previous.k,[f]:{km:kmValue,h:hoursValue,...(shifts?{shifts}:{}),...(shiftNextDay?{shiftNextDay}:{})}},
-    x:{...previous.x,[f]:{...extras,bon,prop,otr:Number(extras.otr)||0}}
+    x:{...previous.x,[f]:{...extras,bon,prop:0,otr:Number(extras.otr)||0}}
   };
   commitOdometer();
   if(!save({requireLocal:true})){
@@ -2722,7 +2740,7 @@ netExplain.onclick=()=>{
     row("Neto para el presupuesto",cop(netBudget))+
     '<p class="mute">Resta comisiones, gasolina y mantenimiento según Ajustes. La tarjeta de meta toma el acumulado del mes.</p>'+
     row("Utilidad según ajustes",cop(o.neta))+
-    '<p class="mute">También descuenta otros gastos de moto y sus fijos según Ajustes. No es el saldo disponible.</p><p class="mute">Las tarifas por hora y km de Ingreso bruto excluyen bonos y propinas.</p>';
+    '<p class="mute">También descuenta otros gastos de moto y sus fijos según Ajustes. No es el saldo disponible.</p><p class="mute">Las tarifas por hora y km de Ingreso bruto excluyen bonos.</p>';
   $("home-detail").showModal();
 };
 const gaps=missingDays(period);
@@ -2793,7 +2811,7 @@ function renderWeekdayProfit(period) {
   });
   $("weekday-profit").innerHTML = hoursByDate.size && groups.some(group=>group.size)
     ? '<div class="tbl"><table><thead><tr><th>Día</th><th>Jornadas</th><th>Utilidad/h</th></tr></thead><tbody>' +
-      rows.join("") + '</tbody></table></div><p class="mute">Utilidad según ajustes de las jornadas con horas registradas ÷ horas trabajadas. Incluye bonos y propinas.</p>'
+      rows.join("") + '</tbody></table></div><p class="mute">Utilidad según ajustes de las jornadas con horas registradas ÷ horas trabajadas. Incluye bonos.</p>'
     : '<p class="mute">Sin jornadas con horas registradas en este período.</p>';
 }
 function monthlyComparison(today) {
@@ -2809,7 +2827,7 @@ function monthlyComparison(today) {
   const difference = periods[0].value - periods[1].value;
   const windowNote=cutoff<today.getDate()?
     " Se compara hasta el día "+cutoff+" porque el mes anterior no tiene día "+today.getDate()+". Los días restantes sí cuentan en el total del mes.":"";
-  return '<p class="mute">Mismos días de ambos meses. Incluye bonos y propinas.'+windowNote+'</p>' + periods.map(p => row(p.label, cop(p.value), p.value >= 0 ? "pos" : "neg")).join("") +
+  return '<p class="mute">Mismos días de ambos meses. Incluye bonos.'+windowNote+'</p>' + periods.map(p => row(p.label, cop(p.value), p.value >= 0 ? "pos" : "neg")).join("") +
     row("Diferencia", cop(difference), difference >= 0 ? "pos" : "neg");
 }
 function financeTone(value) {
@@ -2877,7 +2895,7 @@ function journeyHistoryRows(){
     item.hours+=Number(entry.h)||0;
   });
   for(const [date,extra] of Object.entries(S.x||{})){
-    const amount=(Number(extra.bon)||0)+(Number(extra.prop)||0)+(Number(extra.otr)||0);
+    const amount=journeyBonus(extra)+(Number(extra.otr)||0);
     if(amount) picked(date).net+=amount;
   }
   for(const [date,entry] of Object.entries(counters)){

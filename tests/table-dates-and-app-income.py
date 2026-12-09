@@ -53,20 +53,20 @@ with sync_playwright() as pw:
             assert page.locator(f'{root} table').evaluate('e => e.scrollWidth <= e.clientWidth+1')
         page.locator('nav [data-t=reg]').click()
         page.locator('#t-reg [data-work-switch=register]').click()
-        more=page.locator('.more-platforms')
-        if more.get_attribute('open') is None:
-            more.locator('summary').click()
+        more=page.locator('#toggle-journey-apps')
+        if more.get_attribute('aria-expanded')=='false':
+            more.click()
         expect(page.locator('#i_Didi')).to_have_value('$123.502.764')
         expect(page.locator('#i_Uber')).to_be_visible()
         page.locator('#xb').fill('50000')
         expect(page.locator('#day-value')).to_have_text('$123.952.764')
         page.locator('#xb').fill('')
-        apps=page.locator('#approws > .journey-app-fields')
-        expect(apps.locator('label').last).to_have_text('Bono')
+        apps=page.locator('#approws > .ruta-extras')
+        expect(apps.locator(':scope > label').first).to_have_text('Bono')
         expect(page.locator('#f-weekday')).to_have_text('SÁB | 05-12-26')
-        for group in page.locator('#t-reg :is(.journey-pair,.journey-app-fields)').all():
+        for group in page.locator('#t-reg :is(.journey-pair,.journey-app-fields):visible').all():
             assert group.evaluate("""e => {
-              const boxes = [...e.children].map(label => ({
+              const boxes = [...e.querySelectorAll(':scope > label')].map(label => ({
                 label:label.getBoundingClientRect(),
                 text:label.firstElementChild.getBoundingClientRect(),
                 input:label.querySelector('input').getBoundingClientRect()
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
         assert page.evaluate("""() => {
           const e=id=>document.getElementById(id).getBoundingClientRect();
           return e('journey-meta-title').top<e('journey-app-title').top && e('journey-app-title').top<e('day-value').top
-            && e('day-value').bottom<=e('addD').top && e('addD').height>=43.9;
+            && e('day-value').right<=e('addD').left+0.5 && e('addD').height>=43.9;
         }"""), width
         for group in page.locator('#t-reg :is(.journey-pair,.journey-app-fields,.journey-meta-top,.journey-live-total)').all():
             assert group.evaluate('e => e.scrollWidth<=e.clientWidth+1'), (width,group)

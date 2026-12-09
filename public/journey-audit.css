@@ -18,3 +18,19 @@
 .journey-history-pagination:not([hidden]) { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .journey-history-pagination :is(button,span) { text-align:center; font-size:var(--type-label); }
 .journey-history-pagination button { min-width:0; min-height:44px; padding-inline:4px; }
+
+/* La llegada sigue siendo editable; «Ahora» solo completa la hora. */
+#journey-register #shift-fields .shift-arrival {
+  min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:4px;
+}
+#journey-register #shift-fields .shift-arrival > label { grid-column:1/-1; margin-bottom:4px; }
+#journey-register #shift-fields .shift-arrival > .shift-time { padding-inline:2px; margin:0; }
+#journey-register #shift-fields .shift-arrival > .shift-time > span { white-space:nowrap; font-size:var(--type-label); }
+#journey-register #shift-fields .shift-now {
+  min-width:44px; min-height:44px;
+  margin:0; padding:4px; font-size:var(--type-label); white-space:nowrap;
+}

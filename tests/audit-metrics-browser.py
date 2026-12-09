@@ -91,7 +91,7 @@ with sync_playwright() as w:
       S.k={};const incentive=calc();
       return {worked:[worked.ing,worked.dias,Math.round(worked.fijos)],incentive:[incentive.dias,incentive.fijos],labels:rows.map(r=>r[3]),fields:rows.at(0).length};
     }""")
-    assert result == {"worked":[37000,1,57143],"incentive":[0,0],"labels":["Bono","Propina","Otro ingreso",""],"fields":11},result
+    assert result == {"worked":[37000,1,57143],"incentive":[0,0],"labels":["Bono","Otro ingreso",""],"fields":11},result
     print("PASS solo incentive does not count as work; bonus with work does; CSV distinguishes extras")
 
     result = page.evaluate("""() => {
@@ -123,7 +123,7 @@ with sync_playwright() as w:
     assert profit["withBoth"] == [["-$200",True,False],["-$4.444",True,False]], profit
     assert profit["withoutHours"] == [["-$200",True,False],["—",False,False]], profit
     assert "Utilidad de la moto según ajustes" in profit["text"]
-    assert "sin bonos ni propinas" in page.locator("#finance-rates-title + p").inner_text()
+    assert "sin bonos" in page.locator("#finance-rates-title + p").inner_text()
     assert page.locator("#finance-rates .num.neg").evaluate(
         "(amount) => {const swatch=document.createElement('span');swatch.className='neg';amount.after(swatch);"
         "const isLossColor=getComputedStyle(swatch).color===getComputedStyle(amount).color;swatch.remove();return isLossColor;}"
