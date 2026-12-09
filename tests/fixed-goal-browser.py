@@ -156,8 +156,13 @@ with sync_playwright() as w:
         expect(p.locator("#fixed-metrics")).to_be_visible()
         expect(p.locator("#fixed-metrics strong")).to_have_text(["$488.000","$480.000"])
         expect(p.locator("#fixed-month-left b")).to_have_text("$1.192.000")
-        assert p.locator("#home-fixed-progress").bounding_box()["height"] <= 90
+        assert p.locator("#home-fixed-progress").bounding_box()["height"] <= 112
         no_clip(p,"#fixed-metrics")
+        expect(p.locator("#fixed-days-mini")).to_have_text("6 de 21 días hábiles")
+        cards=p.locator("#fixed-metrics .fixed-metric")
+        box_a,box_b=(cards.nth(i).bounding_box() for i in range(2))
+        assert abs(box_a["width"]-box_b["width"])<1 and abs(box_a["height"]-box_b["height"])<1
+
         expect(p.locator("#fixed-breakdown")).to_be_hidden()
         no_clip(p,"#home-fixed-progress")
         p.evaluate("()=>{S.d[0].ing=478000;renderIni()}")

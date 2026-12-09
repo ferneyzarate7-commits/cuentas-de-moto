@@ -118,7 +118,11 @@
     stats.innerHTML=monthly?stat(usesAdjustment?"Neto con ajuste de hoy":"Neto acumulado",cop(compareNet))+
       '<span class="fixed-slash" aria-hidden="true">/</span>'+stat("Meta a hoy",cop(pace.target)):"";
     monthLeft.innerHTML=monthly?'<span>Falta para el mes</span><b>'+monthlyGap+'</b>':"";
-    const days='<small id="fixed-days">'+pace.elapsed+" de "+pace.days+" días hábiles</small>";
+    const daysText=pace.elapsed+" de "+pace.days+" días hábiles";
+    const compactDays=$("fixed-days-mini");
+    compactDays.hidden=!monthly;
+    compactDays.textContent=monthly?daysText:"";
+    const days='<small id="fixed-days">'+daysText+"</small>";
     const pct=(value,max)=>Math.min(100,Math.max(0,max>0?100*value/max:0));
     const bar=(fill,style,mark=null)=>'<span class="fixed-bar '+style+'" aria-hidden="true">'+
       '<i style="width:'+fill+'%"></i>'+(mark===null?"":'<i class="fixed-bar-mark" style="left:'+mark+'%"></i>')+'</span>';
