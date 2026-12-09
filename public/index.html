@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-meta-duo-20261209">
+<meta name="release" content="moto-turno-ahora-20261209">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -53,7 +53,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
 <link rel="stylesheet" href="/tipografia.css?v=mejoras-auditoria-20261206">
 <link rel="stylesheet" href="/audit-budget-improvements.css?v=1">
-<link rel="stylesheet" href="/journey-audit.css?v=1">
+<link rel="stylesheet" href="/journey-audit.css?v=turno-ahora-20261209">
 <link rel="stylesheet" href="/finance-expense.css?v=moto-auditoria06-20261206">
 <link rel="stylesheet" href="/audit2-forms.css?v=1">
 <link rel="stylesheet" href="/audit2-draft.css?v=1">
@@ -256,7 +256,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       </button>
       <div id="shift-options" hidden>
         <label class="shift-toggle"><input type="checkbox" id="shift-mode" aria-controls="shift-fields"> Usar horarios de entrada y salida</label>
-      <div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span></label></div><label class="shift-toggle"><input type="checkbox" id="shift-second" aria-controls="shift-extra"> Segundo turno</label><div id="shift-extra"><label class="shift-toggle"><input type="checkbox" id="shift-next-day"> El segundo turno empieza al día siguiente</label><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></label><label>Llegada a casa<span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span></label></div></div><small id="shift-total" aria-live="polite"></small></div>
+      <div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></label><div class="shift-arrival"><label for="shift-end-1">Llegada a casa</label><span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span><button type="button" class="sec shift-now" data-shift-now="shift-end-1" aria-label="Ahora: poner la hora actual de llegada del turno 1">Ahora</button></div></div><label class="shift-toggle"><input type="checkbox" id="shift-second" aria-controls="shift-extra"> Segundo turno</label><div id="shift-extra"><label class="shift-toggle"><input type="checkbox" id="shift-next-day"> El segundo turno empieza al día siguiente</label><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></label><div class="shift-arrival"><label for="shift-end-2">Llegada a casa</label><span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span><button type="button" class="sec shift-now" data-shift-now="shift-end-2" aria-label="Ahora: poner la hora actual de llegada del turno 2">Ahora</button></div></div></div><small id="shift-total" aria-live="polite"></small></div>
       </div>
     </section>
     <section class="card journey-app-card" aria-labelledby="journey-app-title">
@@ -1766,7 +1766,7 @@ $("shift-toggle").onclick=()=>expandShifts($("shift-options").hidden);
 function loadShifts(saved,secondStartsNextDay=false){
   expandShifts(false);
   $("shift-mode").checked=Boolean(saved?.length);
-  $("shift-second").checked=saved?saved.length===2:true;
+  $("shift-second").checked=saved?.length===2;
   $("shift-next-day").checked=saved?.length===2 && secondStartsNextDay===true;
   const defaults=[["05:00","11:00"],["14:00","18:00"]];
   defaults.forEach((pair,i)=>{
@@ -1781,6 +1781,15 @@ $("shift-mode").onchange=function(){
   refreshShifts();
   if(!this.checked) $("h").value=manualJourneyHours;
 };
+$("shift-fields").addEventListener("click",event=>{
+  const button=event.target.closest("[data-shift-now]");
+  if(!button || !$("shift-mode").checked) return;
+  const arrival=$(button.dataset.shiftNow);
+  const now=new Date();
+  const two=value=>String(value).padStart(2,"0");
+  arrival.value=two(now.getHours())+":"+two(now.getMinutes());
+  arrival.dispatchEvent(new Event("input",{bubbles:true}));
+});
 $("shift-fields").oninput=refreshShifts;
 $("shift-fields").onchange=event=>{
   if(event.target.type==="checkbox") refreshShifts();
