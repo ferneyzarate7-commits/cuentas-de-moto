@@ -36,5 +36,11 @@
 /* Constrain the amount itself so WebKit cannot size the measurement to the
    unwrapped text. Keep the whole figure legible without masking overflow. */
 #t-ini.on .home-summary .home-card-grid #imini .amount-text {
-  width:100%; font-size:inherit; -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  width:100%; font-size:inherit;
+  /* Older amount rules used !important to allow wrapping. Disable those
+     rules on the measured text, not on labels or secondary metrics. */
+  white-space:nowrap !important;
+  overflow-wrap:normal !important;
+  word-break:normal !important;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
 }

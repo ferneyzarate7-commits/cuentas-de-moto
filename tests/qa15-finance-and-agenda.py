@@ -77,6 +77,8 @@ with sync_playwright() as w:
         }""")
         expect(p.locator('#bcat input[id^="ba_"]').first).to_have_attribute("aria-invalid","true")
         assert p.evaluate("JSON.stringify(S.b)===planBefore")
+        # Simulate wider system glyphs independent of the runner's fonts.
+        p.add_style_tag(content="#imini .amount-text {letter-spacing: .12em !important;}")
         p.evaluate("""()=>{S.d[0].ing=123456789;S.g[0].v=120000000;showTab('ini');renderIni();}""")
         expect(p.locator(".gross-tile .amount-text")).to_have_text("$123.456.789")
         # Wait for the actual font/animation-frame fit, like a user opening
@@ -86,8 +88,8 @@ with sync_playwright() as w:
           const r=document.createRange();r.selectNodeContents(e);
           const box=e.getBoundingClientRect();
           const rects=Array.from(r.getClientRects(),x=>({left:x.left,right:x.right,width:x.width}));
-          return {text:e.textContent,font:getComputedStyle(e).fontSize,width:box.width,
-                  rects, fits:box.width>0 && rects.length===1 &&
+          return {text:e.textContent,font:getComputedStyle(e).fontSize,whiteSpace:getComputedStyle(e).whiteSpace,width:box.width,
+                  rects, fits:getComputedStyle(e).whiteSpace==="nowrap" && box.width>0 && rects.length===1 &&
                     rects[0].left>=box.left-0.5 && rects[0].right<=box.right+0.5};
         })"""
         selector="#imini :is(.gross-tile,.net-tile,.expense-tile) .amount-text"
