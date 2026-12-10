@@ -1,6 +1,5 @@
 """Dark/light iPhone and portable smoke; only fictitious records and mock network."""
 import os
-from math import ceil
 from pathlib import Path
 from urllib.parse import urlsplit
 from datetime import datetime, timezone
@@ -40,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-presupuesto-miles-20261210")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-meta-diaria-redondeada-20261210")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -82,13 +81,27 @@ with sync_playwright() as w:
         p.locator("#budget-daily-details > summary").tap()
         combined=p.locator("#budget-daily-goal").get_by_text("Gasolina y mtto por jornada",exact=True)
         expect(combined).to_be_visible()
-        costs=p.evaluate("()=>{const g=dailyBudgetGoal(S.s,selectedBudgetMonth());return [g.fixed,g.fuel+g.maintenance,g.gross*g.commission/100]}")
+        costs=p.evaluate("()=>{const g=dailyBudgetGoal(S.s,selectedBudgetMonth());return [g.fixed,g.operating,g.commissionCost,g.gross]}")
         labels=["Presupuesto personal por jornada","Gasolina y mtto por jornada","Comisión estimada"]
         for label, cost in zip(labels,costs):
-            expected="≈ $"+f"{ceil(cost/1000)*1000:,}".replace(",",".")
+            expected="≈ $"+f"{cost:,}".replace(",",".")
             expect(p.locator("#budget-daily-goal .kv").filter(has_text=label).locator("b")).to_have_text(expected)
-        assert p.evaluate("()=>[12800,77300,19650,78000,0].map(estimatedDailyCost)") == [
-            "≈ $13.000","≈ $78.000","≈ $20.000","≈ $78.000","≈ $0"]
+        assert sum(costs[:3]) == costs[3]
+        assert p.evaluate("()=>[12800,77300,19650,78000,0].map(roundJourneyCost)") == [
+            13000,78000,20000,78000,0]
+        assert p.evaluate("()=>plannedJourneyTarget(roundJourneyCost(77300),1000,259.5,.15)") == {
+            "km":133,"gross":133000,"operating":35000,"commissionCost":20000}
+        assert p.evaluate("()=>MotoFixedGoal.pace('2026-12','2026-12-31',1546000,1546000,78000).target") == 1546000
+        assert p.evaluate("()=>MotoFixedGoal.pace('2026-12','2026-12-02',1546000,0,78000).target") == 156000
+        assert p.evaluate("""()=> {
+            const settings={galon:12800,kmgal:100,mant:0};
+            const month={ing:0,com:0,comb:0,mant:0};
+            const empty={km:100,gs:0,ms:0,comb:0,mant:0};
+            const project=(day,today)=>MotoFixedGoal.generateToday(day,78000,month,today,settings,0,roundJourneyCost);
+            return [project('2026-12-07',empty).amount,
+                project('2026-12-07',{...empty,gs:12800,fuelRecorded:true}).amount,
+                project('2026-12-08',empty),project('2026-12-06',empty)];
+        }""") == [91000,90800,None,None]
         expect(p.locator("#budget-daily-goal").get_by_text("Mantenimiento por jornada",exact=True)).to_have_count(0)
         check_box(p,"#budget-daily-goal")
         p.locator('nav [data-t="reg"]').tap()

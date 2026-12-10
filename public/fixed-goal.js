@@ -42,9 +42,10 @@ globalThis.MotoFixedGoal=(()=>{
     const days=plain-excluded.length;
     return {days,elapsed,excluded};
   }
-  function pace(month,today,fixed,net){
+  function pace(month,today,fixed,net,daily){
     const cal=calendar(month,today);
-    const target=Math.round(fixed*cal.elapsed/cal.days), actual=Math.round(net);
+    const target=Number.isFinite(daily)?Math.min(fixed,cal.elapsed*daily):Math.round(fixed*cal.elapsed/cal.days);
+    const actual=Math.round(net);
     return {...cal,target,actual,delta:actual-target,remaining:Math.max(0,Math.round(fixed)-actual)};
   }
   function annual(year){
@@ -76,7 +77,7 @@ globalThis.MotoFixedGoal=(()=>{
     const middle=Math.floor(values.length/2);
     return !values.length?0:values.length%2?values[middle]:(values[middle-1]+values[middle])/2;
   }
-  function generateToday(cutoff, target, month, today, settings, typicalKm){
+  function generateToday(cutoff, target, month, today, settings, typicalKm, roundEstimate=(value)=>value){
     if(!isBusinessDay(cutoff))return null;
     const km=Math.max(Number(today.km)||0,Number(typicalKm)||0);
     const fuelPerKm=settings.kmgal>0?Math.max(0,Number(settings.galon)||0)/settings.kmgal:0;
@@ -88,8 +89,8 @@ globalThis.MotoFixedGoal=(()=>{
     const estimateMaintenance=!covered && !today.maintenanceRecorded;
     const missingKm=km<=0 && ((estimateFuel&&fuelPerKm>0)||(estimateMaintenance&&maintenancePerKm>0));
     const missingFuelRate=estimateFuel&&!(settings.kmgal>0)&&Number(settings.galon)>0;
-    const costs=(Number(today.gs)||0)+(Number(today.ms)||0)
-      +(estimateFuel?km*fuelPerKm:0)+(estimateMaintenance?km*maintenancePerKm:0);
+    const estimate=(estimateFuel?km*fuelPerKm:0)+(estimateMaintenance?km*maintenancePerKm:0);
+    const costs=(Number(today.gs)||0)+(Number(today.ms)||0)+roundEstimate(estimate);
     // Replace today's component once, leaving previous days intact.
     const earlierCosts=(month.comb-today.comb)+(month.mant-today.mant);
     const incomeAfterCommissions=month.ing-month.com;

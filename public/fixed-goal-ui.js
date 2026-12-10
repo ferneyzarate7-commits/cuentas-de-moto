@@ -97,10 +97,10 @@
     renderCalendar();
     const monthly=monthPlan(month);
     const net=netForBudget(totals);
-    const pace=MotoFixedGoal.pace(month,cutoff,monthly,net);
+    const pace=MotoFixedGoal.pace(month,cutoff,monthly,net,roundJourneyCost(monthly/MotoFixedGoal.calendar(month).days));
     const showToday=monthly>0 && MotoFixedGoal.isBusinessDay(cutoff);
     const projection=showToday?MotoFixedGoal.generateToday(cutoff,pace.target,totals,todayTotals,S.s,
-      MotoFixedGoal.typicalBusinessKm(cutoff,S.k,S.d)):null;
+      MotoFixedGoal.typicalBusinessKm(cutoff,S.k,S.d),roundJourneyCost):null;
     const pending=projection?.amount;
     const delta=projection?(pending===null?null:projection.surplus-pending):pace.delta;
     // Keep the displayed comparison consistent with the gap, even on days
