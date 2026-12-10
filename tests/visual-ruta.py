@@ -1,5 +1,6 @@
 """Dark/light iPhone and portable smoke; only fictitious records and mock network."""
 import os
+from math import ceil
 from pathlib import Path
 from urllib.parse import urlsplit
 from datetime import datetime, timezone
@@ -39,7 +40,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-presupuesto-gasolina-mtto-20261210")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-presupuesto-miles-20261210")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -81,8 +82,13 @@ with sync_playwright() as w:
         p.locator("#budget-daily-details > summary").tap()
         combined=p.locator("#budget-daily-goal").get_by_text("Gasolina y mtto por jornada",exact=True)
         expect(combined).to_be_visible()
-        expected=p.evaluate("()=>{const goal=dailyBudgetGoal(S.s,selectedBudgetMonth());return cop(goal.fuel+goal.maintenance)}")
-        expect(combined.locator("..")).to_contain_text(expected)
+        costs=p.evaluate("()=>{const g=dailyBudgetGoal(S.s,selectedBudgetMonth());return [g.fixed,g.fuel+g.maintenance,g.gross*g.commission/100]}")
+        labels=["Presupuesto personal por jornada","Gasolina y mtto por jornada","Comisión estimada"]
+        for label, cost in zip(labels,costs):
+            expected="≈ $"+f"{ceil(cost/1000)*1000:,}".replace(",",".")
+            expect(p.locator("#budget-daily-goal .kv").filter(has_text=label).locator("b")).to_have_text(expected)
+        assert p.evaluate("()=>[12800,77300,19650,78000,0].map(estimatedDailyCost)") == [
+            "≈ $13.000","≈ $78.000","≈ $20.000","≈ $78.000","≈ $0"]
         expect(p.locator("#budget-daily-goal").get_by_text("Mantenimiento por jornada",exact=True)).to_have_count(0)
         check_box(p,"#budget-daily-goal")
         p.locator('nav [data-t="reg"]').tap()

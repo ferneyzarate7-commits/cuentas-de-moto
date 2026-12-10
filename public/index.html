@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-presupuesto-gasolina-mtto-20261210">
+<meta name="release" content="moto-presupuesto-miles-20261210">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -781,6 +781,9 @@ function dailyBudgetGoal(settings=S.s,month=iso(new Date()).slice(0,7)) {
   return {days,km,minimumRate,commission,budget,fixed,gross,
     fuel:km*fuelPerKm,maintenance:km*maintenancePerKm};
 }
+function estimatedDailyCost(amount) {
+  return "≈ "+cop(Math.ceil(amount/1000)*1000);
+}
 function renderBudgetGoal(month=selectedBudgetMonth()) {
   const goal=dailyBudgetGoal(S.s,month);
   $("budget-goal-month").textContent="· "+new Intl.DateTimeFormat("es-CO",{month:"long"}).format(new Date(month+"-01T12:00:00"));
@@ -794,9 +797,9 @@ function renderBudgetGoal(month=selectedBudgetMonth()) {
       ? '<p class="mute">La meta máxima global no supera la mínima calculada para este mes.</p>' : "")+
     row("Días hábiles del mes",goal.days)+
     row("Presupuesto personal del mes",cop(goal.budget))+
-    row("Presupuesto personal por jornada",cop(goal.fixed))+
-    (feasible?row("Gasolina y mtto por jornada",cop(goal.fuel+goal.maintenance))+
-      row("Comisión estimada · "+goal.commission+" %",cop(goal.gross*goal.commission/100))
+    row("Presupuesto personal por jornada",estimatedDailyCost(goal.fixed))+
+    (feasible?row("Gasolina y mtto por jornada",estimatedDailyCost(goal.fuel+goal.maintenance))+
+      row("Comisión estimada · "+goal.commission+" %",estimatedDailyCost(goal.gross*goal.commission/100))
       :'<p class="mute">La tarifa mínima no cubre el costo por km después de comisiones.</p>');
   const inputs={"goal-commission":goal.commission,"goal-maximum":moneyField(S.s.goalMaximum||"")};
   for(const [id,value] of Object.entries(inputs)) {
