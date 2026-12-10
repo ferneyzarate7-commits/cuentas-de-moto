@@ -110,13 +110,14 @@
     const state=delta===null?"Cálculo pendiente":delta>0?"Adelantado":delta<0?"Por debajo de la meta a hoy":"Al día";
     const tone=delta>0?"ahead":delta<0?"behind":"";
     const signed=value=>value===null?"—":(value>0?"+":value<0?"−":"")+cop(Math.abs(value));
-    const monthlyGap=monthly?cop(pace.remaining):"";
+    const monthlyGap=monthly?approximateHomeCost(pace.remaining):"";
+    const displayedNet=approximateHomeCash(compareNet), displayedTarget=approximateHomeCost(pace.target);
     status.textContent=monthly?signed(delta):"Sin presupuesto para este mes";
     status.dataset.pace=monthly?tone:"";
     status.setAttribute("aria-label",monthly?state+": "+signed(delta):status.textContent);
     stats.hidden=!monthly;monthLeft.hidden=!monthly;
-    stats.innerHTML=monthly?stat(usesAdjustment?"Neto con ajuste de hoy":"Neto acumulado",cop(compareNet))+
-      '<span class="fixed-slash" aria-hidden="true">/</span>'+stat("Meta a hoy",cop(pace.target)):"";
+    stats.innerHTML=monthly?stat(usesAdjustment?"Neto con ajuste de hoy":"Neto acumulado",displayedNet)+
+      '<span class="fixed-slash" aria-hidden="true">/</span>'+stat("Meta a hoy",displayedTarget):"";
     monthLeft.innerHTML=monthly?'<span>Falta para el mes</span><b>'+monthlyGap+'</b>':"";
     const daysText=pace.elapsed+" de "+pace.days+" días hábiles";
     const compactDays=$("fixed-days-mini");
@@ -137,8 +138,8 @@
     info.innerHTML=monthly?
       section("Ritmo a hoy",'<b class="fixed-delta" data-pace="'+tone+'">'+signed(delta)+'</b>',
         bar(pct(delta===null?0:compareNet,scale),tone,pct(pace.target,scale))+
-        row(usesAdjustment?"Neto con ajuste de hoy":"Ya generaste, neto",cop(compareNet))+
-        row("Debías llevar a hoy",cop(pace.target))+days+explainToday)+
+        row(usesAdjustment?"Neto con ajuste de hoy":"Ya generaste, neto",displayedNet)+
+        row("Debías llevar a hoy",displayedTarget)+days+explainToday)+
       section("Avance del mes",'<b>'+Math.round(pct(pace.actual,monthly))+'%</b>',
         bar(pct(pace.actual,monthly),"month")+row("Presupuesto del mes",cop(monthly))+
         row("Te falta generar en el mes",monthlyGap))+

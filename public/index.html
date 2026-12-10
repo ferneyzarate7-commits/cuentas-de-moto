@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-meta-diaria-redondeada-20261210">
+<meta name="release" content="moto-redondeo-inicio-20261210">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -813,6 +813,12 @@ function dailyBudgetGoal(settings=S.s,month=iso(new Date()).slice(0,7)) {
 }
 function estimatedDailyCost(amount) {
   return "≈ "+cop(amount);
+}
+function approximateHomeCash(amount) {
+  return estimatedDailyCost(Math.floor((Number(amount)||0)/1000)*1000);
+}
+function approximateHomeCost(amount) {
+  return estimatedDailyCost(roundJourneyCost(amount));
 }
 function renderBudgetGoal(month=selectedBudgetMonth()) {
   const goal=dailyBudgetGoal(S.s,month);
@@ -2905,8 +2911,8 @@ const periodGoal=periodBudgetGoal(period,t);
 const operatingSpent=o.gs+o.ms;
 const operatingReserve=o.eg+o.em;
 $("finance-costs").innerHTML='<h2 id="home-running-title">GASOLINA / MTTO</h2>'+
-  '<div class="home-operation-value">'+cop(operatingSpent)+'</div>'+
-  '<button type="button" class="sec home-operation-link" id="running-cost-open" aria-haspopup="dialog" aria-label="Ver reserva de gasolina y mantenimiento, '+cop(operatingReserve)+'">Reserva '+cop(operatingReserve)+'</button>';
+  '<div class="home-operation-value" title="'+cop(operatingSpent)+'">'+approximateHomeCost(operatingSpent)+'</div>'+
+  '<button type="button" class="sec home-operation-link" id="running-cost-open" aria-haspopup="dialog" aria-label="Ver reserva de gasolina y mantenimiento, '+approximateHomeCost(operatingReserve)+'">Reserva '+approximateHomeCost(operatingReserve)+'</button>';
 const journeyMetrics=$("home-journey-metrics");
 const journeyHoursLabel=o.h.toLocaleString("en-US",{maximumFractionDigits:1,useGrouping:false});
 const distance=document.createElement("span"),duration=document.createElement("span");
@@ -2918,12 +2924,15 @@ const c=totals.month;
 window.MotoFixedGoalView?.render(t,c,totals.today);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const todayNet=totals.today.cashMovement;
-$("balance-before").textContent=cop(Math.round(available)-Math.round(todayNet));
+const accumulated=available-todayNet;
+$("balance-before").textContent=approximateHomeCash(accumulated);
+$("balance-before").title=cop(accumulated);
 $("balance-today").textContent=(todayNet>0?"+":"")+cop(todayNet);
 $("ruta-hero-month").textContent=new Intl.DateTimeFormat("es-CO",{month:"short",year:"numeric"}).format(t).replace(".","").replace(/ de /i," ").toUpperCase();
 $("ruta-hero-month").dateTime=iso(t).slice(0,7);
 $("balance-today").className="big";
-$("in").textContent=cop(available);
+$("in").textContent=approximateHomeCash(available);
+$("in").title=cop(available);
 $("in").className="big "+(available>=0?"pos":"neg");
 renderWallet(available);
 window.MotoWishlist?.refresh(available);
@@ -3405,7 +3414,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=moto-auditoria-integral-20261209"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=moto-auditoria-integral-20261209"></script>
-<script src="/fixed-goal-ui.js?v=20261210-meta-redondeada"></script>
+<script src="/fixed-goal-ui.js?v=20261210-redondeo-inicio"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
