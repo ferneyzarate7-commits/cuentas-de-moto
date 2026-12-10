@@ -62,7 +62,9 @@ with sync_playwright() as pw:
     page.locator("#shift-start-2").fill("14:00")
     page.locator("#shift-end-2").fill("18:30")
     page.locator("#i_Didi").fill("120000")
-    page.locator("#xb").fill("1500")
+    page.locator('[data-bonus-kind="weekly"]').click()
+    page.locator("#bonus-amount").fill("1500")
+    page.locator("#bonus-done").click()
     page.locator("#i_Didi").focus()
 
     def refresh(version, changes, event):
@@ -82,7 +84,7 @@ with sync_playwright() as pw:
     expect(page.locator("#shift-options")).to_be_visible()
     expect(page.locator("#i_Didi")).to_be_focused()
     expect(page.locator("#i_Didi")).to_have_value("$120.000")
-    expect(page.locator("#xb")).to_have_value("$1.500")
+    expect(page.locator('[data-bonus-app="Didi"]')).to_have_text("Bono semanal · $1.500")
     expect(page.locator("#journey-sync-conflict")).to_be_hidden()
     assert page.evaluate("S.s.galon===18500 && S.k['2026-12-03'].km===8 && !mockWrites.length")
     page.locator("#shift-mode").uncheck()
@@ -99,7 +101,7 @@ with sync_playwright() as pw:
     assert page.evaluate("mockWrites.length===0")
     page.locator("#addD").click()
     page.wait_for_function("revision===4 && !busy")
-    assert page.evaluate("mockWrites.length===1 && mockWrites[0].version===3 && mockRemote.data.d[0].ing===120000 && mockRemote.data.k['2026-12-03'].km===8")
+    assert page.evaluate("mockWrites.length===1 && mockWrites[0].version===3 && mockRemote.data.d[0].ing===121500 && mockRemote.data.d[0].appBonuses[0].kind==='weekly' && mockRemote.data.k['2026-12-03'].km===8")
 
     page.locator("#km").fill("35")
     refresh(5, "mockRemote.data.d=[]; delete mockRemote.data.k['2026-12-04']; delete mockRemote.data.x['2026-12-04'];",

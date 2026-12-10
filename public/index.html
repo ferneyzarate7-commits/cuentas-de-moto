@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-redondeo-sin-simbolo-20261210">
+<meta name="release" content="moto-bonos-por-app-20261210">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -73,6 +73,22 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-duo">
 <link rel="stylesheet" href="/audit15-layout.css?v=4">
+<style id="journey-bonus-style">
+  #bonus-toolbar[hidden], #bonus-toolbar [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
+  #bonus-toolbar{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:var(--bonus-bottom,calc(78px + env(safe-area-inset-bottom,0px)));width:min(calc(100% - 20px),480px);max-width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 22px #0005;border-radius:14px;padding:6px}
+  #bonus-toolbar .bonus-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px}
+  #bonus-toolbar :is(button,input){min-height:44px;margin:0;padding:0 8px;font-size:var(--type-label,13px)}
+  #bonus-toolbar input[data-pesos]{font-size:16px;text-align:center;min-width:0;width:100%}
+  #bonus-toolbar strong{padding-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #bonus-toolbar .bonus-heading{display:flex;justify-content:space-between;align-items:center}
+  #bonus-toolbar label{display:flex;align-items:center;gap:5px;margin:0;min-height:44px;white-space:nowrap}
+  #bonus-toolbar input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--acc)}
+  #bonus-toolbar p{margin:4px 6px 0;color:var(--neg)}
+  .journey-app-slot{display:grid;grid-template-rows:auto 1fr;align-content:start;gap:4px;min-width:0}
+  .app-bonus-badge{width:100%;min-height:44px;margin:0;padding:4px;font-size:var(--type-label,12px);white-space:normal;overflow-wrap:anywhere}
+  #journey-register #toggle-journey-apps{grid-column:1/-1}
+  #journey-legacy-bonus{margin:4px 0;text-align:center}
+</style>
 </head>
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
@@ -263,8 +279,25 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <p class="journey-section-tag" aria-hidden="true">02 · Ingresos</p>
       <h2 id="journey-app-title">Ingresos por app</h2>
       <div id="approws"></div>
+      <p id="journey-legacy-bonus" class="mute" hidden></p>
       <p id="journey-amount-error" class="audit2-field-error" role="status" hidden></p>
     </section>
+    <div id="bonus-toolbar" role="group" aria-label="Bono de la aplicación" hidden>
+      <div id="bonus-choose" class="bonus-actions">
+        <strong id="bonus-app-label"></strong>
+        <button type="button" class="sec" data-bonus-kind="daily">Diario</button>
+        <button type="button" class="sec" data-bonus-kind="weekly">Semanal</button>
+      </div>
+      <div id="bonus-editor" hidden>
+        <div class="bonus-heading"><strong id="bonus-edit-label"></strong><button type="button" class="sec" id="bonus-cancel">Cancelar</button></div>
+        <div class="bonus-actions">
+          <input id="bonus-amount" inputmode="numeric" data-pesos placeholder="$0" aria-label="Valor del bono">
+          <label><input type="checkbox" id="bonus-included"> Ya incluido</label>
+          <button type="button" id="bonus-done">Listo</button>
+        </div>
+      </div>
+      <p id="bonus-error" role="status" hidden></p>
+    </div>
     <div class="card journey-save">
       <div class="journey-live-total"><label for="day-value">Ingreso bruto</label><output id="day-value"></output></div>
       <p id="journey-storage-error" class="audit2-field-error" role="alert" hidden></p>
@@ -469,8 +502,26 @@ function cop(n) {
   return (value < 0 ? "-$" : "$") + pesos.format(Math.abs(value));
 }
 function journeyBonus(extra) { return (Number(extra?.bon)||0)+(Number(extra?.prop)||0); }
+const bonusKinds=["daily","weekly"];
+function entryBonuses(entry) {
+  const stored=entry?.appBonuses;
+  if(!Array.isArray(stored)) return [];
+  const seen=new Set();
+  return stored.filter(item=>{
+    if(!bonusKinds.includes(item?.kind)||!Number.isSafeInteger(item.amount)||item.amount<=0||
+      typeof item.included!=="boolean"||seen.has(item.kind)) return false;
+    seen.add(item.kind);
+    return true;
+  });
+}
+function appBonusSum(items,included){
+  return items.reduce((sum,item)=>sum+(included===undefined||included===item.included?item.amount:0),0);
+}
+function entryRideIncome(entry){
+  return Math.max(0,(Number(entry.ing)||0)-appBonusSum(entryBonuses(entry)));
+}
 function moneyField(value) { return value === "" || value == null ? "" : cop(value); }
-const strictMoneyField=field=>field.matches?.('#gv, #mv, #obb, #bcat input[id^="ba_"], #approws input[data-pesos], #t-set input[data-pesos]');
+const strictMoneyField=field=>field.matches?.('#gv, #mv, #obb, #bcat input[id^="ba_"], #approws input[data-pesos], #bonus-amount, #t-set input[data-pesos]');
 document.addEventListener("beforeinput",event=>{
   const field=event.target;
   if(!strictMoneyField(field) || !event.cancelable || event.isComposing ||
@@ -563,13 +614,15 @@ function resolvedCommissions(rows, settings=S.s) {
   const used = new Set();
   return rows.map(entry => {
     if (entry.com != null) return {amount:Number(entry.com)||0, policy:entry.comPolicy};
+    const rides=entryRideIncome(entry);
+    if(entry.appBonuses && !rides) return {amount:0};
     const policy = commissionPolicy(entry.app, settings);
     const key = JSON.stringify([entry.f, entry.app]);
     if (policy.mode === "fix") {
       if (used.has(key)) return {amount:0, policy};
       used.add(key);
     }
-    return {amount:commissionValue(Number(entry.ing)||0, policy), policy};
+    return {amount:commissionValue(rides, policy), policy};
   });
 }
 function freezeLegacyCommissions() {
@@ -616,8 +669,8 @@ function calc(rr, dates, movements){var r=rr||range(),s=S.s;
   const worked=new Set(), commissions=resolvedCommissions(d,s);
   var o={ing:0,bonus:0,com:0,km:0,h:0,gas:0,fuelRecorded:false,maintenanceRecorded:false,runningCostRecorded:false,apps:Object.create(null)};
   d.forEach(function(x,index){const c=commissions[index].amount, km=Number(x.km)||0,h=Number(x.h)||0,ing=Number(x.ing)||0;
-    worked.add(x.f);
-    if(movements && c) movements.push({f:x.f,label:"Comisión · "+x.app,v:c});o.ing+=ing;o.com+=c;o.km+=km;o.h+=h;
+    if(!x.appBonuses||entryRideIncome(x)>0||km>0||h>0) worked.add(x.f);
+    if(movements && c) movements.push({f:x.f,label:"Comisión · "+x.app,v:c});o.ing+=ing;o.bonus+=appBonusSum(entryBonuses(x));o.com+=c;o.km+=km;o.h+=h;
     var a=o.apps[x.app]||(o.apps[x.app]={ing:0,com:0,km:0,h:0});a.ing+=ing;a.com+=c;a.km+=km;a.h+=h});
   for(const [date,entry] of Object.entries(S.k||{})){
     if(!included(date)) continue;
@@ -979,6 +1032,7 @@ function renderBud() {
 
 }
 let journeyFormDate="", journeyFormBaseline="", manualJourneyHours="", journeyFollowsToday=true;
+let journeyAppBonuses=new Map(), activeBonusApp=null, activeBonusKind=null, bonusSawKeyboard=false;
 let journeyHistoryPage=0;
 $("f").onchange=()=>selectJourneyDate($("f").value);
 $("journey-history-month").onchange=()=>{journeyHistoryPage=0;renderJ();};
@@ -1008,7 +1062,8 @@ function buildMovementRows(month,personalByBudget=false){
   if(!personalByBudget){
   d.forEach((item,index)=>{
     if(!include(item.f))return;
-    rows.push([item.f,status(item.f),"Ingreso",item.app,"Ingreso bruto","",item.ing,commissions[index].amount,item.day?"":(item.km??""),item.day?"":(item.h??""),""]);
+    const bonuses=entryBonuses(item).map(bonus=>"Bono "+(bonus.kind==="weekly"?"semanal":"diario")+" "+cop(bonus.amount));
+    rows.push([item.f,status(item.f),"Ingreso",item.app,["Ingreso bruto",...bonuses].join(" · "),"",item.ing,commissions[index].amount,item.day?"":(item.km??""),item.day?"":(item.h??""),""]);
   });
   for(const [date,extra] of Object.entries(S.x||{})){
     if(!include(date))continue;
@@ -1735,16 +1790,104 @@ function toggleMoreJourneyApps(open){
   panel.hidden=!open;
   button.setAttribute("aria-expanded",String(open));
 }
+function journeyBonusLabel(kind){return kind==="weekly"?"Bono semanal":"Bono diario";}
+function journeyAppName(app){return app==="Didi"?"DiDi":app;}
+function formatJourneyBonusBadges(){
+  $("approws").querySelectorAll("button[data-bonus-app]").forEach(button=>{
+    const items=journeyAppBonuses.get(button.dataset.bonusApp)||[];
+    button.hidden=!items.length;
+    button.textContent=items.map(item=>journeyBonusLabel(item.kind)+" · "+cop(item.amount)).join(" / ");
+  });
+}
+function bonusError(message=""){
+  const node=$("bonus-error");
+  node.textContent=message;
+  node.hidden=!message;
+  $("bonus-amount").setAttribute("aria-invalid",String(Boolean(message)));
+}
+function closeBonusToolbar(){
+  $("bonus-toolbar").hidden=true;
+  activeBonusApp=null;
+  activeBonusKind=null;
+  bonusSawKeyboard=false;
+  bonusError();
+}
+function positionBonusToolbar(){
+  const bar=$("bonus-toolbar");
+  if(bar.hidden) return;
+  const viewport=window.visualViewport;
+  const inset=viewport?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0;
+  bar.style.setProperty("--bonus-bottom",inset>55?(inset+6)+"px":"calc(78px + env(safe-area-inset-bottom,0px))");
+  if(inset>80 && (!viewport||Math.abs(viewport.scale-1)<.03)) bonusSawKeyboard=true;
+  if(inset<55 && bonusSawKeyboard){
+    // A native keyboard dismissal hides the toolbar. A valid amount stays
+    // in this unsaved journey, not in accounting until Guardar jornada.
+    if(activeBonusKind && !finishAppBonus({close:false})) return;
+    closeBonusToolbar();
+    return;
+  }
+}
+function showBonusToolbar(app){
+  if(activeBonusApp!==app&&activeBonusKind&&!finishAppBonus()) return;
+  const changed=activeBonusApp!==app;
+  activeBonusApp=app;
+  activeBonusKind=null;
+  if(changed) bonusSawKeyboard=false;
+  $("bonus-app-label").textContent="Bono "+journeyAppName(app);
+  $("bonus-toolbar").hidden=false;
+  $("bonus-choose").hidden=false;
+  $("bonus-editor").hidden=true;
+  bonusError();
+  positionBonusToolbar();
+}
+function beginAppBonus(kind){
+  if(activeBonusApp===null||!bonusKinds.includes(kind)) return;
+  activeBonusKind=kind;
+  const saved=(journeyAppBonuses.get(activeBonusApp)||[]).find(item=>item.kind===kind);
+  $("bonus-edit-label").textContent=journeyBonusLabel(kind)+" · "+journeyAppName(activeBonusApp);
+  $("bonus-amount").value=moneyField(saved?.amount??"");
+  $("bonus-included").checked=saved?.included??false;
+  $("bonus-editor").hidden=false;
+  $("bonus-choose").hidden=true;
+  $("bonus-amount").focus({preventScroll:true});
+}
+function bonusDraftParts(){
+  return activeBonusKind?[$("bonus-amount").value,$("bonus-included").checked]:null;
+}
+function finishAppBonus({close=true}={}){
+  if(!activeBonusKind) return true;
+  const value=positivePesos($("bonus-amount").value);
+  const included=$("bonus-included").checked;
+  if(value===null){bonusError("Escribe el bono en pesos enteros.");return false;}
+  const list=(journeyAppBonuses.get(activeBonusApp)||[]).filter(item=>item.kind!==activeBonusKind);
+  if(value) list.push({kind:activeBonusKind,amount:value,included});
+  const income=positivePesos($("i_"+activeBonusApp)?.value??"");
+  if(appBonusSum(list,true)>(income??0)){
+    bonusError("El bono incluido no puede superar el ingreso de la app.");
+    return false;
+  }
+  if(!Number.isSafeInteger((income??0)+appBonusSum(list,false))){
+    bonusError("El ingreso y el bono superan el valor máximo permitido.");
+    return false;
+  }
+  if(list.length) journeyAppBonuses.set(activeBonusApp,list.sort((a,b)=>bonusKinds.indexOf(a.kind)-bonusKinds.indexOf(b.kind)));
+  else journeyAppBonuses.delete(activeBonusApp);
+  if(close) closeBonusToolbar(); else activeBonusKind=null;
+  formatJourneyBonusBadges();
+  updateDayValue();
+  return true;
+}
 function buildDay() {
   const fields=APPS.map(name=>({id:"i_"+name,name}));
   const byName=new Map(fields.map(field=>[field.name,field]));
   const active=PRIMARY_JOURNEY_APPS.map(name=>byName.get(name)).filter(Boolean);
   const inactive=fields.filter(field=>!PRIMARY_JOURNEY_APPS.includes(field.name));
   const render=items=>items.map(({id,name})=>
-    '<label class="income-field"><span>'+esc(name==="Didi"?"DiDi":name)+'</span><input id="'+esc(id)+
-    '" data-pesos inputmode="numeric" placeholder="$0"></label>').join("");
+    '<div class="journey-app-slot"><label class="income-field"><span>'+esc(journeyAppName(name))+'</span><input id="'+esc(id)+
+    '" data-journey-app="'+esc(name)+'" data-pesos inputmode="numeric" aria-controls="bonus-toolbar" placeholder="$0"></label>'+
+    '<button type="button" class="sec app-bonus-badge" data-bonus-app="'+esc(name)+'" hidden></button></div>').join("");
   $("approws").innerHTML='<div class="journey-app-fields journey-primary-apps">'+render(active)+'</div>'+
-    '<div class="journey-app-fields ruta-extras">'+render([{id:"xb",name:"Bono"}])+
+    '<div class="journey-app-fields ruta-extras">'+
     (inactive.length?'<button type="button" class="sec journey-more-toggle" id="toggle-journey-apps" aria-expanded="false" aria-controls="more-journey-apps">Más apps</button>'+
       '<div id="more-journey-apps" class="journey-app-fields" hidden>'+render(inactive)+'</div>':"")+'</div>';
   const button=$("toggle-journey-apps");
@@ -1759,7 +1902,10 @@ function setJourneyStorageError(failed){
 }
 function updateDayValue() {
   const date=$("f").value||iso(new Date());
-  const total=(Number(S.x?.[date]?.otr)||0)+Array.from($("approws").querySelectorAll("input")).reduce((sum,input)=>sum+(positivePesos(input.value)||0),0);
+  const extra=S.x?.[date];
+  const total=(Number(extra?.otr)||0)+journeyBonus(extra)+
+    Array.from($("approws").querySelectorAll("input[data-journey-app]")).reduce((sum,input)=>
+      sum+(positivePesos(input.value)||0)+appBonusSum(journeyAppBonuses.get(input.dataset.journeyApp)||[],false),0);
   $("day-value").textContent=cop(total);
   const editing=Boolean(S.k?.[date] || S.x?.[date] || S.d.some(item=>item.f===date));
   $("ruta-save-journey-text").textContent=!$("journey-storage-error").hidden?"Reintentar guardado":editing?"Actualizar jornada":"Guardar jornada";
@@ -1773,7 +1919,10 @@ function updateJourneyAmountErrors(){
   const error=$("journey-amount-error");
   const invalid=[];
   for(const field of $("approws").querySelectorAll("input[data-pesos]")){
-    if(positivePesos(field.value)===null){
+    const inputAmount=positivePesos(field.value);
+    const items=journeyAppBonuses.get(field.dataset.journeyApp)||[];
+    if(inputAmount===null || appBonusSum(items,true)>inputAmount ||
+       !Number.isSafeInteger(inputAmount+appBonusSum(items,false))){
       field.setAttribute("aria-invalid","true");
       field.setAttribute("aria-describedby",error.id);
       invalid.push(field);
@@ -1782,12 +1931,45 @@ function updateJourneyAmountErrors(){
       field.removeAttribute("aria-describedby");
     }
   }
-  const message=invalid.length?"Usa pesos enteros en los campos marcados: escribe 2550 o 2.550.":"";
+  const message=invalid.some(field=>positivePesos(field.value)!==null)?"Revisa el total y que el ingreso cubra los bonos incluidos.":
+    invalid.length?"Usa pesos enteros en los campos marcados: escribe 2550 o 2.550.":"";
   if(error.textContent!==message) error.textContent=message;
   error.hidden=!invalid.length;
   return invalid;
 }
 $("approws").oninput = updateDayValue;
+$("approws").addEventListener("focusin",event=>{
+  const app=event.target.dataset.journeyApp;
+  if(app) showBonusToolbar(app);
+});
+$("approws").addEventListener("click",event=>{
+  const badge=event.target.closest("[data-bonus-app]");
+  if(badge) showBonusToolbar(badge.dataset.bonusApp);
+  else if($("bonus-toolbar").hidden && event.target.dataset.journeyApp)
+    showBonusToolbar(event.target.dataset.journeyApp);
+});
+$("bonus-choose").addEventListener("click",event=>{
+  const kind=event.target.closest("[data-bonus-kind]")?.dataset.bonusKind;
+  if(kind) beginAppBonus(kind);
+});
+$("bonus-amount").addEventListener("input",()=>bonusError());
+$("bonus-included").addEventListener("input",()=>bonusError());
+$("bonus-done").onclick=()=>finishAppBonus();
+$("bonus-cancel").onclick=()=>closeBonusToolbar();
+$("bonus-toolbar").addEventListener("keydown",event=>{
+  if(event.key==="Escape"){event.preventDefault();closeBonusToolbar();}
+  if(event.key==="Enter"&&event.target.id==="bonus-amount"){event.preventDefault();finishAppBonus();}
+});
+document.addEventListener("focusin",event=>{
+  if(!activeBonusApp||event.target.closest("#bonus-toolbar,[data-journey-app],[data-bonus-app]")||event.target.id==="addD") return;
+  if(!activeBonusKind||finishAppBonus()) closeBonusToolbar();
+});
+document.addEventListener("click",event=>{
+  if(!activeBonusApp||event.target.closest("#bonus-toolbar,[data-journey-app],[data-bonus-app],#addD")) return;
+  if(!activeBonusKind||finishAppBonus()) closeBonusToolbar();
+});
+window.visualViewport?.addEventListener("resize",positionBonusToolbar);
+window.visualViewport?.addEventListener("scroll",positionBonusToolbar);
 function shiftPairs(){
   return ($("shift-second").checked?[1,2]:[1]).map(n=>[$("shift-start-"+n).value,$("shift-end-"+n).value]);
 }
@@ -1894,8 +2076,10 @@ $("shift-fields").onchange=event=>{
 };
 function journeyFormSnapshot(){
   const shifts=$("shift-mode").checked?shiftPairs():null;
+  const bonuses=[...journeyAppBonuses].sort(([a],[b])=>a.localeCompare(b));
   return JSON.stringify([$("km").value,shifts?manualJourneyHours:$("h").value,shifts,
-    Boolean(shifts && shiftStartsNextDay()),...$("approws").querySelectorAll("input")].map(value=>
+    Boolean(shifts && shiftStartsNextDay()),bonuses,activeBonusKind?[activeBonusApp,activeBonusKind,bonusDraftParts()]:null,
+    ...$("approws").querySelectorAll("input")].map(value=>
       value instanceof HTMLInputElement?(positivePesos(value.value) ?? value.value):value));
 }
 function refreshJourneyDateForToday(day){
@@ -1923,18 +2107,26 @@ function selectJourneyDate(date,{fromHistory=false}={}){
 function loadDay(){
   setJourneyStorageError(false);
   const date=$("f").value, stats=S.k[date]||{}, extra=S.x[date]||{};
+  closeBonusToolbar();
+  journeyAppBonuses=new Map();
   updateDateWeekday($("f"));
   const incomes=new Map();let km=0,hours=0;
   for(const entry of S.d){
     if(entry.f!==date) continue;
-    incomes.set(entry.app,(incomes.get(entry.app)||0)+(Number(entry.ing)||0));
+    const bonuses=entryBonuses(entry);
+    incomes.set(entry.app,(incomes.get(entry.app)||0)+(Number(entry.ing)||0)-appBonusSum(bonuses,false));
+    if(bonuses.length) journeyAppBonuses.set(entry.app,bonuses);
     if(!entry.day){km+=Number(entry.km)||0;hours+=Number(entry.h)||0;}
   }
   for(const app of APPS) $("i_"+app).value=moneyField(incomes.get(app)||"");
-  toggleMoreJourneyApps(APPS.some(app=>!PRIMARY_JOURNEY_APPS.includes(app) && (incomes.get(app)||0)>0));
+  toggleMoreJourneyApps(APPS.some(app=>!PRIMARY_JOURNEY_APPS.includes(app) &&
+    ((incomes.get(app)||0)>0 || journeyAppBonuses.has(app))));
   $("km").value=(stats.km ?? km)||"";
   $("h").value=String((stats.h ?? hours)||"").replace(".",",");
-  $("xb").value=moneyField(journeyBonus(extra));
+  const legacy=journeyBonus(extra);
+  $("journey-legacy-bonus").hidden=!legacy;
+  $("journey-legacy-bonus").textContent=legacy?"Bono registrado antes de este cambio: "+cop(legacy):"";
+  formatJourneyBonusBadges();
   manualJourneyHours=$("h").value;
   loadShifts(stats.shifts,stats.shiftNextDay);updateDayValue();
   journeyFormDate=date;
@@ -1942,11 +2134,15 @@ function loadDay(){
   window.MotoJourneyRefresh?.onLoad();
 }
 function jornadaCommission(app, income, previous, resolved){
+  if(!income) return {amount:0};
+  const rideRows=previous.map((entry,index)=>[entry,resolved[index]]).filter(([entry])=>entryRideIncome(entry)>0);
+  previous=rideRows.map(([entry])=>entry);
+  resolved=rideRows.map(([,meta])=>meta);
   if(!previous.length){
     const policy=commissionPolicy(app);
     return {amount:commissionValue(income,policy),policy};
   }
-  const original=previous.reduce((sum,entry)=>sum+(Number(entry.ing)||0),0);
+  const original=previous.reduce((sum,entry)=>sum+entryRideIncome(entry),0);
   const amount=resolved.reduce((sum,meta)=>sum+meta.amount,0);
   const first=resolved[0]?.policy;
   const matched=first && resolved.every(meta=>meta.policy?.mode===first.mode && meta.policy?.value===first.value);
@@ -1955,6 +2151,8 @@ function jornadaCommission(app, income, previous, resolved){
 }
 $("addD").onclick=function(){
   if (window.MotoJourneyRefresh && !window.MotoJourneyRefresh.canSave()) return;
+  if(activeBonusKind&&!finishAppBonus()){$("bonus-amount").focus();return;}
+  closeBonusToolbar();
   const shifts=$("shift-mode").checked?shiftPairs():null;
   const shiftNextDay=Boolean(shifts && shiftStartsNextDay());
   const minutes=shifts?shiftMinutes(shifts,shiftNextDay):null;
@@ -1970,9 +2168,13 @@ $("addD").onclick=function(){
   if(!validISODate(f) || f!==journeyFormDate) return msg("Elige una fecha válida para la jornada");
   const kmValue=decimalInput($("km").value),hoursValue=shifts?minutes/60:decimalInput($("h").value);
   if(kmValue===null || hoursValue===null || hoursValue>24) return msg("Los kilómetros deben ser positivos y las horas deben estar entre 0 y 24");
-  const fields=[...APPS.map(app=>[$("i_"+app),app]),[$("xb"),null]];
+  const fields=APPS.map(app=>[$("i_"+app),app]);
   const values=fields.map(([field])=>positivePesos(field.value));
-  const invalid=values.indexOf(null);
+  const invalid=fields.findIndex(([,app],index)=>{
+    const items=journeyAppBonuses.get(app)||[];
+    return values[index]===null || appBonusSum(items,true)>values[index] ||
+      !Number.isSafeInteger(values[index]+appBonusSum(items,false));
+  });
   if(invalid>=0){
     const field=fields[invalid][0];
     if(field.closest("#more-journey-apps")) toggleMoreJourneyApps(true);
@@ -1986,18 +2188,20 @@ $("addD").onclick=function(){
     const group=oldByApp.get(entry.app);group.rows.push(entry);group.resolved.push(resolved[i]);
   });
   const rows=APPS.flatMap((app,index)=>{
-    const ing=values[index];if(!ing) return [];
+    const bonuses=journeyAppBonuses.get(app)||[];
+    const ing=values[index]+appBonusSum(bonuses,false);if(!ing) return [];
     const previous=oldByApp.get(app);
-    const {amount,policy}=jornadaCommission(app,ing,previous?.rows||[],previous?.resolved||[]);
-    return [{id:previous?.rows[0]?.id ?? uid(),f,app,ing,com:amount,...(policy?{comPolicy:policy}:{}),km:0,h:0,day:1}];
+    const {amount,policy}=jornadaCommission(app,values[index]-appBonusSum(bonuses,true),previous?.rows||[],previous?.resolved||[]);
+    return [{id:previous?.rows[0]?.id ?? uid(),f,app,ing,com:amount,...(policy?{comPolicy:policy}:{}),
+      ...(bonuses.length?{appBonuses:bonuses}:{}),km:0,h:0,day:1}];
   });
-  const extras={...S.x[f]}, bon=values.at(-1);
-  if(!rows.length && !bon && !extras.otr && !kmValue && !hoursValue){msg("Ingresa un valor, kilómetros u horas para guardar la jornada");return;}
+  const extras={...S.x[f]};
+  if(!rows.length && !journeyBonus(extras) && !extras.otr && !kmValue && !hoursValue){msg("Ingresa un valor, kilómetros u horas para guardar la jornada");return;}
   const previous=S;
   S={...previous,
-    d:previous.d.filter(entry=>entry.f!==f).concat(rows),
+    d:previous.d.filter(entry=>entry.f!==f||!APPS.includes(entry.app)).concat(rows),
     k:{...previous.k,[f]:{km:kmValue,h:hoursValue,...(shifts?{shifts}:{}),...(shiftNextDay?{shiftNextDay}:{})}},
-    x:{...previous.x,[f]:{...extras,bon,prop:0,otr:Number(extras.otr)||0}}
+    x:{...previous.x,[f]:{...extras,otr:Number(extras.otr)||0}}
   };
   commitOdometer();
   if(!save({requireLocal:true})){
@@ -3408,7 +3612,7 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
-<script src="/sync.js?v=moto-auditoria-integral-20261209"></script>
+<script src="/sync.js?v=moto-bonos-por-app-20261210"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=moto-perfil-en-ajustes-20261206"></script>
@@ -3438,6 +3642,10 @@ loadPartQuote();
     if(data.d.some(item=>!object(item)||!validDate(item.f)||!validNumber(item.ing)||!text(item.app)||
        (item.km!=null&&!numberLike(item.km))||(item.h!=null&&(!numberLike(item.h)||Number(item.h)>24)))) {
       throw new Error("Hay ingresos con app, fecha, monto, kilómetros u horas inválidos.");
+    }
+    if(data.d.some(item=>item.appBonuses!=null&&(!Array.isArray(item.appBonuses)||
+      entryBonuses(item).length!==item.appBonuses.length||appBonusSum(item.appBonuses)>Number(item.ing)))){
+      throw new Error("Hay bonos por app con frecuencia o valor inválido.");
     }
     if(data.g.some(item=>!validExpense(item)))throw new Error("Hay gastos con fecha, valor o categoría inválidos.");
     if(data.wishlist!==undefined&&!MotoWishlistModel.valid(data.wishlist))throw new Error("La Lista secreta del respaldo no tiene un formato válido.");

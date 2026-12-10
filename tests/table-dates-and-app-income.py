@@ -58,15 +58,20 @@ with sync_playwright() as pw:
             more.click()
         expect(page.locator('#i_Didi')).to_have_value('$123.502.764')
         expect(page.locator('#i_Uber')).to_be_visible()
-        page.locator('#xb').fill('50000')
+        page.locator('#i_Didi').focus()
+        page.locator('[data-bonus-kind="daily"]').click()
+        page.locator('#bonus-amount').fill('50000')
+        page.locator('#bonus-done').click()
         expect(page.locator('#day-value')).to_have_text('$123.952.764')
-        page.locator('#xb').fill('')
-        apps=page.locator('#approws > .ruta-extras')
-        expect(apps.locator(':scope > label').first).to_have_text('Bono')
+        page.locator('[data-bonus-app="Didi"]').click()
+        page.locator('[data-bonus-kind="daily"]').click()
+        page.locator('#bonus-amount').fill('')
+        page.locator('#bonus-done').click()
+        expect(page.locator('#xb')).to_have_count(0)
         expect(page.locator('#f-weekday')).to_have_text('SÁB | 05-12-26')
         for group in page.locator('#t-reg :is(.journey-pair,.journey-app-fields):visible').all():
             assert group.evaluate("""e => {
-              const boxes = [...e.querySelectorAll(':scope > label')].map(label => ({
+              const boxes = [...e.querySelectorAll(':scope > label, :scope > .journey-app-slot > label')].map(label => ({
                 label:label.getBoundingClientRect(),
                 text:label.firstElementChild.getBoundingClientRect(),
                 input:label.querySelector('input').getBoundingClientRect()

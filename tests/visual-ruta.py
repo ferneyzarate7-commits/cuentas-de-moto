@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-redondeo-sin-simbolo-20261210")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-bonos-por-app-20261210")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -183,16 +183,36 @@ with sync_playwright() as w:
         assert p.evaluate("JSON.stringify(S)===window.routeBaseline")
         p.locator('nav [data-t="reg"]').tap()
         p.locator('#t-reg [data-work-switch="register"]').tap()
-        expect(p.get_by_role("textbox", name="Bono",exact=True)).to_have_value("$10.000")
-        assert p.locator("#xp").count()==0
+        expect(p.locator("#journey-legacy-bonus")).to_contain_text("$10.000")
+        assert p.locator("#xp,#xb").count()==0
         old_total=p.locator("#day-value").inner_text()
         p.locator("#addD").tap()
-        assert p.evaluate("S.x['2026-12-07'].bon===10000 && S.x['2026-12-07'].prop===0")
+        assert p.evaluate("S.x['2026-12-07'].bon===7500 && S.x['2026-12-07'].prop===2500")
         assert p.locator("#day-value").inner_text()==old_total
-        p.locator("#xb").fill("15500")
+        didi=p.locator("#i_Didi")
+        didi.tap()
+        bar=p.locator("#bonus-toolbar")
+        expect(bar).to_be_visible()
+        p.locator('[data-bonus-kind="weekly"]').tap()
+        p.locator("#bonus-amount").fill("8000")
+        p.locator("#bonus-included").check()
+        p.locator("#bonus-done").tap()
+        expect(bar).to_be_hidden()
+        expect(p.locator('[data-bonus-app="Didi"]')).to_have_text("Bono semanal · $8.000")
+        expect(p.locator("#day-value")).to_have_text(old_total)
+        didi.tap()
+        p.locator('[data-bonus-kind="daily"]').tap()
+        p.locator("#bonus-amount").fill("5500")
+        p.locator("#bonus-done").tap()
         p.locator("#addD").tap()
-        assert p.evaluate("S.x['2026-12-07'].bon===15500 && S.x['2026-12-07'].prop===0")
+        assert p.evaluate("""()=> {
+          const d=S.d.find(e=>e.f==='2026-12-07'&&e.app==='Didi');
+          const c=calc(['2026-12-07','2026-12-07',1]);
+          return d.ing===91500&&d.com===3000&&d.appBonuses.length===2&&c.bonus===23500;
+        }""")
         expect(p.locator("#day-value")).to_have_text("$131.500")
+        p.evaluate("loadDay()")
+        expect(didi).to_have_value("$86.000")
         more=p.locator("#toggle-journey-apps")
         more.tap()
         p.locator("#i_Uber").fill("5000")
@@ -205,6 +225,40 @@ with sync_playwright() as w:
         expect(p.locator("#i_Uber")).to_have_value("$5.000")
         expect(p.locator("#day-value")).to_have_text("$136.500")
 
+        # A weekly payout can be the only income on its cash date.
+        p.evaluate("""()=>{
+          S.s.cm={...S.s.cm,Picap:'fix'};S.s.cf={...S.s.cf,Picap:4000};
+          selectJourneyDate('2026-12-06',{fromHistory:true});
+        }""")
+        picap=p.locator("#i_Picap")
+        picap.tap()
+        expect(bar).to_be_visible()
+        p.evaluate("""()=>{
+          const vv=window.visualViewport;
+          Object.defineProperty(vv,'height',{configurable:true,value:innerHeight-250});
+          vv.dispatchEvent(new Event('resize'));
+        }""")
+        assert bar.evaluate("e=>parseFloat(getComputedStyle(e).bottom)>=230")
+        p.evaluate("""()=>{
+          delete window.visualViewport.height;
+          window.visualViewport.dispatchEvent(new Event('resize'));
+        }""")
+        expect(bar).to_be_hidden()
+        p.locator("#km").tap()
+        picap.tap()
+        p.locator('[data-bonus-kind="weekly"]').tap()
+        p.locator("#bonus-amount").fill("8000")
+        p.locator("#bonus-included").check()
+        p.locator("#bonus-done").tap()
+        expect(p.locator("#bonus-error")).to_contain_text("no puede superar el ingreso")
+        p.locator("#bonus-included").uncheck()
+        p.locator("#bonus-done").tap()
+        p.locator("#addD").tap()
+        assert p.evaluate("""()=>{
+          const d=S.d.find(e=>e.f==='2026-12-06'&&e.app==='Picap');
+          const row=journeyHistoryRows().find(e=>e.date==='2026-12-06');
+          return d.ing===8000&&d.com===0&&d.appBonuses[0].kind==='weekly'&&row.net===8000;
+        }""")
         assert not errors,errors
         print(engine,width,theme,"5 tabs + modal flows, preservation of current records",flush=True)
         p.close()

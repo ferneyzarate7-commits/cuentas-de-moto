@@ -67,11 +67,15 @@ with sync_playwright() as w:
     assert page.evaluate('S.g.length')==2
     page.locator('nav [data-t=reg]').click()
     didi=page.locator('#i_Didi')
-    bonus=page.locator('#xb')
+    bonus=page.locator('#bonus-amount')
     didi.fill('120000')
     page.locator('#km').fill('55')
     page.locator('#h').fill('4,5')
+    didi.focus()
+    page.locator('[data-bonus-kind="daily"]').click()
     bonus.fill('25.50')
+    page.locator('#bonus-done').click()
+    expect(page.locator('#bonus-error')).to_be_visible()
     page.locator('nav [data-t=ini]').click()
     page.locator('#undo-last-change').click()
     assert page.evaluate('[S.g.length,S.wallets[0].balance]')==[1,97450]
@@ -80,16 +84,17 @@ with sync_playwright() as w:
     expect(bonus).to_have_value('25.50')
     expect(page.locator('#km')).to_have_value('55')
     expect(page.locator('#h')).to_have_value('4,5')
-    expect(page.locator('#journey-amount-error')).to_be_visible()
+    expect(page.locator('#bonus-error')).to_be_visible()
     page.locator('#addD').click()
     assert page.evaluate('S.d.length')==0
     bonus.fill('2.550')
+    page.locator('#bonus-done').click()
     didi.fill('2,550')
     page.locator('#addD').click()
     expect(didi).to_have_attribute('aria-invalid','true')
     assert page.evaluate('S.d.length')==0
     didi.fill('2550')
     page.locator('#addD').click()
-    assert page.evaluate('[S.d[0].ing,S.x[$("f").value].bon]')==[2550,2550]
+    assert page.evaluate('[S.d[0].ing,S.d[0].appBonuses[0].amount]')==[5100,2550]
     assert not errors, errors
     print('PASS: exact COP parsing, persistent retry with single balance debit, and independent journey draft against undo')

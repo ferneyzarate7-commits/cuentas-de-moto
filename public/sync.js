@@ -279,6 +279,8 @@ function captureJourneyForm() {
   const active=document.activeElement, platforms=$("more-journey-apps");
   return {
     date:journeyFormDate,
+    appBonuses:new Map(journeyAppBonuses),
+    bonusEditor:activeBonusKind?{app:activeBonusApp,kind:activeBonusKind,parts:bonusDraftParts()}:null,
     values:new Map(inputs.map(input=>[input.id,input.type==="checkbox"?input.checked:input.value])),
     baseline:journeyFormBaseline,
     edited:journeyFormSnapshot()!==journeyFormBaseline,
@@ -291,6 +293,7 @@ function captureJourneyForm() {
   };
 }
 function restoreJourneyForm(draft) {
+  journeyAppBonuses=new Map(draft.appBonuses||[]);
   for (const [id,value] of draft.values) {
     const input=$(id);
     if (!input) continue;
@@ -300,6 +303,14 @@ function restoreJourneyForm(draft) {
   manualJourneyHours=draft.manualHours;
   expandShifts(draft.expanded);
   refreshShifts();
+  formatJourneyBonusBadges();
+  if(draft.bonusEditor && APPS.includes(draft.bonusEditor.app)){
+    const {app,kind,parts}=draft.bonusEditor;
+    showBonusToolbar(app);
+    beginAppBonus(kind);
+    $("bonus-amount").value=parts[0];
+    $("bonus-included").checked=parts[1];
+  }
   updateDayValue();
 }
 function restoreJourneyPlatformState(draft,{revealNewStored=false}={}) {
@@ -1082,7 +1093,9 @@ function downloadRecovery(){
       return [id,field?.type==="checkbox"?Boolean(field.checked):field?.value??""];
     }));
     const drafts={
-      jornada:take(["f","km","h","xb","xo","shift-start-1","shift-end-1","shift-start-2","shift-end-2",...Array.from(document.querySelectorAll("#approws input[id^='i_']"),input=>input.id)]),
+      jornada:{...take(["f","km","h","xo","shift-start-1","shift-end-1","shift-start-2","shift-end-2",...Array.from(document.querySelectorAll("#approws input[id^='i_']"),input=>input.id)]),
+        bonosPorApp:Object.fromEntries(journeyAppBonuses),
+        bonoEnEdicion:activeBonusKind?{app:activeBonusApp,tipo:activeBonusKind,valor:$("bonus-amount").value,incluido:$("bonus-included").checked}:null},
       gasto:take(["gt","gf","gc","gv","expense-note","expense-wallet","expense-budget-next"]),
       saldos:Object.fromEntries(Array.from(document.querySelectorAll(".wallet-inline-amount"),input=>[input.dataset.walletKey,input.value])),
       saldoInicial:take(["opening-month","opening-amount"])
