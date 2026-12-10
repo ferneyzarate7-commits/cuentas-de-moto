@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-auditoria-integral-20261209">
+<meta name="release" content="moto-presupuesto-gasolina-mtto-20261210">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -795,8 +795,7 @@ function renderBudgetGoal(month=selectedBudgetMonth()) {
     row("Días hábiles del mes",goal.days)+
     row("Presupuesto personal del mes",cop(goal.budget))+
     row("Presupuesto personal por jornada",cop(goal.fixed))+
-    (feasible?row("Gasolina por jornada",cop(goal.fuel))+
-      row("Mantenimiento por jornada",cop(goal.maintenance))+
+    (feasible?row("Gasolina y mtto por jornada",cop(goal.fuel+goal.maintenance))+
       row("Comisión estimada · "+goal.commission+" %",cop(goal.gross*goal.commission/100))
       :'<p class="mute">La tarifa mínima no cubre el costo por km después de comisiones.</p>');
   const inputs={"goal-commission":goal.commission,"goal-maximum":moneyField(S.s.goalMaximum||"")};
