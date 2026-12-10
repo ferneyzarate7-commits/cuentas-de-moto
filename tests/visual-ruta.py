@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-redondeo-inicio-20261210")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-redondeo-sin-simbolo-20261210")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -57,9 +57,9 @@ with sync_playwright() as w:
           window.routeBaseline=JSON.stringify(S);
         }""")
         expect(p.locator("#home-month-title")).to_have_text("Disponible del mes")
-        expect(p.locator("#in")).to_have_text("≈ $618.000")
+        expect(p.locator("#in")).to_have_text("$618.000")
         expect(p.locator("#in")).to_have_attribute("title","$618.400")
-        expect(p.locator("#balance-before")).to_have_text("≈ $526.000")
+        expect(p.locator("#balance-before")).to_have_text("$526.000")
         expected_gap=p.evaluate("""()=>{
           const d=iso(new Date()),m=d.slice(0,7),net=netForBudget(calc([m+'-01',d,1]));
           return approximateHomeCost(Math.max(0,monthPlan(m)-Math.round(net)));
@@ -67,7 +67,7 @@ with sync_playwright() as w:
         expect(p.locator("#fixed-month-left b")).to_have_text(expected_gap)
         expect(p.locator("#finance-costs .home-operation-value")).to_have_text("$15.000")
         assert p.evaluate("()=>[approximateHomeCash(479200),approximateHomeCash(-479200),approximateHomeCost(479200)]") == [
-            "≈ $479.000","≈ -$480.000","≈ $480.000"]
+            "$479.000","-$480.000","$480.000"]
         expect(p.locator("#home-journey-metrics")).to_have_text("74 Km | 4.5 Hr")
         check_box(p,"#t-ini")
         snap(p,"01-inicio",width,theme)
@@ -94,7 +94,7 @@ with sync_playwright() as w:
         costs=p.evaluate("()=>{const g=dailyBudgetGoal(S.s,selectedBudgetMonth());return [g.fixed,g.operating,g.commissionCost,g.gross]}")
         labels=["Presupuesto personal por jornada","Gasolina y mtto por jornada","Comisión estimada"]
         for label, cost in zip(labels,costs):
-            expected="≈ $"+f"{cost:,}".replace(",",".")
+            expected="$"+f"{cost:,}".replace(",",".")
             expect(p.locator("#budget-daily-goal .kv").filter(has_text=label).locator("b")).to_have_text(expected)
         assert sum(costs[:3]) == costs[3]
         assert p.evaluate("()=>[12800,77300,19650,78000,0].map(roundJourneyCost)") == [
