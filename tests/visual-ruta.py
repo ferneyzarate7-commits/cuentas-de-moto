@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-auditoria-integral-20261209")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-presupuesto-gasolina-mtto-20261210")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -78,6 +78,13 @@ with sync_playwright() as w:
         expect(p.locator("nav [data-t=bud]")).to_have_attribute("aria-current","page")
         check_box(p,"#t-bud")
         snap(p,"04-presupuesto",width,theme)
+        p.locator("#budget-daily-details > summary").tap()
+        combined=p.locator("#budget-daily-goal").get_by_text("Gasolina y mtto por jornada",exact=True)
+        expect(combined).to_be_visible()
+        expected=p.evaluate("()=>{const goal=dailyBudgetGoal(S.s,selectedBudgetMonth());return cop(goal.fuel+goal.maintenance)}")
+        expect(combined.locator("..")).to_contain_text(expected)
+        expect(p.locator("#budget-daily-goal").get_by_text("Mantenimiento por jornada",exact=True)).to_have_count(0)
+        check_box(p,"#budget-daily-goal")
         p.locator('nav [data-t="reg"]').tap()
         assert p.locator("#i_Didi").evaluate("e=>getComputedStyle(e).textAlign")== "center"
         expect(p.locator('#t-reg [data-work-switch="register"]')).to_have_text("Registrar jornada")
