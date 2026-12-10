@@ -60,13 +60,12 @@ with sync_playwright() as w:
         expect(p.locator("#in")).to_have_text("≈ $618.000")
         expect(p.locator("#in")).to_have_attribute("title","$618.400")
         expect(p.locator("#balance-before")).to_have_text("≈ $526.000")
-        expect(p.locator("#fixed-metrics")).to_contain_text("≈ $")
         expected_gap=p.evaluate("""()=>{
           const d=iso(new Date()),m=d.slice(0,7),net=netForBudget(calc([m+'-01',d,1]));
           return approximateHomeCost(Math.max(0,monthPlan(m)-Math.round(net)));
         }""")
         expect(p.locator("#fixed-month-left b")).to_have_text(expected_gap)
-        expect(p.locator("#finance-costs .home-operation-value")).to_have_text("≈ $15.000")
+        expect(p.locator("#finance-costs .home-operation-value")).to_have_text("$15.000")
         assert p.evaluate("()=>[approximateHomeCash(479200),approximateHomeCash(-479200),approximateHomeCost(479200)]") == [
             "≈ $479.000","≈ -$480.000","≈ $480.000"]
         expect(p.locator("#home-journey-metrics")).to_have_text("74 Km | 4.5 Hr")

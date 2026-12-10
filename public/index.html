@@ -815,10 +815,12 @@ function estimatedDailyCost(amount) {
   return "≈ "+cop(amount);
 }
 function approximateHomeCash(amount) {
-  return estimatedDailyCost(Math.floor((Number(amount)||0)/1000)*1000);
+  const value=Number(amount)||0, rounded=Math.floor(value/1000)*1000;
+  return (rounded===value?"":"≈ ")+cop(rounded);
 }
 function approximateHomeCost(amount) {
-  return estimatedDailyCost(roundJourneyCost(amount));
+  const value=Number(amount)||0, rounded=roundJourneyCost(value);
+  return (rounded===value?"":"≈ ")+cop(rounded);
 }
 function renderBudgetGoal(month=selectedBudgetMonth()) {
   const goal=dailyBudgetGoal(S.s,month);
