@@ -48,10 +48,11 @@ with sync_playwright() as w:
         expect(open_btn).to_be_visible()
         assert open_btn.evaluate("""e=>{
           const r=e.getBoundingClientRect();
-          const settings=e.previousElementSibling.querySelector('summary').getBoundingClientRect();
+          const moto=document.querySelector('#moto-trigger').getBoundingClientRect();
+          const settings=document.querySelector('#settings-menu > summary').getBoundingClientRect();
           return !e.textContent.trim() && e.querySelector('svg[aria-hidden="true"]')
-            && !e.nextElementSibling && r.left>=settings.right
-            && r.width>=44 && r.height>=44 && r.right<=innerWidth;
+            && r.right<=moto.left && moto.right<=settings.left
+            && settings.right<=innerWidth && r.width>=44 && r.height>=44;
         }""")
         assert p.evaluate("document.documentElement.scrollWidth===innerWidth")
         p.locator('nav [data-t="reg"]').click()
