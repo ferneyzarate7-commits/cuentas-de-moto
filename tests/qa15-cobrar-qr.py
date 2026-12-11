@@ -68,6 +68,12 @@ with sync_playwright() as w:
           return r.width>=innerWidth-18&&r.height>=r.width&&style.objectFit==='contain';
         }""")
         assert dialog.evaluate("e=>e.scrollHeight<=e.clientHeight+1"),width
+        assert p.locator("#cobrar-image").evaluate("""e=>{
+          const box=e.getBoundingClientRect(), dialog=e.closest('dialog');
+          const frame=dialog.getBoundingClientRect();
+          return Math.abs((box.top+box.bottom)/2-(frame.top+frame.bottom)/2)<18 &&
+            getComputedStyle(dialog).backgroundImage.includes("data:image/svg+xml");
+        }"""),width
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
         p.get_by_role("button", name="BBVA",exact=True).tap()
         expect(dialog.get_by_role("img")).to_have_count(0)
@@ -103,6 +109,8 @@ with sync_playwright() as w:
         p.evaluate("K=window.originalQrProfile")
         open_btn.tap()
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
+        if os.getenv("MOTO_QR_SHOT") and width==402:
+            p.screenshot(path=os.environ["MOTO_QR_SHOT"],animations="disabled")
         assert not errors, errors
         print(f"{engine} {width} {theme}: one local code, bank switch, invalid replacement, privacy, reopen OK.")
         p.close()
