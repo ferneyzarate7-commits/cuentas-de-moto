@@ -37,13 +37,16 @@ with sync_playwright() as w:
     }""")
     p.locator("#wallet-toggle").tap()
     row=p.locator(".wallet-account").evaluate_all("""es=>es.map(e=>{
-      const {x,y,width}=e.getBoundingClientRect(), label=e.querySelector("label"),icon=e.querySelector("button");
-      return {x,y,w:width,label:label.getBoundingClientRect().height,lHeight:parseFloat(getComputedStyle(label).lineHeight),icon:icon.getBoundingClientRect().y}
+      const {x,y,width}=e.getBoundingClientRect(), label=e.querySelector(".wallet-name-button"),icon=e.querySelector("button.wallet-remove");
+      return {x,y,w:width,label:label.getBoundingClientRect().height,clamp:getComputedStyle(label).webkitLineClamp,icon:icon.getBoundingClientRect().y}
     })""")
     assert len(row)==4 and row[3]["y"]>row[0]["y"],row
     assert abs(row[3]["x"]-row[1]["x"])<1,row
     assert max(v["icon"] for v in row[:3])-min(v["icon"] for v in row[:3])<1,row
-    assert row[3]["label"]<=2*row[3]["lHeight"]+1,row
+    assert row[3]["label"]>=44 and row[3]["clamp"]=="2",row
+    longname="Billetera auxiliar con un nombre muy largo"
+    p.get_by_role("button",name=longname,exact=True).tap()
+    expect(p.locator("#wallet-name-reveal strong")).to_have_text(longname)
     field=p.locator("#wallet-balance-0")
     warning=p.locator("#wallet-recovery-message")
     retry=p.locator("#wallet-retry")
@@ -69,7 +72,7 @@ with sync_playwright() as w:
     assert p.evaluate("walletAccounts().length")==4
     p.evaluate("recover()")
     retry.tap()
-    expect(p.get_by_role("textbox",name="Didi",exact=True)).to_have_value("$17.000")
+    expect(p.get_by_role("textbox",name="Saldo de Didi",exact=True)).to_have_value("$17.000")
     assert p.evaluate("base().wallets.length")==5
     row5=p.locator(".wallet-account").evaluate_all("es=>es.map(e=>e.getBoundingClientRect().toJSON())")
     assert abs((row5[3]["left"]+row5[4]["right"])-(row5[0]["left"]+row5[2]["right"]))<1
@@ -78,7 +81,7 @@ with sync_playwright() as w:
     expect(warning).to_contain_text("No se eliminó")
     assert p.evaluate("base().wallets.length")==5
     p.evaluate("recover()");p.once("dialog",lambda d:d.accept());retry.tap()
-    expect(p.get_by_role("textbox",name="Didi",exact=True)).to_have_count(0)
+    expect(p.get_by_role("textbox",name="Saldo de Didi",exact=True)).to_have_count(0)
     assert p.evaluate("base().wallets.length")==4
 
     p.locator("#opening-editor > summary").tap()
