@@ -1235,6 +1235,24 @@ function budgetAmountDetails(name,month){
   const hasAdjustment=Object.hasOwn(values,name);
   return {habitual,hasAdjustment,adjusted:hasAdjustment?(Number(values[name])||0):null};
 }
+// Changing an amount explicitly for a future month must update its saved
+// amount as well as the editable override; dates and other categories stay put.
+function updateFutureBudgetAmount(name,month,amount,todayMonth){
+  if(month<=todayMonth)return;
+  const history=S.b.monthlyDueHistory?.[month];
+  const due=history?.dues?.[name], savedCycles=history?.cycles?.[name];
+  if(validMonthlyDueTerm(due,month))due.amount=amount;
+  if(Array.isArray(savedCycles))for(const term of savedCycles)if(validMonthlyDueTerm(term,month))term.amount=amount;
+  const plan=S.b.planHistory?.[month];
+  if(plan&&Object.hasOwn(plan,name)){
+    const count=cycleDueTerms(name,month).length;
+    const usesCycles=count>0||Boolean(S.b.cycles?.[name]&&!validMonthlyDueTerm(due,month));
+    plan[name]=usesCycles?amount*count:amount;
+  }
+}
+function hasSavedFutureBudgetAmount(name,month,habitual,todayMonth=iso(new Date()).slice(0,7)){
+  return month>todayMonth&&!cycleDueTerms(name,month).length&&budgetCategoryAmount(name,month)!==habitual;
+}
 function budgetMonthName(month){
   return new Intl.DateTimeFormat("es-CO",{month:"long",year:"numeric"}).format(new Date(month+"-01T12:00:00"));
 }
@@ -1264,7 +1282,8 @@ function buildBud(){
     const payDay=Number(S.b.payDays?.[name]);
     const {habitual,hasAdjustment,adjusted}=budgetAmountDetails(name,month);
     const scopeMonth=budgetFrequencyScope(month);
-    const amountCaption=hasAdjustment?
+    const savedFutureAmount=!hasAdjustment&&hasSavedFutureBudgetAmount(name,month,habitual);
+    const amountCaption=hasAdjustment||savedFutureAmount?
       '<br><span class="budget-adjustment-label">Ajuste de '+esc(budgetMonthName(month).split(' de ')[0])+' · Habitual: '+cop(habitual)+'</span>':'';
     const entryValue=hasAdjustment?adjusted:habitual;
     const days=Array.from({length:31},(_,dayIndex)=>{
@@ -1277,7 +1296,8 @@ function buildBud(){
       '<div class="row"><label>Editar el valor de<select id="bv_'+index+'" data-before="'+(hasAdjustment?"month":"base")+'"><option value="month"'+(hasAdjustment?' selected':'')+'>Solo '+esc(budgetMonthName(month))+'</option><option value="base"'+(!hasAdjustment?' selected':'')+'>Valor habitual</option></select></label>'+
       '<label><span id="ba-label-'+index+'">'+(hasAdjustment?'Valor de este mes':'Valor habitual')+'</span><input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(entryValue)+'"></label></div>'+
       '<p class="mute" id="ba-scope-'+index+'">'+(hasAdjustment?'El ajuste no modifica el valor habitual.':'Editar el habitual no quita los ajustes mensuales existentes.')+'</p>'+
-      (hasAdjustment?'<button type="button" class="sec" data-clear-month-adjustment="'+index+'">Quitar ajuste de '+esc(budgetMonthName(month))+'</button>':'')+
+      (hasAdjustment?'<button type="button" class="sec" data-clear-month-adjustment="'+index+'">Quitar ajuste de '+esc(budgetMonthName(month))+'</button>':savedFutureAmount?
+      '<button type="button" class="sec" data-clear-month-adjustment="'+index+'">Usar valor habitual en '+esc(budgetMonthName(month))+'</button>':'')+
       '<label>Frecuencia habitual<select id="bd_'+index+'" aria-describedby="frequency-scope-'+index+'"><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label>'+
       '<p class="mute" id="frequency-scope-'+index+'">No es un ajuste de un solo mes. Si la cambias, la nueva frecuencia aplica desde '+esc(budgetMonthName(scopeMonth))+' en adelante. Las fechas vencidas se conservan.</p>'+
       '<div class="row" id="cycle_'+index+'"'+(cycle?'':' hidden')+'><label>Cada cuántos días<input id="interval_'+index+'" type="number" min="1" step="1" value="'+(Number(cycle?.days)||20)+'"></label><label>Ancla del ciclo<input type="date" id="anchor_'+index+'" value="'+esc(cycle?.start||'')+'"></label></div>'+
@@ -1331,6 +1351,8 @@ function applyBud(added,confirmFrequency=false) {
   if(rows.some(entry => entry.day && entry.day!=="cycle" && (!Number.isInteger(+entry.day) || +entry.day<1 || +entry.day>31))) { msg("Elige un día entre 1 y 31"); return false; }
   const currentMonth=$("bm").value||iso(new Date()).slice(0,7);
   const todayKey=iso(new Date()), todayMonth=todayKey.slice(0,7);
+  const revisedFutureAmounts=currentMonth>todayMonth?rows.filter(entry=>entry.valueMode==="month"&&
+    entry.amount!==budgetAmountDetails(entry.previous,currentMonth).adjusted):[];
   const frequencyChanges=budgetFrequencyChanges(rows);
   const habitualChanged=rows.some(entry=>entry.previous&&entry.valueMode==="base"&&
     entry.amount!==(Number(S.b.cat?.[entry.previous])||0));
@@ -1395,6 +1417,7 @@ function applyBud(added,confirmFrequency=false) {
   for(const month of Object.keys(monthly)) if(!Object.keys(monthly[month]).length) delete monthly[month];
   S.b.cat=nextCategories;
   S.b.monthlyCat=monthly;
+  for(const entry of revisedFutureAmounts)updateFutureBudgetAmount(entry.name,currentMonth,entry.amount,todayMonth);
   return true;
 }
 function saveBudgetCategories(message,previous=null) {
@@ -1423,12 +1446,15 @@ $("badd").onclick = function() {
   if(added){added.open=true; added.querySelector("input").focus();}
 };
 function clearBudgetMonthAdjustment(name,month){
-  const values=S.b.monthlyCat?.[month];
-  if(!name||!validMonthlyDueMonth(month)||!Object.hasOwn(values||{},name))return false;
-  const {habitual,adjusted}=budgetAmountDetails(name,month);
-  const historical=month<iso(new Date()).slice(0,7);
+  if(!name||!validMonthlyDueMonth(month)||!Object.hasOwn(S.b.cat,name))return false;
+  const todayKey=iso(new Date()), todayMonth=todayKey.slice(0,7);
+  const {habitual,hasAdjustment,adjusted}=budgetAmountDetails(name,month);
+  const currentAmount=budgetCategoryAmount(name,month);
+  if(!hasAdjustment&&!hasSavedFutureBudgetAmount(name,month,habitual,todayMonth))return false;
+  const historical=month<todayMonth;
   const historyNote=historical?" El presupuesto histórico ya registrado y las fechas vencidas no se recalculan.":" Las fechas vencidas se conservan.";
-  if(!confirm("¿Quitar el ajuste de "+name+" para "+budgetMonthName(month)+" ("+cop(adjusted)+")? "+
+  const confirmAction=hasAdjustment?"¿Quitar el ajuste de ":"¿Restablecer el valor habitual de ";
+  if(!confirm(confirmAction+name+" para "+budgetMonthName(month)+" ("+cop(adjusted??currentAmount)+")? "+
      "El valor habitual sigue en "+cop(habitual)+". No se modificarán otros meses."+historyNote))return false;
   const previous=S.b;
   S.b=JSON.parse(JSON.stringify(previous));
@@ -1437,9 +1463,12 @@ function clearBudgetMonthAdjustment(name,month){
     (S.b.planHistory ||= {})[month]=totals;
   }
   // Fix past due terms before reverting a monthly amount. The remaining dates use the habitual value.
-  freezeMonthlyDueHistory(iso(new Date()));
-  delete S.b.monthlyCat[month][name];
-  if(!Object.keys(S.b.monthlyCat[month]).length)delete S.b.monthlyCat[month];
+  freezeMonthlyDueHistory(todayKey);
+  if(hasAdjustment){
+    delete S.b.monthlyCat[month][name];
+    if(!Object.keys(S.b.monthlyCat[month]).length)delete S.b.monthlyCat[month];
+  }
+  updateFutureBudgetAmount(name,month,habitual,todayMonth);
   if(S.b.nextPlanCopy?.[month]&&Object.hasOwn(S.b.nextPlanCopy[month],name)){
     delete S.b.nextPlanCopy[month][name];
     if(!Object.keys(S.b.nextPlanCopy[month]).length)delete S.b.nextPlanCopy[month];
