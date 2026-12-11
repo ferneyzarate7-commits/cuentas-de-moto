@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-bono-en-formulario-20261211")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-estado-jornada-20261211")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -186,7 +186,16 @@ with sync_playwright() as w:
         expect(p.locator("#journey-legacy-bonus")).to_contain_text("$10.000")
         assert p.locator("#xp,#xb").count()==0
         old_total=p.locator("#day-value").inner_text()
-        p.locator("#addD").tap()
+        save=p.locator("#addD")
+        expect(save).to_have_attribute("data-save-state","saved")
+        gray=save.evaluate("el=>getComputedStyle(el).backgroundColor")
+        km=p.locator("#km")
+        km.fill("75")
+        expect(save).to_have_attribute("data-save-state","pending")
+        expect(save).not_to_have_css("background-color",gray)
+        km.fill("74")
+        expect(save).to_have_attribute("data-save-state","saved")
+        save.tap()
         assert p.evaluate("S.x['2026-12-07'].bon===7500 && S.x['2026-12-07'].prop===2500")
         assert p.locator("#day-value").inner_text()==old_total
         didi=p.locator("#i_Didi")
@@ -195,10 +204,13 @@ with sync_playwright() as w:
         expect(bar).to_be_visible()
         p.locator("#bonus-toggle").tap()
         p.locator('[data-bonus-kind="weekly"]').tap()
+        expect(save).to_have_attribute("data-save-state","saved")
         p.locator("#bonus-amount").fill("8000")
         p.locator("#bonus-included").check()
         p.locator("#bonus-done").tap()
         expect(bar).to_be_hidden()
+        expect(save).to_have_attribute("data-save-state","pending")
+        assert p.evaluate("!S.d.find(e=>e.id===1).appBonuses")
         expect(p.locator('[data-bonus-app="Didi"]')).to_have_text("Bono semanal · $8.000")
         expect(p.locator("#day-value")).to_have_text(old_total)
         didi.tap()
@@ -212,6 +224,8 @@ with sync_playwright() as w:
           const c=calc(['2026-12-07','2026-12-07',1]);
           return d.ing===91500&&d.com===3000&&d.appBonuses.length===2&&c.bonus===23500;
         }""")
+        expect(save).to_have_attribute("data-save-state","saved")
+        expect(save).to_have_css("background-color",gray)
         expect(p.locator("#day-value")).to_have_text("$131.500")
         p.evaluate("loadDay()")
         expect(didi).to_have_value("$86.000")

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-bono-en-formulario-20261211">
+<meta name="release" content="moto-estado-jornada-20261211">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -90,6 +90,13 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   .journey-app-slot{display:grid;grid-template-rows:auto 1fr;align-content:start;gap:4px;min-width:0}
   .app-bonus-badge{width:100%;min-height:44px;margin:0;padding:4px;font-size:var(--type-label,12px);white-space:normal;overflow-wrap:anywhere}
   #journey-register #toggle-journey-apps{grid-column:1/-1}
+  :root{--journey-saved-bg:#e0e3e8;--journey-saved-fg:#39414d}
+  :root[data-theme="dark"]{--journey-saved-bg:#313741;--journey-saved-fg:#e0e4eb}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--journey-saved-bg:#313741;--journey-saved-fg:#e0e4eb}}
+  #t-reg #journey-register #addD[data-save-state="saved"]{
+    background:var(--journey-saved-bg);color:var(--journey-saved-fg);border-color:transparent;box-shadow:none
+  }
+  #journey-save-description{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #journey-legacy-bonus{margin:4px 0;text-align:center}
 </style>
 </head>
@@ -307,6 +314,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <div class="card journey-save">
       <div class="journey-live-total"><label for="day-value">Ingreso bruto</label><output id="day-value"></output></div>
       <p id="journey-storage-error" class="audit2-field-error" role="alert" hidden></p>
+      <span id="journey-save-description" role="status"></span>
       <button type="button" id="addD"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg> <span id="ruta-save-journey-text">Guardar jornada</span></button>
     </div>
   </div><div class="card" id="journey-history" data-work-pane="history"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div class="journey-history-filter">
@@ -1818,6 +1826,7 @@ function closeInlineBonus(){
   activeBonusApp=null;
   activeBonusKind=null;
   bonusError();
+  refreshJourneySaveState();
 }
 function openInlineBonus(){
   if(!activeBonusApp) return;
@@ -1851,6 +1860,7 @@ function beginAppBonus(kind){
   $("bonus-editor").hidden=false;
   $("bonus-choose").hidden=true;
   $("bonus-amount").focus();
+  refreshJourneySaveState();
 }
 function bonusDraftParts(){
   return activeBonusKind?[$("bonus-amount").value,$("bonus-included").checked]:null;
@@ -1894,12 +1904,23 @@ function buildDay() {
   const button=$("toggle-journey-apps");
   if(button) button.onclick=()=>toggleMoreJourneyApps(button.getAttribute("aria-expanded")!=="true");
 }
+function refreshJourneySaveState(){
+  const button=$("addD"), description=$("journey-save-description"), error=$("journey-storage-error");
+  const date=$("f").value;
+  const editing=Boolean(S.k?.[date] || S.x?.[date] || S.d.some(item=>item.f===date));
+  const modified=journeyFormSnapshot()!==journeyFormBaseline;
+  const state=!error.hidden?"retry":modified?"pending":editing?"saved":"new";
+  button.dataset.saveState=state;
+  const note=state==="pending"?"Cambios sin guardar.":state==="saved"?"No hay cambios pendientes.":"";
+  if(description.textContent!==note) description.textContent=note;
+  if(state==="retry") button.setAttribute("aria-describedby",error.id);
+  else if(note) button.setAttribute("aria-describedby",description.id);
+  else button.removeAttribute("aria-describedby");
+}
 function setJourneyStorageError(failed){
-  const error=$("journey-storage-error"), button=$("addD");
+  const error=$("journey-storage-error");
   error.hidden=!failed;
   error.textContent=failed?"No se guardó la jornada. Tus datos siguen aquí y el odómetro no cambió. Reintenta antes de cerrar.":"";
-  if(failed) button.setAttribute("aria-describedby",error.id);
-  else button.removeAttribute("aria-describedby");
 }
 function updateDayValue() {
   const date=$("f").value||iso(new Date());
@@ -1915,6 +1936,7 @@ function updateDayValue() {
   const label=editing?"Editando jornada":"";
   if(indicator.textContent!==label) indicator.textContent=label;
   updateJourneyAmountErrors();
+  refreshJourneySaveState();
 }
 function updateJourneyAmountErrors(){
   const error=$("journey-amount-error");
@@ -1939,6 +1961,7 @@ function updateJourneyAmountErrors(){
   return invalid;
 }
 $("approws").oninput = updateDayValue;
+for(const event of ["input","change"]) $("journey-register").addEventListener(event,refreshJourneySaveState);
 $("approws").addEventListener("focusin",event=>{
   const app=event.target.dataset.journeyApp;
   if(app) selectInlineBonus(app);
@@ -2077,8 +2100,15 @@ $("shift-fields").onchange=event=>{
 function journeyFormSnapshot(){
   const shifts=$("shift-mode").checked?shiftPairs():null;
   const bonuses=[...journeyAppBonuses].sort(([a],[b])=>a.localeCompare(b));
+  let pendingBonus=null;
+  if(activeBonusKind){
+    const saved=(journeyAppBonuses.get(activeBonusApp)||[]).find(item=>item.kind===activeBonusKind);
+    const [raw,included]=bonusDraftParts(), amount=positivePesos(raw);
+    if(amount!==(saved?.amount??0)||((amount||saved?.amount)&&included!==Boolean(saved?.included)))
+      pendingBonus=[activeBonusApp,activeBonusKind,[amount??raw,included]];
+  }
   return JSON.stringify([$("km").value,shifts?manualJourneyHours:$("h").value,shifts,
-    Boolean(shifts && shiftStartsNextDay()),bonuses,activeBonusKind?[activeBonusApp,activeBonusKind,bonusDraftParts()]:null,
+    Boolean(shifts && shiftStartsNextDay()),bonuses,pendingBonus,
     ...$("approws").querySelectorAll("input")].map(value=>
       value instanceof HTMLInputElement?(positivePesos(value.value) ?? value.value):value));
 }
@@ -2128,9 +2158,10 @@ function loadDay(){
   $("journey-legacy-bonus").textContent=legacy?"Bono registrado antes de este cambio: "+cop(legacy):"";
   formatJourneyBonusBadges();
   manualJourneyHours=$("h").value;
-  loadShifts(stats.shifts,stats.shiftNextDay);updateDayValue();
+  loadShifts(stats.shifts,stats.shiftNextDay);
   journeyFormDate=date;
   journeyFormBaseline=journeyFormSnapshot();
+  updateDayValue();
   window.MotoJourneyRefresh?.onLoad();
 }
 function jornadaCommission(app, income, previous, resolved){
@@ -2210,7 +2241,7 @@ $("addD").onclick=function(){
     return;
   }
   setJourneyStorageError(false);
-  all();updateDayValue();journeyFormBaseline=journeyFormSnapshot();msg("Jornada guardada");
+  all();journeyFormBaseline=journeyFormSnapshot();updateDayValue();msg("Jornada guardada");
 };
 $("histI").addEventListener("toggle",event=>{
   if(!event.target.matches?.(".journey-row-menu[open]")) return;
@@ -3612,7 +3643,7 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
-<script src="/sync.js?v=moto-bono-en-formulario-20261211"></script>
+<script src="/sync.js?v=moto-estado-jornada-20261211"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=moto-perfil-en-ajustes-20261206"></script>

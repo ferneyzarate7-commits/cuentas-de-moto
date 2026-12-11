@@ -271,6 +271,7 @@ journeyUseDraft.onclick=()=>{
   // Update only the draft baseline. The explicit "Actualizar jornada" action
   // must still be pressed, and the cloud revision guard still checks the write.
   journeyFormBaseline=journeyConflict.syncedBaseline;
+  refreshJourneySaveState();
   clearJourneyConflict();
   $("addD").focus({preventScroll:true});
 };
@@ -306,7 +307,7 @@ function restoreJourneyForm(draft) {
   formatJourneyBonusBadges();
   if(draft.bonusEditor && APPS.includes(draft.bonusEditor.app)){
     const {app,kind,parts}=draft.bonusEditor;
-    showBonusToolbar(app);
+    selectInlineBonus(app,true);
     beginAppBonus(kind);
     $("bonus-amount").value=parts[0];
     $("bonus-included").checked=parts[1];
@@ -365,6 +366,7 @@ function displayData(data,{preserveJourney=false,preserveExpense=preserveJourney
       else updateDayValue();
       // Keep date-change warnings and editing semantics on the synced baseline.
       journeyFormBaseline=syncedBaseline;
+      refreshJourneySaveState();
     }
     if (activeDraft && (appliedBaseline!==after || removed.length)) {
       journeyConflict={syncedBaseline,originalSignature:appliedBaseline,removed};
