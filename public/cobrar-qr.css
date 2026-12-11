@@ -1,13 +1,12 @@
 /* Cobrar presents one local image, without any financial dashboard data. */
 body > .mast #cobrar-open { display:none; }
+body:has(#t-ini.on) > .mast .mast-actions { display:flex; }
 body:has(#t-ini.on) > .mast #cobrar-open {
-  display:inline-flex; align-items:center; justify-content:center; gap:5px;
-  width:auto; min-width:44px; min-height:44px; padding-inline:9px;
-  white-space:nowrap; font-size:13px; color:var(--ruta-accent); background:var(--ruta-field);
+  display:inline-grid; place-items:center; flex:0 0 44px;
+  width:44px; height:44px; min-width:44px; min-height:44px; padding:0;
+  color:var(--ruta-accent); background:var(--ruta-field);
 }
-@media(max-width:350px) {
-  body:has(#t-ini.on) > .mast #cobrar-open { padding-inline:5px;gap:3px;font-size:12px; }
-}
+#cobrar-open .ruta-mini-icon { width:20px; height:20px; }
 #cobrar-qr {
   position:fixed; inset:0; margin:0; border:0; width:100%; height:100%;
   max-width:none; max-height:none; max-inline-size:none; max-block-size:none;

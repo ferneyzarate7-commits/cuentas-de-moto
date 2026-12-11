@@ -39,7 +39,13 @@ with sync_playwright() as w:
         p.wait_for_function("document.querySelector('#in').textContent.includes('$')")
         open_btn=p.get_by_role("button",name="Cobrar por QR")
         expect(open_btn).to_be_visible()
-        assert open_btn.evaluate("e=>e.getBoundingClientRect().height>=44")
+        assert open_btn.evaluate("""e=>{
+          const r=e.getBoundingClientRect();
+          const settings=e.previousElementSibling.querySelector('summary').getBoundingClientRect();
+          return !e.textContent.trim() && e.querySelector('svg[aria-hidden="true"]')
+            && !e.nextElementSibling && r.left>=settings.right
+            && r.width>=44 && r.height>=44 && r.right<=innerWidth;
+        }""")
         assert p.evaluate("document.documentElement.scrollWidth===innerWidth")
         p.locator('nav [data-t="reg"]').click()
         expect(open_btn).to_be_hidden()
