@@ -1,0 +1,113 @@
+"""Synthetic image display; no real payment codes or accounts."""
+import os
+import struct
+import zlib
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright, expect
+
+assets=Path(__file__).resolve().parents[1]/"public"
+host="cobrar-qa.test"
+
+def png(size):
+    def chunk(name,data):
+        return struct.pack(">I",len(data))+name+data+struct.pack(">I",zlib.crc32(name+data))
+    pixels=b"".join(b"\x00"+bytes(c for x in range(size) for c in ((28,46,60) if (x//8+y//8)%2 else (255,255,255))) for y in range(size))
+    return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",size,size,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(pixels))+chunk(b"IEND",b"")
+
+def route(r):
+    if r.request.url.startswith("blob:"): return r.continue_()
+    u=urlsplit(r.request.url)
+    f=assets / (u.path.lstrip("/") or "index.html")
+    if u.netloc!=host or not f.is_file() or not f.is_relative_to(assets): return r.abort()
+    if f.name=="supabase.js": return r.fulfill(body="window.MotoCloud={currentUser:async()=>null};",content_type="application/javascript")
+    r.fulfill(path=f)
+
+def import_file(p,buffer):
+    with p.expect_file_chooser() as chooser:
+        p.locator("#cobrar-import").click()
+    chooser.value.set_files({"name":"fixture.png","mimeType":"image/png","buffer":buffer})
+
+with sync_playwright() as w:
+    engine=os.getenv("MOTO_ENGINE","webkit")
+    browser=w.webkit.launch() if engine=="webkit" else w.chromium.launch(executable_path=os.environ["CHROMIUM"])
+    for width,theme in ((320,"dark"),(402,"light")):
+        p=browser.new_page(viewport={"width":width,"height":740},is_mobile=True,has_touch=True,color_scheme=theme)
+        p.route("**/*",route)
+        errors=[]; p.on("pageerror",lambda err: errors.append(str(err)))
+        p.goto(f"https://{host}/")
+        p.wait_for_function("document.querySelector('#in').textContent.includes('$')")
+        open_btn=p.get_by_role("button",name="Cobrar por QR")
+        expect(open_btn).to_be_visible()
+        assert open_btn.evaluate("e=>e.getBoundingClientRect().height>=44")
+        assert p.evaluate("document.documentElement.scrollWidth===innerWidth")
+        p.locator('nav [data-t="reg"]').click()
+        expect(open_btn).to_be_hidden()
+        p.locator('nav [data-t="ini"]').click()
+        open_btn.tap()
+        dialog=p.get_by_role("dialog",name="Cobrar por QR")
+        expect(dialog).to_be_visible()
+        expect(p.get_by_role("heading",name="Disponible del mes")).to_have_count(0)
+        expect(dialog.get_by_role("img")).to_have_count(0)
+        assert dialog.evaluate("e=>e.getBoundingClientRect().width===innerWidth && e.scrollWidth===innerWidth")
+        expect(p.locator("#cobrar-import")).to_be_enabled()
+        requests=[]; p.on("request",lambda request: requests.append((request.method,request.url)))
+        before=p.evaluate("JSON.stringify(S)")
+        import_file(p,b"not-png")
+        expect(p.locator("#cobrar-status")).to_contain_text("PNG o JPG")
+        import_file(p,b"\x00"*(4*1024*1024+1))
+        expect(p.locator("#cobrar-status")).to_contain_text("máximo 4 MB")
+        import_file(p,png(100))
+        expect(p.locator("#cobrar-status")).to_have_text("QR guardado en este dispositivo.")
+        expect(dialog.get_by_role("img",name="Código de cobro de Nequi")).to_be_visible()
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
+        p.get_by_role("button", name="BBVA",exact=True).tap()
+        expect(dialog.get_by_role("img")).to_have_count(0)
+        import_file(p,png(120))
+        expect(dialog.get_by_role("img",name="Código de cobro de BBVA")).to_be_visible()
+        assert dialog.get_by_role("img").count()==1
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
+        import_file(p,b"invalid replacement")
+        expect(p.locator("#cobrar-status")).to_contain_text("PNG o JPG")
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
+        p.get_by_role("button", name="Nequi",exact=True).tap()
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
+        p.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        expect(p.locator("#cobrar-image")).not_to_have_attribute("src",r".+")
+        assert p.evaluate("JSON.stringify(S)")==before
+        assert not [r for r in requests if not (r[1].startswith("blob:") or
+                    (r[0]=="GET" and urlsplit(r[1]).path=="/cuentas-portatil.html"))],requests
+        p.reload()
+        open_btn.tap()
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
+        p.get_by_role("button", name="BBVA",exact=True).tap()
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
+        p.locator("#cobrar-close").click()
+        p.evaluate("window.originalQrProfile=K; K=K+'_other_synthetic_account';")
+        open_btn.tap()
+        expect(p.locator("#cobrar-import")).to_have_text("Agregar QR de Nequi")
+        expect(p.locator("#cobrar-import")).to_be_enabled()
+        expect(dialog.get_by_role("img")).to_have_count(0)
+        import_file(p,png(140))
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===140")
+        p.locator("#cobrar-close").click()
+        p.evaluate("K=window.originalQrProfile")
+        open_btn.tap()
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
+        assert not errors, errors
+        print(f"{engine} {width} {theme}: one local code, bank switch, invalid replacement, privacy, reopen OK.")
+        p.close()
+    p=browser.new_page()
+    p.add_init_script("""const real=IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put=function(...args) {
+          if(this.name==='codes') throw new DOMException('Disk full','QuotaExceededError');
+          return real.apply(this,args);
+        };""")
+    p.route("**/*",route); p.goto(f"https://{host}/")
+    p.get_by_role("button",name="Cobrar por QR").click()
+    import_file(p,png(100))
+    expect(p.locator("#cobrar-status")).to_contain_text("No se guardó el QR")
+    expect(p.locator("#cobrar-figure")).to_be_hidden()
+    print(f"{engine}: storage failure surfaced, no image presented as saved.")
+    browser.close()

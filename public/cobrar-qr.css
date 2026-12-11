@@ -1,0 +1,51 @@
+/* Cobrar presents one local image, without any financial dashboard data. */
+body > .mast #cobrar-open { display:none; }
+body:has(#t-ini.on) > .mast #cobrar-open {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  width:auto; min-width:44px; min-height:44px; padding-inline:9px;
+  white-space:nowrap; font-size:13px; color:var(--ruta-accent); background:var(--ruta-field);
+}
+@media(max-width:350px) {
+  body:has(#t-ini.on) > .mast #cobrar-open { padding-inline:5px;gap:3px;font-size:12px; }
+}
+#cobrar-qr {
+  position:fixed; inset:0; margin:0; border:0; width:100%; height:100%;
+  max-width:none; max-height:none; max-inline-size:none; max-block-size:none;
+  padding:0; overflow:auto; background:var(--ruta-bg,#0b111b); color:var(--ruta-ink,#eff7ff);
+}
+#cobrar-qr:not([open]), #cobrar-qr [hidden] { display:none!important; }
+#cobrar-qr::backdrop { background:var(--ruta-bg,#0b111b); }
+#cobrar-qr .cobrar-shell {
+  width:min(100%,460px); margin-inline:auto;
+  padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+    max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+#cobrar-qr .cobrar-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#cobrar-qr button { margin:0; min-height:44px; font-size:14px; }
+#cobrar-qr .cobrar-bar button { width:auto; }
+#cobrar-qr .cobrar-brand { color:var(--ruta-accent); font-weight:780; letter-spacing:.05em; font-size:13px; }
+#cobrar-qr h2 { margin:clamp(16px,4vh,35px) 0 5px; text-align:center; font-size:26px; }
+#cobrar-qr .cobrar-intro { margin:0 0 16px; text-align:center; color:var(--ruta-muted); font-size:14px; }
+#cobrar-qr .cobrar-tabs {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
+  margin:0; padding:4px; border:1px solid var(--ruta-border); border-radius:14px; background:var(--ruta-card);
+}
+#cobrar-qr .cobrar-tabs button { border:1px solid transparent; background:transparent; color:var(--ruta-muted); }
+#cobrar-qr .cobrar-tabs [aria-pressed="true"] {
+  background:var(--ruta-active); color:var(--ruta-on-active); border-color:var(--ruta-border);
+}
+#cobrar-qr figure { margin:18px auto 0; padding:0; text-align:center; }
+#cobrar-qr .cobrar-image-frame {
+  display:grid; place-items:center; margin:auto; width:min(100%,335px);
+  aspect-ratio:1; padding:clamp(10px,3vw,16px); border-radius:19px; background:#fff;
+}
+#cobrar-qr img { display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; }
+#cobrar-qr figcaption { margin:13px 0 0; font-size:13px; color:var(--ruta-muted); }
+#cobrar-qr figcaption strong { display:block; margin-top:4px; font-size:20px; color:var(--ruta-ink); }
+#cobrar-qr .cobrar-settings { display:grid; justify-items:center; gap:7px; margin-top:12px; text-align:center; }
+#cobrar-qr #cobrar-import { width:auto; max-width:100%; }
+#cobrar-qr #cobrar-status { margin:0; font-size:14px; color:var(--ruta-muted); overflow-wrap:anywhere; }
+#cobrar-qr #cobrar-status[data-error="true"] { color:var(--ruta-neg); }
+#cobrar-qr .cobrar-hint { margin:0; color:var(--ruta-muted); font-size:12px; }
+/* Opaque full-screen layer, plus hide private UI from accessibility trees. */
+body:has(#cobrar-qr[open]) > :is(.mast,.sec-tab,nav,#msg,#undo-last-change) { visibility:hidden; }

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-estado-jornada-20261211">
+<meta name="release" content="moto-cobro-qr-20261211">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -73,6 +73,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-duo">
 <link rel="stylesheet" href="/audit15-layout.css?v=4">
+<link rel="stylesheet" href="/cobrar-qr.css?v=20261211">
 <style id="journey-bonus-style">
   #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
   #bonus-inline{margin-top:6px;min-width:0}
@@ -103,6 +104,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
   
+  <button type="button" class="mast-shortcut" id="cobrar-open" aria-haspopup="dialog" aria-controls="cobrar-qr" aria-label="Cobrar por QR"><svg class="ruta-mini-icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h3v3h3v3M15 21h3m3-6v2"/></svg><span>Cobrar</span></button>
   <button type="button" class="mast-shortcut" id="moto-trigger" aria-controls="moto-panel" aria-expanded="false" aria-haspopup="dialog" aria-label="Abrir Mi moto" title="Abrir Mi moto"><span aria-hidden="true">🏍️</span></button>
   </div><button type="button" id="cloud-account-toggle" class="account-trigger" aria-label="Iniciar sesión" aria-expanded="false" title="Iniciar sesión">👤</button><details id="settings-menu">
   <summary class="settings-trigger" aria-label="Ajustes" aria-controls="t-set" aria-expanded="false" title="Ajustes">⚙️</summary>
@@ -450,6 +452,24 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </nav>
 <div id="msg" role="status"></div><button type="button" id="undo-last-change" hidden aria-label="Deshacer el último cambio guardado">↶ Deshacer</button>
 
+<dialog id="cobrar-qr" aria-labelledby="cobrar-title">
+  <div class="cobrar-shell">
+    <div class="cobrar-bar"><button type="button" class="sec" id="cobrar-close" autofocus>‹ Inicio</button><span class="cobrar-brand">Bre-B</span></div>
+    <h2 id="cobrar-title">Cobrar por QR</h2>
+    <p class="cobrar-intro">Escanea desde la app de tu banco</p>
+    <div class="cobrar-tabs" role="group" aria-label="Cuenta para recibir">
+      <button type="button" class="sec" data-cobrar-bank="nequi" aria-pressed="true">Nequi</button>
+      <button type="button" class="sec" data-cobrar-bank="bbva" aria-pressed="false">BBVA</button>
+    </div>
+    <figure id="cobrar-figure" hidden><div class="cobrar-image-frame"><img id="cobrar-image" alt=""></div><figcaption>Cuenta que recibe<strong id="cobrar-account"></strong></figcaption></figure>
+    <div class="cobrar-settings">
+      <p id="cobrar-status" role="status"></p>
+      <button type="button" class="sec" id="cobrar-import">Agregar QR de Nequi</button>
+      <input id="cobrar-file" aria-label="Imagen original del QR" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
+      <p class="cobrar-hint">Usa el QR original de tu banco. Se guarda solo en este dispositivo.</p>
+    </div>
+  </div>
+</dialog>
 <script id="portable-data" type="application/json">null</script>
 <script src="/running-costs.js"></script>
 <script src="/fixed-goal.js?v=20261210-meta-redondeada"></script>
@@ -3763,5 +3783,7 @@ loadPartQuote();
     }
   });
 })();
-</script></body>
+</script>
+<script src="/cobrar-qr.js?v=20261211"></script>
+</body>
 </html>
