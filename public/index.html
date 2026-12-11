@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-bonos-por-app-20261210">
+<meta name="release" content="moto-bono-en-formulario-20261211">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -74,16 +74,18 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-duo">
 <link rel="stylesheet" href="/audit15-layout.css?v=4">
 <style id="journey-bonus-style">
-  #bonus-toolbar[hidden], #bonus-toolbar [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
-  #bonus-toolbar{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:var(--bonus-bottom,calc(78px + env(safe-area-inset-bottom,0px)));width:min(calc(100% - 20px),480px);max-width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 22px #0005;border-radius:14px;padding:6px}
-  #bonus-toolbar .bonus-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px}
-  #bonus-toolbar :is(button,input){min-height:44px;margin:0;padding:0 8px;font-size:var(--type-label,13px)}
-  #bonus-toolbar input[data-pesos]{font-size:16px;text-align:center;min-width:0;width:100%}
-  #bonus-toolbar strong{padding-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #bonus-toolbar .bonus-heading{display:flex;justify-content:space-between;align-items:center}
-  #bonus-toolbar label{display:flex;align-items:center;gap:5px;margin:0;min-height:44px;white-space:nowrap}
-  #bonus-toolbar input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--acc)}
-  #bonus-toolbar p{margin:4px 6px 0;color:var(--neg)}
+  #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
+  #bonus-inline{margin-top:6px;min-width:0}
+  #bonus-inline .bonus-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:5px}
+  #bonus-inline :is(button,input){min-height:44px;margin:0;padding:0 7px;font-size:var(--type-label,13px)}
+  #bonus-inline #bonus-toggle{display:block;margin-inline:auto;border:0;background:transparent;color:var(--acc);max-width:100%;overflow-wrap:anywhere}
+  #bonus-panel{border-top:1px solid var(--line);padding-top:6px}
+  #bonus-inline input[data-pesos]{font-size:16px;text-align:center;min-width:0;width:100%}
+  #bonus-inline strong{min-width:0;overflow-wrap:anywhere}
+  #bonus-inline .bonus-heading{display:flex;gap:6px;justify-content:space-between;align-items:center}
+  #bonus-inline label{display:flex;align-items:center;gap:5px;margin:0;min-height:44px;white-space:nowrap}
+  #bonus-inline input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--acc)}
+  #bonus-inline p{margin:4px 0 0;color:var(--neg)}
   .journey-app-slot{display:grid;grid-template-rows:auto 1fr;align-content:start;gap:4px;min-width:0}
   .app-bonus-badge{width:100%;min-height:44px;margin:0;padding:4px;font-size:var(--type-label,12px);white-space:normal;overflow-wrap:anywhere}
   #journey-register #toggle-journey-apps{grid-column:1/-1}
@@ -279,25 +281,28 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <p class="journey-section-tag" aria-hidden="true">02 · Ingresos</p>
       <h2 id="journey-app-title">Ingresos por app</h2>
       <div id="approws"></div>
+      <div id="bonus-inline" role="group" aria-label="Bono de la aplicación" hidden>
+        <button type="button" class="sec" id="bonus-toggle" aria-expanded="false" aria-controls="bonus-panel"></button>
+        <div id="bonus-panel" hidden>
+          <div id="bonus-choose" class="bonus-actions">
+            <strong id="bonus-app-label"></strong>
+            <button type="button" class="sec" data-bonus-kind="daily">Diario</button>
+            <button type="button" class="sec" data-bonus-kind="weekly">Semanal</button>
+          </div>
+          <div id="bonus-editor" hidden>
+            <div class="bonus-heading"><strong id="bonus-edit-label"></strong><button type="button" class="sec" id="bonus-cancel">Cancelar</button></div>
+            <div class="bonus-actions">
+              <input id="bonus-amount" inputmode="numeric" data-pesos placeholder="$0" aria-label="Valor del bono">
+              <label><input type="checkbox" id="bonus-included"> Ya incluido</label>
+              <button type="button" id="bonus-done">Listo</button>
+            </div>
+          </div>
+          <p id="bonus-error" role="status" hidden></p>
+        </div>
+      </div>
       <p id="journey-legacy-bonus" class="mute" hidden></p>
       <p id="journey-amount-error" class="audit2-field-error" role="status" hidden></p>
     </section>
-    <div id="bonus-toolbar" role="group" aria-label="Bono de la aplicación" hidden>
-      <div id="bonus-choose" class="bonus-actions">
-        <strong id="bonus-app-label"></strong>
-        <button type="button" class="sec" data-bonus-kind="daily">Diario</button>
-        <button type="button" class="sec" data-bonus-kind="weekly">Semanal</button>
-      </div>
-      <div id="bonus-editor" hidden>
-        <div class="bonus-heading"><strong id="bonus-edit-label"></strong><button type="button" class="sec" id="bonus-cancel">Cancelar</button></div>
-        <div class="bonus-actions">
-          <input id="bonus-amount" inputmode="numeric" data-pesos placeholder="$0" aria-label="Valor del bono">
-          <label><input type="checkbox" id="bonus-included"> Ya incluido</label>
-          <button type="button" id="bonus-done">Listo</button>
-        </div>
-      </div>
-      <p id="bonus-error" role="status" hidden></p>
-    </div>
     <div class="card journey-save">
       <div class="journey-live-total"><label for="day-value">Ingreso bruto</label><output id="day-value"></output></div>
       <p id="journey-storage-error" class="audit2-field-error" role="alert" hidden></p>
@@ -1032,7 +1037,7 @@ function renderBud() {
 
 }
 let journeyFormDate="", journeyFormBaseline="", manualJourneyHours="", journeyFollowsToday=true;
-let journeyAppBonuses=new Map(), activeBonusApp=null, activeBonusKind=null, bonusSawKeyboard=false;
+let journeyAppBonuses=new Map(), activeBonusApp=null, activeBonusKind=null;
 let journeyHistoryPage=0;
 $("f").onchange=()=>selectJourneyDate($("f").value);
 $("journey-history-month").onchange=()=>{journeyHistoryPage=0;renderJ();};
@@ -1805,40 +1810,35 @@ function bonusError(message=""){
   node.hidden=!message;
   $("bonus-amount").setAttribute("aria-invalid",String(Boolean(message)));
 }
-function closeBonusToolbar(){
-  $("bonus-toolbar").hidden=true;
+function closeInlineBonus(){
+  $("bonus-inline").hidden=true;
+  $("bonus-panel").hidden=true;
+  $("bonus-toggle").setAttribute("aria-expanded","false");
   activeBonusApp=null;
   activeBonusKind=null;
-  bonusSawKeyboard=false;
   bonusError();
 }
-function positionBonusToolbar(){
-  const bar=$("bonus-toolbar");
-  if(bar.hidden) return;
-  const viewport=window.visualViewport;
-  const inset=viewport?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0;
-  bar.style.setProperty("--bonus-bottom",inset>55?(inset+6)+"px":"calc(78px + env(safe-area-inset-bottom,0px))");
-  if(inset>80 && (!viewport||Math.abs(viewport.scale-1)<.03)) bonusSawKeyboard=true;
-  if(inset<55 && bonusSawKeyboard){
-    // A native keyboard dismissal hides the toolbar. A valid amount stays
-    // in this unsaved journey, not in accounting until Guardar jornada.
-    if(activeBonusKind && !finishAppBonus({close:false})) return;
-    closeBonusToolbar();
-    return;
-  }
-}
-function showBonusToolbar(app){
-  if(activeBonusApp!==app&&activeBonusKind&&!finishAppBonus()) return;
-  const changed=activeBonusApp!==app;
-  activeBonusApp=app;
-  activeBonusKind=null;
-  if(changed) bonusSawKeyboard=false;
-  $("bonus-app-label").textContent="Bono "+journeyAppName(app);
-  $("bonus-toolbar").hidden=false;
+function openInlineBonus(){
+  if(!activeBonusApp) return;
+  $("bonus-toggle").hidden=true;
+  $("bonus-toggle").setAttribute("aria-expanded","true");
+  $("bonus-panel").hidden=false;
   $("bonus-choose").hidden=false;
   $("bonus-editor").hidden=true;
+  $("bonus-choose").querySelector("button").focus({preventScroll:true});
+}
+function selectInlineBonus(app,open=false){
+  if(activeBonusApp===app&&!open) return;
+  if(activeBonusKind&&!finishAppBonus()) return;
+  activeBonusApp=app;
+  $("bonus-app-label").textContent="Bono · "+journeyAppName(app);
+  $("bonus-toggle").textContent="+ Bono · "+journeyAppName(app);
+  $("bonus-toggle").hidden=false;
+  $("bonus-toggle").setAttribute("aria-expanded","false");
+  $("bonus-inline").hidden=false;
+  $("bonus-panel").hidden=true;
   bonusError();
-  positionBonusToolbar();
+  if(open) openInlineBonus();
 }
 function beginAppBonus(kind){
   if(activeBonusApp===null||!bonusKinds.includes(kind)) return;
@@ -1849,12 +1849,12 @@ function beginAppBonus(kind){
   $("bonus-included").checked=saved?.included??false;
   $("bonus-editor").hidden=false;
   $("bonus-choose").hidden=true;
-  $("bonus-amount").focus({preventScroll:true});
+  $("bonus-amount").focus();
 }
 function bonusDraftParts(){
   return activeBonusKind?[$("bonus-amount").value,$("bonus-included").checked]:null;
 }
-function finishAppBonus({close=true}={}){
+function finishAppBonus(){
   if(!activeBonusKind) return true;
   const value=positivePesos($("bonus-amount").value);
   const included=$("bonus-included").checked;
@@ -1872,7 +1872,7 @@ function finishAppBonus({close=true}={}){
   }
   if(list.length) journeyAppBonuses.set(activeBonusApp,list.sort((a,b)=>bonusKinds.indexOf(a.kind)-bonusKinds.indexOf(b.kind)));
   else journeyAppBonuses.delete(activeBonusApp);
-  if(close) closeBonusToolbar(); else activeBonusKind=null;
+  closeInlineBonus();
   formatJourneyBonusBadges();
   updateDayValue();
   return true;
@@ -1884,7 +1884,7 @@ function buildDay() {
   const inactive=fields.filter(field=>!PRIMARY_JOURNEY_APPS.includes(field.name));
   const render=items=>items.map(({id,name})=>
     '<div class="journey-app-slot"><label class="income-field"><span>'+esc(journeyAppName(name))+'</span><input id="'+esc(id)+
-    '" data-journey-app="'+esc(name)+'" data-pesos inputmode="numeric" aria-controls="bonus-toolbar" placeholder="$0"></label>'+
+    '" data-journey-app="'+esc(name)+'" data-pesos inputmode="numeric" aria-controls="bonus-inline" placeholder="$0"></label>'+
     '<button type="button" class="sec app-bonus-badge" data-bonus-app="'+esc(name)+'" hidden></button></div>').join("");
   $("approws").innerHTML='<div class="journey-app-fields journey-primary-apps">'+render(active)+'</div>'+
     '<div class="journey-app-fields ruta-extras">'+
@@ -1940,14 +1940,15 @@ function updateJourneyAmountErrors(){
 $("approws").oninput = updateDayValue;
 $("approws").addEventListener("focusin",event=>{
   const app=event.target.dataset.journeyApp;
-  if(app) showBonusToolbar(app);
+  if(app) selectInlineBonus(app);
 });
 $("approws").addEventListener("click",event=>{
   const badge=event.target.closest("[data-bonus-app]");
-  if(badge) showBonusToolbar(badge.dataset.bonusApp);
-  else if($("bonus-toolbar").hidden && event.target.dataset.journeyApp)
-    showBonusToolbar(event.target.dataset.journeyApp);
+  if(badge) selectInlineBonus(badge.dataset.bonusApp,true);
+  else if($("bonus-inline").hidden && event.target.dataset.journeyApp)
+    selectInlineBonus(event.target.dataset.journeyApp);
 });
+$("bonus-toggle").onclick=openInlineBonus;
 $("bonus-choose").addEventListener("click",event=>{
   const kind=event.target.closest("[data-bonus-kind]")?.dataset.bonusKind;
   if(kind) beginAppBonus(kind);
@@ -1955,21 +1956,19 @@ $("bonus-choose").addEventListener("click",event=>{
 $("bonus-amount").addEventListener("input",()=>bonusError());
 $("bonus-included").addEventListener("input",()=>bonusError());
 $("bonus-done").onclick=()=>finishAppBonus();
-$("bonus-cancel").onclick=()=>closeBonusToolbar();
-$("bonus-toolbar").addEventListener("keydown",event=>{
-  if(event.key==="Escape"){event.preventDefault();closeBonusToolbar();}
+$("bonus-cancel").onclick=()=>closeInlineBonus();
+$("bonus-inline").addEventListener("keydown",event=>{
+  if(event.key==="Escape"){event.preventDefault();closeInlineBonus();}
   if(event.key==="Enter"&&event.target.id==="bonus-amount"){event.preventDefault();finishAppBonus();}
 });
 document.addEventListener("focusin",event=>{
-  if(!activeBonusApp||event.target.closest("#bonus-toolbar,[data-journey-app],[data-bonus-app]")||event.target.id==="addD") return;
-  if(!activeBonusKind||finishAppBonus()) closeBonusToolbar();
+  if(!activeBonusApp||event.target.closest("#bonus-inline,[data-journey-app],[data-bonus-app]")||event.target.id==="addD") return;
+  if(!activeBonusKind||finishAppBonus()) closeInlineBonus();
 });
 document.addEventListener("click",event=>{
-  if(!activeBonusApp||event.target.closest("#bonus-toolbar,[data-journey-app],[data-bonus-app],#addD")) return;
-  if(!activeBonusKind||finishAppBonus()) closeBonusToolbar();
+  if(!activeBonusApp||event.target.closest("#bonus-inline,[data-journey-app],[data-bonus-app],#addD")) return;
+  if(!activeBonusKind||finishAppBonus()) closeInlineBonus();
 });
-window.visualViewport?.addEventListener("resize",positionBonusToolbar);
-window.visualViewport?.addEventListener("scroll",positionBonusToolbar);
 function shiftPairs(){
   return ($("shift-second").checked?[1,2]:[1]).map(n=>[$("shift-start-"+n).value,$("shift-end-"+n).value]);
 }
@@ -2107,7 +2106,7 @@ function selectJourneyDate(date,{fromHistory=false}={}){
 function loadDay(){
   setJourneyStorageError(false);
   const date=$("f").value, stats=S.k[date]||{}, extra=S.x[date]||{};
-  closeBonusToolbar();
+  closeInlineBonus();
   journeyAppBonuses=new Map();
   updateDateWeekday($("f"));
   const incomes=new Map();let km=0,hours=0;
@@ -2152,7 +2151,7 @@ function jornadaCommission(app, income, previous, resolved){
 $("addD").onclick=function(){
   if (window.MotoJourneyRefresh && !window.MotoJourneyRefresh.canSave()) return;
   if(activeBonusKind&&!finishAppBonus()){$("bonus-amount").focus();return;}
-  closeBonusToolbar();
+  closeInlineBonus();
   const shifts=$("shift-mode").checked?shiftPairs():null;
   const shiftNextDay=Boolean(shifts && shiftStartsNextDay());
   const minutes=shifts?shiftMinutes(shifts,shiftNextDay):null;
@@ -3612,7 +3611,7 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
-<script src="/sync.js?v=moto-bonos-por-app-20261210"></script>
+<script src="/sync.js?v=moto-bono-en-formulario-20261211"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=moto-perfil-en-ajustes-20261206"></script>

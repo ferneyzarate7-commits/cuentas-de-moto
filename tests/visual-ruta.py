@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-bonos-por-app-20261210")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-bono-en-formulario-20261211")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -191,8 +191,9 @@ with sync_playwright() as w:
         assert p.locator("#day-value").inner_text()==old_total
         didi=p.locator("#i_Didi")
         didi.tap()
-        bar=p.locator("#bonus-toolbar")
+        bar=p.locator("#bonus-inline")
         expect(bar).to_be_visible()
+        p.locator("#bonus-toggle").tap()
         p.locator('[data-bonus-kind="weekly"]').tap()
         p.locator("#bonus-amount").fill("8000")
         p.locator("#bonus-included").check()
@@ -201,6 +202,7 @@ with sync_playwright() as w:
         expect(p.locator('[data-bonus-app="Didi"]')).to_have_text("Bono semanal · $8.000")
         expect(p.locator("#day-value")).to_have_text(old_total)
         didi.tap()
+        p.locator("#bonus-toggle").tap()
         p.locator('[data-bonus-kind="daily"]').tap()
         p.locator("#bonus-amount").fill("5500")
         p.locator("#bonus-done").tap()
@@ -233,21 +235,26 @@ with sync_playwright() as w:
         picap=p.locator("#i_Picap")
         picap.tap()
         expect(bar).to_be_visible()
-        p.evaluate("""()=>{
-          const vv=window.visualViewport;
-          Object.defineProperty(vv,'height',{configurable:true,value:innerHeight-250});
-          vv.dispatchEvent(new Event('resize'));
+        expect(p.locator("#bonus-toggle")).to_have_text("+ Bono · Picap")
+        expect(p.locator("#bonus-panel")).to_be_hidden()
+        check_box(p,"#bonus-inline")
+        snap(p,"09-bono-inline-cerrado",width,theme)
+        assert bar.evaluate("""e=> {
+          const top=e.getBoundingClientRect().top;
+          const end=document.querySelector('#toggle-journey-apps').getBoundingClientRect().bottom;
+          return getComputedStyle(e).position==='static' && top>=end &&
+            document.querySelector('.journey-app-card').contains(e);
         }""")
-        assert bar.evaluate("e=>parseFloat(getComputedStyle(e).bottom)>=230")
-        p.evaluate("""()=>{
-          delete window.visualViewport.height;
-          window.visualViewport.dispatchEvent(new Event('resize'));
-        }""")
-        expect(bar).to_be_hidden()
+        p.locator("#i_inDrive").tap()
+        expect(p.locator("#bonus-toggle")).to_have_text("+ Bono · inDrive")
         p.locator("#km").tap()
+        expect(bar).to_be_hidden()
         picap.tap()
+        p.locator("#bonus-toggle").tap()
         p.locator('[data-bonus-kind="weekly"]').tap()
         p.locator("#bonus-amount").fill("8000")
+        check_box(p,"#bonus-inline")
+        snap(p,"10-bono-inline-abierto",width,theme)
         p.locator("#bonus-included").check()
         p.locator("#bonus-done").tap()
         expect(p.locator("#bonus-error")).to_contain_text("no puede superar el ingreso")
