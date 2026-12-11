@@ -26,21 +26,22 @@ body:has(#t-ini.on) > .mast #cobrar-open {
 #cobrar-qr .cobrar-shell {
   width:min(100%,560px); margin-inline:auto;
   min-height:100vh; min-height:100svh; min-height:100dvh;
-  display:grid; grid-template-rows:auto minmax(min-content,1fr) auto; row-gap:8px;
+  display:grid; grid-template-rows:minmax(min-content,1fr) auto minmax(min-content,1fr); row-gap:8px;
   padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
     max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
 }
 #cobrar-qr .cobrar-sr-only {
   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
 }
-#cobrar-qr .cobrar-bar { display:flex; align-items:center; gap:8px; }
+#cobrar-qr .cobrar-bar { display:flex; align-self:start; justify-content:flex-end; }
 #cobrar-qr button { margin:0; min-height:44px; font-size:14px; }
 #cobrar-qr #cobrar-close { width:auto; flex:none; }
 #cobrar-qr :is(#cobrar-close,#cobrar-import) {
   background:#141e2d; color:#d7ebff; border:1px solid var(--ruta-border);
 }
+#cobrar-qr .cobrar-footer { align-self:end; display:grid; gap:6px; min-width:0; }
 #cobrar-qr .cobrar-tabs {
-  flex:1; min-width:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px;
+  min-width:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px;
   margin:0; padding:2px; border:1px solid var(--ruta-border); border-radius:14px; background:var(--ruta-card);
 }
 #cobrar-qr .cobrar-tabs button { border:1px solid transparent; background:transparent; color:var(--ruta-muted); }
@@ -51,14 +52,13 @@ body:has(#t-ini.on) > .mast #cobrar-open {
 #cobrar-qr .cobrar-image-frame { margin:auto; width:100%; }
 #cobrar-qr img {
   display:block; width:100%; height:auto;
-  max-height:max(120px,min(520px,calc(100vh - 122px)));
-  max-height:max(120px,min(520px,calc(100svh - 122px - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
+  max-height:max(120px,min(520px,calc(100vh - 242px)));
+  max-height:max(120px,min(520px,calc(100svh - 242px - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
   box-sizing:border-box; padding:2px; background:#fff; object-fit:contain;
   box-shadow:0 16px 44px #02050b80;
 }
 #cobrar-qr .cobrar-settings { display:grid; justify-items:center; gap:2px; margin:0; text-align:center; }
-#cobrar-qr .cobrar-shell:has(figure[hidden]) { grid-template-rows:auto 1fr; }
-#cobrar-qr .cobrar-shell:has(figure[hidden]) .cobrar-settings { align-self:center; }
+#cobrar-qr .cobrar-shell:has(figure[hidden]) { grid-template-rows:1fr auto; }
 #cobrar-qr #cobrar-import { width:auto; max-width:100%; }
 #cobrar-qr #cobrar-status { margin:0; font-size:13px; color:var(--ruta-muted); overflow-wrap:anywhere; }
 #cobrar-qr #cobrar-status:empty { position:absolute; }

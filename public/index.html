@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.02-20261211">
-<meta name="app-version" content="1.02">
+<meta name="release" content="moto-v1.03-20261211">
+<meta name="app-version" content="1.03">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -74,7 +74,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-duo">
 <link rel="stylesheet" href="/audit15-layout.css?v=4">
-<link rel="stylesheet" href="/cobrar-qr.css?v=1.02">
+<link rel="stylesheet" href="/cobrar-qr.css?v=1.03">
 <style id="journey-bonus-style">
   #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
   #bonus-inline{margin-top:6px;min-width:0}
@@ -457,17 +457,19 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="cobrar-shell">
     <h2 id="cobrar-title" class="cobrar-sr-only">Cobrar por QR</h2>
     <div class="cobrar-bar">
+      <button type="button" class="sec" id="cobrar-close" autofocus>Cerrar</button>
+    </div>
+    <figure id="cobrar-figure" hidden><div class="cobrar-image-frame"><img id="cobrar-image" alt=""></div></figure>
+    <div class="cobrar-footer">
       <div class="cobrar-tabs" role="group" aria-label="Cuenta para recibir">
         <button type="button" class="sec" data-cobrar-bank="nequi" aria-pressed="true">Nequi</button>
         <button type="button" class="sec" data-cobrar-bank="bbva" aria-pressed="false">BBVA</button>
       </div>
-      <button type="button" class="sec" id="cobrar-close" autofocus>Cerrar</button>
-    </div>
-    <figure id="cobrar-figure" hidden><div class="cobrar-image-frame"><img id="cobrar-image" alt=""></div></figure>
-    <div class="cobrar-settings">
-      <p id="cobrar-status" role="status"></p>
-      <button type="button" class="sec" id="cobrar-import">Agregar QR de Nequi</button>
-      <input id="cobrar-file" aria-label="Imagen original del QR" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
+      <div class="cobrar-settings">
+        <p id="cobrar-status" role="status"></p>
+        <button type="button" class="sec" id="cobrar-import">Agregar QR de Nequi</button>
+        <input id="cobrar-file" aria-label="Imagen original del QR" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
+      </div>
     </div>
   </div>
 </dialog>

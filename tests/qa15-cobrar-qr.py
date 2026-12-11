@@ -68,6 +68,15 @@ with sync_playwright() as w:
           return r.width>=innerWidth-18&&r.height>=r.width&&style.objectFit==='contain';
         }""")
         assert dialog.evaluate("e=>e.scrollHeight<=e.clientHeight+1"),width
+        assert dialog.evaluate("""e=>{
+          const qr=e.querySelector('#cobrar-image').getBoundingClientRect(),
+                close=e.querySelector('#cobrar-close').getBoundingClientRect(),
+                tabs=e.querySelector('.cobrar-tabs').getBoundingClientRect(),
+                change=e.querySelector('#cobrar-import').getBoundingClientRect(),
+                modal=e.getBoundingClientRect();
+          return close.bottom<qr.top && tabs.top>qr.bottom && change.top>=tabs.bottom &&
+            change.bottom<modal.bottom && modal.bottom-change.bottom<=20;
+        }"""),width
         assert p.locator("#cobrar-image").evaluate("""e=>{
           const box=e.getBoundingClientRect(), dialog=e.closest('dialog');
           const frame=dialog.getBoundingClientRect();
