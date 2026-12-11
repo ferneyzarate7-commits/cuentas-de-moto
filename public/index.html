@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-cobro-qr-20261211">
+<meta name="release" content="moto-jornada-sin-cambios-20261211">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -1924,13 +1924,17 @@ function buildDay() {
   const button=$("toggle-journey-apps");
   if(button) button.onclick=()=>toggleMoreJourneyApps(button.getAttribute("aria-expanded")!=="true");
 }
+function journeySaveState(){
+  if(!$("journey-storage-error").hidden) return "retry";
+  if(journeyFormSnapshot()!==journeyFormBaseline) return "pending";
+  const date=$("f").value;
+  return (S.k?.[date] || S.x?.[date] || S.d.some(item=>item.f===date))?"saved":"new";
+}
 function refreshJourneySaveState(){
   const button=$("addD"), description=$("journey-save-description"), error=$("journey-storage-error");
-  const date=$("f").value;
-  const editing=Boolean(S.k?.[date] || S.x?.[date] || S.d.some(item=>item.f===date));
-  const modified=journeyFormSnapshot()!==journeyFormBaseline;
-  const state=!error.hidden?"retry":modified?"pending":editing?"saved":"new";
+  const state=journeySaveState();
   button.dataset.saveState=state;
+  button.disabled=state==="saved";
   const note=state==="pending"?"Cambios sin guardar.":state==="saved"?"No hay cambios pendientes.":"";
   if(description.textContent!==note) description.textContent=note;
   if(state==="retry") button.setAttribute("aria-describedby",error.id);
@@ -2201,6 +2205,7 @@ function jornadaCommission(app, income, previous, resolved){
   return {amount:commissionValue(income,first),policy:first};
 }
 $("addD").onclick=function(){
+  if(journeySaveState()==="saved") return;
   if (window.MotoJourneyRefresh && !window.MotoJourneyRefresh.canSave()) return;
   if(activeBonusKind&&!finishAppBonus()){$("bonus-amount").focus();return;}
   closeInlineBonus();

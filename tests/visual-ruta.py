@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-cobro-qr-20261211")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-jornada-sin-cambios-20261211")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -188,14 +188,22 @@ with sync_playwright() as w:
         old_total=p.locator("#day-value").inner_text()
         save=p.locator("#addD")
         expect(save).to_have_attribute("data-save-state","saved")
+        expect(save).to_be_disabled()
         gray=save.evaluate("el=>getComputedStyle(el).backgroundColor")
         km=p.locator("#km")
         km.fill("75")
         expect(save).to_have_attribute("data-save-state","pending")
+        expect(save).to_be_enabled()
         expect(save).not_to_have_css("background-color",gray)
         km.fill("74")
         expect(save).to_have_attribute("data-save-state","saved")
-        save.tap()
+        expect(save).to_be_disabled()
+        save.scroll_into_view_if_needed()
+        rect=save.bounding_box()
+        before=p.evaluate("JSON.stringify([S,document.querySelector('#msg')?.textContent])")
+        p.touchscreen.tap(rect["x"]+rect["width"]/2,rect["y"]+rect["height"]/2)
+        save.evaluate("e=>e.onclick()")
+        assert p.evaluate("JSON.stringify([S,document.querySelector('#msg')?.textContent])")==before
         assert p.evaluate("S.x['2026-12-07'].bon===7500 && S.x['2026-12-07'].prop===2500")
         assert p.locator("#day-value").inner_text()==old_total
         didi=p.locator("#i_Didi")
@@ -225,6 +233,7 @@ with sync_playwright() as w:
           return d.ing===91500&&d.com===3000&&d.appBonuses.length===2&&c.bonus===23500;
         }""")
         expect(save).to_have_attribute("data-save-state","saved")
+        expect(save).to_be_disabled()
         expect(save).to_have_css("background-color",gray)
         expect(p.locator("#day-value")).to_have_text("$131.500")
         p.evaluate("loadDay()")
