@@ -1,4 +1,5 @@
 """Mobile synthetic visual acceptance: same records, larger controls, no duplicate lists."""
+import re
 from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -48,7 +49,7 @@ with sync_playwright() as w:
         overdue=p.locator('#ruta-agenda-sheet .agenda-overdue-card')
         expect(overdue).not_to_have_attribute('open','')
         expect(p.locator('#ruta-agenda-sheet [data-payment-panel="due-week-2026-12-07"]')).to_have_attribute('open','')
-        expect(p.locator('#ruta-agenda-sheet label.payment-check').first).to_have_text('Marcar pagado')
+        expect(p.locator('#ruta-agenda-sheet input[data-payment-check]').first).to_have_attribute('aria-label',re.compile('^Marcar como pagado: '))
         overdue.locator('summary').tap()
         p.evaluate('renderIni()')
         expect(overdue).to_have_attribute('open','')

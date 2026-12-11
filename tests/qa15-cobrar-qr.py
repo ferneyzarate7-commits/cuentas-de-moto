@@ -9,10 +9,17 @@ from playwright.sync_api import sync_playwright, expect
 assets=Path(__file__).resolve().parents[1]/"public"
 host="cobrar-qa.test"
 
-def png(size):
+QR_MATRIX = ['111111100000101111111', '100000100010101000001', '101110101100101011101', '101110101010001011101', '101110101110101011101', '100000101111001000001', '111111101010101111111', '000000001100000000000', '101111100101001111100', '100100011001101011000', '011011101010110000011', '011000010101100000010', '111111110100101101101', '000000001010101111100', '111111100001000000011', '100000101010001101011', '101110101011010011110', '101110101010101110100', '101110101010110110100', '100000100000110110101', '111111101100110100000']
+
+def png(size, readable=True):
     def chunk(name,data):
         return struct.pack(">I",len(data))+name+data+struct.pack(">I",zlib.crc32(name+data))
-    pixels=b"".join(b"\x00"+bytes(c for x in range(size) for c in ((28,46,60) if (x//8+y//8)%2 else (255,255,255))) for y in range(size))
+    def value(x,y):
+        if not readable: return 245
+        row=y*29//size-4
+        col=x*29//size-4
+        return 0 if 0<=row<21 and 0<=col<21 and QR_MATRIX[row][col]=='1' else 255
+    pixels=b"".join(b"\x00"+bytes(c for x in range(size) for c in (value(x,y),)*3) for y in range(size))
     return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",size,size,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(pixels))+chunk(b"IEND",b"")
 
 def route(r):
@@ -95,6 +102,9 @@ with sync_playwright() as w:
         import_file(p,png(120))
         expect(dialog.get_by_role("img",name="Código de cobro de BBVA")).to_be_visible()
         assert dialog.get_by_role("img").count()==1
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
+        import_file(p,png(120,False))
+        expect(p.locator("#cobrar-status")).to_contain_text("No encontramos un QR legible")
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
         import_file(p,b"invalid replacement")
         expect(p.locator("#cobrar-status")).to_contain_text("PNG o JPG")

@@ -361,3 +361,40 @@ body #hist .expense-movements-table .expense-detail-row > td {
 }
 .ruta-day-number time {color:var(--mute);font-size:12px;text-transform:capitalize;}
 .ruta-day-number .daily-value {font-size:clamp(16px,5vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+
+/* Inicio summarizes one upcoming date; the accordion owns the actions and detail. */
+#home-payment-summary .home-payment-next .kv { border-block-end:0; padding-block-end:2px; }
+#home-payment-summary .home-payment-next-date { display:block; padding-block:0 7px; line-height:1.25; }
+#home-payment-summary .home-payment-next + .kv { border-block-start:1px solid var(--ruta-border,var(--line)); }
+#home-payment-summary > .kv:last-child { border-block-end:0; }
+
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) .agenda-due-entry {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content 44px;
+  grid-template-areas:"name amount action" "date date action";
+  column-gap:8px; row-gap:1px;
+  align-items:center; align-content:center;
+  justify-content:stretch;
+}
+#next-payment .agenda-payment-name { grid-area:name; min-width:0; overflow-wrap:anywhere; }
+#next-payment .agenda-payment-amount {
+  grid-area:amount; align-self:start; text-align:end; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+#next-payment .agenda-payment-date { grid-area:date; min-width:0; line-height:1.25; overflow-wrap:anywhere; }
+#next-payment .agenda-payment-date time { white-space:nowrap; }
+#next-payment :is(.agenda-week-card,.agenda-overdue-card) .agenda-due-entry .agenda-pay-control {
+  grid-area:action; position:relative; display:grid; place-items:center;
+  inline-size:44px; block-size:44px; min-block-size:44px; margin:0; padding:0;
+  border:1px solid var(--ruta-border,var(--line)); border-radius:10px;
+  color:var(--acc); background:var(--ruta-raised,var(--card)); cursor:pointer;
+}
+#next-payment .agenda-pay-control input {
+  position:absolute; inset:-1px; inline-size:44px; block-size:44px; max-inline-size:none;
+  margin:0; opacity:0; cursor:pointer;
+}
+#next-payment .agenda-pay-control:has(input:focus-visible) { outline:2px solid var(--acc); outline-offset:2px; }
+#next-payment .agenda-pay-control:has(input:checked) { background:var(--ruta-active,var(--acc)); color:var(--ruta-on-active,var(--accink)); }
+#next-payment .agenda-pay-control svg {
+  fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+}
+#next-payment .agenda-due-entry .payment-transaction-error { grid-column:1/-1; }

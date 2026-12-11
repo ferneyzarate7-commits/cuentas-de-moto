@@ -1,0 +1,74 @@
+"""Inicio date and agenda entries, using synthetic obligations only."""
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+root = Path(__file__).resolve().parents[1]/"public"
+host = "agenda-layout.test"
+with sync_playwright() as w:
+    b=w.webkit.launch()
+    for width,theme in ((320,"dark"),(402,"dark"),(402,"light")):
+        p=b.new_page(viewport={"width":width,"height":874},is_mobile=True,has_touch=True,color_scheme=theme,timezone_id="America/Bogota")
+        p.clock.set_fixed_time(datetime(2026,12,30,16,tzinfo=timezone.utc))
+        p.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
+        errors=[]
+        p.on("pageerror",lambda e:errors.append(str(e)))
+        def route(req):
+            u=urlsplit(req.request.url); f=root/(u.path.lstrip("/") or "index.html")
+            if u.netloc!=host or not f.is_file() or f.parent!=root: return req.abort()
+            if f.name=="supabase.js":
+                return req.fulfill(body="window.MotoCloud={currentUser:async()=>null};",content_type="application/javascript")
+            req.fulfill(path=f)
+        p.route("**/*",route); p.goto("https://"+host)
+        p.evaluate("""() => {
+            S.b.cat={};S.b.e=[];S.b.paidOutside=[];S.b.occurrenceMarks=[];
+            S.vehicleObligations=[
+              {id:'d',name:'Obligación con nombre largo para pantallas estrechas',date:'2027-01-03',amount:3100000},
+              {id:'v',name:'Vencido',date:'2026-12-29',amount:38000},
+              {id:'b',name:'Pago B',date:'2027-01-02',amount:950000},
+              {id:'a',name:'Pago A',date:'2027-01-01',amount:1250000},
+              {id:'c',name:'Pago C',date:'2027-01-02',amount:2900000}];
+            all();
+        }""")
+        home=p.locator("#home-payment-summary")
+        expect(home.locator("time")).to_have_count(1)
+        expect(home.locator("time")).to_have_attribute("datetime","2027-01-01")
+        expect(home.locator("time")).to_have_text("1 ene 2027")
+        expect(home).to_contain_text("Semana 53 · 4 pagos")
+        expect(home).to_contain_text("Vencidos · 1 pago")
+        expect(home.get_by_role("checkbox")).to_have_count(0)
+        p.locator("#ruta-open-agenda").tap()
+        week=p.locator('#ruta-agenda-sheet [data-payment-panel="due-week-2026-12-28"]')
+        rows=week.locator(".agenda-due-entry")
+        expect(rows).to_have_count(4)
+        expect(week.get_by_text("Marcar pagado",exact=True)).to_have_count(0)
+        dims=rows.evaluate_all("""items=>{
+            const rect=e=>e.getBoundingClientRect();
+            const dims=items.map(e=>{
+                const row=rect(e),name=rect(e.querySelector('.agenda-payment-name')),
+                      date=rect(e.querySelector('.agenda-payment-date time')),
+                      amount=rect(e.querySelector('.agenda-payment-amount')),
+                      input=rect(e.querySelector('.agenda-pay-control input')),
+                      control=rect(e.querySelector('.agenda-pay-control'));
+                return name.right<=amount.left+.5 && date.right<=control.left+.5 && amount.right<=control.left+.5 &&
+                       control.width>=43.9 && control.height>=43.9 && input.width>0 && input.height>0 && control.right<=row.right+.5 &&
+                       Math.abs(name.left-date.left)<.5 && [amount.right,control.right].every(Number.isFinite);
+            });
+            const rightEdges=items.map(e=>rect(e.querySelector('.agenda-payment-amount')).right);
+            return {ok:dims.every(Boolean) && Math.max(...rightEdges)-Math.min(...rightEdges)<.5, details:items.map(e=>[...e.querySelectorAll(".agenda-payment-name,time,.agenda-payment-amount,.agenda-pay-control,.agenda-pay-control input")].map(x=>rect(x).toJSON()))};
+        }""")
+        assert dims["ok"],(width,dims["details"])
+        # The check icon is a real labelled checkbox, not a decorative icon click.
+        week.get_by_role("checkbox",name="Marcar como pagado: Pago A").tap()
+        expect(home.locator("time")).to_have_attribute("datetime","2027-01-02")
+        expect(home).to_contain_text("Semana 53 · 3 pagos")
+        assert p.evaluate("S.b.occurrenceMarks.length===1 && S.b.e.length===0")
+        p.evaluate("S.vehicleObligations=S.vehicleObligations.filter(p=>p.id==='v');all();")
+        expect(home.locator("time")).to_have_count(0)
+        expect(home).to_contain_text("Vencidos · 1 pago")
+        assert not errors,errors
+        p.close()
+        print(f"PASS Inicio y Agenda {width} {theme}",flush=True)
+    b.close()

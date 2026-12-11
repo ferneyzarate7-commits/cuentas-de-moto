@@ -133,6 +133,29 @@
       });
       if (probe.naturalWidth < 100 || probe.naturalHeight < 100 || probe.naturalWidth * probe.naturalHeight > 16000000)
         throw new Error("Elige una imagen original entre 100 × 100 píxeles y 16 megapíxeles.");
+      if (typeof window.jsQR !== "function")
+        throw new Error("No se pudo comprobar el QR en este dispositivo. Intenta de nuevo.");
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d", {willReadFrequently:true});
+      if (!ctx) throw new Error("No se pudo comprobar el QR en este dispositivo.");
+      let readable = false;
+      try {
+        // Limit work on large phone photos. A second size helps when the QR is small.
+        for (const maxEdge of [900, 1800]) {
+          const scale = Math.min(1, maxEdge / Math.max(probe.naturalWidth, probe.naturalHeight));
+          canvas.width = Math.max(1, Math.round(probe.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(probe.naturalHeight * scale));
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(probe, 0, 0, canvas.width, canvas.height);
+          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          readable = Boolean(window.jsQR(pixels.data, canvas.width, canvas.height, {inversionAttempts:"attemptBoth"}));
+          if (readable || scale === 1) break;
+        }
+      } finally {
+        canvas.width = canvas.height = 0;
+      }
+      if (!readable) throw new Error("No encontramos un QR legible. Usa la imagen original. El QR anterior no cambió.");
     } finally {
       URL.revokeObjectURL(temporary);
     }

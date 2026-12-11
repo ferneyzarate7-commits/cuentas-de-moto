@@ -510,7 +510,7 @@ function renderGC() {
 
 $("gca").onclick = function() {
   const name = $("gcn").value.trim();
-  if (!name || S.gc.includes(name)) return msg("Escribe un nombre de categoría nuevo");
+  if (!name || S.gc.some(existing=>sameRecordLabel(existing,name))) return msg("Escribe un nombre de categoría nuevo");
   S.gc.push(name);
   $("gcn").value = "";
   save();
@@ -530,7 +530,7 @@ $("gcl").onclick = function(event) {
   } else {
     const name = button.parentElement.querySelector("input").value.trim();
     if (name === previous) return;
-    if (!name || S.gc.includes(name) || S.g.some(record => record.c === name && motoGroup(name) !== motoGroup(previous))) {
+    if (!name || S.gc.some((existing,i)=>i!==index&&sameRecordLabel(existing,name)) || S.g.some(record => record.c === name && motoGroup(name) !== motoGroup(previous))) {
       return msg("Escribe un nombre nuevo para la categoría");
     }
     S.gKinds = {...S.gKinds, [name]:motoGroup(previous)};
@@ -694,7 +694,9 @@ function renderHist() {
     const assignedBudget = budgetMonth !== record.f.slice(0,7) && /^\d{4}-(0[1-9]|1[0-2])$/.test(budgetMonth)
       ? '<span class="mute expense-table-detail">Presupuesto: ' +
         esc(expenseBudgetMonthFormat.format(new Date(budgetMonth+"-01T12:00:00"))) + '</span>' : '';
-    return '<tr'+(detail?' class="expense-has-detail"':'')+'><td><time datetime="' + esc(record.f) + '">' + esc(tableDate(record.f)) + '</time></td>' +
+    const fullDate=/^\d{4}-\d{2}-\d{2}$/.test(record.f)?record.f.slice(8)+"/"+record.f.slice(5,7)+"/"+record.f.slice(0,4):dmy(record.f);
+    const shortDate=fullDate!==dmy(record.f)?fullDate.slice(0,5):tableDate(record.f);
+    return '<tr'+(detail?' class="expense-has-detail"':'')+'><td><time datetime="' + esc(record.f) + '" aria-label="' + esc(fullDate) + '" title="' + esc(fullDate) + '">' + esc(shortDate) + '</time></td>' +
       '<td><strong>' + name + '</strong>' +
       assignedBudget + (expenseAwaitingPayment(record)
         ? '<span class="expense-table-detail '+(record.paymentState==="legacy-debit"?"neg":"mute")+'">'+expenseStatus(record)+'</span>'

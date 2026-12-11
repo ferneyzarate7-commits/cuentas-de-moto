@@ -1,0 +1,61 @@
+/* Comparative audit: trend labels, wallet, calendar, expense table, typography and bonus. */
+.ruta-chart-inspector { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:5px; align-items:center; }
+.ruta-chart-inspector > button.sec { height:44px; min-width:44px; width:auto; margin:0; padding:0 8px; }
+.ruta-chart-value { display:block; background:var(--ruta-active); color:var(--ruta-on-active); padding:8px; border-radius:8px; font-size:var(--type-body); font-weight:700; overflow-wrap:anywhere; }
+.ruta-column-chart { display:grid; height:auto; min-height:132px; grid-template-columns:max-content minmax(0,1fr); align-items:start; }
+.ruta-chart-columns { display:grid; grid-template-columns:repeat(var(--ruta-columns), minmax(0,1fr)); grid-template-rows:105px auto; column-gap:2px; position:relative; }
+.ruta-chart-axis { position:relative; min-height:105px; min-width:1.75rem; padding-right:3px; font-size:.6875rem; font-variant-numeric:tabular-nums; color:var(--ruta-muted); text-align:right; white-space:nowrap; }
+.ruta-chart-axis > span { display:block; }
+.ruta-axis-zero, .ruta-axis-bottom { position:absolute; right:3px; bottom:0; }
+.mixed .ruta-axis-zero { bottom:50%; transform:translateY(50%); }
+.losses .ruta-axis-zero { top:0; bottom:auto; }
+.ruta-chart-columns::before { content:""; position:absolute; inset:104px 0 auto; height:1px; background:var(--ruta-muted); pointer-events:none; }
+.losses .ruta-chart-columns::before { top:0; }
+.mixed .ruta-chart-columns::before { top:52px; }
+body .ruta-column-chart .ruta-column { display:grid; grid-row:1 / 3; grid-template-rows:105px 1.4em; gap:3px; place-items:stretch center; min-width:0; min-height:0; width:100%; height:auto; margin:0; padding:0; border:0; box-shadow:none; background:transparent; border-radius:3px; color:var(--ruta-muted); }
+.ruta-chart-bar { display:block; position:relative; width:100%; height:100%; }
+.ruta-chart-bar b { left:50%; transform:translateX(-50%); }
+.ruta-column[aria-pressed="true"] .ruta-chart-bar { background:color-mix(in srgb,var(--ruta-accent) 18%,transparent); border-radius:4px; }
+.ruta-column[aria-pressed="true"] .ruta-gain { background:var(--ruta-accent); }
+.ruta-column-chart .ruta-column time { display:block; font-size:.6875rem; line-height:1.3; font-weight:650; white-space:nowrap; }
+.ruta-column:first-child time { justify-self:start; }
+.ruta-column:last-child time { justify-self:end; }
+.ruta-chart-legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin:3px 0 7px; font-size:var(--type-label); color:var(--ruta-muted); }
+.ruta-chart-legend span:first-child { color:var(--ruta-accent); }
+.ruta-chart-legend span:last-child { color:var(--ruta-neg); }
+@media(max-width:350px) { .ruta-chart-axis { font-size:.625rem; } }
+
+#ruta-wallet-sheet #wallet-list .wallet-name-button { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; min-width:0; min-height:44px; max-height:44px; width:100%; margin:0; padding:3px; line-height:1.2; overflow:hidden; overflow-wrap:anywhere; background:transparent; border:1px solid transparent; border-radius:8px; color:var(--ruta-ink); box-shadow:none; font-size:var(--type-label); }
+#ruta-wallet-sheet #wallet-list .wallet-name-button[aria-pressed="true"] { border-color:var(--ruta-border); background:var(--ruta-active); color:var(--ruta-on-active); }
+#wallet-name-reveal:not([hidden]) { display:grid; gap:2px; margin:7px 0 0; padding:7px 9px; background:var(--ruta-active); color:var(--ruta-on-active); border-radius:9px; overflow-wrap:anywhere; }
+#wallet-name-reveal span { font-size:var(--type-label); }
+#wallet-name-reveal strong { font-size:var(--type-body); }
+
+.fixed-calendar-legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin:7px 0; padding:0; list-style:none; color:var(--ruta-muted); font-size:var(--type-label); }
+.fixed-calendar-legend li { display:flex; gap:5px; align-items:center; }
+.fixed-calendar-legend li::before { content:""; display:block; width:9px; height:9px; }
+.cal-key-today::before { border:1px solid var(--ruta-pos); border-radius:3px; }
+.cal-key-holiday::before { border-bottom:3px solid var(--ruta-neg); transform:translateY(-3px); }
+.cal-key-selected::before { background:var(--ruta-accent); border-radius:2px; }
+#fixed-calendar-grid td.cal-holiday .cal-date[aria-pressed="true"] { background:var(--ruta-active); color:var(--ruta-on-active); text-decoration-color:var(--ruta-neg); outline:1px solid var(--ruta-accent); outline-offset:-1px; }
+#fixed-calendar-grid td.cal-today .cal-date[aria-pressed="true"] { box-shadow:inset 0 0 0 3px var(--ruta-pos), inset 0 0 0 4px var(--ruta-bg); }
+#fixed-calendar-grid td.cal-holiday button:focus-visible { outline:2px dashed var(--ruta-accent); outline-offset:-4px; }
+
+body #hist .expense-movements-table :is(th,td):first-child { width:4rem; }
+body #hist .expense-movements-table :is(th,td):nth-child(3) { width:clamp(5.5rem,24vw,7rem); text-align:right; }
+body #hist .expense-movements-table :is(td:first-child,time) { font-size:var(--type-body)!important; white-space:nowrap; overflow-wrap:normal; font-weight:650; }
+body #hist .expense-movements-table td.expense-table-amount { white-space:nowrap; overflow-wrap:normal; font-size:var(--type-table-data)!important; }
+
+body :is(#moto-panel.d-shell,#settings-dialog.d-shell) .d-title-panel .d-title,
+body #moto-panel.d-shell #moto-redesign h2.d-title,
+body #settings-dialog.d-shell #t-set h2#settings-title { font-size:var(--type-dialog)!important; line-height:1.25; letter-spacing:-.015em; }
+body :is(#moto-panel.d-shell,#settings-dialog.d-shell) .d-sub { font-size:var(--type-body)!important; line-height:1.36; }
+body :is(#moto-panel.d-shell,#settings-dialog.d-shell) h3.d-caption,
+body #moto-panel.d-shell #moto-redesign h3.d-caption { font-size:var(--type-subtitle)!important; line-height:1.3; letter-spacing:.04em; }
+body :is(#moto-panel.d-shell,#settings-dialog.d-shell) .d-head-text,
+body #moto-panel.d-shell #moto-redesign .moto-eyebrow { font-size:var(--type-label)!important; line-height:1.25; }
+
+body #bonus-inline #bonus-editor .bonus-edit-fields { grid-template-columns:minmax(0,1fr) auto; gap:5px 7px; }
+body #bonus-inline #bonus-editor .bonus-amount-field { grid-column:1 / -1; display:grid; gap:3px; min-width:0; align-self:stretch; white-space:normal; }
+body #bonus-inline #bonus-editor .bonus-amount-field input[data-pesos] { width:100%; min-width:0; }
+body #bonus-inline label[for="bonus-included"], body #bonus-inline label:has(#bonus-included) { white-space:normal; }

@@ -61,7 +61,15 @@ function parseVehicleForm(text, previous, obligations, keys) {
     if (value) mo[key] = value;
   };
   const assignPair = (label, first, second) => {
-    const [left, right] = (get(label) || "").split(/\s*[·|]\s*/);
+    let [left, right] = (get(label) || "").split(/\s*[·|]\s*/);
+    // Older templates omitted an empty left slot. Recover the right slot
+    // when its shape is unambiguous, without overwriting the saved left one.
+    if (right === undefined && left) {
+      const rightOnly = label === "Modelo y color" ? !/^\d{4}$/.test(left)
+        : label === "Cilindraje y combustible" ? !/^\d/.test(left)
+        : /^(particular|público|publico|oficial|diplomático|diplomatico)$/i.test(left);
+      if (rightOnly) { right = left; left = ""; }
+    }
     if (left) mo[first] = left;
     if (right) mo[second] = right;
   };

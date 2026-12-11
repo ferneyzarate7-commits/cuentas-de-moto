@@ -98,10 +98,12 @@ function renderWallet(available) {
   $("wallet-inline-note").hidden = !accounts.length;
   if (signature !== walletListSignature) {
     walletListSignature = signature;
+    $("wallet-name-reveal").hidden = true;
+    $("wallet-name-reveal").replaceChildren();
     walletList.innerHTML = accounts.length ? '<ul class="wallet-accounts" role="list">'+accounts.map((a, i) =>
-      '<li class="wallet-account"><label for="wallet-balance-' + i + '">' + esc(a.name) + '</label>' +
+      '<li class="wallet-account"><button type="button" class="wallet-name-button" aria-controls="wallet-name-reveal" aria-pressed="false">' + esc(a.name) + '</button>' +
       '<input id="wallet-balance-' + i + '" class="wallet-inline-amount" data-wallet-key="' + esc(walletKey(a.name)) +
-      '" inputmode="numeric" enterkeyhint="done" aria-describedby="wallet-inline-note" value="' + cop(a.balance) + '">' +
+      '" inputmode="numeric" enterkeyhint="done" aria-label="Saldo de ' + esc(a.name) + '" aria-describedby="wallet-inline-note" value="' + cop(a.balance) + '">' +
       '<button type="button" class="sec wallet-remove" data-remove="' + i + '" aria-label="Eliminar saldo de ' + esc(a.name) + '">' +
       '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></li>').join("")+'</ul>' :
@@ -158,7 +160,23 @@ walletForm.onsubmit = event => {
 };
 
 const inlineAccount = field => walletAccounts().find(a => walletKey(a.name) === field.dataset.walletKey);
+function showWalletAccount(card){
+  const name = card?.querySelector(".wallet-name-button");
+  if(!name)return;
+  const panel=$("wallet-name-reveal");
+  if(name.getAttribute("aria-pressed")==="true"&&!panel.hidden)return;
+  walletList.querySelectorAll(".wallet-name-button").forEach(item=>item.setAttribute("aria-pressed",String(item===name)));
+  const caption=document.createElement("span"),fullName=document.createElement("strong");
+  caption.textContent="Cuenta seleccionada";
+  fullName.textContent=name.textContent;
+  panel.hidden=false;
+  panel.replaceChildren(caption,fullName);
+}
+walletList.addEventListener("click", event=>{
+  if(event.target.closest(".wallet-name-button"))showWalletAccount(event.target.closest(".wallet-account"));
+});
 walletList.addEventListener("focusin", event => {
+  if(event.target.matches(".wallet-name-button, .wallet-inline-amount"))showWalletAccount(event.target.closest(".wallet-account"));
   const field=event.target;
   if(!field.matches(".wallet-inline-amount")) return;
   walletEdits.set(field,inlineAccount(field)?.balance);

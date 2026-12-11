@@ -162,6 +162,23 @@
   saveGoals.id="settings-save-goals";
   const saveApps=button("d-btn d-primary d-full","Guardar comisiones");
   saveApps.id="settings-save-commissions";
+  const saveErrors=new Map([
+    ["costos",saveCosts],["metas",saveGoals],["apps",saveApps]
+  ].map(([key,control])=>{
+    const notice=$node("p","audit2-storage-error");
+    notice.id="settings-"+key+"-storage-error";
+    notice.setAttribute("role","alert");
+    notice.hidden=true;
+    return [key,{control,notice}];
+  }));
+  const showSettingsSaveError=(key,message="")=>{
+    const item=saveErrors.get(key);
+    if(!item) return;
+    const {control,notice}=item;
+    if(!notice.isConnected) control.after(notice);
+    notice.textContent=message;
+    notice.hidden=!message;
+  };
   costs.append(caption("Referencias de operación"),card(...["sg","sk","sm"].map(field)),
     caption("Método aplicado"),card(...["sgm","smm","sfm"].map(field)),saveCosts,$("cpk"));
   metas.append(caption("Ingreso bruto por km"),card($("smeta").closest("fieldset")),
@@ -342,9 +359,10 @@
     if(!save({requireLocal:true})){
       S.s=oldSettings;
       if(freeze)S.d=oldEntries;
-      msg("No se pudieron guardar los ajustes. Tus cambios siguen en el formulario.");
+      showSettingsSaveError(key,"No se pudieron guardar los ajustes. Tus cambios siguen en el formulario; vuelve a intentar.");
       return;
     }
+    showSettingsSaveError(key);
     all();
     decorateApps();
     for(const [id,value] of draft){

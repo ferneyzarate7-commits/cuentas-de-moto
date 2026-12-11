@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         expect(current).not_to_have_attribute("open","")
         current.locator(":scope > summary").tap()
         pending=current.locator('input[data-name="Internet"][data-month="2026-12"]')
-        overdue=current.locator(".next-payment-entry").filter(has=p.locator('input[data-name="Internet"][data-month="2026-12"]')).locator(".next-payment-meta .neg")
+        overdue=current.locator(".next-payment-entry").filter(has=p.locator('input[data-name="Internet"][data-month="2026-12"]')).locator(".agenda-payment-date.neg")
         expect(overdue).to_contain_text("Vencido")
         if theme=="light":
             assert overdue.evaluate("(e)=>getComputedStyle(e).color")=="rgb(180, 35, 24)"
