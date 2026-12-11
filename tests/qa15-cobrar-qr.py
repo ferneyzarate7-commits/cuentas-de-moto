@@ -58,8 +58,16 @@ with sync_playwright() as w:
         import_file(p,b"\x00"*(4*1024*1024+1))
         expect(p.locator("#cobrar-status")).to_contain_text("máximo 4 MB")
         import_file(p,png(100))
-        expect(p.locator("#cobrar-status")).to_have_text("QR guardado en este dispositivo.")
+        expect(p.locator("#cobrar-status")).to_have_text("QR guardado.")
         expect(dialog.get_by_role("img",name="Código de cobro de Nequi")).to_be_visible()
+        expect(dialog.get_by_role("button",name="Cerrar",exact=True)).to_be_visible()
+        expect(dialog.get_by_text("Cuenta que recibe")).to_have_count(0)
+        expect(dialog.get_by_text("Escanea desde la app de tu banco")).to_have_count(0)
+        assert p.locator("#cobrar-image").evaluate("""e=>{
+          const r=e.getBoundingClientRect(),style=getComputedStyle(e);
+          return r.width>=innerWidth-18&&r.height>=r.width&&style.objectFit==='contain';
+        }""")
+        assert dialog.evaluate("e=>e.scrollHeight<=e.clientHeight+1"),width
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
         p.get_by_role("button", name="BBVA",exact=True).tap()
         expect(dialog.get_by_role("img")).to_have_count(0)

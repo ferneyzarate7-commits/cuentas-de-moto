@@ -6,7 +6,7 @@
   if (typeof dialog.showModal !== "function") { open.remove(); return; }
   const buttons = [...dialog.querySelectorAll("[data-cobrar-bank]")];
   const bankNames = new Map([["nequi", "Nequi"], ["bbva", "BBVA"]]);
-  const figure = byId("cobrar-figure"), image = byId("cobrar-image"), bankLabel = byId("cobrar-account");
+  const figure = byId("cobrar-figure"), image = byId("cobrar-image");
   const input = byId("cobrar-file"), importer = byId("cobrar-import"), status = byId("cobrar-status");
   const MAX_BYTES = 4 * 1024 * 1024;
   const codes = new Map();
@@ -56,14 +56,14 @@
     }
     importer.disabled = busy;
     const name = bankNames.get(selected);
-    importer.textContent = (codes.has(selected) ? "Cambiar QR de " : "Agregar QR de ") + name;
+    importer.textContent = codes.has(selected) ? "Cambiar QR" : "Agregar QR de " + name;
+    importer.setAttribute("aria-label", (codes.has(selected) ? "Cambiar QR de " : "Agregar QR de ") + name);
     clearImage();
     const blob = codes.get(selected);
     if (blob) {
       url = URL.createObjectURL(blob);
       image.src = url;
       image.alt = "Código de cobro de " + name;
-      bankLabel.textContent = name;
       figure.hidden = false;
     }
   }
@@ -159,7 +159,7 @@
       await transaction("readwrite", store => store.put({bytes,type:blob.type}, [owner,key]));
       if (requestSession === session && owner === ownerKey()) {
         codes.set(key, blob);
-        report("QR guardado en este dispositivo.");
+        report("QR guardado.");
       }
     } catch (error) {
       if (requestSession === session) report(blob
