@@ -371,14 +371,14 @@ body #hist .expense-movements-table .expense-detail-row > td {
 #next-payment :is(.agenda-week-card,.agenda-overdue-card) .agenda-due-entry {
   display:grid;
   grid-template-columns:minmax(0,1fr) max-content 44px;
-  grid-template-areas:"name amount action" "date date action";
+  grid-template-areas:"name amount action" "date amount action";
   column-gap:8px; row-gap:1px;
   align-items:center; align-content:center;
   justify-content:stretch;
 }
 #next-payment .agenda-payment-name { grid-area:name; min-width:0; overflow-wrap:anywhere; }
 #next-payment .agenda-payment-amount {
-  grid-area:amount; align-self:start; text-align:end; white-space:nowrap; font-variant-numeric:tabular-nums;
+  grid-area:amount; align-self:center; text-align:end; white-space:nowrap; font-variant-numeric:tabular-nums;
 }
 #next-payment .agenda-payment-date { grid-area:date; min-width:0; line-height:1.25; overflow-wrap:anywhere; }
 #next-payment .agenda-payment-date time { white-space:nowrap; }

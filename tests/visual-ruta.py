@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-v1.05-auditoria-20261211")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-v1.06-iconos-pagos-20261211")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -70,6 +70,16 @@ with sync_playwright() as w:
             "$479.000","-$480.000","$480.000"]
         expect(p.locator("#home-journey-metrics")).to_have_text("74 Km | 4.5 Hr")
         check_box(p,"#t-ini")
+        qr, moto, settings = [p.locator(x) for x in ("#cobrar-open", "#moto-trigger", "#settings-menu > summary")]
+        boxes = [item.bounding_box() for item in (qr, moto, settings)]
+        assert all(box and box["width"]>=44 and box["height"]>=44 for box in boxes), boxes
+        assert all(a["x"]+a["width"] <= b["x"]+1 for a,b in zip(boxes,boxes[1:])), boxes
+        assert max(box["y"]+box["height"]/2 for box in boxes)-min(box["y"]+box["height"]/2 for box in boxes)<=1, boxes
+        assert qr.evaluate("el=>el.compareDocumentPosition(document.querySelector('#moto-trigger')) & Node.DOCUMENT_POSITION_FOLLOWING")
+        qr.tap()
+        expect(p.locator("#cobrar-qr")).to_be_visible()
+        p.locator("#cobrar-close").tap()
+        expect(p.locator("#cobrar-qr")).to_be_hidden()
         snap(p,"01-inicio",width,theme)
         p.locator("#wallet-toggle").tap()
         expect(p.locator("#ruta-wallet-sheet")).to_be_visible()
@@ -82,6 +92,23 @@ with sync_playwright() as w:
         expect(p.locator("#wallet-toggle")).to_be_focused()
         p.locator("#ruta-open-agenda").tap()
         expect(p.locator("#ruta-agenda-sheet [data-payment-panel='due-week-2026-12-07']")).to_contain_text("SEMANA 50")
+        payment=p.locator("#ruta-agenda-sheet .agenda-due-entry:visible").first
+        expect(payment).to_be_visible()
+        assert payment.evaluate("""e=>{
+            const midpoint=r=>(r.top+r.bottom)/2;
+            const rect=s=>e.querySelector(s).getBoundingClientRect();
+            const name=rect('.agenda-payment-name'), date=rect('.agenda-payment-date'),
+                  amount=rect('.agenda-payment-amount'), check=rect('.agenda-pay-control');
+            const lineCenter=(Math.min(name.top,date.top)+Math.max(name.bottom,date.bottom))/2;
+            const svg=e.querySelector('.agenda-pay-control svg');
+            const glyph=svg.querySelector('path').getBBox();
+            const glyphCenter=midpoint(svg.getBoundingClientRect())+
+                (glyph.y+glyph.height/2-12)*svg.getBoundingClientRect().height/24;
+            return Math.abs(midpoint(amount)-midpoint(check))<=1 &&
+                Math.abs(lineCenter-midpoint(check))<=1 &&
+                Math.abs(glyphCenter-midpoint(check))<=1 &&
+                amount.right<=check.left && check.width>=44 && check.height>=44;
+        }""")
         snap(p,"03-agenda",width,theme)
         p.locator("#plan-payments").tap()
         expect(p.locator("#ruta-agenda-sheet")).to_be_hidden()

@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.05-auditoria-20261211">
-<meta name="app-version" content="1.05">
+<meta name="release" content="moto-v1.06-iconos-pagos-20261211">
+<meta name="app-version" content="1.06">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -69,7 +69,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/redesign-shell.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-moto.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
-<link rel="stylesheet" href="/visual-ruta.css?v=1.05">
+<link rel="stylesheet" href="/visual-ruta.css?v=1.06">
 <link rel="stylesheet" href="/wallet-qa.css?v=20261209">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-duo">
@@ -106,6 +106,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <body>
 <header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
   
+  <button type="button" class="mast-shortcut" id="cobrar-open" aria-haspopup="dialog" aria-controls="cobrar-qr" aria-label="Cobrar por QR" title="Cobrar por QR"><svg class="ruta-mini-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h3v3h3v3M15 21h3m3-6v2"/></svg></button>
   <button type="button" class="mast-shortcut" id="moto-trigger" aria-controls="moto-panel" aria-expanded="false" aria-haspopup="dialog" aria-label="Abrir Mi moto" title="Abrir Mi moto"><span aria-hidden="true">🏍️</span></button>
   </div><button type="button" id="cloud-account-toggle" class="account-trigger" aria-label="Iniciar sesión" aria-expanded="false" title="Iniciar sesión">👤</button><details id="settings-menu">
   <summary class="settings-trigger" aria-label="Ajustes" aria-controls="t-set" aria-expanded="false" title="Ajustes">⚙️</summary>
@@ -130,7 +131,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <details class="settings-group"><summary>🧹 Limpiar datos</summary><p class="mute">Esta opción elimina datos. Descarga un respaldo primero si quieres conservarlos.</p><label for="reset-scope">Qué quieres borrar</label><select id="reset-scope"><option value="activity">Ingresos y gastos</option><option value="vehicle">Información de la moto</option><option value="all">Todos los datos</option></select><button type="button" id="reset-data" class="sec">Revisar borrado</button><div id="reset-confirmation" hidden><p id="reset-warning"></p><label>Escribe BORRAR<input id="reset-word" autocomplete="off"></label><button type="button" class="sec" id="reset-cancel">Cancelar</button><button type="button" id="reset-confirm" disabled>Confirmar borrado</button></div><p id="reset-result" role="status" class="mute"></p>
   </details>
   </section>
-</details><button type="button" class="mast-shortcut" id="cobrar-open" aria-haspopup="dialog" aria-controls="cobrar-qr" aria-label="Cobrar por QR" title="Cobrar por QR"><svg class="ruta-mini-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h3v3h3v3M15 21h3m3-6v2"/></svg></button></div></header><h1 id="ttl" tabindex="-1">INICIO</h1>
+</details></div></header><h1 id="ttl" tabindex="-1">INICIO</h1>
 
 <section class="card" id="cloud-login" hidden aria-label="Acceso a tu cuenta">
   <h2 id="cloud-login-heading">Accede a tu cuenta</h2>
@@ -321,7 +322,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <div class="journey-live-total"><label for="day-value">Ingreso bruto</label><output id="day-value"></output></div>
       <p id="journey-storage-error" class="audit2-field-error" role="alert" hidden></p>
       <span id="journey-save-description" role="status"></span>
-      <button type="button" id="addD"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg> <span id="ruta-save-journey-text">Guardar jornada</span></button>
+      <button type="button" id="addD"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> <span id="ruta-save-journey-text">Guardar jornada</span></button>
     </div>
   </div><div class="card" id="journey-history" data-work-pane="history"><h2><span aria-hidden="true">🗓️</span> Historial de jornadas</h2><div class="journey-history-filter">
     <label for="journey-history-month">Mes</label>
@@ -2864,11 +2865,11 @@ function renderNextPayment(today, available) {
       '<path d="m5 12 4 4L19 6"/></svg></label>';
     const week=currentWeek(new Date(day+"T12:00:00"));
     return '<div class="next-payment-entry agenda-due-entry">'+
-      '<strong class="agenda-payment-name">'+esc(payment.name)+'</strong><strong class="agenda-payment-amount">'+cop(payment.amount)+'</strong>'+
+      '<strong class="agenda-payment-name">'+esc(payment.name)+'</strong>'+
       '<small class="agenda-payment-date '+(overdue?"neg":"mute")+'">'+(overdue?'Vencido · ':'')+
       '<time datetime="'+esc(day)+'">'+dateText+'</time>'+
       (withWeek?'<span class="agenda-due-week">Semana '+week.number+' · '+esc(agendaMonth.format(dateObject(day)))+'</span>':"")+
-      '</small>'+check+'</div>';
+      '</small><strong class="agenda-payment-amount">'+cop(payment.amount)+'</strong>'+check+'</div>';
   }).join(""):'<p class="mute">'+empty+'</p>';
 
   const overdue=[],upcoming=[],seen=new Set();
