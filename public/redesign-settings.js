@@ -42,7 +42,10 @@
   const appList = $("apl");
   const originalSave = $("saveS");
 
+  const version = document.querySelector('meta[name="app-version"]')?.content;
+  const versionLabel = /^\d+\.\d+(?:\.\d+)?$/.test(version || "") ? "Versión "+version : "Versión sin identificar";
   const routes = {
+    acerca: ["Acerca de esta aplicación","","layers",versionLabel],
     cuenta: ["Cuenta y perfil","Administra el acceso a tus datos.","card","Sin sesión"],
     costos: ["Costos de la moto","Define las referencias y cómo se calculan tus costos.","coin","Gasolina, desgaste y gastos fijos"],
     metas: ["Metas","Define los rangos de ingreso bruto para comparar tus jornadas.","trend","Ingreso bruto por km y por hora","green"],
@@ -143,8 +146,14 @@
   index.append(
     caption("Operación"),list(...["costos","metas","apps","categorias"].map(item)),
     caption("Datos"),list(item("respaldo")),
-    caption("Zona de riesgo"),list(item("limpiar"))
+    caption("Zona de riesgo"),list(item("limpiar")),
+    list(item("acerca"))
   );
+
+  const versionText=$node("strong",null,versionLabel);
+  versionText.id="settings-app-version";
+  routeView("acerca").append(card($node("div",null,"Mi Moto"),versionText));
+  panel.append(views.get("acerca"));
 
   const costs=routeView("costos"), metas=routeView("metas"), apps=routeView("apps");
   const saveCosts=button("d-btn d-primary d-full","Guardar costos");
@@ -237,7 +246,7 @@
       ? (accountToggle.dataset.session==="active" ? "Sesión iniciada" : "Sin sesión")
       : routes[key]?.[1] || "Configura cómo calculas la operación y administras tus datos.";
     eyebrow.textContent=key==="index"?"CONFIGURACIÓN":
-      "AJUSTES / "+(key==="cuenta"?"CUENTA":key==="respaldo"?"DATOS":key==="limpiar"?"ZONA DE RIESGO":"OPERACIÓN");
+      "AJUSTES / "+(key==="cuenta"?"CUENTA":key==="respaldo"?"DATOS":key==="limpiar"?"ZONA DE RIESGO":key==="acerca"?"ACERCA DE":"OPERACIÓN");
     back.hidden=key==="index";
     dialog.scrollTop=0;
     if(focus && dialog.open) title.focus({preventScroll:true});

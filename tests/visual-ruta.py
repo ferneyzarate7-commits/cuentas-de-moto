@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-jornada-sin-cambios-20261211")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-v1.0-20261211")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -179,6 +179,14 @@ with sync_playwright() as w:
             assert p.locator("#settings-dialog :focus").count()==1
             check_box(p,"#settings-dialog")
             p.locator("#settings-dialog .d-back").tap()
+        version=p.locator("meta[name=app-version]").get_attribute("content")
+        expect(p.locator('[data-settings-route="acerca"]')).to_contain_text("Versión "+version)
+        p.locator('[data-settings-route="acerca"]').tap()
+        expect(p.locator("#settings-title")).to_have_text("Acerca de esta aplicación")
+        expect(p.locator("#settings-app-version")).to_have_text("Versión "+version)
+        check_box(p,"#settings-dialog")
+        p.locator("#settings-dialog .d-back").tap()
+        expect(p.locator('[data-settings-route="acerca"]')).to_be_focused()
         p.keyboard.press("Escape")
         assert p.evaluate("JSON.stringify(S)===window.routeBaseline")
         p.locator('nav [data-t="reg"]').tap()
