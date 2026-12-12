@@ -40,7 +40,17 @@ with sync_playwright() as w:
     expect(meta).to_have_count(5)
     assert meta.evaluate_all("""els=>{
       const rs=els.map(e=>e.getBoundingClientRect());
-      return rs.every(r=>r.width>0&&Math.abs(r.width-rs[0].width)<1&&Math.abs(r.height-rs[0].height)<1);
+      const cols=rs.map(r=>r.left).sort((a,b)=>a-b);
+      const summary=els[0].closest('summary').getBoundingClientRect();
+      const firstValue=els[0].querySelector('b,strong').getBoundingClientRect();
+      return rs.every((r,i)=>{
+        const e=els[i], css=getComputedStyle(e);
+        const v=e.querySelector('b,strong').getBoundingClientRect();
+        return r.width>0&&Math.abs(r.width-rs[0].width)<1&&Math.abs(r.height-rs[0].height)<1&&
+          Math.abs(r.top-rs[0].top)<1&&Math.abs(v.top-firstValue.top)<1&&
+          r.left>=summary.left-.01&&r.right<=summary.right+.01&&
+          css.backgroundColor==='rgba(0, 0, 0, 0)'&&css.borderTopWidth==='0px'&&css.boxShadow==='none';
+      })&&cols.slice(1).every((c,i)=>c-cols[i]>=rs[0].width-.01);
     }"""),(theme,width)
     assert p.evaluate("""()=>{
       const a=document.querySelector('#t-ini .hero'), b=document.querySelector('#home-fixed-progress');

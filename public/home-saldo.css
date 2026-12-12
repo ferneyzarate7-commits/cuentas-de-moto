@@ -39,8 +39,8 @@ html body #t-ini #home-fixed-progress {
   margin:0;padding:4px 3px 8px;background:none;border:0;border-top:1px solid var(--ruta-border);border-radius:0;
 }
 html body #t-ini #home-fixed-progress:not([open]) > summary {
-  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto repeat(2,1fr);
-  grid-template-areas:none;gap:5px;padding:0;justify-items:stretch;align-items:stretch;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto;
+  grid-template-areas:none;gap:4px 2px;padding:0;justify-items:stretch;align-items:stretch;
 }
 html body #t-ini #home-fixed-progress > summary > .fixed-top {
   grid-area:auto;grid-column:1/-1;grid-row:1;min-height:29px;
@@ -48,23 +48,23 @@ html body #t-ini #home-fixed-progress > summary > .fixed-top {
 html body #t-ini #home-fixed-progress > summary > .fixed-top b {font-size:clamp(14px,4vw,17px);}
 html body #t-ini #home-fixed-progress:not([open]) > summary :is(#fixed-metrics:not([hidden]),.fixed-result) {display:contents;}
 html body #t-ini #home-fixed-progress:not([open]) > summary :is(.fixed-metric,.home-goal-cell,#fixed-month-left:not([hidden])) {
-  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:2.6em minmax(1.25em,auto);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:2.45em minmax(1.25em,auto);
   align-items:center;justify-items:center;align-content:start;gap:1px;
-  min-width:0;padding:3px 2px;border:1px solid var(--ruta-border);border-radius:9px;
-  background:var(--ruta-card);text-align:center;box-shadow:none;
-  font-size:clamp(9px,2.6vw,11px);line-height:1.12;
+  min-width:0;padding:2px 0;border:0;border-radius:0;
+  background:none;text-align:center;box-shadow:none;
+  font-size:clamp(9px,2.5vw,12px);line-height:1.12;
 }
-html body #t-ini #home-fixed-progress .fixed-metric:nth-child(1) {grid-area:2 / 1 / auto / span 2;}
-html body #t-ini #home-fixed-progress .fixed-metric:nth-child(2) {grid-area:2 / 3 / auto / span 2;}
-html body #t-ini #home-fixed-progress #fixed-month-left {grid-area:2 / 5 / auto / span 2;}
-html body #t-ini #home-fixed-progress #fixed-delta-tile {grid-area:3 / 2 / auto / span 2;}
-html body #t-ini #home-fixed-progress #fixed-days-tile {grid-area:3 / 4 / auto / span 2;}
+html body #t-ini #home-fixed-progress .fixed-metric:nth-child(1) {grid-area:2 / 1;}
+html body #t-ini #home-fixed-progress .fixed-metric:nth-child(2) {grid-area:2 / 2;}
+html body #t-ini #home-fixed-progress #fixed-month-left {grid-area:2 / 3;}
+html body #t-ini #home-fixed-progress #fixed-delta-tile {grid-area:2 / 4;}
+html body #t-ini #home-fixed-progress #fixed-days-tile {grid-area:2 / 5;}
 html body #t-ini #home-fixed-progress:not([open]) #fixed-delta-tile.home-goal-empty {
   grid-area:2 / 1 / -1 / -1;grid-template-rows:1fr;background:none;border:0;justify-items:start;
 }
 html body #t-ini #home-fixed-progress:not([open]) > summary :is(.fixed-metric,.home-goal-cell,#fixed-month-left) > span {color:var(--ruta-muted);}
 html body #t-ini #home-fixed-progress:not([open]) > summary :is(.fixed-metric,.home-goal-cell,#fixed-month-left) > :is(b,strong) {
-  font:780 clamp(11px,3.3vw,16px)/1.08 system-ui,sans-serif;
+  font:780 clamp(10px,3.15vw,16px)/1.08 system-ui,sans-serif;letter-spacing:-.025em;
   min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:center;color:var(--ruta-ink);
   font-variant-numeric:tabular-nums;
 }
