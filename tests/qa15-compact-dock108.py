@@ -20,7 +20,7 @@ def route(r,inset):
 
 with sync_playwright() as w:
  b=w.webkit.launch()
- for width,height,inset,theme in [(320,720,0,"dark"),(390,844,34,"dark"),(402,874,34,"dark"),(430,932,34,"light"),(812,375,21,"dark")]:
+ for width,height,inset,theme in [(320,720,0,"dark"),(390,844,34,"dark"),(402,874,34,"dark"),(430,932,34,"light"),(620,820,0,"light"),(812,375,21,"dark")]:
     p=b.new_page(viewport={"width":width,"height":height},is_mobile=True,has_touch=True,color_scheme=theme,timezone_id="America/Bogota",reduced_motion="reduce")
     p.clock.set_fixed_time(datetime(2026,12,12,13,tzinfo=timezone.utc))
     p.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
@@ -34,9 +34,12 @@ with sync_playwright() as w:
     if width<760:
         geom=nav.evaluate("""e=>{
           const r=e.getBoundingClientRect(),pseudo=getComputedStyle(e,'::after');
+          const card=document.querySelector('#t-ini .hero').getBoundingClientRect();
+          const first=e.firstElementChild.getBoundingClientRect(),last=e.lastElementChild.getBoundingClientRect();
           return {left:r.left,width:r.width,viewport:innerWidth,height:r.height,inset:innerHeight-r.bottom,
             safeHeight:parseFloat(pseudo.height),safeColor:pseudo.backgroundColor,
             pageColor:getComputedStyle(document.body).backgroundColor,radius:getComputedStyle(e).borderRadius,
+            sideOffsets:[first.left-card.left,last.right-card.right],
             buttons:[...e.children].map(b=>{
               const l=b.querySelector('.nav-label'),br=b.getBoundingClientRect(),range=document.createRange();
               range.selectNodeContents(l);
@@ -45,8 +48,9 @@ with sync_playwright() as w:
                 x.left>=br.left-.5&&x.right<=br.right+.5&&x.top>=br.top-.5&&x.bottom<=br.bottom+.5)};
             })};
         }""")
-        assert abs(geom["left"])<.5 and abs(geom["width"]-geom["viewport"])<.5 and abs(geom["height"]-49)<.5,geom
+        assert abs(geom["left"])<.5 and abs(geom["width"]-geom["viewport"])<.5 and abs(geom["height"]-46)<.5,geom
         assert abs(geom["inset"]-inset)<.5 and abs(geom["safeHeight"]-inset)<.5,geom
+        assert all(abs(offset)<1 for offset in geom["sideOffsets"]),geom
         assert geom["safeColor"]==geom["pageColor"] and geom["radius"]=="0px",geom
         assert max(x["width"] for x in geom["buttons"])-min(x["width"] for x in geom["buttons"])<1,geom
         assert all(1<=x["fragments"]<=2 and x["contained"] for x in geom["buttons"]),geom

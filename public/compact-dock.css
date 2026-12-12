@@ -2,15 +2,21 @@
 @media (max-width:759px) {
   :root {
     --moto-dock-safe:env(safe-area-inset-bottom,0px);
-    --moto-dock-height:49px;
+    --moto-dock-height:46px;
+    --moto-page-gutter:clamp(18px,4vw,64px);
+    --moto-page-left:max(var(--moto-page-gutter),env(safe-area-inset-left,0px));
+    --moto-page-right:max(var(--moto-page-gutter),env(safe-area-inset-right,0px));
     --moto-dock-topspace:calc(var(--moto-dock-height) + var(--moto-dock-safe));
     scroll-padding-bottom:calc(var(--moto-dock-topspace) + 8px);
   }
-  html body {padding-bottom:calc(var(--moto-dock-topspace) + 16px);}
+  html body {
+    padding-bottom:calc(var(--moto-dock-topspace) + 16px);
+    padding-left:var(--moto-page-left);padding-right:var(--moto-page-right);
+  }
   html body > nav[aria-label] {
     position:fixed;inset:auto 0 var(--moto-dock-safe);width:100%;
     height:var(--moto-dock-height);min-height:var(--moto-dock-height);max-height:var(--moto-dock-height);
-    padding:1px max(4px,env(safe-area-inset-right,0px)) 0 max(4px,env(safe-area-inset-left,0px));
+    padding:1px var(--moto-page-right) 0 var(--moto-page-left);
     transform:none;border:0;border-top:1px solid var(--ruta-border);border-radius:0;
     box-shadow:none;opacity:1;isolation:isolate;background:var(--ruta-chrome);
     overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none;
@@ -23,8 +29,8 @@
   }
   html body > nav[aria-label] > button {
     position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:19px auto;
-    place-content:center;place-items:center;gap:2px;width:100%;min-width:0;height:47px;min-height:47px;max-height:47px;
-    padding:0 2px;margin:0;border:0;border-radius:9px;box-sizing:border-box;box-shadow:none;background:transparent;
+    place-content:center;place-items:center;gap:2px;width:100%;min-width:0;height:44px;min-height:44px;max-height:44px;
+    padding:4px 2px 0;margin:0;border:0;border-radius:9px;box-sizing:border-box;box-shadow:none;background:transparent;
   }
   html body > nav[aria-label] > button[aria-current="page"] {
     background:color-mix(in srgb,var(--ruta-active) 72%,var(--ruta-chrome));
@@ -38,9 +44,12 @@
   html.moto-keyboard-open body > nav[aria-label] {visibility:hidden;}
   #msg,#undo-last-change {bottom:calc(var(--moto-dock-topspace) + 9px);}
 }
+@media (max-width:560px) {
+  :root {--moto-page-gutter:11px;}
+}
 /* Give long labels the entire cell on small screens and leave a two-line fallback. */
 @media (max-width:360px) {
-  html body > nav[aria-label] > button {padding-inline:0;}
+  html body > nav[aria-label] > button {padding-inline:0;padding-top:2px;}
   html body > nav[aria-label] .nav-label {letter-spacing:-.025em;}
 }
 /* A wide, low landscape iPhone keeps the desktop rail, with all five tabs in view. */
