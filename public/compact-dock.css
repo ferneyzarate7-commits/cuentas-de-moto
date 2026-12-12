@@ -28,18 +28,19 @@
     background:var(--bg);
   }
   html body > nav[aria-label] > button {
-    position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:19px auto;
-    place-content:center;place-items:center;gap:2px;width:100%;min-width:0;height:44px;min-height:44px;max-height:44px;
-    padding:4px 2px 0;margin:0;border:0;border-radius:9px;box-sizing:border-box;box-shadow:none;background:transparent;
+    position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:16px auto;
+    place-content:center;place-items:center;gap:1px;width:100%;min-width:0;height:44px;min-height:44px;max-height:44px;
+    padding:0 2px;margin:0;border:0;border-radius:9px;box-sizing:border-box;box-shadow:none;background:transparent;
   }
   html body > nav[aria-label] > button[aria-current="page"] {
     background:color-mix(in srgb,var(--ruta-active) 72%,var(--ruta-chrome));
     color:var(--ruta-on-active);box-shadow:none;
   }
   html body > nav[aria-label] > button:focus-visible {outline-offset:-3px;}
-  html body > nav[aria-label] .nav-icon {width:19px;height:19px;line-height:1;}
+  html body > nav[aria-label] .nav-icon {width:16px;height:16px;line-height:1;}
+  html body > nav[aria-label] .nav-icon svg {width:16px;height:16px;}
   html body > nav[aria-label] .nav-label {
-    font-size:clamp(9px,2.43vw,11px);line-height:1.13;letter-spacing:0;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+    font-size:clamp(9px,2.43vw,11px);line-height:1.05;letter-spacing:0;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;
   }
   html.moto-keyboard-open body > nav[aria-label] {visibility:hidden;}
   #msg,#undo-last-change {bottom:calc(var(--moto-dock-topspace) + 9px);}
@@ -50,10 +51,8 @@
 /* Give long labels the entire cell on small screens and leave a two-line fallback. */
 @media (max-width:360px) {
   html body > nav[aria-label] > button {
-    padding:0;gap:1px;grid-template-rows:17px auto;
+    padding-inline:0;
   }
-  html body > nav[aria-label] .nav-icon {width:17px;height:17px;}
-  html body > nav[aria-label] .nav-icon svg {width:17px;height:17px;}
   html body > nav[aria-label] .nav-label {
     font-size:clamp(8px,2.62vw,9.35px);line-height:1.05;letter-spacing:-.03em;
   }

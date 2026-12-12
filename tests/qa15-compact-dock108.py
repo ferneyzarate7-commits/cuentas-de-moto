@@ -54,6 +54,17 @@ with sync_playwright() as w:
         assert geom["safeColor"]==geom["pageColor"] and geom["radius"]=="0px",geom
         assert max(x["width"] for x in geom["buttons"])-min(x["width"] for x in geom["buttons"])<1,geom
         assert all(1<=x["fragments"]<=2 and x["contained"] for x in geom["buttons"]),geom
+        # A narrower label (or wider fallback font) can require two lines.
+        # Keep both baselines inside the unchanged 44px touch target.
+        forced=p.add_style_tag(content="html body > nav[aria-label] > button:last-child .nav-label{width:43px;max-width:43px;font:700 11px/1.05 monospace!important}")
+        wrapped=nav.locator("button").last.evaluate("""b=>{
+          const range=document.createRange();range.selectNodeContents(b.querySelector('.nav-label'));
+          const bounds=b.getBoundingClientRect(),lines=[...range.getClientRects()].filter(x=>x.width>0);
+          return [lines.length,lines.every(x=>x.left>=bounds.left-.5&&x.right<=bounds.right+.5&&
+           x.top>=bounds.top-.5&&x.bottom<=bounds.bottom+.5)];
+        }""")
+        assert wrapped==[2,True],wrapped
+        forced.evaluate("e=>e.remove()")
         if inset:
             assert p.evaluate("""()=>document.elementFromPoint(innerWidth/2,innerHeight-1).closest('nav')!==null""")
         p.evaluate("""()=>{
