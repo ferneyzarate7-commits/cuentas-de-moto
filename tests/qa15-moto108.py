@@ -45,7 +45,9 @@ with sync_playwright() as w:
         near=lambda vals:max(vals)-min(vals)<=1
         assert near([x["card"]["width"] for x in boxes]) and near([x["card"]["height"] for x in boxes]),boxes
         assert near([x["title"]["top"]-x["card"]["top"] for x in boxes]),boxes
-        assert near([x["num"]["top"]-x["card"]["top"] for x in boxes]),boxes
+        # Responsive amounts use different font sizes; their shared guide is the line center.
+        assert near([(x["num"]["top"]+x["num"]["bottom"])/2-x["card"]["top"] for x in boxes]),boxes
+        assert all(x["title"]["bottom"]<=x["num"]["top"] for x in boxes),boxes
         for i in range(3): assert abs(boxes[i]["card"]["x"]-boxes[i+3]["card"]["x"])<=1
         for x in boxes:
             assert all(r["left"]>=x["card"]["left"]-.75 and r["right"]<=x["card"]["right"]+.75 for r in x["text"]),x
