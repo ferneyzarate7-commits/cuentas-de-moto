@@ -1,0 +1,104 @@
+/* Saldo protagonista; same canvas, palette, data and navigation. */
+html body #t-ini.on > .home-summary {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch;
+}
+html body #t-ini.on > .home-summary > :not(dialog) {min-width:0;grid-column:1/-1;}
+html body #t-ini.on .home-summary > .hero {
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;align-content:start;
+  min-height:0;margin:0;padding:7px 4px 8px!important;gap:4px;
+  border:0;border-radius:0;background:none;box-shadow:none;
+}
+html body #t-ini.on .home-summary > .hero > .ruta-hero-head {gap:6px;min-height:44px;align-items:center;}
+html body #t-ini.on .home-summary #home-month-title {
+  margin:0;font-size:clamp(13px,3.9vw,18px);line-height:1.15;text-transform:none;letter-spacing:-.018em;text-align:left;
+}
+html body #t-ini.on .home-summary #ruta-hero-month {
+  margin-inline-start:auto;font-size:clamp(9px,2.6vw,11px);
+}
+html body #t-ini.on .home-summary #balance-exact-open {
+  display:grid;place-items:center;min-width:48px;width:auto;min-height:44px;
+  padding:0 3px;margin:0;background:none;border:0;box-shadow:none;
+}
+html body #t-ini.on .home-summary #balance-exact-open > span {font-size:12px;white-space:nowrap;}
+html body #t-ini.on .home-summary > .hero #in.ruta-available {
+  display:block;width:100%;margin:0;padding:0;text-align:center;
+  font-size:clamp(36px,11.4vw,55px)!important;letter-spacing:-.06em;line-height:1.09;
+}
+html body #t-ini.on .home-summary .balance-equation {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:4px 0 0;padding:0;gap:0;border:0;
+}
+html body #t-ini.on .home-summary .balance-equation > div {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
+  gap:2px;align-content:center;justify-items:stretch;margin:0;padding:2px 5px;border:0;background:none;
+}
+html body #t-ini.on .home-summary .balance-equation > div + div {border-inline-start:1px solid var(--ruta-border);}
+html body #t-ini.on .home-summary .balance-equation > div > * {grid-area:auto;text-align:center;width:100%;}
+html body #t-ini.on .home-summary .balance-equation > div > b {font-size:clamp(14px,4.4vw,20px)!important;}
+
+html body #t-ini #home-fixed-progress {
+  margin:0;padding:4px 3px 8px;background:none;border:0;border-top:1px solid var(--ruta-border);border-radius:0;
+}
+html body #t-ini #home-fixed-progress:not([open]) > summary {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto repeat(2,1fr);
+  grid-template-areas:none;gap:5px;padding:0;justify-items:stretch;align-items:stretch;
+}
+html body #t-ini #home-fixed-progress > summary > .fixed-top {
+  grid-area:auto;grid-column:1/-1;grid-row:1;min-height:29px;
+}
+html body #t-ini #home-fixed-progress > summary > .fixed-top b {font-size:clamp(14px,4vw,17px);}
+html body #t-ini #home-fixed-progress:not([open]) > summary :is(#fixed-metrics:not([hidden]),.fixed-result) {display:contents;}
+html body #t-ini #home-fixed-progress:not([open]) > summary :is(.fixed-metric,.home-goal-cell,#fixed-month-left:not([hidden])) {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(2.15em,auto) auto;
+  align-items:center;justify-items:center;align-content:center;gap:1px;
+  min-width:0;padding:3px 2px;border:1px solid var(--ruta-border);border-radius:9px;
+  background:var(--ruta-card);text-align:center;box-shadow:none;
+  font-size:clamp(9px,2.6vw,11px);line-height:1.12;
+}
+html body #t-ini #home-fixed-progress .fixed-metric:nth-child(1) {grid-area:2 / 1 / auto / span 2;}
+html body #t-ini #home-fixed-progress .fixed-metric:nth-child(2) {grid-area:2 / 3 / auto / span 2;}
+html body #t-ini #home-fixed-progress #fixed-month-left {grid-area:2 / 5 / auto / span 2;}
+html body #t-ini #home-fixed-progress #fixed-delta-tile {grid-area:3 / 2 / auto / span 2;}
+html body #t-ini #home-fixed-progress #fixed-days-tile {grid-area:3 / 4 / auto / span 2;}
+html body #t-ini #home-fixed-progress:not([open]) #fixed-delta-tile.home-goal-empty {
+  grid-area:2 / 1 / -1 / -1;grid-template-rows:1fr;background:none;border:0;justify-items:start;
+}
+html body #t-ini #home-fixed-progress:not([open]) > summary :is(.fixed-metric,.home-goal-cell,#fixed-month-left) > span {color:var(--ruta-muted);}
+html body #t-ini #home-fixed-progress:not([open]) > summary :is(.fixed-metric,.home-goal-cell,#fixed-month-left) > :is(b,strong) {
+  font:780 clamp(11px,3.3vw,16px)/1.08 system-ui,sans-serif;
+  min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:center;color:var(--ruta-ink);
+  font-variant-numeric:tabular-nums;
+}
+html body #t-ini #home-fixed-progress #fixed-status[data-pace="ahead"] {color:var(--ruta-pos);}
+html body #t-ini #home-fixed-progress #fixed-status[data-pace="behind"] {color:var(--ruta-neg);}
+html body #t-ini #home-fixed-progress #fixed-status::after {content:none;}
+html body #t-ini #home-fixed-progress[open] > summary :is(#fixed-metrics,#fixed-month-left,.fixed-result),
+html body #t-ini #home-fixed-progress [hidden] {display:none!important;}
+
+html body #t-ini #home-payment-summary {margin-block:0;padding:0;border:0;}
+html body #t-ini .home-due-table {
+  margin:1px 0 3px;width:100%;table-layout:fixed;border-collapse:collapse;
+  text-align:left;font-size:clamp(10px,3vw,13px);font-variant-numeric:tabular-nums;
+}
+html body #t-ini .home-due-table :is(th,td) {
+  border:0;border-bottom:1px solid var(--moto-divider);background:none;padding:6px 3px;line-height:1.18;
+  text-align:left;min-width:0;overflow-wrap:anywhere;
+}
+html body #t-ini .home-due-table th {color:var(--ruta-muted);font-size:clamp(9px,2.65vw,11px);font-weight:720;text-transform:none;}
+html body #t-ini .home-due-table .home-due-week-col {width:15%;}
+html body #t-ini .home-due-table .home-due-date-col {width:23%;}
+html body #t-ini .home-due-table .home-due-amount-col {width:25%;}
+html body #t-ini .home-due-table :is(thead th:first-child,th[scope="rowgroup"]) {text-align:center;}
+html body #t-ini .home-due-table th[scope="rowgroup"] {
+  vertical-align:top;font-weight:800;font-size:clamp(11px,3.2vw,14px);color:var(--ruta-accent);
+  background:color-mix(in srgb,var(--ruta-card) 62%,transparent);
+}
+html body #t-ini .home-due-table :is(thead th:last-child,.home-due-amount) {text-align:right;}
+html body #t-ini .home-due-table .home-due-amount {font-weight:760;}
+html body #t-ini .home-due-table tbody + tbody > tr:first-child > :is(th,td) {
+  border-top:2px solid var(--ruta-border);
+}
+html body #t-ini .home-due-table time {white-space:nowrap;}
+html body #t-ini .home-due-table .home-due-late time {color:var(--ruta-neg);font-weight:700;}
+html body #t-ini #ruta-payments {margin-bottom:6px;}
+html body #t-ini #home-fixed-progress:not([open]) > summary #fixed-delta-tile > #fixed-status[data-pace="ahead"] {color:var(--ruta-pos);}
+html body #t-ini #home-fixed-progress:not([open]) > summary #fixed-delta-tile > #fixed-status[data-pace="behind"] {color:var(--ruta-neg);}

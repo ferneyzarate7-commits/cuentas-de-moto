@@ -76,8 +76,8 @@ with sync_playwright() as w:
         expect(p.locator("#in")).to_have_text("$11.000")
         balance_geometry=p.locator(".balance-equation").evaluate("""e=>{let [a,b]=e.children;
           const r=a.getBoundingClientRect(),s=b.getBoundingClientRect();
-          return {ok:Math.abs(r.width-s.width)<1&&Math.abs(r.height-s.height)<1&&r.bottom<=s.top+.5&&
-           parseFloat(getComputedStyle(b).borderTopWidth)===1&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)',boxes:[r.toJSON(),s.toJSON()],style:[getComputedStyle(b).borderTopWidth,getComputedStyle(b).backgroundColor]};
+          return {ok:Math.abs(r.width-s.width)<1&&Math.abs(r.height-s.height)<1&&r.right<=s.left+.5&&
+           parseFloat(getComputedStyle(b).borderInlineStartWidth)===1&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)',boxes:[r.toJSON(),s.toJSON()],style:[getComputedStyle(b).borderInlineStartWidth,getComputedStyle(b).backgroundColor]};
         }""")
         assert balance_geometry["ok"],(width,theme,balance_geometry)
         p.locator("#balance-exact-open").tap()

@@ -1,4 +1,4 @@
-"""Verify the two-panel Home design and unframed, percentage-free Home summary with synthetic data."""
+"""Verify Saldo protagonista, five indicators, and the read-only weekly preview."""
 from pathlib import Path
 from urllib.parse import urlsplit
 from datetime import datetime,timezone
@@ -23,31 +23,38 @@ with sync_playwright() as w:
     p.evaluate("""()=>{
       const d='2026-12-12';S.openingBalances={'2026-12':325400};
       S.d=[{id:51,f:d,app:'Didi',ing:82200,com:8000,day:1}];S.k={[d]:{km:50,h:5}};
-      S.b.cat={Internet:80000,Mercado:250000};S.b.payDays={Internet:20};buildBud();all();loadDay();
+      S.b.cat={Internet:80000,Mercado:250000};S.b.payDays={Internet:20};
+      S.vehicleObligations=[
+        {id:'jan',name:'Revisión',date:'2026-12-21',amount:125000},
+        {id:'dec',name:'Parqueadero',date:'2026-12-13',amount:45000}
+      ];
+      buildBud();all();loadDay();
       window.baselineDuo=JSON.stringify(S);
     }""")
     expect(p.locator("#fixed-status")).to_have_text("−$53.800")
-    expect(p.locator("#fixed-days-mini")).to_have_text("8/21 días hábiles")
+    expect(p.locator("#fixed-days-mini")).to_have_text("8/21")
     expect(p.locator("#in")).to_have_text("$399.000")
     expect(p.locator("#home-fixed-progress > summary :is(progress,.fixed-bar)")).to_have_count(0)
     expect(p.locator("#home-balance-rounding")).to_be_hidden()
-    geometry=p.evaluate("""()=>{
-      const r=document.querySelector('#t-ini .hero').getBoundingClientRect();
-      const s=document.querySelector('#home-fixed-progress').getBoundingClientRect();
-      const a=document.querySelector('#in').getBoundingClientRect();
-      const b=document.querySelector('#fixed-month-left b').getBoundingClientRect();
-      return {ok:Math.abs(r.width-s.width)<1 && Math.abs(r.height-s.height)<1 && r.right<s.left &&
-        Math.abs(r.top-s.top)<1 && Math.abs(a.top-b.top)<1 && document.documentElement.scrollWidth<=innerWidth+1, boxes:[r,s,a,b].map(o=>o.toJSON()), scroll:document.documentElement.scrollWidth};
-    }""")
-    assert geometry["ok"],(width,theme,geometry)
-    assert p.locator("#t-ini .hero,#home-fixed-progress,.balance-equation,#fixed-metrics").evaluate_all("""es=>es.every(e=>{
-        const s=getComputedStyle(e);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&
-         s.backgroundImage==='none'&&s.borderTopColor==='rgba(0, 0, 0, 0)';
-    })""")
-    assert p.locator("#t-ini .hero .ruta-hero-head,#home-fixed-progress .fixed-top").evaluate_all(
-        "es=>es.length===2&&es.every(e=>getComputedStyle(e).justifyContent==='center')")
-    assert "vs. meta" in p.locator("#fixed-status").evaluate("e=>getComputedStyle(e,'::after').content")
-    assert p.locator("#t-ini .balance-equation > div:last-child").evaluate("e=>getComputedStyle(e).borderInlineStartWidth==='0px'")
+    meta=p.locator("#home-fixed-progress > summary :is(.fixed-metric,.home-goal-cell,#fixed-month-left)")
+    expect(meta).to_have_count(5)
+    assert meta.evaluate_all("""els=>{
+      const rs=els.map(e=>e.getBoundingClientRect());
+      return rs.every(r=>r.width>0&&Math.abs(r.width-rs[0].width)<1&&Math.abs(r.height-rs[0].height)<1);
+    }"""),(theme,width)
+    assert p.evaluate("""()=>{
+      const a=document.querySelector('#t-ini .hero'), b=document.querySelector('#home-fixed-progress');
+      const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+      return ar.bottom<=br.top&&Math.abs(ar.width-br.width)<1&&getComputedStyle(a).backgroundColor==='rgba(0, 0, 0, 0)'&&
+             document.documentElement.scrollWidth<=innerWidth+1;
+    }"""),(theme,width)
+    payments=p.locator("#home-payment-summary")
+    expect(payments.locator("thead th")).to_have_text(["Semana","Fecha","Concepto","Monto"])
+    expect(payments.locator("tbody[data-week-start='2026-12-07'] th[scope=rowgroup]")).to_have_text("50")
+    assert payments.locator("tbody").count()>=2
+    assert payments.locator("tbody + tbody tr:first-child td").first.evaluate("e=>parseFloat(getComputedStyle(e).borderTopWidth)>=2")
+    expect(payments.locator("tbody[data-week-start='2026-12-07'] tr").first.locator("td")).to_have_text(["13 dic","Parqueadero","$45.000"])
+    assert p.locator("#ruta-payments").evaluate("e=>Boolean(e.compareDocumentPosition(document.querySelector('#wishlist-open'))&Node.DOCUMENT_POSITION_FOLLOWING)")
     p.locator("#balance-exact-open").tap()
     expect(p.locator("#balance-exact-lines dd")).to_have_text(["$325.400","+$74.200","$399.600"])
     expect(p.locator("#home-balance-rounding")).to_be_visible()
@@ -61,6 +68,6 @@ with sync_playwright() as w:
     p.locator("#home-fixed-progress > summary").tap()
     expect(p.locator("#fixed-status")).to_be_visible()
     assert p.evaluate("window.baselineDuo===JSON.stringify(S)")
-    print(f"PASS resumen sin contornos ni porcentaje · {width} {theme}")
+    print(f"PASS Saldo protagonista, cinco indicadores y pagos por semana · {width} {theme}")
     p.close()
  b.close()

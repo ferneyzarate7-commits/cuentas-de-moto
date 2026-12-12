@@ -129,8 +129,11 @@
     monthLeft.innerHTML=monthly?'<span>Falta este mes</span><b>'+monthlyGap+'</b>':"";
     const daysText=pace.elapsed+" de "+pace.days+" días hábiles";
     const compactDays=$("fixed-days-mini");
-    compactDays.hidden=!monthly;
-    compactDays.textContent=monthly?pace.elapsed+"/"+pace.days+" días hábiles":"";
+    $("fixed-days-tile").hidden=!monthly;
+    $("fixed-delta-label").hidden=!monthly;
+    $("fixed-delta-tile").classList.toggle("home-goal-empty",!monthly);
+    compactDays.textContent=monthly?pace.elapsed+"/"+pace.days:"";
+    compactDays.setAttribute("aria-label",daysText);
     const days='<small id="fixed-days">'+daysText+"</small>";
     const pct=(value,max)=>Math.min(100,Math.max(0,max>0?100*value/max:0));
     const bar=(fill,style,mark=null)=>'<span class="fixed-bar '+style+'" aria-hidden="true">'+

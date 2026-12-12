@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.12-resumen-liso-20261212">
-<meta name="app-version" content="1.12">
+<meta name="release" content="moto-v1.13-saldo-protagonista-20261212">
+<meta name="app-version" content="1.13">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -78,7 +78,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/audit-visual.css?v=1">
 <link rel="stylesheet" href="/compact-dock.css?v=1.09">
 <link rel="stylesheet" href="/fondo-continuo.css?v=1.10">
-<link rel="stylesheet" href="/home-month-duo.css?v=1.12">
+<link rel="stylesheet" href="/home-saldo.css?v=1.13">
 <style id="journey-bonus-style">
   #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
   #bonus-inline{margin-top:6px;min-width:0}
@@ -167,16 +167,18 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <p class="continuity-title">Sin internet</p><p id="offline-continuity-text">Puedes seguir trabajando aquí. La sincronización volverá cuando tengas conexión.</p>
 <button id="offline-open-backup" type="button" class="sec">Ver opciones de respaldo</button></aside>
 <div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range moto-date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div><div class="range-feedback"><p id="irange-status" class="mute" role="status"></p><button class="sec range-swap" id="irange-swap" type="button" hidden>Intercambiar</button></div></div><div class="home-summary">
-<div class="home-month-head"><h2>Resumen del mes</h2><time id="ruta-hero-month"></time></div>
 <section class="card hero" aria-labelledby="home-month-title">
-  <div class="ruta-hero-head"><h2 class="home-month-title" id="home-month-title">Disponible del mes</h2></div>
+  <div class="ruta-hero-head">
+    <h2 class="home-month-title" id="home-month-title">Disponible del mes</h2>
+    <time id="ruta-hero-month"></time>
+    <button type="button" id="balance-exact-open" class="balance-exact-open" aria-label="Ver desglose exacto" aria-haspopup="dialog" aria-controls="balance-exact"><span>Exacto <span aria-hidden="true">›</span></span></button>
+  </div>
   <b class="big ruta-available" id="in">$0</b>
   <div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div>
-  <button type="button" id="balance-exact-open" class="balance-exact-open" aria-label="Ver desglose exacto" aria-haspopup="dialog" aria-controls="balance-exact"><span>Exacto <span aria-hidden="true">›</span></span></button>
 </section><dialog id="balance-exact" class="ruta-sheet ruta-detail" aria-labelledby="balance-exact-title"><div class="ruta-sheet-head"><i aria-hidden="true"></i><h2 id="balance-exact-title">Disponible exacto</h2><form method="dialog"><button type="submit" class="sec ruta-sheet-close" aria-label="Cerrar desglose">×</button></form></div><dl id="balance-exact-lines"></dl><p class="mute" id="home-balance-rounding">En Inicio el acumulado y el disponible se redondean hacia abajo.</p></dialog><details id="home-fixed-progress" class="fixed-progress">
   <summary><span class="fixed-top"><b>Meta del presupuesto</b><span aria-hidden="true">›</span></span>
   <span class="fixed-metrics" id="fixed-metrics" hidden></span>
-  <span class="fixed-result"><small id="fixed-status"></small><small id="fixed-days-mini" hidden></small></span>
+  <span class="fixed-result"><span class="home-goal-cell" id="fixed-delta-tile"><span id="fixed-delta-label" hidden>Vs. meta</span><strong id="fixed-status"></strong></span><span class="home-goal-cell" id="fixed-days-tile" hidden><span>Días hábiles</span><strong id="fixed-days-mini"></strong></span></span>
   <span class="fixed-month-left" id="fixed-month-left" hidden></span></summary><div id="fixed-breakdown"></div>
   <details id="fixed-calendar" class="fixed-calendar">
     <summary>Calendario de días hábiles</summary>
@@ -214,7 +216,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <button type="button" class="sec go" data-go="reg" aria-label="Registrar jornada"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Jornada</span></button>
   <button type="button" class="sec go" data-go="gas" id="quick-expense" aria-label="Agregar gasto"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Gasto</span></button>
   <button type="button" class="sec" id="wallet-toggle" aria-controls="wallet-card" aria-expanded="false" aria-label="Cuadre de saldos"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 6h17v13H3zM20 10h-6v5h6m-4-2.5h.01"/></svg><span>Cuadre</span></button>
-</div><button type="button" class="sec wishlist-entry" id="wishlist-open" aria-haspopup="dialog" aria-controls="wishlist-dialog"><span class="wishlist-entry-icon" aria-hidden="true"><svg class="ruta-mini-icon" width="20" height="20" viewBox="0 0 24 24"><path d="M5 9h14v12H5zM3 5h18v4H3zM12 5v16m0-16C9 5 7 4 7 2c3 0 5 1 5 3Zm0 0c3 0 5-1 5-3-3 0-5 1-5 3Z"/></svg></span><span class="wishlist-entry-text"><strong>Lista secreta</strong><small id="wishlist-caption">Deseos y metas de ahorro</small></span><span class="wishlist-entry-chevron" aria-hidden="true">›</span></button><section class="card" id="wallet-card" aria-labelledby="wallet-title" hidden>
+</div><section class="card" id="wallet-card" aria-labelledby="wallet-title" hidden>
 <h2 id="wallet-title">Cuadre de saldos</h2>
 <p class="mute wallet-caption">Compara el disponible del mes con lo que tienes en tus cuentas.</p>
 <div id="wallet-summary" aria-live="polite" aria-atomic="true"></div>
@@ -233,7 +235,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="numeric" enterkeyhint="done" required placeholder="$0">
 <small class="mute" id="opening-origin"></small><button>Confirmar saldo inicial</button><button type="button" class="sec" id="opening-auto" hidden>Usar cierre anterior</button></form></details>
 
-</section></section><div class="card" id="ruta-payments"><div class="ruta-section-head"><h2 id="ruta-payments-title">Próximos pagos</h2><button type="button" class="sec ruta-inline" id="ruta-open-agenda" aria-haspopup="dialog">Ver agenda <svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div><div id="home-payment-summary" class="home-payment-summary"></div><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><header class="home-detail-header"><h2 id="detail-title"></h2><form method="dialog"><button class="sec">Cerrar</button></form></header><div id="detail-body"></div></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
+</section></section><div class="card" id="ruta-payments"><div class="ruta-section-head"><h2 id="ruta-payments-title">Próximos pagos</h2><button type="button" class="sec ruta-inline" id="ruta-open-agenda" aria-haspopup="dialog">Ver agenda <svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div><div id="home-payment-summary" class="home-payment-summary"></div><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><header class="home-detail-header"><h2 id="detail-title"></h2><form method="dialog"><button class="sec">Cerrar</button></form></header><div id="detail-body"></div></dialog><button type="button" class="sec wishlist-entry" id="wishlist-open" aria-haspopup="dialog" aria-controls="wishlist-dialog"><span class="wishlist-entry-icon" aria-hidden="true"><svg class="ruta-mini-icon" width="20" height="20" viewBox="0 0 24 24"><path d="M5 9h14v12H5zM3 5h18v4H3zM12 5v16m0-16C9 5 7 4 7 2c3 0 5 1 5 3Zm0 0c3 0 5-1 5-3-3 0-5 1-5 3Z"/></svg></span><span class="wishlist-entry-text"><strong>Lista secreta</strong><small id="wishlist-caption">Deseos y metas de ahorro</small></span><span class="wishlist-entry-chevron" aria-hidden="true">›</span></button></section><dialog id="moto-panel" aria-label="Mi moto">
   <div class="moto-panel-bar"><button type="button" class="sec settings-close" id="moto-close" aria-label="Cerrar Mi moto" autofocus>×</button></div>
   <section id="t-mot" class="sec-tab on"><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><div id="vehicle-provision" class="vehicle-provision"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden>
   <label for="obn">Selecciona una obligación</label><select id="obn"></select>
@@ -3289,17 +3291,27 @@ function renderNextPayment(today, available) {
   const paidPanel='<details class="paid-payments" data-payment-panel="paid"><summary><span>PAGADOS DEL MES</span><strong class="pos">'+
     cop(paidTotal(paidThisMonth))+'</strong></summary><p class="paid-month-intro mute">Pagos fijos y obligaciones. Se muestran por fecha real cuando está registrada.</p>'+
     historyContent+paidArchive+'</details>';
-  // Inicio summarizes due items; only the agenda exposes the full list and payment actions.
-  const nextGroup=weeks.values().next().value;
-  const nextDay=nextGroup?.due[0]?.date;
-  const nextDateLabel=nextDay?readableDate(nextDay)+(nextDay.slice(0,4)!==todayKey.slice(0,4)?" "+nextDay.slice(0,4):""):"";
-  const dueLabel=count=>count+" "+(count===1?"pago":"pagos");
-  $("home-payment-summary").innerHTML=
-    (nextGroup?'<div class="home-payment-next">'+
-      row("Semana "+nextGroup.week.number+" · "+dueLabel(nextGroup.due.length),cop(sumDue(nextGroup.due)))+
-      '<small class="mute home-payment-next-date">Próximo: <time datetime="'+esc(nextDay)+'">'+esc(nextDateLabel)+'</time></small></div>':"")+
-    (overdue.length?row("Vencidos · "+dueLabel(overdue.length),cop(sumDue(overdue)),"neg"):"")+
-    (!overdue.length&&!nextGroup?'<p class="mute">No hay pagos pendientes.</p>':"");
+  // Inicio shows four items at most, grouped by ISO week, with no payment actions.
+  const homeDue=[...overdue.slice(-1),...upcoming].slice(0,4);
+  const homeDueWeeks=new Map();
+  for(const payment of homeDue){
+    const week=currentWeek(dateObject(payment.date));
+    if(!homeDueWeeks.has(week.start))homeDueWeeks.set(week.start,{week,entries:[]});
+    homeDueWeeks.get(week.start).entries.push(payment);
+  }
+  const homeDueRows=[...homeDueWeeks.values()].map(({week,entries})=>
+    '<tbody data-week-start="'+esc(week.start)+'">'+entries.map((payment,i)=>{
+      const dateText=readableDate(payment.date)+(payment.date.slice(0,4)!==todayKey.slice(0,4)?" "+payment.date.slice(0,4):"");
+      const late=payment.date<todayKey;
+      const weekCell=i===0?'<th scope="rowgroup" rowspan="'+entries.length+'" aria-label="Semana '+week.number+'">'+week.number+'</th>':"";
+      return '<tr'+(late?' class="home-due-late"':'')+'>'+weekCell+
+        '<td><time datetime="'+esc(payment.date)+'"'+(late?' aria-label="'+esc(dateText+", vencido")+'"':'')+'>'+esc(dateText)+'</time></td>'+
+        '<td class="home-due-concept">'+esc(payment.name)+'</td><td class="home-due-amount">'+cop(payment.amount)+'</td></tr>';
+    }).join("")+'</tbody>').join("");
+  $("home-payment-summary").innerHTML=homeDue.length?
+    '<table class="home-due-table" aria-label="Próximos pagos"><colgroup><col class="home-due-week-col"><col class="home-due-date-col"><col><col class="home-due-amount-col"></colgroup>'+
+    '<thead><tr><th scope="col">Semana</th><th scope="col">Fecha</th><th scope="col">Concepto</th><th scope="col">Monto</th></tr></thead>'+homeDueRows+'</table>':
+    '<p class="mute">No hay pagos pendientes.</p>';
   const container=$("next-payment");
   const expanded=new Map([...container.querySelectorAll("[data-payment-panel]")].map(node=>[node.dataset.paymentPanel,{open:node.open,hadItems:node.hasAttribute("data-payment-has-items"),current:node.hasAttribute("data-payment-current")} ]));
   const activeElement=document.activeElement;
@@ -4133,7 +4145,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=moto-auditoria-integral-20261209"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=1.07"></script>
-<script src="/fixed-goal-ui.js?v=1.12"></script>
+<script src="/fixed-goal-ui.js?v=1.13"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
