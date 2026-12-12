@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.07-calendario-qa-20261212">
-<meta name="app-version" content="1.07">
+<meta name="release" content="moto-v1.08-barra-borradores-20261212">
+<meta name="app-version" content="1.08">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -76,6 +76,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/audit15-layout.css?v=4">
 <link rel="stylesheet" href="/cobrar-qr.css?v=1.07">
 <link rel="stylesheet" href="/audit-visual.css?v=1">
+<link rel="stylesheet" href="/compact-dock.css?v=1.08">
 <style id="journey-bonus-style">
   #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
   #bonus-inline{margin-top:6px;min-width:0}
@@ -163,7 +164,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <aside id="offline-continuity" class="continuity-notice continuity-offline" aria-label="Trabajo sin internet" hidden>
 <p class="continuity-title">Sin internet</p><p id="offline-continuity-text">Puedes seguir trabajando aquí. La sincronización volverá cuando tengas conexión.</p>
 <button id="offline-open-backup" type="button" class="sec">Ver opciones de respaldo</button></aside>
-<div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range moto-date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div><div class="range-feedback"><p id="irange-status" class="mute" role="status"></p><button class="sec range-swap" id="irange-swap" type="button" hidden>Intercambiar</button></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><div class="ruta-hero-head"><h2 class="home-month-title" id="home-month-title">Disponible del mes</h2><time id="ruta-hero-month"></time></div><button type="button" id="balance-exact-open" class="balance-exact-open" aria-haspopup="dialog" aria-controls="balance-exact"><b class="big ruta-available" id="in">$0</b><span>Ver desglose exacto <span aria-hidden="true">›</span></span></button><div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div></section><dialog id="balance-exact" class="ruta-sheet ruta-detail" aria-labelledby="balance-exact-title"><div class="ruta-sheet-head"><i aria-hidden="true"></i><h2 id="balance-exact-title">Disponible exacto</h2><form method="dialog"><button type="submit" class="sec ruta-sheet-close" aria-label="Cerrar desglose">×</button></form></div><dl id="balance-exact-lines"></dl><p class="mute">En Inicio el acumulado y el disponible se muestran redondeados hacia abajo.</p></dialog><details id="home-fixed-progress" class="fixed-progress">
+<div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range moto-date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div><div class="range-feedback"><p id="irange-status" class="mute" role="status"></p><button class="sec range-swap" id="irange-swap" type="button" hidden>Intercambiar</button></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><div class="ruta-hero-head"><h2 class="home-month-title" id="home-month-title">Disponible del mes</h2><time id="ruta-hero-month"></time></div><button type="button" id="balance-exact-open" class="balance-exact-open" aria-haspopup="dialog" aria-controls="balance-exact"><b class="big ruta-available" id="in">$0</b><span>Ver desglose exacto <span aria-hidden="true">›</span></span></button><div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div><p id="home-balance-rounding" hidden>Acumulado y disponible redondeados</p></section><dialog id="balance-exact" class="ruta-sheet ruta-detail" aria-labelledby="balance-exact-title"><div class="ruta-sheet-head"><i aria-hidden="true"></i><h2 id="balance-exact-title">Disponible exacto</h2><form method="dialog"><button type="submit" class="sec ruta-sheet-close" aria-label="Cerrar desglose">×</button></form></div><dl id="balance-exact-lines"></dl><p class="mute">En Inicio el acumulado y el disponible se muestran redondeados hacia abajo.</p></dialog><details id="home-fixed-progress" class="fixed-progress">
   <summary><span class="fixed-top"><b>Meta del presupuesto</b><span aria-hidden="true">›</span></span>
   <span class="fixed-metrics" id="fixed-metrics" hidden></span>
   <span class="fixed-result"><small id="fixed-status"></small><small id="fixed-days-mini" hidden></small></span>
@@ -2143,14 +2144,22 @@ motoPanel.addEventListener("click",event=>{
   const {left,right,top,bottom}=motoPanel.getBoundingClientRect();
   if(event.clientX<left || event.clientX>right || event.clientY<top || event.clientY>bottom) closeMotoPanel();
 });
-function showTab(t){
+const tabScrollPositions=new Map();
+function showTab(t,{fromNavigation=false}={}){
   const settings=$("settings-menu"), target=$("t-"+t);
   if(!target) return;
   if(t==="mot"){openMotoPanel();return;}
   if(t==="set"){settings.open=true;return;}
   if(settings.open) settings.open=false;
-  if(target.classList.contains("on")) return;
-  document.querySelector("body > .sec-tab.on")?.classList.remove("on");
+  if(target.classList.contains("on")){
+    if(fromNavigation) window.scrollTo({top:0,left:0,behavior:"instant"});
+    return;
+  }
+  const previous=document.querySelector("body > .sec-tab.on");
+  if(previous){
+    tabScrollPositions.set(previous.id,Math.max(0,window.scrollY));
+    previous.classList.remove("on");
+  }
   target.classList.add("on");
   document.querySelectorAll("nav button").forEach(button=>{
     const active=button.dataset.t===t;
@@ -2161,9 +2170,34 @@ function showTab(t){
   setTtl(t);
   if(t==="res"){renderRes();}
   refreshDateWeekdays(target);
-  window.scrollTo({top:0,left:0,behavior:"instant"});
+  window.scrollTo({top:fromNavigation?(tabScrollPositions.get(target.id)??0):0,left:0,behavior:"instant"});
 }
-document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b){showTab(b.dataset.t)}});
+const primaryNav=document.querySelector("body > nav[aria-label]");
+primaryNav.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-t]");
+  if(button) showTab(button.dataset.t,{fromNavigation:true});
+});
+const dockViewport=matchMedia("(max-width:759px)");
+function refreshDockFocus(){
+  const active=document.activeElement, view=window.visualViewport;
+  const editable=active?.matches?.('textarea,[contenteditable="true"],input:not([readonly]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="file"])');
+  const keyboard=Boolean(dockViewport.matches && view && editable && Math.abs(view.scale-1)<0.05 && innerHeight-view.height>120);
+  document.documentElement.classList.toggle("moto-keyboard-open",keyboard);
+  if(!active?.closest(".sec-tab.on") || keyboard || !dockViewport.matches || active.closest("dialog,[role=dialog],.mast")) return;
+  const rect=active.getBoundingClientRect(), dock=primaryNav.getBoundingClientRect();
+  if(rect.height>0 && rect.bottom>dock.top-8){
+    window.scrollBy({top:Math.ceil(rect.bottom-dock.top+8),left:0,behavior:"instant"});
+  }
+}
+let dockFrame=0;
+function scheduleDockFocus(){
+  if(dockFrame) return;
+  dockFrame=requestAnimationFrame(()=>{dockFrame=0;refreshDockFocus();});
+}
+document.addEventListener("focusin",scheduleDockFocus);
+document.addEventListener("focusout",scheduleDockFocus);
+window.visualViewport?.addEventListener("resize",scheduleDockFocus);
+dockViewport.addEventListener?.("change",scheduleDockFocus);
 function syncApps(){APPS=["Didi","Picap","Uber","Yango","inDrive"].concat(S.ax||[])}
 function cn(n){return new Intl.NumberFormat("es-CO",{maximumFractionDigits:0}).format(Math.round(n||0))}
 function toggleMoreJourneyApps(open){
@@ -2522,7 +2556,7 @@ function selectJourneyDate(date,{fromHistory=false}={}){
     return false;
   }
   journeyFollowsToday=!fromHistory && date===motoDay();
-  if(date!==journeyFormDate){$("f").value=date;loadDay();}
+  if(date!==journeyFormDate){window.MotoFormDrafts?.clear("journey");$("f").value=date;loadDay();}
   return true;
 }
 function loadDay(){
@@ -2634,7 +2668,7 @@ $("addD").onclick=function(){
     return;
   }
   setJourneyStorageError(false);
-  all();journeyFormBaseline=journeyFormSnapshot();updateDayValue();msg("Jornada guardada");
+  all();journeyFormBaseline=journeyFormSnapshot();updateDayValue();window.MotoFormDrafts?.clear("journey");msg("Jornada guardada");
 };
 $("histI").addEventListener("toggle",event=>{
   if(!event.target.matches?.(".journey-row-menu[open]")) return;
@@ -2682,7 +2716,7 @@ function deleteJourney(date) {
     return;
   }
   journeyDeletionRecovery();
-  all();if(date===journeyFormDate) loadDay();
+  all();if(date===journeyFormDate){loadDay();window.MotoFormDrafts?.clear("journey");}
   msg("Jornada borrada");
 }
 $("journey-delete-retry").onclick=()=>{
@@ -2754,7 +2788,7 @@ function shortfallNote(amount,unit=""){
   return '<small class="goal-shortfall">Faltan '+cop(amount)+unit+'</small>';
 }
 function goalRow(label, grossIncome, units, low, high) {
-  if (!(units>0)) return '<div class="gross-rate">— '+label+'</div>';
+  if (!(units>0)) return '<div class="gross-rate gross-rate-empty" aria-label="Sin datos '+label+'">— '+label+'</div>';
   const rate=Math.round(grossIncome/units);
   const [state,mark]=rate<low ? ["goal-missed","↓"] : rate<high ? ["goal-middle","●"] : ["goal-met","✓"];
   return '<div class="gross-rate"><b class="'+state+'">'+mark+' '+cop(rate)+' '+label+'</b></div>';
@@ -3581,6 +3615,7 @@ window.MotoFixedGoalView?.render(t,c,totals.today);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
 const todayNet=totals.today.cashMovement;
 const accumulated=available-todayNet;
+$("home-balance-rounding").hidden=[accumulated,available].every(value=>Math.abs(value-Math.round(value/1000)*1000)<0.000001);
 $("balance-before").textContent=approximateHomeCash(accumulated);
 $("balance-before").title=cop(accumulated);
 $("balance-today").textContent=(todayNet>0?"+":"")+cop(todayNet);
@@ -4072,7 +4107,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=1.07"></script>
-<script src="/expenses.js?v=1.07"></script>
+<script src="/expenses.js?v=1.08"></script>
 <script src="/vehicleform.js?v=1.05"></script>
 <script>
 setupDateWeekdays();
@@ -4080,7 +4115,7 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
-<script src="/sync.js?v=1.07"></script>
+<script src="/sync.js?v=1.08"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=1.05"></script>

@@ -291,6 +291,7 @@ journeyUseRemote.onclick=()=>{
   if(!journeyConflict) return;
   buildDay();
   loadDay();
+  window.MotoFormDrafts?.clear("journey");
   $("km").focus({preventScroll:true});
 };
 journeyUseDraft.onclick=()=>{
@@ -300,6 +301,7 @@ journeyUseDraft.onclick=()=>{
   journeyFormBaseline=journeyConflict.syncedBaseline;
   refreshJourneySaveState();
   clearJourneyConflict();
+  window.MotoFormDrafts?.capture("journey");
   $("addD").focus({preventScroll:true});
 };
 function captureJourneyForm() {
@@ -324,7 +326,7 @@ function restoreJourneyForm(draft) {
   journeyAppBonuses=new Map(draft.appBonuses||[]);
   for (const [id,value] of draft.values) {
     const input=$(id);
-    if (!input) continue;
+    if (!(input instanceof HTMLInputElement) || !$("journey-register").contains(input)) continue;
     if (input.type==="checkbox") input.checked=value;
     else if (input.value!==value) input.value=value;
   }
@@ -338,6 +340,7 @@ function restoreJourneyForm(draft) {
     beginAppBonus(kind);
     $("bonus-amount").value=parts[0];
     $("bonus-included").checked=parts[1];
+    refreshBonusPreview();
   }
   updateDayValue();
 }
@@ -353,6 +356,154 @@ function restoreJourneyPlatformState(draft,{revealNewStored=false}={}) {
     draft.focusInPlatforms ? $("toggle-journey-apps") : null;
   if(target?.getClientRects().length && document.activeElement!==target) target.focus({preventScroll:true});
 }
+function showJourneyDraftConflict(date,syncedBaseline,originalSignature,after,removed) {
+  journeyConflict={syncedBaseline,originalSignature,removed};
+  const hasRemote=Boolean(S.k[date]||S.x[date]||S.d.some(entry=>entry.f===date));
+  const lead=originalSignature!==after
+    ? (hasRemote?"La jornada cambió en otro dispositivo. ":"La jornada se borró en otro dispositivo. ")
+    : "";
+  journeySyncText.textContent=lead+"Tu borrador sigue aquí. "+(removed.length?
+    "Ya no están disponibles estas apps: "+removed.map(([id,value])=>id.slice(2)+": "+value).join(", ")+". Anota esos importes antes de cargar la versión sincronizada.":
+    "Puedes cargar la jornada sincronizada o conservar el borrador y guardarlo cuando lo revises.");
+  journeyUseDraft.disabled=Boolean(removed.length);
+  journeySyncPanel.hidden=false;
+}
+
+// Browser-only working copies. Never put these in S, the cloud queue, or an export.
+// Independent per-form keys prevent a change in one form from replacing the other.
+const formDraftMirror=new Map();
+const formDraftNotice={};
+let recoveringFormDrafts=false;
+for(const [kind,anchor] of [["journey","journey-app-title"],["expense","expense-register"]]){
+  const target=$(anchor), status=document.createElement("p");
+  status.id="local-"+kind+"-draft";
+  status.className="mute";
+  status.setAttribute("role","status");
+  status.hidden=true;
+  if(kind==="journey")target.after(status);
+  else target.querySelector(".expense-register-heading").after(status);
+  formDraftNotice[kind]=status;
+}
+function formDraftStatus(kind,message=""){
+  const node=formDraftNotice[kind];
+  if(node.textContent!==message)node.textContent=message;
+  node.hidden=!message;
+}
+const draftSlot=kind=>cacheKey+"_form-draft-v1_"+kind;
+function writeFormDraft(kind,value){
+  const key=draftSlot(kind), failed="No se pudo actualizar el borrador en este dispositivo. No cierres la app sin guardar.";
+  try {
+    const found=localStorage.getItem(key);
+    if(formDraftMirror.has(key) && formDraftMirror.get(key)!==found){
+      formDraftStatus(kind,"Otra pestaña cambió este borrador. Lo que escribas aquí no se recuperará al recargar.");
+      return false;
+    }
+    const next=value?JSON.stringify(value):null;
+    if(next!==found){
+      if(next===null)localStorage.removeItem(key);
+      else localStorage.setItem(key,next);
+    }
+    formDraftMirror.set(key,next);
+    formDraftStatus(kind,value?"Borrador guardado solo en este dispositivo. Aún no es un movimiento.":"");
+    return true;
+  }catch{
+    formDraftStatus(kind,failed);
+    return false;
+  }
+}
+function captureLocalJourneyDraft(){
+  const draft=captureJourneyForm();
+  if((!draft.edited&&!journeyConflict)||!validISODate(draft.date))return null;
+  return {
+    date:draft.date,signature:journeyConflict?.originalSignature??draft.signature,
+    values:[...new Map([...(journeyConflict?.removed||[]),...draft.values])],
+    appBonuses:[...draft.appBonuses],bonusEditor:draft.bonusEditor,
+    manualHours:draft.manualHours,expanded:draft.expanded,platformsOpen:draft.platformsOpen
+  };
+}
+function restoreLocalJourneyDraft(draft){
+  if(!draft || !validISODate(draft.date) || typeof draft.signature!=="string" ||
+    !Array.isArray(draft.values)||!Array.isArray(draft.appBonuses))return false;
+  if(draft.values.some(pair=>!Array.isArray(pair)||typeof pair[0]!=="string"||
+    !["string","boolean"].includes(typeof pair[1])))return false;
+  const values=new Map(draft.values);
+  // The date is restored through loadDay; it cannot be overridden by a stored input.
+  values.set("f",draft.date);
+  const bonuses=draft.appBonuses.filter(pair=>Array.isArray(pair)&&APPS.includes(pair[0])&&Array.isArray(pair[1]))
+    .map(([app,items])=>[app,items.filter(item=>item&&bonusKinds.includes(item.kind)&&
+      Number.isSafeInteger(item.amount)&&item.amount>0&&typeof item.included==="boolean")]);
+  const be=draft.bonusEditor;
+  const bonusEditor=be&&APPS.includes(be.app)&&bonusKinds.includes(be.kind)&&
+    Array.isArray(be.parts)&&typeof be.parts[0]==="string"&&typeof be.parts[1]==="boolean"?be:null;
+  const removed=[...values].filter(([id,value])=>id.startsWith("i_")&&!APPS.includes(id.slice(2))&&value&&positivePesos(value)!==0);
+  $("f").value=draft.date;
+  journeyFollowsToday=false;
+  loadDay();
+  const baseline=journeyFormBaseline, current=compareJourneyDate(S,draft.date);
+  restoreJourneyForm({...draft,values,appBonuses:bonuses,bonusEditor,
+    manualHours:typeof draft.manualHours==="string"?draft.manualHours:""});
+  toggleMoreJourneyApps(Boolean(draft.platformsOpen)||[...values].some(([id,v])=>
+    id.startsWith("i_") && !PRIMARY_JOURNEY_APPS.includes(id.slice(2)) && Boolean(v)));
+  // A successful record transaction followed by a failed removal must not
+  // turn an identical form back into a conflict or a queued write.
+  if(journeyFormSnapshot()===baseline&&!removed.length)return false;
+  if(current!==draft.signature||removed.length)
+    showJourneyDraftConflict(draft.date,baseline,draft.signature,current,removed);
+  return true;
+}
+function recoverFormDrafts(){
+  recoveringFormDrafts=true;
+  try{
+    for(const kind of ["journey","expense"]){
+      const key=draftSlot(kind);
+      formDraftStatus(kind);
+      try{
+        const raw=localStorage.getItem(key);
+        // Keep a newer draft already typed in this view while sign-in resolved.
+        if(kind==="journey"?captureLocalJourneyDraft():window.MotoExpenseRefresh.captureLocal())continue;
+        formDraftMirror.set(key,raw);
+        if(!raw)continue;
+        const value=JSON.parse(raw);
+        const restored=kind==="journey"?restoreLocalJourneyDraft(value):window.MotoExpenseRefresh.restoreLocal(value);
+        if(restored)formDraftStatus(kind,"Borrador recuperado de este dispositivo. Revisa antes de guardar.");
+        else writeFormDraft(kind,null);
+      }catch{
+        formDraftStatus(kind,"No se pudo recuperar el borrador de este dispositivo. No se cambió ningún movimiento.");
+      }
+    }
+  }finally{recoveringFormDrafts=false;}
+}
+function persistLocalFormDraft(kind,{clearIfClean=false}={}){
+  if(recoveringFormDrafts)return;
+  const v=kind==="journey"?captureLocalJourneyDraft():window.MotoExpenseRefresh.captureLocal();
+  if(v || (clearIfClean && formDraftMirror.get(draftSlot(kind))))writeFormDraft(kind,v);
+}
+window.MotoFormDrafts={
+  capture:persistLocalFormDraft,
+  clear(kind){if(!recoveringFormDrafts&&formDraftMirror.get(draftSlot(kind)))writeFormDraft(kind,null);}
+};
+for(const event of ["input","change"]) document.addEventListener(event,e=>{
+  if(e.target.closest?.("#journey-register") && e.target.id!=="f")
+    persistLocalFormDraft("journey",{clearIfClean:true});
+  if(e.target.closest?.("#expense-register"))
+    persistLocalFormDraft("expense",{clearIfClean:true});
+});
+document.addEventListener("click",e=>{
+  if(e.target.closest?.("#bonus-done,#bonus-cancel,[data-shift-now],#shift-toggle,#toggle-journey-apps"))
+    persistLocalFormDraft("journey",{clearIfClean:true});
+});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest?.("#bonus-inline") && ["Enter","Escape"].includes(e.key))
+    persistLocalFormDraft("journey",{clearIfClean:true});
+});
+const captureFormDraftsBeforePause=()=>{
+  persistLocalFormDraft("journey");
+  persistLocalFormDraft("expense");
+};
+window.addEventListener("pagehide",captureFormDraftsBeforePause);
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)captureFormDraftsBeforePause();
+});
 function displayData(data,{preserveJourney=false,preserveExpense=preserveJourney}={}) {
   if (data.clearedAt) clearLegacyCopies();
   const draft=preserveJourney?captureJourneyForm():null;
@@ -396,16 +547,7 @@ function displayData(data,{preserveJourney=false,preserveExpense=preserveJourney
       refreshJourneySaveState();
     }
     if (activeDraft && (appliedBaseline!==after || removed.length)) {
-      journeyConflict={syncedBaseline,originalSignature:appliedBaseline,removed};
-      const hasRemote=Boolean(S.k[draft.date]||S.x[draft.date]||S.d.some(entry=>entry.f===draft.date));
-      const lead=appliedBaseline!==after
-        ? (hasRemote?"La jornada cambió en otro dispositivo. ":"La jornada se borró en otro dispositivo. ")
-        : "";
-      journeySyncText.textContent=lead+"Tu borrador sigue aquí. "+(removed.length?
-        "Ya no están disponibles estas apps: "+removed.map(([id,value])=>id.slice(2)+": "+value).join(", ")+". Anota esos importes antes de cargar la versión sincronizada.":
-        "Puedes cargar la jornada sincronizada o conservar el borrador y guardarlo cuando lo revises.");
-      journeyUseDraft.disabled=Boolean(removed.length);
-      journeySyncPanel.hidden=false;
+      showJourneyDraftConflict(draft.date,syncedBaseline,appliedBaseline,after,removed);
     } else clearJourneyConflict();
     if(appsChanged || remoteChanged) restoreJourneyPlatformState(draft,{revealNewStored:!activeDraft && remoteChanged});
   }
@@ -521,7 +663,7 @@ resolveButton.onclick = async () => {
     if (selected !== "NUBE" && selected !== "LOCAL") return;
     if (selected === "NUBE") {
       if (!confirm("¿Cargar la versión de la nube y descartar los cambios locales no sincronizados?")) return;
-      displayData(remote.data || blankAccountData(),{preserveExpense:true});
+      displayData(remote.data || blankAccountData(),{preserveJourney:true});
       dirty=false;
     } else if (!confirm("¿Reemplazar la versión de la nube con los cambios de este dispositivo?")) return;
     revision=remote.version;
@@ -564,6 +706,7 @@ function clearIdentityDrafts() {
 }
 function activateCloudUser(user) {
   if (cloudUser?.id === user.id) return;
+  captureFormDraftsBeforePause();
   cloudUser = user;
   refreshGuestImport(false);
   K = rootDataKey + "_user_" + user.id;
@@ -578,6 +721,7 @@ function activateCloudUser(user) {
     displayData(cached.data);
   } else displayData(blankAccountData());
   clearIdentityDrafts();
+  recoverFormDrafts();
 }
 function setupProfileManagement(user, localOnly) {
   let profileUser = user || null;
@@ -743,11 +887,13 @@ function setupCloudLogin() {
       profileNotice("No se pudo cerrar la sesión en este dispositivo. Revisa el almacenamiento e inténtalo de nuevo.");
       return;
     }
+    captureFormDraftsBeforePause();
     cloudUser = null; K = rootDataKey; selectCache(K + "_cloud");
     revision=0; dirty=false; conflict=false; localSaveFailed=false; cloudCopyConfirmed=false; resolveButton.hidden=true;
     const local = guestSnapshot();
     displayData(local || blankAccountData());
     clearIdentityDrafts();
+    recoverFormDrafts();
     profile.setUser(null); refreshGuestImport(false);
     localStatus(true,guestHasWork(local));
     status.textContent = "Sesión cerrada. Los cambios pendientes quedan en este dispositivo hasta que vuelvas a entrar a esa cuenta.";
@@ -756,8 +902,9 @@ function setupCloudLogin() {
   MotoCloud.currentUser().then(user => {
     if (openingGeneration === authGeneration && user && (!localSaveFailed || persist())) {
       activateCloudUser(user); profile.setUser(user); synchronize();
-    }
+    } else if(openingGeneration===authGeneration && !cloudUser) recoverFormDrafts();
   }).catch(() => {
+    if(openingGeneration===authGeneration && !cloudUser) recoverFormDrafts();
     if (openingGeneration === authGeneration) status.textContent = "No se pudo comprobar la sesión. Tus datos locales siguen en este dispositivo.";
   });
 }
@@ -920,7 +1067,7 @@ refreshContinuityNotice();
 acquireLocalWriteLease();
 setInterval(()=>{if(dirty && !document.hidden) synchronize()},15000);
 setupCloudLogin();
-if (portable) localStatus(true,guestHasWork(S));
+if (portable) {recoverFormDrafts();localStatus(true,guestHasWork(S));}
 else if(window.isSecureContext && navigator.serviceWorker && typeof navigator.serviceWorker.register==="function"){
   const version=document.querySelector('meta[name="release"]')?.content;
   if(version && navigator.onLine) {
@@ -1093,7 +1240,7 @@ confirmReset.onclick = async () => {
       revision = saved.version;
       // The confirmed write is authoritative even when this browser cannot cache it.
       dirty=false;
-      displayData(empty);
+      displayData(empty,{preserveJourney:scope==="vehicle"});
       cloudCopyConfirmed=true;
       if (!persist()) statusText("Datos borrados en la nube. No se pudo guardar la copia en este dispositivo.");
       else statusText("✓ Sincronizado con tu cuenta");
@@ -1101,8 +1248,12 @@ confirmReset.onclick = async () => {
       // Never delete the only prior copy before confirming that its replacement can be saved.
       if (!persistCache(JSON.stringify({revision:0,dirty:false,data:empty}))) throw Error("storage");
       dirty=false;
-      displayData(empty);
+      displayData(empty,{preserveJourney:scope==="vehicle"});
       localStatus();
+    }
+    if(scope==="all"||scope==="activity"){
+      window.MotoFormDrafts.clear("journey");window.MotoFormDrafts.clear("expense");
+      clearExpenseForm("moto");
     }
     resetPanel.hidden = true;
     resetWord.value = "";

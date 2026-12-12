@@ -46,8 +46,11 @@ function showExpenseForm() {
   window.MotoTabs?.select("gas", "register");
 }
 
-function replaceExpenseDraft(action, message = "Si abres otro gasto, perderás este borrador.") {
-  if (expenseFormHasDraft()) {
+function expenseDictationDraft() {
+  return $("dictation-panel").hidden?"":$("expense-dictation").value.trim();
+}
+function replaceExpenseDraft(action, message = "Si abres otro gasto, perderás este borrador.", {keepDictation=false}={}) {
+  if (expenseFormHasDraft() || (!keepDictation && expenseDictationDraft())) {
     pendingExpenseReplacement = action;
     $("expense-draft-message").textContent = message;
     showExpenseForm();
@@ -70,6 +73,7 @@ $("expense-draft-discard").onclick = () => {
   const action = pendingExpenseReplacement;
   closeExpenseDraftPrompt();
   action?.();
+  window.MotoFormDrafts?.capture("expense",{clearIfClean:true});
   if (document.activeElement === document.body) $("gv").focus();
 };
 
@@ -181,6 +185,7 @@ $("expense-sync-load").onclick=()=>{
   if (!editingExpense || !expenseSyncConflict) return;
   const {type,record}=matchingExpense(editingExpense.type,editingExpense.id);
   showExpenseRecord(type,record);
+  window.MotoFormDrafts?.clear("expense");
   $("gv").focus({preventScroll:true});
 };
 $("expense-sync-review").onclick=()=>{
@@ -201,6 +206,7 @@ $("expense-sync-review").onclick=()=>{
     restoreExpenseChoices(draft);
     msg("Borrador preparado. Verifica los datos antes de guardar como otro gasto.");
   }
+  window.MotoFormDrafts?.capture("expense",{clearIfClean:true});
   $("gv").focus({preventScroll:true});
 };
 function refreshExpenseDateForToday(day){
@@ -215,8 +221,47 @@ function refreshExpenseDateForToday(day){
   markExpenseFormClean();
   return true;
 }
+function captureLocalExpenseDraft(){
+  const text=$("dictation-panel").hidden?"":$("expense-dictation").value;
+  if(!expenseFormHasDraft()&&!expenseSyncConflict&&!text.trim())return null;
+  return {fields:expenseFormFields(),edit:editingExpense,baseline:expenseDraftBaseline,
+    followsToday:expenseDateFollowsToday,dictation:text};
+}
+function restoreLocalExpenseDraft(draft){
+  const types=["moto","personal"];
+  const validFields=fields=>fields&&types.includes(fields.gt)&&expenseFormFieldIds.every(id=>
+    typeof fields[id]===(id==="expense-budget-next"?"boolean":"string"));
+  if(!validFields(draft?.fields)||typeof draft.baseline!=="string")return false;
+  const old=draft.edit, isEdit=old&&types.includes(old.type)&&Number.isSafeInteger(old.id)&&
+    typeof old.signature==="string"&&validFields(old.fields);
+  if(old&&!isEdit)return false;
+  const found=isEdit?matchingExpense(old.type,old.id):null;
+  if(found?.record)showExpenseRecord(found.type,found.record,{reveal:false});
+  else clearExpenseForm(draft.fields.gt);
+  const storedBaseline=expenseDraftBaseline;
+  if(isEdit){
+    editingExpense=old;
+    $("addG").textContent="Guardar cambios";
+    $("cancel-expense").hidden=false;
+  }
+  restoreExpenseChoices(draft.fields);
+  expenseDateFollowsToday=Boolean(draft.followsToday);
+  if(typeof draft.dictation==="string"&&draft.dictation.trim()){
+    $("dictation-panel").hidden=false;
+    $("expense-dictation").value=draft.dictation;
+  }
+  if(found?.record&&expenseFormSnapshot()===storedBaseline&&found.type===old.type&&
+    expenseEditSource(found.type,found.record)!==old.signature&&!draft.dictation){
+    showExpenseRecord(found.type,found.record,{reveal:false});
+    return false;
+  }
+  expenseDraftBaseline=draft.baseline;
+  if(isEdit && (found.type!==old.type||expenseEditSource(found.type,found.record)!==old.signature))
+    showExpenseConflict(found.type,found.record);
+  return true;
+}
 window.MotoExpenseRefresh={capture:captureExpenseRefresh,restore:refreshOpenExpense,
-  refreshDateForToday:refreshExpenseDateForToday};
+  refreshDateForToday:refreshExpenseDateForToday,captureLocal:captureLocalExpenseDraft,restoreLocal:restoreLocalExpenseDraft};
 
 function motoGroup(category) {
   if (category === "Moto") return "fuel";
@@ -405,7 +450,10 @@ function commitRegisterDeletion({type="moto", expenseId, eventId, flag, detachFl
     S.g=backup.g; S.b=backup.b; S.m=backup.m; S.t=backup.t; S.wallets=backup.wallets;
     return "No se pudo guardar el cambio. Nada se borró. Intenta de nuevo.";
   }
-  if(expense && editingExpense?.id===expenseId && editingExpense.type===type) clearExpenseForm(type);
+  if(expense && editingExpense?.id===expenseId && editingExpense.type===type){
+    clearExpenseForm(type);
+    window.MotoFormDrafts?.clear("expense");
+  }
   all();
   return "";
 }
@@ -549,6 +597,16 @@ function latestExpenseFor(type) {
 function clearExpenseForm(type=$("gt").value) {
   closeExpenseDraftPrompt();
   clearExpenseConflict();
+  if(expenseRecognition){
+    const recognition=expenseRecognition;
+    expenseRecognition=undefined;
+    recognition.onresult=null;recognition.onerror=null;recognition.onend=null;
+    try{recognition.abort();}catch{}
+    $("dictate-expense").textContent="🎙️ Dictar gasto";
+  }
+  $("dictation-panel").hidden=true;
+  $("expense-dictation").value="";
+  $("dictation-result").textContent="";
   editingExpense = null;
   expenseDateFollowsToday = true;
   $("gt").value = type;
@@ -649,6 +707,7 @@ function presetRunningCostExpense(amount) {
   $("gfc").value="";
   const nequi=walletAccounts().find(account=>account.name.trim().toLocaleLowerCase("es-CO")==="nequi");
   updateExpenseWallets(nequi?walletKey(nequi.name):"");
+  window.MotoFormDrafts?.capture("expense");
   renderHist();
   showExpenseForm();
 }
@@ -891,6 +950,7 @@ $("addG").onclick = function() {
   $("gfc").value = "";
   expenseHistoryPage=0;
   clearExpenseForm(type);
+  window.MotoFormDrafts?.clear("expense");
   setExpenseStorageError(false);
   all();
   msg(previous ? "Gasto actualizado" : pending ? "Gasto programado" : "Gasto guardado");
@@ -1033,7 +1093,7 @@ $("edit-categories").onclick = function() {
   $(personal ? "personal-categories" : "moto-categories").scrollIntoView({block:"start"});
 };
 $("cancel-expense").onclick = () => replaceExpenseDraft(
-  () => clearExpenseForm(), "Si cancelas la edición, perderás los cambios sin guardar."
+  () => {clearExpenseForm();window.MotoFormDrafts?.clear("expense");}, "Si cancelas la edición, perderás los cambios sin guardar."
 );
 $("gt").onchange = function() {
   const recent=latestExpenseFor($("gt").value);
@@ -1130,7 +1190,7 @@ $("parse-expense").onclick = () => {
   const text = normalizeDictation($("expense-dictation").value.trim());
   if (!text) { status.textContent = "Dicta o escribe el gasto."; return; }
   replaceExpenseDraft(() => completeExpenseDictation(text, status),
-    "Completar el formulario con el dictado reemplazará lo que escribiste.");
+    "Completar el formulario con el dictado reemplazará lo que escribiste.",{keepDictation:true});
 };
 
 function completeExpenseDictation(text, status) {
@@ -1166,6 +1226,7 @@ function completeExpenseDictation(text, status) {
   updateExpensePaymentFields();
   const missing = [!category && "categoría", !amount && "valor", accounts.length!==1 && "cuenta"].filter(Boolean);
   status.textContent = missing.length ? "Revisa el formulario. Por completar · " + missing.join(", ") + "." : "Revisa el formulario y toca Guardar gasto.";
+  window.MotoFormDrafts?.capture("expense");
 }
 
 let expenseRecognition;

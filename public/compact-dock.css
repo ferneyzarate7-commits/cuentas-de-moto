@@ -1,0 +1,63 @@
+/* Single dock geometry: the menu itself never includes the system gesture area. */
+@media (max-width:759px) {
+  :root {
+    --moto-dock-safe:env(safe-area-inset-bottom,0px);
+    --moto-dock-height:49px;
+    --moto-dock-topspace:calc(var(--moto-dock-height) + var(--moto-dock-safe));
+    scroll-padding-bottom:calc(var(--moto-dock-topspace) + 8px);
+  }
+  html body {padding-bottom:calc(var(--moto-dock-topspace) + 16px);}
+  html body > nav[aria-label] {
+    position:fixed;inset:auto 0 var(--moto-dock-safe);width:100%;
+    height:var(--moto-dock-height);min-height:var(--moto-dock-height);max-height:var(--moto-dock-height);
+    padding:1px max(4px,env(safe-area-inset-right,0px)) 0 max(4px,env(safe-area-inset-left,0px));
+    transform:none;border:0;border-top:1px solid var(--ruta-border);border-radius:0;
+    box-shadow:none;opacity:1;isolation:isolate;background:var(--ruta-chrome);
+    overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch;
+  }
+  html body > nav[aria-label]::before {display:none;}
+  html body > nav[aria-label]::after {
+    display:block;content:"";position:absolute;inset:100% 0 auto;height:var(--moto-dock-safe);
+    background:var(--bg);
+  }
+  html body > nav[aria-label] > button {
+    position:relative;display:grid;grid-template-columns:1fr;grid-template-rows:19px auto;
+    place-content:center;place-items:center;gap:2px;width:100%;min-width:0;height:47px;min-height:47px;max-height:47px;
+    padding:0 2px;margin:0;border:0;border-radius:9px;box-sizing:border-box;box-shadow:none;background:transparent;
+  }
+  html body > nav[aria-label] > button[aria-current="page"] {
+    background:color-mix(in srgb,var(--ruta-active) 72%,var(--ruta-chrome));
+    color:var(--ruta-on-active);box-shadow:none;
+  }
+  html body > nav[aria-label] > button:focus-visible {outline-offset:-3px;}
+  html body > nav[aria-label] .nav-icon {width:19px;height:19px;line-height:1;}
+  html body > nav[aria-label] .nav-label {
+    font-size:clamp(9px,2.43vw,11px);line-height:1.13;letter-spacing:0;max-width:100%;white-space:normal;overflow-wrap:normal;
+  }
+  html.moto-keyboard-open body > nav[aria-label] {visibility:hidden;}
+  #msg,#undo-last-change {bottom:calc(var(--moto-dock-topspace) + 9px);}
+}
+/* A wide, low landscape iPhone keeps the desktop rail, with all five tabs in view. */
+@media (min-width:760px) and (max-height:500px) {
+  html body > nav[aria-label] {
+    padding-block:max(20px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-bottom,0px));
+    gap:4px;overflow-y:auto;
+  }
+  html body > nav[aria-label] > button {height:48px;min-height:48px;max-height:48px;}
+}
+
+#t-ini.on .home-summary .balance-equation {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:0;
+}
+#t-ini.on .home-summary .balance-equation > div {
+  display:grid;grid-template-rows:auto auto;min-width:0;align-content:center;
+  margin:0;padding:1px clamp(3px,1.65vw,8px);border:0;border-radius:0;background:none;box-shadow:none;
+}
+#t-ini.on .home-summary .balance-equation > div + div {border-inline-start:1px solid var(--ruta-border);}
+#t-ini.on .home-summary .balance-equation > div > :is(.big,span) {grid-area:auto;margin:0;}
+#home-balance-rounding {margin:4px 0 0;text-align:center;font-size:clamp(9px,2.4vw,11px);color:var(--ruta-muted);}
+#t-ini.on .home-summary #imini > .gross-tile > .sub:has(.gross-rate-empty) {
+  flex-direction:row;flex-wrap:wrap;align-content:center;align-items:center;gap:3px 7px;
+}
+#t-ini.on .home-summary #imini > .gross-tile > .sub > .goal-shortfall {flex-basis:100%;}
