@@ -2548,7 +2548,7 @@ function refreshJourneyDateForToday(day){
 }
 function selectJourneyDate(date,{fromHistory=false}={}){
   if(!validISODate(date) || (date!==journeyFormDate &&
-    journeyFormSnapshot()!==journeyFormBaseline &&
+    (journeyFormSnapshot()!==journeyFormBaseline || window.MotoJourneyRefresh?.hasConflict?.()) &&
     !confirm("Tienes cambios sin guardar en la jornada del "+fd(journeyFormDate)+
       ". Acepta para descartarlos y cambiar de fecha, o cancela para volver y guardarlos."))){
     $("f").value=journeyFormDate;
@@ -2704,7 +2704,8 @@ function deleteJourney(date) {
   if(!validISODate(date)) return;
   const signature=journeyDeletionSignature(date);
   if(signature==="[[],null,null]") return journeyDeletionRecovery();
-  const losesDraft=date===journeyFormDate && journeyFormSnapshot()!==journeyFormBaseline;
+  const losesDraft=date===journeyFormDate &&
+    (journeyFormSnapshot()!==journeyFormBaseline || window.MotoJourneyRefresh?.hasConflict?.());
   if(!confirm("¿Borrar la jornada de "+fd(date)+"?"+(losesDraft?" También se descartarán sus cambios sin guardar.":""))) return;
   const previous=S;
   S={...previous,d:previous.d.filter(entry=>entry.f!==date),k:{...previous.k},x:{...previous.x}};
