@@ -102,3 +102,8 @@ html body #t-ini .home-due-table .home-due-late time {color:var(--ruta-neg);font
 html body #t-ini #ruta-payments {margin-bottom:6px;}
 html body #t-ini #home-fixed-progress:not([open]) > summary #fixed-delta-tile > #fixed-status[data-pace="ahead"] {color:var(--ruta-pos);}
 html body #t-ini #home-fixed-progress:not([open]) > summary #fixed-delta-tile > #fixed-status[data-pace="behind"] {color:var(--ruta-neg);}
+/* Reserve a square for the disclosure arrow so opening does not widen Meta. */
+html body #t-ini #home-fixed-progress > summary > .fixed-top > span {
+  display:grid;place-items:center;width:18px;height:18px;flex:0 0 18px;line-height:1;
+  align-self:center;transform-origin:50% 50%;
+}
