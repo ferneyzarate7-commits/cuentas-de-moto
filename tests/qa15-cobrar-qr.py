@@ -102,7 +102,9 @@ with sync_playwright() as w:
           const box=e.getBoundingClientRect(), dialog=e.closest('dialog');
           const frame=dialog.getBoundingClientRect();
           return Math.abs((box.top+box.bottom)/2-(frame.top+frame.bottom)/2)<18 &&
-            getComputedStyle(dialog).backgroundImage.includes("data:image/svg+xml");
+            getComputedStyle(dialog).backgroundImage==="none" &&
+            getComputedStyle(dialog).backgroundColor===getComputedStyle(document.body).backgroundColor &&
+            getComputedStyle(e).backgroundColor==="rgb(255, 255, 255)";
         }"""),width
         expect(p.locator("#cobrar-import")).to_be_hidden()
         expect(p.locator("#cobrar-manage-panel")).to_be_hidden()
