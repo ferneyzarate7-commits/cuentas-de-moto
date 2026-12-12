@@ -106,3 +106,21 @@ html body #t-ini.on .home-summary #home-fixed-progress:not([open]) .fixed-result
 html body #t-ini.on .home-summary .balance-equation > div + div {
   border-inline:0;
 }
+
+/* Espejo: identical axes, centered titles and numbers, no enclosing surfaces. */
+html body #t-ini.on .home-summary > .hero > .ruta-hero-head {
+  justify-content:center;text-align:center;
+}
+html body #t-ini.on .home-summary > #home-fixed-progress:not([open]) > summary > .fixed-top {
+  justify-content:center;text-align:center;column-gap:.35em;
+}
+html body #t-ini.on .home-summary > .hero #in.ruta-available,
+html body #t-ini.on .home-summary > #home-fixed-progress:not([open]) #fixed-month-left b {
+  font-size:clamp(23px,7.05vw,35px)!important;
+}
+html body #t-ini.on .home-summary :is(.balance-equation > div,#fixed-metrics .fixed-metric) {
+  grid-template-columns:minmax(0,1fr) minmax(0,.85fr);
+}
+html body #t-ini.on .home-summary #home-fixed-progress:not([open]) #fixed-status:is([data-pace="ahead"],[data-pace="behind"])::after {
+  content:" vs. meta";
+}
