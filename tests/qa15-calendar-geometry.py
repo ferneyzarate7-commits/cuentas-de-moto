@@ -45,11 +45,13 @@ with sync_playwright() as w:
     expect(p.locator('#fixed-calendar-month')).to_have_value('11')
     p.locator('#fixed-calendar-today').tap()
     festive=p.locator('#fixed-calendar [data-day="2026-12-25"] button')
-    y=festive.bounding_box()['y']
+    # Bring the holiday into view before measuring whether selection shifts the calendar.
+    festive.scroll_into_view_if_needed()
+    y=festive.bounding_box()['y']+p.evaluate('window.scrollY')
     festive.tap()
     expect(p.locator('#fixed-calendar-detail')).to_contain_text('Navidad')
     expect(p.locator('#fixed-calendar-today')).to_be_visible()
-    assert abs(festive.bounding_box()['y']-y)<1
+    assert abs(festive.bounding_box()['y']+p.evaluate('window.scrollY')-y)<1
     festive.tap()
     expect(festive).to_have_attribute('aria-pressed','false')
     expect(p.locator('#fixed-calendar-today')).to_be_hidden()
