@@ -61,7 +61,7 @@ with sync_playwright() as w:
         expect(p.locator("#fixed-status")).to_have_text("—")
         expect(p.locator("#fixed-metrics .fixed-metric")).to_have_count(2)
         assert p.locator("#fixed-metrics .fixed-metric").first.evaluate(
-            "e=>Math.abs(e.getBoundingClientRect().top-e.parentElement.querySelector('.fixed-metric:last-child').getBoundingClientRect().top)<1")
+            "e=>{const a=e.getBoundingClientRect(),b=e.parentElement.lastElementChild.getBoundingClientRect();return a.bottom<=b.top+.5&&Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1;}")
         expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
         expect(p.locator("#sd")).to_have_count(0)
         assert p.evaluate("""()=>{
@@ -156,9 +156,9 @@ with sync_playwright() as w:
         expect(p.locator("#fixed-metrics")).to_be_visible()
         expect(p.locator("#fixed-metrics strong")).to_have_text(["$488.000","$480.000"])
         expect(p.locator("#fixed-month-left b")).to_have_text("$1.192.000")
-        assert p.locator("#home-fixed-progress").bounding_box()["height"] <= 112
+        assert abs(p.locator("#home-fixed-progress").bounding_box()["height"]-p.locator("#t-ini .hero").bounding_box()["height"]) < 1
         no_clip(p,"#fixed-metrics")
-        expect(p.locator("#fixed-days-mini")).to_have_text("6 de 21 días hábiles")
+        expect(p.locator("#fixed-days-mini")).to_have_text("6/21 días hábiles")
         cards=p.locator("#fixed-metrics .fixed-metric")
         box_a,box_b=(cards.nth(i).bounding_box() for i in range(2))
         assert abs(box_a["width"]-box_b["width"])<1 and abs(box_a["height"]-box_b["height"])<1

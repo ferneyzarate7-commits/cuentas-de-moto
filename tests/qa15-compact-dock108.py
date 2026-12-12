@@ -34,7 +34,7 @@ with sync_playwright() as w:
     if width<760:
         geom=nav.evaluate("""e=>{
           const r=e.getBoundingClientRect(),pseudo=getComputedStyle(e,'::after');
-          const card=document.querySelector('#t-ini .hero').getBoundingClientRect();
+          const card=document.querySelector('#t-ini .home-summary').getBoundingClientRect();
           const first=e.firstElementChild.getBoundingClientRect(),last=e.lastElementChild.getBoundingClientRect();
           return {left:r.left,width:r.width,viewport:innerWidth,height:r.height,inset:innerHeight-r.bottom,
             safeHeight:parseFloat(pseudo.height),safeColor:pseudo.backgroundColor,
@@ -72,15 +72,17 @@ with sync_playwright() as w:
           S.b.cat={Arriendo:200000};S.b.payDays={Arriendo:20};
           S.d=[{id:33,f:'2026-12-12',app:'Didi',ing:1400,com:.51,day:1}];all();
         }""")
-        expect(p.locator("#home-balance-rounding")).to_be_visible()
+        expect(p.locator("#home-balance-rounding")).to_be_hidden()
         expect(p.locator("#in")).to_have_text("$11.000")
-        assert p.locator(".balance-equation").evaluate("""e=>{let [a,b]=e.children;
+        balance_geometry=p.locator(".balance-equation").evaluate("""e=>{let [a,b]=e.children;
           const r=a.getBoundingClientRect(),s=b.getBoundingClientRect();
-          return Math.abs(r.width-s.width)<1&&r.top===s.top&&r.bottom===s.bottom&&
-           parseFloat(getComputedStyle(b).borderInlineStartWidth)===1&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)';
+          return {ok:Math.abs(r.width-s.width)<1&&Math.abs(r.height-s.height)<1&&r.bottom<=s.top+.5&&
+           parseFloat(getComputedStyle(b).borderTopWidth)===1&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)',boxes:[r.toJSON(),s.toJSON()],style:[getComputedStyle(b).borderTopWidth,getComputedStyle(b).backgroundColor]};
         }""")
+        assert balance_geometry["ok"],(width,theme,balance_geometry)
         p.locator("#balance-exact-open").tap()
         expect(p.locator("#balance-exact-lines dd")).to_have_text(["$10.050","+$1.399,49","$11.449,49"])
+        expect(p.locator("#home-balance-rounding")).to_be_visible()
         p.keyboard.press("Escape")
         expect(p.locator("#balance-exact-open")).to_be_focused()
         assert p.locator(".gross-rate-empty").count()==2

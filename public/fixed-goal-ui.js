@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const stat=(title,value)=>'<span class="fixed-metric"><span>'+title+'</span><strong>'+value+'</strong></span>';
+  const paceText=$("fixed-pace-text");
   const status=$("fixed-status"), stats=$("fixed-metrics"), monthLeft=$("fixed-month-left"), info=$("fixed-breakdown");
   const monthField=$("fixed-calendar-month"),yearField=$("fixed-calendar-year"), prev=$("fixed-prev-month"),next=$("fixed-next-month");
   const grid=$("fixed-calendar-grid"), daysBody=$("fixed-calendar-days"), calendar=$("fixed-calendar");
@@ -126,11 +127,17 @@
     status.setAttribute("aria-label",monthly?state+(delta===null?"":": "+signed(delta)):status.textContent);
     stats.hidden=!monthly;monthLeft.hidden=!monthly;
     stats.innerHTML=monthly?stat(usesAdjustment?"Neto con ajuste":"Neto acumulado",displayedNet)+stat("Meta a hoy",displayedTarget):"";
-    monthLeft.innerHTML=monthly?'<span>Falta para el mes</span><b>'+monthlyGap+'</b>':"";
+    monthLeft.innerHTML=monthly?'<span>Falta este mes</span><b>'+monthlyGap+'</b>':"";
+    // Same exact figures as the comparison; never divide by a zero goal
+    // or imply progress when today's cost projection is pending.
+    const percent=monthly && delta!==null && pace.target>0
+      ? Math.max(0,Math.round(100*compareNet/pace.target)) : null;
+    paceText.hidden=percent===null || !Number.isFinite(percent);
+    paceText.textContent=paceText.hidden?"":percent.toLocaleString("es-CO")+" % de la meta de hoy";
     const daysText=pace.elapsed+" de "+pace.days+" días hábiles";
     const compactDays=$("fixed-days-mini");
     compactDays.hidden=!monthly;
-    compactDays.textContent=monthly?daysText:"";
+    compactDays.textContent=monthly?pace.elapsed+"/"+pace.days+" días hábiles":"";
     const days='<small id="fixed-days">'+daysText+"</small>";
     const pct=(value,max)=>Math.min(100,Math.max(0,max>0?100*value/max:0));
     const bar=(fill,style,mark=null)=>'<span class="fixed-bar '+style+'" aria-hidden="true">'+

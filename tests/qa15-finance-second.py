@@ -48,8 +48,8 @@ with sync_playwright() as w:
         ab,bb=a.bounding_box(),b.bounding_box()
         assert ab and bb and abs(ab['width']-bb['width'])<1 and abs(ab['height']-bb['height'])<1
         av,bv=a.locator('strong').bounding_box(),b.locator('strong').bounding_box()
-        assert abs(av['y']-bv['y'])<1
-        assert p.locator("#home-fixed-progress").bounding_box()["height"]<=112, p.locator("#home-fixed-progress").bounding_box()
+        assert av['y']<bv['y'] and abs((av['x']+av['width'])-(bv['x']+bv['width']))<1
+        assert abs(p.locator("#home-fixed-progress").bounding_box()["height"]-p.locator("#t-ini .hero").bounding_box()["height"]) < 1
 
         p.locator('nav [data-t=res]').tap()
         p.locator('#chips [data-p=cus]').tap()
