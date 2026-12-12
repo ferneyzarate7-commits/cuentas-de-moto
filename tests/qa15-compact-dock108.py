@@ -12,7 +12,7 @@ def route(r,inset):
     if u.hostname!=host or not f.is_relative_to(root) or not f.is_file():return r.abort()
     if f.name=="supabase.js":
         return r.fulfill(body="window.MotoCloud={currentUser:async()=>null};",content_type="application/javascript")
-    if inset and f.suffix==".css":
+    if f.suffix==".css":
         # Use a native-like initial inset, not a runtime variable change.
         css=f.read_text().replace("--moto-dock-safe:env(safe-area-inset-bottom,0px)",f"--moto-dock-safe:{inset}px")
         return r.fulfill(body=css,content_type="text/css")
@@ -29,15 +29,27 @@ with sync_playwright() as w:
     p.goto("https://"+host)
     nav=p.locator("body > nav[aria-label]")
     expect(nav.locator("button")).to_have_count(5)
+    p.evaluate("document.fonts.ready.then(()=>true)")
     assert nav.evaluate("""e=>[...e.children].every(b=>{let r=b.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.bottom<=innerHeight;})""")
     if width<760:
-        assert nav.evaluate("""(e,safe)=>{let r=e.getBoundingClientRect(),p=getComputedStyle(e,'::after'),ch=[...e.children],n=ch[0].offsetWidth;
-          return r.x===0&&r.width===innerWidth&&r.height===49&&Math.abs(innerHeight-r.bottom-safe)<1&&
-            parseFloat(p.height)===safe&&p.backgroundColor===getComputedStyle(document.body).backgroundColor&&
-            getComputedStyle(e).borderRadius==='0px'&&ch.every(x=>Math.abs(x.offsetWidth-n)<=1)&&
-            ch.every(b=>{const l=b.querySelector('.nav-label'),r=b.getBoundingClientRect(),t=l.getBoundingClientRect();
-              return t.left>=r.left&&t.right<=r.right&&t.bottom<=r.bottom&&l.scrollWidth<=l.clientWidth+1;});
-        }""",inset)
+        geom=nav.evaluate("""e=>{
+          const r=e.getBoundingClientRect(),pseudo=getComputedStyle(e,'::after');
+          return {left:r.left,width:r.width,viewport:innerWidth,height:r.height,inset:innerHeight-r.bottom,
+            safeHeight:parseFloat(pseudo.height),safeColor:pseudo.backgroundColor,
+            pageColor:getComputedStyle(document.body).backgroundColor,radius:getComputedStyle(e).borderRadius,
+            buttons:[...e.children].map(b=>{
+              const l=b.querySelector('.nav-label'),br=b.getBoundingClientRect(),range=document.createRange();
+              range.selectNodeContents(l);
+              const fragments=[...range.getClientRects()].filter(x=>x.width>0);
+              return {text:l.innerText,width:br.width,height:br.height,fragments:fragments.length,contained:fragments.every(x=>
+                x.left>=br.left-.5&&x.right<=br.right+.5&&x.top>=br.top-.5&&x.bottom<=br.bottom+.5)};
+            })};
+        }""")
+        assert abs(geom["left"])<.5 and abs(geom["width"]-geom["viewport"])<.5 and abs(geom["height"]-49)<.5,geom
+        assert abs(geom["inset"]-inset)<.5 and abs(geom["safeHeight"]-inset)<.5,geom
+        assert geom["safeColor"]==geom["pageColor"] and geom["radius"]=="0px",geom
+        assert max(x["width"] for x in geom["buttons"])-min(x["width"] for x in geom["buttons"])<1,geom
+        assert all(1<=x["fragments"]<=2 and x["contained"] for x in geom["buttons"]),geom
         if inset:
             assert p.evaluate("""()=>document.elementFromPoint(innerWidth/2,innerHeight-1).closest('nav')!==null""")
         p.evaluate("""()=>{

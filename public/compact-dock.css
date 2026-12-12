@@ -22,7 +22,7 @@
     background:var(--bg);
   }
   html body > nav[aria-label] > button {
-    position:relative;display:grid;grid-template-columns:1fr;grid-template-rows:19px auto;
+    position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:19px auto;
     place-content:center;place-items:center;gap:2px;width:100%;min-width:0;height:47px;min-height:47px;max-height:47px;
     padding:0 2px;margin:0;border:0;border-radius:9px;box-sizing:border-box;box-shadow:none;background:transparent;
   }
@@ -33,10 +33,15 @@
   html body > nav[aria-label] > button:focus-visible {outline-offset:-3px;}
   html body > nav[aria-label] .nav-icon {width:19px;height:19px;line-height:1;}
   html body > nav[aria-label] .nav-label {
-    font-size:clamp(9px,2.43vw,11px);line-height:1.13;letter-spacing:0;max-width:100%;white-space:normal;overflow-wrap:normal;
+    font-size:clamp(9px,2.43vw,11px);line-height:1.13;letter-spacing:0;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;
   }
   html.moto-keyboard-open body > nav[aria-label] {visibility:hidden;}
   #msg,#undo-last-change {bottom:calc(var(--moto-dock-topspace) + 9px);}
+}
+/* Give long labels the entire cell on small screens and leave a two-line fallback. */
+@media (max-width:360px) {
+  html body > nav[aria-label] > button {padding-inline:0;}
+  html body > nav[aria-label] .nav-label {letter-spacing:-.025em;}
 }
 /* A wide, low landscape iPhone keeps the desktop rail, with all five tabs in view. */
 @media (min-width:760px) and (max-height:500px) {
