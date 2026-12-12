@@ -1,7 +1,6 @@
 (() => {
   "use strict";
-  const stat=(title,value)=>'<span class="fixed-metric"><span>'+title+'</span><strong>'+value+'</strong></span>';
-  const status=$("fixed-status"), stats=$("fixed-metrics"), monthLeft=$("fixed-month-left"), info=$("fixed-breakdown");
+  const status=$("fixed-status"), monthLeft=$("fixed-month-left"), info=$("fixed-breakdown");
   const monthField=$("fixed-calendar-month"),yearField=$("fixed-calendar-year"), prev=$("fixed-prev-month"),next=$("fixed-next-month");
   const grid=$("fixed-calendar-grid"), daysBody=$("fixed-calendar-days"), calendar=$("fixed-calendar");
   const detail=$("fixed-calendar-detail"), todayButton=$("fixed-calendar-today");
@@ -124,9 +123,8 @@
     status.dataset.pace=monthly?tone:"";
     status.dataset.caption=monthly?(delta===null?"Cálculo pendiente":delta>0?"adelantado":delta<0?"por debajo":"al día"):"";
     status.setAttribute("aria-label",monthly?state+(delta===null?"":": "+signed(delta)):status.textContent);
-    stats.hidden=!monthly;monthLeft.hidden=!monthly;
-    stats.innerHTML=monthly?stat(usesAdjustment?"Neto con ajuste":"Neto acumulado",displayedNet)+stat("Meta a hoy",displayedTarget):"";
-    monthLeft.innerHTML=monthly?'<span>Falta este mes</span><b>'+monthlyGap+'</b>':"";
+    monthLeft.hidden=!monthly;
+    monthLeft.innerHTML=monthly?'<span>Falta</span><b>'+monthlyGap+'</b>':"";
     const daysText=pace.elapsed+" de "+pace.days+" días hábiles";
     const compactDays=$("fixed-days-mini");
     $("fixed-days-tile").hidden=!monthly;

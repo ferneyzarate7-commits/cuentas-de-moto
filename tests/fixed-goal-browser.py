@@ -59,9 +59,8 @@ with sync_playwright() as w:
             buildBud();all();loadDay();
          }""")
         expect(p.locator("#fixed-status")).to_have_text("—")
-        expect(p.locator("#fixed-metrics .fixed-metric")).to_have_count(2)
-        assert p.locator("#fixed-metrics .fixed-metric").first.evaluate(
-            "e=>{const a=e.getBoundingClientRect(),b=e.parentElement.lastElementChild.getBoundingClientRect();return a.right<=b.left+.5&&Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1;}")
+        expect(p.locator("#fixed-metrics")).to_have_count(0)
+        expect(p.locator("#fixed-month-left > span")).to_have_text("Falta")
         expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
         expect(p.locator("#sd")).to_have_count(0)
         assert p.evaluate("""()=>{
@@ -79,7 +78,7 @@ with sync_playwright() as w:
             && o.dias===3 && Math.round(o.fijos)===100000;
         }""")
         p.locator("#home-fixed-progress > summary").tap()
-        expect(p.locator("#fixed-metrics")).to_be_hidden()
+        expect(p.locator("#fixed-month-left")).to_be_hidden()
         expect(p.locator("#fixed-breakdown .fixed-bar")).to_have_count(2)
         expect(p.locator("#fixed-breakdown")).not_to_contain_text("Inmaculada Concepción")
         expect(p.locator("#home-activity-dates")).to_be_hidden()
@@ -152,14 +151,14 @@ with sync_playwright() as w:
         expect(p.get_by_text("Gasolina y mantenimiento",exact=True)).to_have_count(1)
         expect(p.locator("#fixed-breakdown")).to_contain_text("No se suma otro estimado.")
         expect(p.locator("#fixed-breakdown")).to_contain_text("29%")
+        expect(p.locator("#fixed-breakdown")).to_contain_text("$488.000")
+        expect(p.locator("#fixed-breakdown")).to_contain_text("$480.000")
         p.locator("#home-fixed-progress > summary").tap()
-        expect(p.locator("#fixed-metrics .fixed-metric").first).to_be_visible()
-        expect(p.locator("#fixed-metrics strong")).to_have_text(["$488.000","$480.000"])
         expect(p.locator("#fixed-month-left b")).to_have_text("$1.192.000")
         assert p.locator("#home-fixed-progress").bounding_box()["height"] < 185
         no_clip(p,"#home-fixed-progress")
         expect(p.locator("#fixed-days-mini")).to_have_text("6/21")
-        cards=p.locator("#fixed-metrics .fixed-metric")
+        cards=p.locator("#home-fixed-progress > summary :is(#fixed-month-left,.home-goal-cell)")
         box_a,box_b=(cards.nth(i).bounding_box() for i in range(2))
         assert abs(box_a["width"]-box_b["width"])<1 and abs(box_a["height"]-box_b["height"])<1
 

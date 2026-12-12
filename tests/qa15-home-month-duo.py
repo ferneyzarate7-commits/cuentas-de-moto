@@ -1,4 +1,4 @@
-"""Verify Saldo protagonista, five indicators, and the read-only weekly preview."""
+"""Verify Saldo protagonista, three indicators, and the read-only weekly preview."""
 from pathlib import Path
 from urllib.parse import urlsplit
 from datetime import datetime,timezone
@@ -36,8 +36,10 @@ with sync_playwright() as w:
     expect(p.locator("#in")).to_have_text("$399.000")
     expect(p.locator("#home-fixed-progress > summary :is(progress,.fixed-bar)")).to_have_count(0)
     expect(p.locator("#home-balance-rounding")).to_be_hidden()
-    meta=p.locator("#home-fixed-progress > summary :is(.fixed-metric,.home-goal-cell,#fixed-month-left)")
-    expect(meta).to_have_count(5)
+    meta=p.locator("#home-fixed-progress > summary :is(.home-goal-cell,#fixed-month-left)")
+    expect(meta).to_have_count(3)
+    expect(meta.locator(":scope > span")).to_have_text(["Falta","Vs. meta","Días hábiles"])
+    expect(p.locator("#fixed-metrics")).to_have_count(0)
     assert meta.evaluate_all("""els=>{
       const rs=els.map(e=>e.getBoundingClientRect());
       const cols=rs.map(r=>r.left).sort((a,b)=>a-b);
@@ -72,12 +74,14 @@ with sync_playwright() as w:
     expect(p.locator("#balance-exact-open")).to_be_focused()
     p.locator("#home-fixed-progress > summary").tap()
     expect(p.locator("#fixed-breakdown")).to_be_visible()
+    expect(p.locator("#fixed-breakdown")).to_contain_text("Ya generaste, neto")
+    expect(p.locator("#fixed-breakdown")).to_contain_text("Debías llevar a hoy")
     p.locator("#fixed-calendar > summary").tap()
     expect(p.locator("#fixed-calendar-year")).to_be_visible()
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
     p.locator("#home-fixed-progress > summary").tap()
     expect(p.locator("#fixed-status")).to_be_visible()
     assert p.evaluate("window.baselineDuo===JSON.stringify(S)")
-    print(f"PASS Saldo protagonista, cinco indicadores y pagos por semana · {width} {theme}")
+    print(f"PASS Saldo protagonista, tres indicadores y pagos por semana · {width} {theme}")
     p.close()
  b.close()

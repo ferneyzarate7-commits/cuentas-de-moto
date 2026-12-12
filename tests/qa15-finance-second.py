@@ -44,10 +44,10 @@ with sync_playwright() as w:
         expect(p.locator('#balance-exact-lines dd')).to_have_text(['$10.050','+$1.399,49','$11.449,49'])
         p.get_by_role('button',name='Cerrar desglose').tap()
 
-        a,b=[p.locator('#fixed-metrics .fixed-metric').nth(i) for i in (0,1)]
+        a,b=[p.locator("#home-fixed-progress > summary :is(#fixed-month-left,.home-goal-cell)").nth(i) for i in (0,1)]
         ab,bb=a.bounding_box(),b.bounding_box()
         assert ab and bb and abs(ab['width']-bb['width'])<1 and abs(ab['height']-bb['height'])<1
-        av,bv=a.locator('strong').bounding_box(),b.locator('strong').bounding_box()
+        av,bv=a.locator('b,strong').bounding_box(),b.locator('b,strong').bounding_box()
         assert abs(av['y']-bv['y'])<1 and av['x']<bv['x']
         assert p.locator("#home-fixed-progress").bounding_box()["height"] < 185
 
