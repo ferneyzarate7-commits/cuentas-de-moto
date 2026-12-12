@@ -107,3 +107,13 @@ html body #t-ini #home-fixed-progress > summary > .fixed-top > span {
   display:grid;place-items:center;width:18px;height:18px;flex:0 0 18px;line-height:1;
   align-self:center;transform-origin:50% 50%;
 }
+html body #t-ini #home-fixed-progress[open] > summary > .fixed-top {padding-inline-end:8px;}
+html body #t-ini #home-fixed-progress[open] > summary > .fixed-top > span {
+  transform:none;font-size:0;
+}
+html body #t-ini #home-fixed-progress[open] > summary > .fixed-top > span::after {
+  content:"⌄";font-size:15px;line-height:1;
+}
+html body #t-ini #home-fixed-progress[open] {
+  padding-inline:clamp(8px,2.5vw,12px);
+}
