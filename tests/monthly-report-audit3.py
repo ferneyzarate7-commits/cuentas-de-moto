@@ -42,9 +42,10 @@ with sync_playwright() as w:
         }""")
         page.locator('nav [data-t=bud]').click()
         preview = page.locator('#monthly-report-preview')
-        expect(preview).to_contain_text('Caja: gastos personales pagados$10.000')
-        expect(preview).to_contain_text('Presupuesto: gastos personales asignados$40.000')
-        expect(page.locator('#monthly-report')).to_have_text('Descargar reporte de diciembre de 2026')
+        expect(preview).to_contain_text('Caja$10.000')
+        expect(preview).to_contain_text('Presupuesto$40.000')
+        expect(page.locator('#monthly-report')).to_have_text('Descargar CSV')
+        expect(page.locator('#monthly-report')).to_have_attribute('aria-label','Descargar reporte CSV de diciembre de 2026')
         assert page.locator('#monthly-report').bounding_box()['height'] >= 44
         assert not page.evaluate('document.documentElement.scrollWidth > innerWidth')
         with page.expect_download() as d:
@@ -69,8 +70,8 @@ with sync_playwright() as w:
             'Pagado en noviembre','Pagado en diciembre','Diciembre futuro','Enero futuro'
         ]
         page.locator('#bm').fill('2027-01')
-        expect(preview).to_contain_text('Caja: gastos personales pagados$0')
-        expect(preview).to_contain_text('Presupuesto: gastos personales asignados$10.000')
+        expect(preview).to_contain_text('Caja$0')
+        expect(preview).to_contain_text('Presupuesto$10.000')
         assert not errors, errors
         page.close()
     print('PASS: reporte descargado separa caja y presupuesto, programados, vista y CSV global (320/390/430).')

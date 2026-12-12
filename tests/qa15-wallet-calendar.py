@@ -37,12 +37,12 @@ with sync_playwright() as w:
     }""")
     p.locator("#wallet-toggle").tap()
     row=p.locator(".wallet-account").evaluate_all("""es=>es.map(e=>{
-      const {x,y,width}=e.getBoundingClientRect(), label=e.querySelector(".wallet-name-button"),icon=e.querySelector("button.wallet-remove");
-      return {x,y,w:width,label:label.getBoundingClientRect().height,clamp:getComputedStyle(label).webkitLineClamp,icon:icon.getBoundingClientRect().y}
+      const {x,y,width}=e.getBoundingClientRect(), label=e.querySelector(".wallet-name-button"),amount=e.querySelector(".wallet-inline-amount");
+      return {x,y,w:width,label:label.getBoundingClientRect().height,clamp:getComputedStyle(label).webkitLineClamp,amount:amount.getBoundingClientRect().y}
     })""")
     assert len(row)==4 and row[3]["y"]>row[0]["y"],row
     assert abs(row[3]["x"]-row[1]["x"])<1,row
-    assert max(v["icon"] for v in row[:3])-min(v["icon"] for v in row[:3])<1,row
+    assert max(v["amount"] for v in row[:3])-min(v["amount"] for v in row[:3])<1,row
     assert row[3]["label"]>=44 and row[3]["clamp"]=="2",row
     longname="Billetera auxiliar con un nombre muy largo"
     p.get_by_role("button",name=longname,exact=True).tap()
@@ -77,7 +77,10 @@ with sync_playwright() as w:
     row5=p.locator(".wallet-account").evaluate_all("es=>es.map(e=>e.getBoundingClientRect().toJSON())")
     assert abs((row5[3]["left"]+row5[4]["right"])-(row5[0]["left"]+row5[2]["right"]))<1
     p.evaluate("fail()");p.once("dialog",lambda d:d.accept())
-    p.get_by_role("button",name="Eliminar saldo de Didi",exact=True).tap()
+    remove=p.get_by_role("button",name="Eliminar saldo de Didi",exact=True)
+    expect(remove).to_be_hidden()
+    p.locator("#wallet-manage > summary").tap()
+    remove.tap()
     expect(warning).to_contain_text("No se eliminó")
     assert p.evaluate("base().wallets.length")==5
     p.evaluate("recover()");p.once("dialog",lambda d:d.accept());retry.tap()

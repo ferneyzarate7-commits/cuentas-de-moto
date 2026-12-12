@@ -9,7 +9,7 @@
   holidayList.id="fixed-calendar-holiday-list";
   holidayList.setAttribute("aria-label","Festivos del mes");
   detail.before(holidayList);
-  let shown=0,currentDay="",yearsFrom=0,calendarKey="";
+  let shown=0,currentDay="",yearsFrom=0,calendarKey="",selectedHoliday="";
   const monthLabel=new Intl.DateTimeFormat("es-CO",{month:"long",timeZone:"UTC"});
   const dateLabel=new Intl.DateTimeFormat("es-CO",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
   const titleCase=text=>text[0].toLocaleUpperCase("es-CO")+text.slice(1);
@@ -21,19 +21,19 @@
   function renderCalendar(){
     if(!calendar.open||!currentDay)return;
     const currentYear=Number(currentDay.slice(0,4));
-    const first=monthIndex(currentYear,0),last=monthIndex(currentYear+30,11);
+    const first=monthIndex(currentYear-1,0),last=monthIndex(currentYear+30,11);
     if(shown<first||shown>last)shown=indexOf(currentDay);
     const key=shown+":"+currentDay;
     if(calendarKey===key)return;
     calendarKey=key;
     if(yearsFrom!==currentYear){
-      yearField.replaceChildren(...Array.from({length:31},(_,i)=>new Option(String(currentYear+i),String(currentYear+i))));
+      yearField.replaceChildren(...Array.from({length:32},(_,i)=>new Option(String(currentYear-1+i),String(currentYear-1+i))));
       yearsFrom=currentYear;
     }
     const year=Math.floor(shown/12),i=shown%12;
     yearField.value=String(year);monthField.value=String(i);
     prev.disabled=shown===first;next.disabled=shown===last;
-    todayButton.hidden=shown===indexOf(currentDay);
+    todayButton.hidden=shown===indexOf(currentDay)&&!selectedHoliday;
     const item=MotoFixedGoal.annual(year)[i];
     const firstDate=dateOf(item.month+"-01"), offset=(firstDate.getUTCDay()+6)%7;
     const length=new Date(Date.UTC(year,i+1,0)).getUTCDate();
@@ -69,30 +69,38 @@
       li.append(button);
       return li;
     }));
-    function showHoliday(day){
-      const holiday=holidays.get(day);
-      if(!holiday)return;
+    function showHoliday(day,toggle=true){
+      selectedHoliday=(toggle&&day===selectedHoliday)||!holidays.has(day)?"":day;
+      const holiday=holidays.get(selectedHoliday);
+      todayButton.hidden=shown===indexOf(currentDay)&&!selectedHoliday;
       for(const cell of daysBody.querySelectorAll("button"))
-        cell.setAttribute("aria-pressed",String(cell.closest("td").dataset.day===day));
+        cell.setAttribute("aria-pressed",String(cell.closest("td").dataset.day===selectedHoliday));
       for(const control of holidayList.querySelectorAll("button"))
-        control.setAttribute("aria-pressed",String(control.dataset.holiday===day));
-      detail.textContent=day.slice(8)+"/"+day.slice(5,7)+" · "+holiday.name+(holiday.weekday?"":" (fin de semana)");
+        control.setAttribute("aria-pressed",String(control.dataset.holiday===selectedHoliday));
+      detail.textContent=holiday?selectedHoliday.slice(8)+"/"+selectedHoliday.slice(5,7)+" · "+holiday.name+(holiday.weekday?"":" (fin de semana)"):
+        holidays.size?idleDetail:"Este mes no tiene festivos nacionales.";
     }
+    if(selectedHoliday)showHoliday(selectedHoliday,false);
     for(const button of daysBody.querySelectorAll("button"))
       button.onclick=()=>showHoliday(button.closest("td").dataset.day);
     for(const button of holidayList.querySelectorAll("button"))
       button.onclick=()=>showHoliday(button.dataset.holiday);
   }
-  function chooseMonth(value){shown=value;renderCalendar();}
+  function chooseMonth(value){if(value!==shown)selectedHoliday="";shown=value;renderCalendar();}
   calendar.addEventListener("toggle",renderCalendar);
   prev.onclick=()=>chooseMonth(shown-1);
   next.onclick=()=>chooseMonth(shown+1);
   const onSelect=()=>chooseMonth(monthIndex(Number(yearField.value),Number(monthField.value)));
   yearField.onchange=monthField.onchange=onSelect;
-  todayButton.onclick=()=>{chooseMonth(indexOf(currentDay));monthField.focus();};
+  todayButton.onclick=()=>{
+    selectedHoliday="";
+    calendarKey="";
+    chooseMonth(indexOf(currentDay));
+    monthField.focus({preventScroll:true});
+  };
   function render(today, totals, todayTotals){
     const cutoff=iso(today),month=cutoff.slice(0,7);
-    if(!currentDay||shown===indexOf(currentDay))shown=indexOf(cutoff);
+    if(!currentDay||shown===indexOf(currentDay)){if(indexOf(cutoff)!==shown)selectedHoliday="";shown=indexOf(cutoff);}
     currentDay=cutoff;
     renderCalendar();
     const monthly=monthPlan(month);
@@ -114,10 +122,10 @@
     const displayedNet=approximateHomeCash(compareNet), displayedTarget=approximateHomeCost(pace.target);
     status.textContent=monthly?signed(delta):"Sin presupuesto para este mes";
     status.dataset.pace=monthly?tone:"";
-    status.setAttribute("aria-label",monthly?state+": "+signed(delta):status.textContent);
+    status.dataset.caption=monthly?(delta===null?"Cálculo pendiente":delta>0?"adelantado":delta<0?"por debajo":"al día"):"";
+    status.setAttribute("aria-label",monthly?state+(delta===null?"":": "+signed(delta)):status.textContent);
     stats.hidden=!monthly;monthLeft.hidden=!monthly;
-    stats.innerHTML=monthly?stat(usesAdjustment?"Neto con ajuste de hoy":"Neto acumulado",displayedNet)+
-      '<span class="fixed-slash" aria-hidden="true">/</span>'+stat("Meta a hoy",displayedTarget):"";
+    stats.innerHTML=monthly?stat(usesAdjustment?"Neto con ajuste":"Neto acumulado",displayedNet)+stat("Meta a hoy",displayedTarget):"";
     monthLeft.innerHTML=monthly?'<span>Falta para el mes</span><b>'+monthlyGap+'</b>':"";
     const daysText=pace.elapsed+" de "+pace.days+" días hábiles";
     const compactDays=$("fixed-days-mini");
@@ -150,6 +158,6 @@
       '<p>Agrega los montos de tus categorías en Presupuesto para ver la meta.</p>'+days;
   }
   window.MotoFixedGoalView=Object.freeze({render});
-  const now=new Date(),day=iso(now);
+  const now=motoCivilDate(),day=iso(now);
   render(now,calc([day.slice(0,7)+"-01",day,1]),calc([day,day,1]));
 })();

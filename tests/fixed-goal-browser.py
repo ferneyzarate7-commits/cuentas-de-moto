@@ -61,7 +61,7 @@ with sync_playwright() as w:
         expect(p.locator("#fixed-status")).to_have_text("—")
         expect(p.locator("#fixed-metrics .fixed-metric")).to_have_count(2)
         assert p.locator("#fixed-metrics .fixed-metric").first.evaluate(
-            "e=>Math.abs(e.getBoundingClientRect().top-e.nextElementSibling.nextElementSibling.getBoundingClientRect().top)<1")
+            "e=>Math.abs(e.getBoundingClientRect().top-e.parentElement.querySelector('.fixed-metric:last-child').getBoundingClientRect().top)<1")
         expect(p.locator("#fixed-days")).to_have_text("7 de 21 días hábiles")
         expect(p.locator("#sd")).to_have_count(0)
         assert p.evaluate("""()=>{

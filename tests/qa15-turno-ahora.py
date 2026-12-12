@@ -49,6 +49,10 @@ with sync_playwright() as w:
         expect(p.locator("#f")).to_have_value(date)
         assert p.evaluate("JSON.stringify(S)")==baseline
         assert now.bounding_box()["height"]>=44
+        first=p.locator("#shift-start-1").bounding_box()
+        last=p.locator("#shift-end-1").bounding_box()
+        assert abs(first["width"]-last["width"])<1,(first,last)
+        assert abs(first["y"]-last["y"])<1,(first,last)
         assert p.locator(".shift-arrival").evaluate_all("els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)")
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         p.locator("#shift-end-1").fill("11:00")

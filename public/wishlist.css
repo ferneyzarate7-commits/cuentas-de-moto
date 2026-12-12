@@ -62,3 +62,12 @@ body #t-ini .wishlist-entry {
 #wishlist-dialog .wishlist-toolbar button{width:auto;flex:0 0 auto;}
 #wishlist-dialog .wishlist-toolbar h3{min-width:0;}
 #wishlist-details summary::before,.wishlist-history summary::before{content:none!important;}
+/* A single primary action; both price and priority share the same field axis. */
+#wish-edit-fields .wishlist-row { align-items:stretch; gap:8px; }
+#wish-edit-fields .wishlist-row > div { display:grid; min-width:0; grid-template-rows:1fr auto; gap:4px; }
+#wish-edit-fields .wishlist-row label { display:flex; align-items:end; min-width:0; font-size:clamp(11px,3.6vw,13px); }
+.wishlist-form .wishlist-form-context { color:var(--ruta-muted); font-size:12px; }
+.wishlist-form-footer { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:5px 8px; align-items:end; margin-top:3px; }
+.wishlist-form-footer p { grid-column:1 / -1; min-height:15px; font-size:11px; line-height:1.35; }
+#wishlist-dialog #wish-back { background:transparent; color:var(--ruta-accent); border-color:transparent; text-align:left; }
+#wishlist-dialog #wish-save { line-height:1.15; white-space:normal; }

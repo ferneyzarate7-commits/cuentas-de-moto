@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.06-iconos-pagos-20261211">
-<meta name="app-version" content="1.06">
+<meta name="release" content="moto-v1.07-calendario-qa-20261212">
+<meta name="app-version" content="1.07">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -72,9 +72,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/visual-ruta.css?v=1.06">
 <link rel="stylesheet" href="/wallet-qa.css?v=20261209">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
-<link rel="stylesheet" href="/fixed-goal.css?v=20261209-meta-duo">
+<link rel="stylesheet" href="/fixed-goal.css?v=1.07">
 <link rel="stylesheet" href="/audit15-layout.css?v=4">
-<link rel="stylesheet" href="/cobrar-qr.css?v=1.04">
+<link rel="stylesheet" href="/cobrar-qr.css?v=1.07">
 <link rel="stylesheet" href="/audit-visual.css?v=1">
 <style id="journey-bonus-style">
   #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
@@ -161,19 +161,19 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <p class="continuity-title" id="local-copy-heading"></p><p id="local-copy-detail"></p>
 <button id="retry-local-copy" class="sec" type="button">Reintentar copia local</button></aside>
 <aside id="offline-continuity" class="continuity-notice continuity-offline" aria-label="Trabajo sin internet" hidden>
-<p class="continuity-title">Sin internet</p><p>Puedes seguir en la app mientras esté abierta. No cuentes con volver a abrir el acceso directo sin conexión.</p>
+<p class="continuity-title">Sin internet</p><p id="offline-continuity-text">Puedes seguir trabajando aquí. La sincronización volverá cuando tengas conexión.</p>
 <button id="offline-open-backup" type="button" class="sec">Ver opciones de respaldo</button></aside>
-<div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><div class="ruta-hero-head"><h2 class="home-month-title" id="home-month-title">Disponible del mes</h2><time id="ruta-hero-month"></time></div><b class="big ruta-available" id="in">$0</b><div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div></section><details id="home-fixed-progress" class="fixed-progress">
+<div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range moto-date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div><div class="range-feedback"><p id="irange-status" class="mute" role="status"></p><button class="sec range-swap" id="irange-swap" type="button" hidden>Intercambiar</button></div></div><div class="home-summary"><section class="card hero" aria-labelledby="home-month-title"><div class="ruta-hero-head"><h2 class="home-month-title" id="home-month-title">Disponible del mes</h2><time id="ruta-hero-month"></time></div><button type="button" id="balance-exact-open" class="balance-exact-open" aria-haspopup="dialog" aria-controls="balance-exact"><b class="big ruta-available" id="in">$0</b><span>Ver desglose exacto <span aria-hidden="true">›</span></span></button><div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div></section><dialog id="balance-exact" class="ruta-sheet ruta-detail" aria-labelledby="balance-exact-title"><div class="ruta-sheet-head"><i aria-hidden="true"></i><h2 id="balance-exact-title">Disponible exacto</h2><form method="dialog"><button type="submit" class="sec ruta-sheet-close" aria-label="Cerrar desglose">×</button></form></div><dl id="balance-exact-lines"></dl><p class="mute">En Inicio el acumulado y el disponible se muestran redondeados hacia abajo.</p></dialog><details id="home-fixed-progress" class="fixed-progress">
   <summary><span class="fixed-top"><b>Meta del presupuesto</b><span aria-hidden="true">›</span></span>
   <span class="fixed-metrics" id="fixed-metrics" hidden></span>
   <span class="fixed-result"><small id="fixed-status"></small><small id="fixed-days-mini" hidden></small></span>
   <span class="fixed-month-left" id="fixed-month-left" hidden></span></summary><div id="fixed-breakdown"></div>
   <details id="fixed-calendar" class="fixed-calendar">
     <summary>Calendario de días hábiles</summary>
-    <div id="fixed-calendar-controls" role="group" aria-label="Mes y año del calendario">
+    <div id="fixed-calendar-controls" role="group" aria-label="Navegación del calendario">
       <button type="button" class="sec" id="fixed-prev-month" aria-label="Mes anterior">‹</button>
-      <select id="fixed-calendar-month" aria-label="Mes"></select>
-      <select id="fixed-calendar-year" aria-label="Año"></select>
+      <div class="fixed-calendar-period" role="group" aria-label="Mes y año del calendario"><select id="fixed-calendar-month" aria-label="Mes"></select>
+      <select id="fixed-calendar-year" aria-label="Año"></select></div>
       <button type="button" class="sec" id="fixed-next-month" aria-label="Mes siguiente">›</button>
     </div>
     <div class="fixed-calendar-count">
@@ -212,6 +212,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <p id="wallet-save-status" class="mute" role="status" hidden></p>
 <section class="wallet-section" aria-labelledby="wallet-accounts-title"><h3 id="wallet-accounts-title">Saldos por cuenta</h3><p id="wallet-inline-note" class="mute">Toca un saldo para editarlo. Se guarda al salir.</p><div id="wallet-list"></div><p id="wallet-name-reveal" role="status" hidden></p></section>
 <section class="wallet-section wallet-management" aria-labelledby="wallet-edit-title"><h3 id="wallet-edit-title">Administrar saldos</h3>
+<details id="wallet-manage"><summary>Retirar cuentas</summary><ul id="wallet-remove-list"></ul></details>
 <details id="wallet-editor"><summary>Registrar saldo</summary><form id="wallet-form">
 <label for="wallet-source">Dónde tienes el dinero</label><select id="wallet-source"></select>
 <div id="wallet-custom" hidden><label for="wallet-name">Nombre de la cuenta</label><input id="wallet-name" maxlength="60" placeholder="Nombre del banco, billetera o app"></div>
@@ -222,7 +223,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="numeric" enterkeyhint="done" required placeholder="$0">
 <small class="mute" id="opening-origin"></small><button>Confirmar saldo inicial</button><button type="button" class="sec" id="opening-auto" hidden>Usar cierre anterior</button></form></details>
 
-</section></section><div class="card" id="ruta-payments"><div class="ruta-section-head"><h2 id="ruta-payments-title">Próximos pagos</h2><button type="button" class="sec ruta-inline" id="ruta-open-agenda" aria-haspopup="dialog">Ver agenda <svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div><div id="home-payment-summary" class="home-payment-summary"></div><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><h2 id="detail-title"></h2><div id="detail-body"></div><form method="dialog"><button>Cerrar</button></form></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
+</section></section><div class="card" id="ruta-payments"><div class="ruta-section-head"><h2 id="ruta-payments-title">Próximos pagos</h2><button type="button" class="sec ruta-inline" id="ruta-open-agenda" aria-haspopup="dialog">Ver agenda <svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div><div id="home-payment-summary" class="home-payment-summary"></div><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><header class="home-detail-header"><h2 id="detail-title"></h2><form method="dialog"><button class="sec">Cerrar</button></form></header><div id="detail-body"></div></dialog></section><dialog id="moto-panel" aria-label="Mi moto">
   <div class="moto-panel-bar"><button type="button" class="sec settings-close" id="moto-close" aria-label="Cerrar Mi moto" autofocus>×</button></div>
   <section id="t-mot" class="sec-tab on"><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><div id="vehicle-provision" class="vehicle-provision"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden>
   <label for="obn">Selecciona una obligación</label><select id="obn"></select>
@@ -258,7 +259,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <button type="button" id="replace-vehicle-form">Reemplazar ficha y obligaciones</button>
     <button type="button" class="sec" id="cancel-vehicle-form">Cerrar vista previa</button>
   </div>
-</details><details class="card budget-panel"><summary>Registrar mantenimiento</summary><label for="mcmp">Componente</label><select id="mcmp"></select><label for="mf">Fecha</label><input id="mf" type="date"><div class="row"><div><label for="mkm">Km</label><input id="mkm" inputmode="numeric"></div><div><label for="mv">Valor total (COP)</label><input data-pesos id="mv" inputmode="numeric"></div></div><label for="mint">Cada cuántos km toca de nuevo</label><input id="mint" inputmode="numeric" placeholder="Según su manual o su mecánico"><label for="mmes">Cada cuántos meses (opcional)</label><input id="mmes" inputmode="numeric"><label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="mpag" checked style="width:auto;margin-right:10px">Ya lo pagué: registrarlo como gasto</label><label for="mn">Nota (repuesto, mano de obra)</label><input id="mn"><p id="maintenance-storage-error" class="audit2-storage-error" role="alert" hidden>No se guardó el mantenimiento. Conservamos lo que escribiste. Reintenta antes de cerrar.</p><button type="button" id="addM">Guardar mantenimiento</button></details><details class="card budget-panel"><summary>Historial de mantenimiento</summary><div id="maintenance-pager" class="audit3-history-pager" hidden>
+</details><details class="card budget-panel"><summary>Registrar mantenimiento</summary><label for="mcmp">Componente</label><select id="mcmp"></select><label for="mf">Fecha</label><input id="mf" type="date"><div class="row"><div><label for="mkm">Km</label><input id="mkm" inputmode="numeric"></div><div><label for="mv">Costo (COP)</label><input data-pesos id="mv" inputmode="numeric" aria-describedby="maintenance-cost-help"><small id="maintenance-cost-help" class="mute">Sin cobro: deja cero y desmarca el gasto.</small></div></div><label for="mint">Cada cuántos km toca de nuevo</label><input id="mint" inputmode="numeric" placeholder="Según su manual o su mecánico"><label for="mmes">Cada cuántos meses (opcional)</label><input id="mmes" inputmode="numeric"><label style="display:flex;align-items:center;margin-top:12px"><input type="checkbox" id="mpag" checked style="width:auto;margin-right:10px">Ya lo pagué: registrarlo como gasto</label><label for="mn">Nota (repuesto, mano de obra)</label><input id="mn"><p id="maintenance-storage-error" class="audit2-storage-error" role="alert" hidden>No se guardó el mantenimiento. Conservamos lo que escribiste. Reintenta antes de cerrar.</p><button type="button" id="addM">Guardar mantenimiento</button></details><details class="card budget-panel"><summary>Historial de mantenimiento</summary><div id="maintenance-pager" class="audit3-history-pager" hidden>
   <span id="maintenance-count" class="mute audit3-history-count" role="status" aria-atomic="true" tabindex="-1"></span>
   <div class="audit3-history-buttons" role="group" aria-label="Páginas de mantenimiento">
     <button type="button" class="sec" id="maintenance-prev" aria-controls="mhist">Anterior</button>
@@ -289,7 +290,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       </div>
       <div id="shift-options" hidden>
         <label class="shift-toggle"><input type="checkbox" id="shift-mode" aria-controls="shift-fields"> Usar horarios de entrada y salida</label>
-      <div id="shift-fields" hidden><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></label><div class="shift-arrival"><label for="shift-end-1">Llegada a casa</label><span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span><button type="button" class="sec shift-now" data-shift-now="shift-end-1" aria-label="Ahora: poner la hora actual de llegada del turno 1">Ahora</button></div></div><label class="shift-toggle"><input type="checkbox" id="shift-second" aria-controls="shift-extra"> Segundo turno</label><div id="shift-extra"><label class="shift-toggle"><input type="checkbox" id="shift-next-day"> El segundo turno empieza al día siguiente</label><div class="row shift-pair"><label>Salida de casa<span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></label><div class="shift-arrival"><label for="shift-end-2">Llegada a casa</label><span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span><button type="button" class="sec shift-now" data-shift-now="shift-end-2" aria-label="Ahora: poner la hora actual de llegada del turno 2">Ahora</button></div></div></div><small id="shift-total" aria-live="polite"></small></div>
+      <div id="shift-fields" hidden><div class="shift-result-heading"><strong id="shift-result-title">Turno 1</strong><small id="shift-total" role="status"></small></div><div class="row shift-pair"><div class="shift-time-column"><label for="shift-start-1">Salida de casa</label><span class="date-box shift-time"><input type="time" id="shift-start-1"><span aria-hidden="true"></span></span></div><div class="shift-time-column shift-arrival"><label for="shift-end-1">Llegada a casa</label><span class="date-box shift-time"><input type="time" id="shift-end-1"><span aria-hidden="true"></span></span><button type="button" class="sec shift-now" data-shift-now="shift-end-1" aria-label="Ahora: poner la hora actual de llegada del turno 1">Ahora</button></div></div><label class="shift-toggle"><input type="checkbox" id="shift-second" aria-controls="shift-extra"> Segundo turno</label><div id="shift-extra"><strong class="shift-subheading">Turno 2</strong><label class="shift-toggle"><input type="checkbox" id="shift-next-day"> El segundo turno empieza al día siguiente</label><div class="row shift-pair"><div class="shift-time-column"><label for="shift-start-2">Salida de casa</label><span class="date-box shift-time"><input type="time" id="shift-start-2"><span aria-hidden="true"></span></span></div><div class="shift-time-column shift-arrival"><label for="shift-end-2">Llegada a casa</label><span class="date-box shift-time"><input type="time" id="shift-end-2"><span aria-hidden="true"></span></span><button type="button" class="sec shift-now" data-shift-now="shift-end-2" aria-label="Ahora: poner la hora actual de llegada del turno 2">Ahora</button></div></div></div></div>
       </div>
     </section>
     <section class="card journey-app-card" aria-labelledby="journey-app-title">
@@ -308,7 +309,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
             <div class="bonus-heading"><strong id="bonus-edit-label"></strong><button type="button" class="sec" id="bonus-cancel">Cancelar</button></div>
             <div class="bonus-actions bonus-edit-fields">
               <label class="bonus-amount-field" for="bonus-amount"><span>Monto</span><input id="bonus-amount" inputmode="numeric" data-pesos placeholder="$0" aria-label="Valor del bono"></label>
-              <label><input type="checkbox" id="bonus-included"> Ya incluido</label>
+              <label class="bonus-included-choice"><input type="checkbox" id="bonus-included"> <span id="bonus-included-text">Ya está en el ingreso</span></label>
+              <p class="bonus-preview" id="bonus-preview" aria-live="polite"></p>
               <button type="button" id="bonus-done">Listo</button>
             </div>
           </div>
@@ -367,13 +369,13 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     <button id="addG"><svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg> Guardar gasto</button><button id="cancel-expense" class="sec" hidden>Cancelar edición</button>
 
   </div>
-  <div class="card" id="expense-history" data-work-pane="history"><h2><span aria-hidden="true">🧾</span> Gastos registrados</h2><div class="fil"><select id="gft" aria-label="Tipo de gasto en historial"><option value="moto">Moto</option><option value="personal">Personal</option></select><span class="date-box month-box"><input id="gfm" type="month" aria-label="Mes de registro de gastos"><span id="expense-month-text" aria-hidden="true"></span></span><select id="gfc" aria-label="Categoría"></select></div>
+  <div class="card" id="expense-history" data-work-pane="history"><h2><span aria-hidden="true">🧾</span> Gastos registrados</h2><details id="expense-filters"><summary aria-label="Filtros de movimientos" aria-describedby="expense-filters-caption"><span id="expense-filters-caption">Moto</span><span class="expense-filters-action">Filtros</span></summary><div class="fil"><select id="gft" aria-label="Tipo de gasto en historial"><option value="moto">Moto</option><option value="personal">Personal</option></select><span class="date-box month-box"><input id="gfm" type="month" aria-label="Mes de registro de gastos"><span id="expense-month-text" aria-hidden="true"></span></span><select id="gfc" aria-label="Categoría"></select></div>
     <div id="expense-budget-filter" class="expense-budget-filter" hidden>
       <label for="expense-month-basis">Filtrar mes por</label><select id="expense-month-basis"><option value="date">Fecha del movimiento</option><option value="budget">Mes del presupuesto</option></select>
     </div><div class="expense-search-tools">
       <input id="expense-search" type="search" aria-label="Buscar en observaciones" placeholder="Buscar en observaciones" maxlength="160">
       <button class="sec" id="expense-clear-filters" type="button">Limpiar filtros</button>
-    </div><div id="gsum" aria-live="polite"></div>
+    </div></details><div id="gsum" aria-live="polite"></div>
     <div id="expense-budget-pager" class="audit3-history-pager" hidden>
       <span id="expense-budget-count" class="mute audit3-history-count" role="status" tabindex="-1"></span>
       <div class="audit3-history-buttons" role="group" aria-label="Páginas de movimientos de gastos">
@@ -384,7 +386,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </section>
 
 <section id="t-res" class="sec-tab">
-  <div class="chips" id="chips" role="group" aria-label="Período financiero"><button type="button" data-p="hoy" aria-pressed="true">Hoy</button><button type="button" data-p="semana" class="sec" aria-pressed="false">Semana</button><button type="button" data-p="cal" class="sec" aria-pressed="false">Este mes</button><button type="button" data-p="ant" class="sec" aria-pressed="false">Mes ant.</button><button type="button" data-p="cus" class="sec" aria-pressed="false">Rango</button></div><div class="row date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div></div>
+  <div class="chips" id="chips" role="group" aria-label="Período financiero"><button type="button" data-p="hoy" aria-pressed="true">Hoy</button><button type="button" data-p="semana" class="sec" aria-pressed="false">Semana</button><button type="button" data-p="cal" class="sec" aria-pressed="false">Este mes</button><button type="button" data-p="ant" class="sec" aria-pressed="false">Mes ant.</button><button type="button" data-p="cus" class="sec" aria-pressed="false">Rango</button></div><div class="row date-range moto-date-range" id="fcus" hidden><div><label for="fc1">Desde</label><input type="date" id="fc1"></div><div><label for="fc2">Hasta</label><input type="date" id="fc2"></div><div class="range-feedback"><p id="frange-status" class="mute" role="status"></p><button class="sec range-swap" id="frange-swap" type="button" hidden>Intercambiar</button></div></div>
   <section class="card finance-section" aria-labelledby="finance-rates-title">
     <p class="finance-context" id="finance-selected-period"></p>
     <h2 id="finance-rates-title">Rentabilidad de la moto</h2>
@@ -393,8 +395,14 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 
   </section>
   <section class="card finance-section ruta-trend-card" aria-labelledby="chart-title">
-    <h2 id="chart-title">Resultado diario según ajustes</h2><p class="mute finance-basis">Últimos días del período seleccionado. Incluye gastos personales registrados.</p>
-    <div id="ruta-trend-graphic"></div><button type="button" class="sec" id="chart-days" aria-controls="ruta-trend-graphic ievo">Ver 14 días</button>
+    <div class="trend-heading">
+      <h2 id="chart-title">Resultado diario</h2>
+      <div class="trend-range" role="group" aria-label="Días en el gráfico" hidden>
+        <button type="button" class="sec" id="chart-short" aria-controls="ruta-trend-graphic ievo" aria-pressed="true">7 días</button>
+        <button type="button" class="sec" id="chart-days" aria-controls="ruta-trend-graphic ievo" aria-pressed="false">14 días</button>
+      </div>
+    </div><p class="mute finance-basis">Según tus ajustes, después de gastos personales.</p>
+    <div id="ruta-trend-graphic"></div>
   </section>
   <details class="card budget-panel finance-details" id="finance-month-panel">
     <summary>Comparación mensual · independiente</summary><div id="month-comparison"></div>
@@ -422,8 +430,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
   <div class="card budget-tools">
     <h2>Herramientas de presupuesto</h2>
     <label class="budget-alert-setting">Avisarme al
-      <select id="budget-alert-threshold"><option value="80">80 %</option><option value="90">90 %</option><option value="100">100 %</option></select>
+      <select id="budget-alert-threshold" aria-describedby="budget-alert-feedback"><option value="80">80 %</option><option value="90">90 %</option><option value="100">100 %</option></select>
     </label>
+    <p id="budget-alert-feedback" class="mute budget-alert-feedback" role="status" hidden></p>
+    <button id="budget-alert-retry" type="button" class="sec" hidden>Reintentar</button>
     <details class="budget-panel" id="budget-goal-settings"><summary>Configurar meta diaria</summary>
       <form id="budget-goal-form">
         <div class="row">
@@ -437,15 +447,15 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
     </details>
     <button type="button" class="sec" id="budget-settings">Configurar presupuesto</button>
     <section class="monthly-report-preview" aria-labelledby="monthly-report-title">
-      <h3 id="monthly-report-title">Vista previa del reporte</h3>
+      <h3 id="monthly-report-title">Reporte mensual</h3>
       <p id="monthly-report-month" class="mute"></p>
-      <div id="monthly-report-preview"></div>
-      <p class="mute">Son dos lecturas del gasto personal: por fecha de pago y por mes asignado. No se suman entre sí.</p>
+      <div id="monthly-report-preview" aria-label="Gastos personales: dos formas de agruparlos"></div>
+      <p class="mute">Son dos lecturas del gasto personal, no se suman.</p>
       <button type="button" class="sec" id="monthly-report">Descargar reporte del mes</button>
     </section>
   </div>
   <details class="card budget-panel"><summary>Flujo de caja del mes</summary><div id="bbal"></div></details>
-  <details class="card budget-panel" id="personal-categories"><summary>Categorías y presupuesto mensual</summary><div id="category-order" role="group" aria-label="Orden de categorías"><button type="button" data-sort="day" aria-pressed="true">DÍA DE PAGO</button><button type="button" data-sort="name" aria-pressed="false">A–Z</button></div><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><button id="saveB">Guardar cambios</button></details>
+  <details class="card budget-panel" id="personal-categories"><summary>Categorías y presupuesto mensual</summary><div id="category-order" role="group" aria-label="Orden de categorías"><button type="button" data-sort="day" aria-pressed="true">DÍA DE PAGO</button><button type="button" data-sort="name" aria-pressed="false">A–Z</button></div><div id="bcat"></div><div class="brow" style="grid-template-columns:1fr auto"><input id="bnew" placeholder="Nueva categoría"><button id="badd" class="x" style="color:var(--acc)">Agregar</button></div><p id="budget-draft-status" class="mute budget-value-note" role="status" hidden>Ediciones sin guardar. El alcance seleccionado indica qué importe se guarda.</p><button id="saveB">Guardar cambios</button></details>
 </section>
 
 <nav aria-label="Navegación principal">
@@ -460,20 +470,31 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <dialog id="cobrar-qr" aria-labelledby="cobrar-title">
   <div class="cobrar-shell">
     <h2 id="cobrar-title" class="cobrar-sr-only">Cobrar por QR</h2>
-    <div class="cobrar-bar">
-      <button type="button" class="sec" id="cobrar-close" autofocus>Cerrar</button>
+    <header class="cobrar-header">
+      <div class="cobrar-bar">
+        <button type="button" class="sec" id="cobrar-manage" aria-expanded="false" aria-controls="cobrar-manage-panel" hidden>Gestionar QR</button>
+        <button type="button" class="sec" id="cobrar-close" autofocus>Cerrar</button>
+      </div>
+      <div class="cobrar-manage-panel" id="cobrar-manage-panel" role="group" aria-label="Gestionar QR" hidden>
+        <button type="button" class="sec" id="cobrar-replace">Cambiar QR</button>
+        <button type="button" class="sec" id="cobrar-remove">Quitar QR</button>
+      </div>
+    </header>
+    <div class="cobrar-main">
+      <figure id="cobrar-figure" hidden><div class="cobrar-image-frame"><img id="cobrar-image" alt=""></div></figure>
+      <section class="cobrar-empty" id="cobrar-empty" hidden>
+        <h3 id="cobrar-empty-title">QR de Nequi</h3>
+        <p>Elige la imagen original de tu banco.</p>
+        <button type="button" class="sec" id="cobrar-import">Agregar QR</button>
+      </section>
     </div>
-    <figure id="cobrar-figure" hidden><div class="cobrar-image-frame"><img id="cobrar-image" alt=""></div></figure>
     <div class="cobrar-footer">
+      <p id="cobrar-status" role="status"></p>
       <div class="cobrar-tabs" role="group" aria-label="Cuenta para recibir">
         <button type="button" class="sec" data-cobrar-bank="nequi" aria-pressed="true">Nequi</button>
         <button type="button" class="sec" data-cobrar-bank="bbva" aria-pressed="false">BBVA</button>
       </div>
-      <div class="cobrar-settings">
-        <p id="cobrar-status" role="status"></p>
-        <button type="button" class="sec" id="cobrar-import">Agregar QR de Nequi</button>
-        <input id="cobrar-file" aria-label="Imagen original del QR" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
-      </div>
+      <input id="cobrar-file" aria-label="Imagen original del QR" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
     </div>
   </div>
 </dialog>
@@ -603,6 +624,15 @@ document.addEventListener("input", event => {
   field.setSelectionRange(cursor, cursor);
 }, true);
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+// Colombia defines the business day; storage timestamps remain actual UTC instants.
+const motoDateFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"});
+const motoTimeFormatter=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Bogota",hourCycle:"h23",hour:"2-digit",minute:"2-digit"});
+function motoDay(instant=new Date()){
+  const parts=Object.fromEntries(motoDateFormatter.formatToParts(instant).map(p=>[p.type,p.value]));
+  return parts.year+"-"+parts.month+"-"+parts.day;
+}
+function motoCivilDate(day=motoDay()){return new Date(day+"T12:00:00");}
+function motoClock(instant=new Date()){return motoTimeFormatter.format(instant);}
 function normalizedRecordLabel(value){return String(value??"").trim().normalize("NFC").toLocaleLowerCase("es-CO");}
 function sameRecordLabel(a,b){return normalizedRecordLabel(a)===normalizedRecordLabel(b);}
 function validISODate(value){
@@ -618,7 +648,7 @@ t="No se pudo guardar en este dispositivo. Mantén la app abierta y revisa el es
 }var m=$("msg");m.textContent=t;m.className="show";window.MotoPanelDesign?.status(t);setTimeout(function(){m.className=""},1600)}
 function uid(){return Date.now()+Math.floor(Math.random()*1000)}
 function range(){return rng(P,"f")}
-function currentWeek(today = new Date()) {
+function currentWeek(today = motoCivilDate()) {
   const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
   const sunday = new Date(monday);
@@ -653,13 +683,20 @@ function commissionValue(income, policy) {
   return policy.mode === "fix" ? policy.value : income * policy.value / 100;
 }
 function resolvedCommissions(rows, settings=S.s) {
-  const used = new Set();
+  const keyFor = entry => JSON.stringify([entry.f, entry.app]);
+  // An explicit positive charge with a matching saved fixed policy has already
+  // consumed the day's estimate. Preserve all explicit records, even if ambiguous.
+  const used = new Set(rows.filter(entry => {
+    const saved=entry.comPolicy, rule=commissionPolicy(entry.app, settings);
+    return rule.mode==="fix" && rule.value>0 && saved?.mode==="fix" &&
+      saved.value===rule.value && Number(entry.com)===rule.value && entryRideIncome(entry)>0;
+  }).map(keyFor));
   return rows.map(entry => {
     if (entry.com != null) return {amount:Number(entry.com)||0, policy:entry.comPolicy};
     const rides=entryRideIncome(entry);
     if(entry.appBonuses && !rides) return {amount:0};
     const policy = commissionPolicy(entry.app, settings);
-    const key = JSON.stringify([entry.f, entry.app]);
+    const key = keyFor(entry);
     if (policy.mode === "fix") {
       if (used.has(key)) return {amount:0, policy};
       used.add(key);
@@ -679,7 +716,7 @@ function freezeLegacyCommissions() {
 // Old entries with a future date had already modified the wallet. Preserve that
 // debit while letting the user confirm the real cash date without charging again.
 function migrateLegacyExpenseDates() {
-  const today=iso(new Date());
+  const today=motoDay();
   for(const expense of [...(S.g||[]),...(S.b?.e||[])]){
     if(!expense.paymentState && validISODate(expense.f) && expense.f>today){
       expense.paymentState=expense.wallet?"legacy-debit":"scheduled";
@@ -689,7 +726,7 @@ function migrateLegacyExpenseDates() {
 function expenseAwaitingPayment(expense){
   return expense.paymentState==="scheduled" || expense.paymentState==="legacy-debit";
 }
-function expenseWasPaid(expense, cutoff=iso(new Date())){
+function expenseWasPaid(expense, cutoff=motoDay()){
   return !expenseAwaitingPayment(expense) && validISODate(expense.f) && expense.f<=cutoff;
 }
 function expenseWalletDebited(expense){
@@ -704,7 +741,7 @@ function expenseStatus(expense){
   return expense.paymentState==="legacy-debit"?"Débito anterior":expenseAwaitingPayment(expense)||!expenseWasPaid(expense)?"Programado":"Registrado";
 }
 function calc(rr, dates, movements){var r=rr||range(),s=S.s;
-  const today=iso(new Date());
+  const today=motoDay();
   const included = f => f>=r[0] && f<=r[1] && f<=today && (!dates || dates.has(f));
   var d=S.d.filter(function(x){return included(x.f)});
   var g=S.g.filter(function(x){return expenseWasPaid(x,today) && included(x.f)});
@@ -763,7 +800,7 @@ function renderSet(){var s=S.s;$("sg").value=moneyField(s.galon);$("sk").value=S
   for(const field of $("t-set").querySelectorAll("input")) setSettingFieldError(field,"");
   $("cpk").textContent="Costo variable actual: "+cop(s.kmgal>0?s.galon/s.kmgal+s.mant:0)+" por km. Su tarifa por km debe quedar por encima de esto."}
 function all(){fix();updateWeekLabels();renderHist();if($("t-res").classList.contains("on")){renderRes();}renderSet();renderBud();renderGC();renderIni();renderMoto();renderMoto2();renderCom();renderJ();renderAx();renderOb();refreshDateWeekdays()}
-$("f").value=$("f").max=iso(new Date());
+$("f").value=$("f").max=motoDay();
 function setSettingFieldError(field,message){
   if(!field.id) return;
   const id=field.id+"-setting-error";
@@ -868,7 +905,7 @@ function separateParkingCategories(state){
 }
 function fix(){const hasIncomeDate=new Set(S.d.map(entry=>entry.f));if(!S.k)S.k={};Object.keys(S.k).forEach(function(f){if(!hasIncomeDate.has(f) && !(S.x?.[f]?.bon||S.x?.[f]?.prop||S.x?.[f]?.otr) && !(Number(S.k[f]?.km)>0||Number(S.k[f]?.h)>0))delete S.k[f]});if(!S.gc)S.gc=["Gasolina","Mantenimiento","Parqueadero","Peajes","Comida","Multa","Repuestos","Otro"];S.s.gmode=S.s.gmode||"calc";if(!S.v3){S.v3=1;Object.assign(S.s,{galon:16500,kmgal:110,mant:130,fijos:1200000,dias:24,meta:1000})}if(!S.mo)S.mo={};if(!S.m)S.m=[];if(!S.t)S.t=[];if(!S.doc)S.doc={};if(!S.x)S.x={};if(!S.v5){S.v5=1;S.s.gmode="real";S.s.mmode="real";S.s.fmode="real";if(S.gc&&S.gc.indexOf("Gastos fijos")<0)S.gc.push("Gastos fijos")}if(!S.ax)S.ax=[];if(!S.ob)S.ob={soat:0,tec:0,imp:0};if(!S.dp)S.dp={};if(!S.p27)S.p27={soat:S.ob.soat||380000,tec:S.ob.tec||250000,imp:S.ob.imp||200000,seg:S.ob.seg||0};if(S.ob.seg==null)S.ob.seg=0;syncApps();if(!S.iv)S.iv={};if(!S.pc)S.pc={};if(!S.cx)S.cx=[];if(!S.v6){S.v6=1;["Repuestos","Aceite","Llantas","Kit de arrastre","Frenos","Lavadas"].forEach(function(c){if(S.gc.indexOf(c)<0)S.gc.push(c)})}Object.keys(S.x).forEach(function(f){if(!hasIncomeDate.has(f) && !(S.x?.[f]?.bon||S.x?.[f]?.prop||S.x?.[f]?.otr))delete S.x[f]});S.s.mmode=S.s.mmode||"calc";if(!S.s.com)S.s.com={Didi:15,Picap:15,Uber:15,Yango:15,inDrive:15};if(!S.b)S.b={cat:{Arriendo:0,Servicios:0,Mercado:0,Comida:0,Transporte:0,Salud:0,Ocio:0,Otros:0},e:[]};if(!S.v4){S.v4=1;["Deudas","Parqueadero","Plan","SOAT y tecnomecánica"].forEach(function(c){if(!(c in S.b.cat))S.b.cat[c]=0})}separateParkingCategories(S);migrateLegacyExpenseDates();}
 function selectedBudgetMonth() {
-  return $("bm").value || iso(new Date()).slice(0,7);
+  return $("bm").value || motoDay().slice(0,7);
 }
 function roundJourneyCost(amount) {
   const units=Math.max(0,amount)/1000;
@@ -903,7 +940,7 @@ function plannedJourneyTarget(fixed, rate, operatingPerKm, commissionRate) {
   const total=parts(gross,km);
   return total.gross===gross?total:unavailable;
 }
-function dailyBudgetGoal(settings=S.s,month=iso(new Date()).slice(0,7)) {
+function dailyBudgetGoal(settings=S.s,month=motoDay().slice(0,7)) {
   const budget=monthPlan(month);
   const days=MotoFixedGoal.calendar(month).days;
   const minimumRate=Number(rateRanges(settings)[0]);
@@ -947,9 +984,31 @@ function renderBudgetGoal(month=selectedBudgetMonth()) {
     if(!$("budget-goal-settings").open || !$("budget-goal-form").contains(document.activeElement)) $(id).value=value;
   }
 }
-$("budget-alert-threshold").onchange=event=>{
-  S.b.alertThreshold=Number(event.target.value)||80;
-  save();renderBud();
+let budgetAlertRetry=null;
+function updateBudgetAlertThreshold(value){
+  const feedback=$("budget-alert-feedback"), retry=$("budget-alert-retry");
+  if(![80,90,100].includes(value))return;
+  const previous=S.b, current=Number(previous.alertThreshold)||80;
+  if(value!==current){
+    S.b={...previous,alertThreshold:value};
+    if(!save({requireLocal:true})){
+      S.b=previous;
+      budgetAlertRetry={value,owner:K};
+      feedback.textContent="No se guardó "+value+" %. Sigue activo "+current+" %.";
+      feedback.dataset.state="error";feedback.hidden=false;retry.hidden=false;
+      renderBud();
+      return false;
+    }
+  }
+  budgetAlertRetry=null;retry.hidden=true;
+  feedback.textContent="Alerta activa en "+value+" %.";
+  feedback.dataset.state="saved";feedback.hidden=false;renderBud();
+  return true;
+}
+$("budget-alert-threshold").onchange=event=>updateBudgetAlertThreshold(Number(event.target.value));
+$("budget-alert-retry").onclick=()=>{
+  if(!budgetAlertRetry || budgetAlertRetry.owner!==K)return;
+  if(updateBudgetAlertThreshold(budgetAlertRetry.value))$("budget-alert-threshold").focus();
 };
 $("budget-goal-form").onsubmit=event=>{
   event.preventDefault();
@@ -1003,7 +1062,7 @@ function renderBud() {
   renderBudgetGoal(month);
   const expenses=S.b.e;
   const monthMovements=expenses.filter(expense=>expenseBudgetMonth(expense)===month);
-  const todayKey=iso(new Date());
+  const todayKey=motoDay();
   const movements=monthMovements.filter(expense=>expenseWasPaid(expense,todayKey));
   const spentByCategory=new Map();
   for(const expense of movements) spentByCategory.set(expense.c,(spentByCategory.get(expense.c)||0)+expense.v);
@@ -1018,6 +1077,11 @@ function renderBud() {
     (index===2&&planned>0?'<progress aria-label="Porcentaje usado del presupuesto" max="100" value="'+Math.min(100,Math.max(0,100*spent/planned))+'"></progress>':'')+'</div>').join("");
   const alertThreshold=Number(S.b.alertThreshold||80);
   $("budget-alert-threshold").value=String(alertThreshold);
+  if(budgetAlertRetry && budgetAlertRetry.owner!==K){
+    budgetAlertRetry=null;
+    $("budget-alert-feedback").hidden=true;
+    $("budget-alert-retry").hidden=true;
+  }
   const alerts=[...spentByCategory].map(([name,used])=>({name,used,limit:budgetCategoryAmount(name,month)}))
     .filter(item=>!Number(S.b.payDays?.[item.name])&&!S.b.cycles?.[item.name]&&
       item.limit>0&&item.used/item.limit*100>=alertThreshold)
@@ -1031,7 +1095,7 @@ function renderBud() {
 
   const overdueByCategory=new Map();
   if(month<=todayKey.slice(0,7)){
-    for(const payment of nextBudgetPayment(new Date(),month)){
+    for(const payment of nextBudgetPayment(motoCivilDate(),month)){
       if(payment.kind==="vehicle"||payment.date>=todayKey||isMarked(payment)||overdueByCategory.has(payment.name)) continue;
       overdueByCategory.set(payment.name,payment.date);
     }
@@ -1105,7 +1169,7 @@ function downloadCsvFile(rows,filename){
 }
 const exportMovementColumns=["Fecha","Estado","Tipo","Categoría o app","Detalle","Cuenta","Valor COP","Comisión COP","Km","Horas","Mes presupuesto"];
 function buildMovementRows(month,personalByBudget=false){
-  const today=iso(new Date()), include=date=>!month||date?.slice(0,7)===month;
+  const today=motoDay(), include=date=>!month||date?.slice(0,7)===month;
   const status=date=>date>today?"Programado":"Registrado";
   const rows=[], d=S.d||[], commissions=resolvedCommissions(d);
   const accountNames=new Map(walletAccounts().map(account=>[walletKey(account.name),account.name]));
@@ -1137,7 +1201,7 @@ function buildMovementRows(month,personalByBudget=false){
   return rows;
 }
 function buildMonthlyReport(month){
-  const todayKey=iso(new Date()),currentMonth=todayKey.slice(0,7);
+  const todayKey=motoDay(),currentMonth=todayKey.slice(0,7);
   const [year,monthNumber]=month.split("-").map(Number);
   const first=month+"-01",last=iso(new Date(year,monthNumber,0));
   const actualEnd=month>currentMonth?iso(new Date(year,monthNumber-1,0)):month<currentMonth?last:todayKey;
@@ -1172,20 +1236,80 @@ function buildMonthlyReport(month){
 function renderMonthlyReportPreview(month,cash,budget){
   const label=new Intl.DateTimeFormat("es-CO",{month:"long",year:"numeric"}).format(new Date(month+"-01T12:00:00"));
   $("monthly-report-month").textContent=label;
-  $("monthly-report-preview").innerHTML=row("Caja: gastos personales pagados",cop(cash))+
-    row("Presupuesto: gastos personales asignados",cop(budget));
-  $("monthly-report").textContent="Descargar reporte de "+label;
+  $("monthly-report-preview").innerHTML=[
+    ["Caja","Por fecha de pago",cash],["Presupuesto","Por mes asignado",budget]
+  ].map(([name,basis,amount])=>'<div class="report-basis"><span>'+name+'</span><strong>'+
+    cop(amount)+'</strong><small>'+basis+'</small></div>').join("");
+  $("monthly-report").textContent="Descargar CSV";
+  $("monthly-report").setAttribute("aria-label","Descargar reporte CSV de "+label);
 }
 $("monthly-report").onclick=()=>{
-  const month=$("bm").value||iso(new Date()).slice(0,7);
+  const month=$("bm").value||motoDay().slice(0,7);
   downloadCsvFile(buildMonthlyReport(month),"cuentas-moto-"+month+".csv");
   msg("Reporte mensual descargado");
 };
-$("bm").value=iso(new Date()).slice(0,7);$("bm").onchange=()=>{
+$("bm").value=motoDay().slice(0,7);$("bm").onchange=()=>{
   buildBud();
   renderBud();
 };
 var BK=[];
+const budgetDrafts = new Map();
+let budgetRenderedMonth="", budgetDraftOwner="";
+const moneyDraftEquals=(a,b)=>a===b||(a!==""&&b!==""&&positivePesos(a)!==null&&positivePesos(a)===positivePesos(b));
+function budgetRowDraft(index) {
+  const mode=$("bv_"+index), amount=$("ba_"+index), name=$("bn_"+index), day=$("bd_"+index),
+    interval=$("interval_"+index), anchor=$("anchor_"+index);
+  const selected=mode.value, amounts={};
+  const known={base:mode.dataset.base,month:mode.dataset.month};
+  for(const key of ["base","month"]){
+    const value=selected===key?amount.value:mode.dataset["draft"+key];
+    if(value!==undefined&&!moneyDraftEquals(value,known[key]))amounts[key]=value;
+  }
+  const fields={};
+  for(const [key,input] of Object.entries({name,day,interval,anchor})){
+    if(input.value!==input.dataset.original)fields[key]=input.value;
+  }
+  return Object.keys(amounts).length||Object.keys(fields).length?{selected,amounts,fields}:null;
+}
+function stashBudgetDrafts({consumeSelected=false,resetName,discard=false}={}) {
+  // Do not restore draft values after switching profiles or importing a replacement backup.
+  if(discard||budgetDraftOwner!==K){budgetDrafts.clear();budgetDraftOwner=K;return;}
+  if(!budgetRenderedMonth)return;
+  const byName=new Map();
+  BK.forEach((name,index)=>{
+    const draft=budgetRowDraft(index);
+    if(!draft)return;
+    if(resetName===name){
+      delete draft.amounts.month;
+      if (draft.selected==="month") draft.selected="base";
+    }
+    if(consumeSelected){
+      delete draft.amounts[draft.selected];
+      name=$("bn_"+index).value.trim()||name;
+      draft.fields={};
+    }
+    if(Object.keys(draft.amounts).length||Object.keys(draft.fields).length)byName.set(name,draft);
+  });
+  if(byName.size)budgetDrafts.set(budgetRenderedMonth,byName);else budgetDrafts.delete(budgetRenderedMonth);
+}
+function restoreBudgetDrafts(month){
+  const drafts=budgetDrafts.get(month);
+  BK.forEach((name,index)=>{
+    const items={name:$("bn_"+index),day:$("bd_"+index),interval:$("interval_"+index),anchor:$("anchor_"+index)};
+    for(const input of Object.values(items))input.dataset.original=input.value;
+    const draft=drafts?.get(name);
+    if(!draft)return;
+    for(const [key,value] of Object.entries(draft.fields))items[key].value=value;
+    const mode=$("bv_"+index);
+    mode.value=draft.selected;
+    for(const [key,value] of Object.entries(draft.amounts)) mode.dataset["draft"+key]=value;
+    syncBudgetAmount(index);
+    $("cycle_"+index).hidden=items.day.value!=="cycle";
+    mode.closest("details").open=true;
+  });
+  const status=$("budget-draft-status");
+  status.hidden=!drafts?.size;
+}
 function orderBudgetCategories(){
   const mode=$("category-order").querySelector('[aria-pressed="true"]').dataset.sort;
   const list=$("bcat");
@@ -1250,13 +1374,13 @@ function updateFutureBudgetAmount(name,month,amount,todayMonth){
     plan[name]=usesCycles?amount*count:amount;
   }
 }
-function hasSavedFutureBudgetAmount(name,month,habitual,todayMonth=iso(new Date()).slice(0,7)){
+function hasSavedFutureBudgetAmount(name,month,habitual,todayMonth=motoDay().slice(0,7)){
   return month>todayMonth&&!cycleDueTerms(name,month).length&&budgetCategoryAmount(name,month)!==habitual;
 }
 function budgetMonthName(month){
   return new Intl.DateTimeFormat("es-CO",{month:"long",year:"numeric"}).format(new Date(month+"-01T12:00:00"));
 }
-function budgetFrequencyScope(month,today=iso(new Date())){
+function budgetFrequencyScope(month,today=motoDay()){
   const current=today.slice(0,7);
   return month>current?month:current;
 }
@@ -1273,9 +1397,11 @@ function budgetFrequencyChanges(rows){
       (entry.cycle.days!==Number(cycle?.days)||entry.cycle.start!==cycle?.start));
   });
 }
-function buildBud(){
+function buildBud(drafts){
+  stashBudgetDrafts(drafts);
   fix();
-  const month=$("bm").value || iso(new Date()).slice(0,7);
+  const month=$("bm").value || motoDay().slice(0,7);
+  budgetRenderedMonth=month;
   BK=Object.keys(S.b.cat).filter(name=>!budgetCategoryArchived(name,month));
   $("bcat").innerHTML=BK.map((name,index)=>{
     const cycle=S.b.cycles?.[name];
@@ -1286,6 +1412,7 @@ function buildBud(){
     const amountCaption=hasAdjustment||savedFutureAmount?
       '<br><span class="budget-adjustment-label">Ajuste de '+esc(budgetMonthName(month).split(' de ')[0])+' · Habitual: '+cop(habitual)+'</span>':'';
     const entryValue=hasAdjustment?adjusted:habitual;
+    const baseField=moneyField(habitual), monthField=moneyField(adjusted??habitual);
     const days=Array.from({length:31},(_,dayIndex)=>{
       const day=dayIndex+1;
       return '<option value="'+day+'"'+(day===payDay?' selected':'')+'>Día '+day+'</option>';
@@ -1293,14 +1420,15 @@ function buildBud(){
     const {day,frequency,fixed}=categorySchedule(name,month);
     return '<details class="budget-entry" data-day="'+day+'" data-name="'+esc(name)+'"><summary><span>'+esc(name)+'<small><span class="budget-kind '+(fixed?"fixed":"flexible")+'">'+(fixed?"Fijo":"Flexible")+'</span> · '+esc(frequency)+amountCaption+'</small></span><b>'+cop(budgetCategoryAmount(name,month))+'</b></summary>'+
       '<label>Nombre<input id="bn_'+index+'" value="'+esc(name)+'"></label>'+
-      '<div class="row"><label>Editar el valor de<select id="bv_'+index+'" data-before="'+(hasAdjustment?"month":"base")+'"><option value="month"'+(hasAdjustment?' selected':'')+'>Solo '+esc(budgetMonthName(month))+'</option><option value="base"'+(!hasAdjustment?' selected':'')+'>Valor habitual</option></select></label>'+
+      '<div class="budget-amount-scope"><div class="budget-scope-context"><span>Este mes <b>'+cop(budgetCategoryAmount(name,month))+'</b></span><span>Habitual <b>'+cop(habitual)+'</b></span></div>'+
+      '<div class="row"><label>Editar<select id="bv_'+index+'" data-before="'+(hasAdjustment?"month":"base")+'" data-base="'+baseField+'" data-month="'+monthField+'"><option value="month"'+(hasAdjustment?' selected':'')+'>Solo '+esc(budgetMonthName(month))+'</option><option value="base"'+(!hasAdjustment?' selected':'')+'>Valor habitual</option></select></label>'+
       '<label><span id="ba-label-'+index+'">'+(hasAdjustment?'Valor de este mes':'Valor habitual')+'</span><input data-pesos id="ba_'+index+'" inputmode="numeric" value="'+moneyField(entryValue)+'"></label></div>'+
-      '<p class="mute" id="ba-scope-'+index+'">'+(hasAdjustment?'El ajuste no modifica el valor habitual.':'Editar el habitual no quita los ajustes mensuales existentes.')+'</p>'+
-      (hasAdjustment?'<button type="button" class="sec" data-clear-month-adjustment="'+index+'">Quitar ajuste de '+esc(budgetMonthName(month))+'</button>':savedFutureAmount?
-      '<button type="button" class="sec" data-clear-month-adjustment="'+index+'">Usar valor habitual en '+esc(budgetMonthName(month))+'</button>':'')+
-      '<label>Frecuencia habitual<select id="bd_'+index+'" aria-describedby="frequency-scope-'+index+'"><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label>'+
-      '<p class="mute" id="frequency-scope-'+index+'">No es un ajuste de un solo mes. Si la cambias, la nueva frecuencia aplica desde '+esc(budgetMonthName(scopeMonth))+' en adelante. Las fechas vencidas se conservan.</p>'+
-      '<div class="row" id="cycle_'+index+'"'+(cycle?'':' hidden')+'><label>Cada cuántos días<input id="interval_'+index+'" type="number" min="1" step="1" value="'+(Number(cycle?.days)||20)+'"></label><label>Ancla del ciclo<input type="date" id="anchor_'+index+'" value="'+esc(cycle?.start||'')+'"></label></div>'+
+      '<p class="mute budget-value-note" id="ba-scope-'+index+'">'+(hasAdjustment?'No cambia el valor habitual.':'No quita ajustes de otros meses.')+'</p>'+
+      (hasAdjustment||savedFutureAmount?'<button type="button" class="sec budget-reset-amount" data-clear-month-adjustment="'+index+'" aria-label="'+
+        (hasAdjustment?'Quitar ajuste de ':'Usar valor habitual en ')+esc(budgetMonthName(month))+'">Usar '+cop(habitual)+' habituales</button>':'')+'</div>'+
+      '<div class="budget-recurring"><label>Frecuencia habitual<select id="bd_'+index+'" aria-describedby="frequency-scope-'+index+'"><option value="">Sin fecha</option>'+days+'<option value="cycle"'+(cycle?' selected':'')+'>Cada N días</option></select></label>'+
+      '<p class="mute budget-value-note" id="frequency-scope-'+index+'">Si la cambias, aplica desde '+esc(budgetMonthName(scopeMonth))+'. Las fechas vencidas se conservan.</p>'+
+      '<div class="row" id="cycle_'+index+'"'+(cycle?'':' hidden')+'><label>Cada cuántos días<input id="interval_'+index+'" type="number" min="1" step="1" value="'+(Number(cycle?.days)||20)+'"></label><label>Ancla del ciclo<input type="date" id="anchor_'+index+'" value="'+esc(cycle?.start||'')+'"></label></div></div>'+
       (S.b.archivedCategories?.[name]?.from&&!S.b.archivedCategories[name].until?'<p class="mute">Archivada desde '+esc(S.b.archivedCategories[name].from)+'.</p>'+
         '<button type="button" class="sec" data-restore-category="'+esc(name)+'">Cancelar archivo programado</button>':
         '<button type="button" class="sec" data-archive-index="'+index+'">Archivar desde el próximo mes</button>')+'</details>';
@@ -1309,24 +1437,35 @@ function buildBud(){
     '<small>Archivada en este período</small></span></summary>'+
     (S.b.archivedCategories[name].from&&!S.b.archivedCategories[name].until?
     '<button type="button" class="sec" data-restore-category="'+esc(name)+'">Reactivar desde el mes actual</button>':'')+'</details>').join("");
+  restoreBudgetDrafts(month);
   orderBudgetCategories();
+}
+function syncBudgetAmount(index) {
+  const field=$("bv_"+index), amountField=$("ba_"+index);
+  amountField.value=field.dataset["draft"+field.value]??field.dataset[field.value];
+  field.dataset.before=field.value;
+  $("ba-label-"+index).textContent=field.value==="month"?"Valor de este mes":"Valor habitual";
+  $("ba-scope-"+index).textContent=field.value==="month"?"No cambia el valor habitual.":"No quita ajustes de otros meses.";
+  setSettingFieldError(amountField,"");
+}
+function showBudgetDraftStatus(){
+  $("budget-draft-status").hidden=!BK.some((_,index)=>budgetRowDraft(index));
 }
 $("bcat").addEventListener("change",event=>{
   const field=event.target;
   if(field.id.startsWith("bd_")) $("cycle_"+field.id.slice(3)).hidden=field.value!=="cycle";
-  if(!field.id.startsWith("bv_"))return;
-  const index=Number(field.id.slice(3)),name=BK[index],month=$("bm").value||iso(new Date()).slice(0,7);
-  if(!name)return;
-  const amountField=$("ba_"+index), amounts=budgetAmountDetails(name,month);
-  if(field.dataset.before)field.dataset["draft"+field.dataset.before]=amountField.value;
-  amountField.value=field.dataset["draft"+field.value]??
-    moneyField(field.value==="month"?(amounts.adjusted??amounts.habitual):amounts.habitual);
-  field.dataset.before=field.value;
-  $("ba-label-"+index).textContent=field.value==="month"?"Valor de este mes":"Valor habitual";
-  $("ba-scope-"+index).textContent=field.value==="month"?"El ajuste no modifica el valor habitual.":"Editar el habitual no quita los ajustes mensuales existentes.";
-  setSettingFieldError(amountField,"");
+  if(field.id.startsWith("bv_")){
+    const index=Number(field.id.slice(3));
+    if(!BK[index])return;
+    if(field.dataset.before)field.dataset["draft"+field.dataset.before]=$("ba_"+index).value;
+    syncBudgetAmount(index);
+  }
+  showBudgetDraftStatus();
 });
-$("bcat").addEventListener("input",event=>{if(event.target.id.startsWith("ba_"))setSettingFieldError(event.target,"");});
+$("bcat").addEventListener("input",event=>{
+  if(event.target.id.startsWith("ba_"))setSettingFieldError(event.target,"");
+  if(!event.target.id.startsWith("bv_"))showBudgetDraftStatus();
+});
 function applyBud(added,confirmFrequency=false) {
   const rows = BK.map((previous, index) => ({
     previous,
@@ -1349,8 +1488,8 @@ function applyBud(added,confirmFrequency=false) {
   }
   if(rows.some(entry=>entry.day==="cycle" && (!Number.isSafeInteger(entry.cycle.days)||entry.cycle.days<1||!entry.cycle.start))) {msg("Indica el primer pago y un intervalo entero de al menos un día"); return false;}
   if(rows.some(entry => entry.day && entry.day!=="cycle" && (!Number.isInteger(+entry.day) || +entry.day<1 || +entry.day>31))) { msg("Elige un día entre 1 y 31"); return false; }
-  const currentMonth=$("bm").value||iso(new Date()).slice(0,7);
-  const todayKey=iso(new Date()), todayMonth=todayKey.slice(0,7);
+  const currentMonth=$("bm").value||motoDay().slice(0,7);
+  const todayKey=motoDay(), todayMonth=todayKey.slice(0,7);
   const revisedFutureAmounts=currentMonth>todayMonth?rows.filter(entry=>entry.valueMode==="month"&&
     entry.amount!==budgetAmountDetails(entry.previous,currentMonth).adjusted):[];
   const frequencyChanges=budgetFrequencyChanges(rows);
@@ -1420,10 +1559,10 @@ function applyBud(added,confirmFrequency=false) {
   for(const entry of revisedFutureAmounts)updateFutureBudgetAmount(entry.name,currentMonth,entry.amount,todayMonth);
   return true;
 }
-function saveBudgetCategories(message,previous=null) {
+function saveBudgetCategories(message,previous=null,drafts) {
   if(previous && !save({requireLocal:true})){S.b=previous;msg("No se guardó el presupuesto. Tus valores anteriores siguen intactos.");return false;}
   if(!previous)save();
-  buildBud();
+  buildBud(drafts);
   renderBud();
   renderGC();
   renderHist();
@@ -1435,7 +1574,7 @@ function commitBudgetCategories(added,message){
   const previous=S.b;
   S.b=JSON.parse(JSON.stringify(previous));
   if(!applyBud(added,true)){S.b=previous;return false;}
-  return saveBudgetCategories(message,previous);
+  return saveBudgetCategories(message,previous,{consumeSelected:true});
 }
 $("saveB").onclick = () => {commitBudgetCategories(null,"Cambios guardados");};
 $("badd").onclick = function() {
@@ -1447,7 +1586,7 @@ $("badd").onclick = function() {
 };
 function clearBudgetMonthAdjustment(name,month){
   if(!name||!validMonthlyDueMonth(month)||!Object.hasOwn(S.b.cat,name))return false;
-  const todayKey=iso(new Date()), todayMonth=todayKey.slice(0,7);
+  const todayKey=motoDay(), todayMonth=todayKey.slice(0,7);
   const {habitual,hasAdjustment,adjusted}=budgetAmountDetails(name,month);
   const currentAmount=budgetCategoryAmount(name,month);
   if(!hasAdjustment&&!hasSavedFutureBudgetAmount(name,month,habitual,todayMonth))return false;
@@ -1473,18 +1612,18 @@ function clearBudgetMonthAdjustment(name,month){
     delete S.b.nextPlanCopy[month][name];
     if(!Object.keys(S.b.nextPlanCopy[month]).length)delete S.b.nextPlanCopy[month];
   }
-  return saveBudgetCategories(historical?"Ajuste retirado; el historial se conservó.":"Ajuste mensual retirado; el valor habitual no cambió.",previous);
+  return saveBudgetCategories(historical?"Ajuste retirado; el historial se conservó.":"Ajuste mensual retirado; el valor habitual no cambió.",previous,{resetName:name});
 }
 $("bcat").onclick = function(event) {
   const clear=event.target.closest("button[data-clear-month-adjustment]");
   if(clear){
-    clearBudgetMonthAdjustment(BK[Number(clear.dataset.clearMonthAdjustment)],$("bm").value||iso(new Date()).slice(0,7));
+    clearBudgetMonthAdjustment(BK[Number(clear.dataset.clearMonthAdjustment)],$("bm").value||motoDay().slice(0,7));
     return;
   }
   const archive=event.target.closest("button[data-archive-index]");
   const restore=event.target.closest("button[data-restore-category]");
   if(archive){
-    const name=BK[Number(archive.dataset.archiveIndex)], now=iso(new Date()).slice(0,7), from=nextPlanMonth(now);
+    const name=BK[Number(archive.dataset.archiveIndex)], now=motoDay().slice(0,7), from=nextPlanMonth(now);
     if(!name||!confirm("¿Archivar «"+name+"» desde "+from+"? Se conservan los gastos y presupuestos hasta este mes; la puedes reactivar."))return;
     const previous=S.b.archivedCategories?.[name];
     const periods=[...(previous?.periods||[])];
@@ -1494,7 +1633,7 @@ $("bcat").onclick = function(event) {
   }else if(restore){
     const name=restore.dataset.restoreCategory;
     if(!Object.hasOwn(S.b.archivedCategories||{},name)||!confirm("¿Reactivar «"+name+"» desde el mes actual? No se modificarán los movimientos."))return;
-    const record=S.b.archivedCategories[name], now=iso(new Date()).slice(0,7);
+    const record=S.b.archivedCategories[name], now=motoDay().slice(0,7);
     if(record.from&&record.from<now)record.until=now;
     else if(record.periods?.length)S.b.archivedCategories[name]={periods:record.periods};
     else delete S.b.archivedCategories[name];
@@ -1502,7 +1641,16 @@ $("bcat").onclick = function(event) {
   }
 };
 var IP="hoy",weekOffset=0,selectedWeekDay="",homeExpensesOpen=false,homeExpenseSectionsOpen={moto:false,personal:false,commissions:false},COMP=["Aceite y filtro","Filtro de aire","Bujía","Llantas","Kit de arrastre","Pastillas","Freno trasero","Batería","Líquido de frenos","Suspensión","Rodamientos","Guayas","Otro"],DOCS=["SOAT","Tecnomecánica","Seguro"];
-function rng(p,q){var t=new Date(),e=iso(t),a=new Date(t);if(p=="cus")return[$(q+"c1").value||e,$(q+"c2").value||e,1];if(p=="ant")return[iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0)),1];if(p=="hoy")return[e,e,1];if(p=="semana"){const w=currentWeek(t);return[w.start,w.end,7]}if(p=="mes"){a.setDate(t.getDate()-29);return[iso(a),e,30]}return[iso(new Date(t.getFullYear(),t.getMonth(),1)),e,t.getDate()]}
+const lastValidRanges=new Map();
+function customDateRange(prefix,today=motoDay()) {
+  const from=$(prefix+"c1").value, to=$(prefix+"c2").value;
+  if(from && to && from<=to){
+    lastValidRanges.set(prefix,[from,to,1]);
+    return [from,to,1];
+  }
+  return lastValidRanges.get(prefix) || [today,today,1];
+}
+function rng(p,q){var t=motoCivilDate(),e=iso(t),a=new Date(t);if(p=="cus")return customDateRange(q,e);if(p=="ant")return[iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0)),1];if(p=="hoy")return[e,e,1];if(p=="semana"){const w=currentWeek(t);return[w.start,w.end,7]}if(p=="mes"){a.setDate(t.getDate()-29);return[iso(a),e,30]}return[iso(new Date(t.getFullYear(),t.getMonth(),1)),e,t.getDate()]}
 function bump(k){if(k>(odometerValue()||0))setOdometer(k)}
 function vehicleFormFields(m) {
   const pair=(...values)=>values.some(Boolean)?values.map(value=>value||"").join(" · ").trim():"";
@@ -1541,7 +1689,7 @@ function renderMaintenanceHistory(){
 }
 $("maintenance-prev").onclick=()=>{maintenanceHistoryPage--;renderMaintenanceHistory();};
 $("maintenance-next").onclick=()=>{maintenanceHistoryPage++;renderMaintenanceHistory();};
-$("mcmp").innerHTML=COMP.map(function(c){return"<option>"+c+"</option>"}).join("");$("mf").value=iso(new Date());
+$("mcmp").innerHTML=COMP.map(function(c){return"<option>"+c+"</option>"}).join("");$("mf").value=motoDay();
 $("ichips").onclick=function(e){var b=e.target.closest("button");if(!b)return;IP=b.dataset.p;if(IP==="semana"){weekOffset=0;selectedWeekDay=""}else selectedWeekDay="";$("icus").hidden=IP!="cus";setPeriodSelection("ichips",IP);renderIni();renderIni2()};
 function shiftWeek(start,offset){const d=new Date(start+"T12:00:00");d.setDate(d.getDate()+offset*7);return currentWeek(d)}
 function renderWeekDayPicker(week,today){
@@ -1643,7 +1791,7 @@ function bindTrendDetail(chart){
   choose(selected<0?buttons.length-1:selected);
 }
 function evo(count) {
-  const limit=iso(new Date()),period=range(),end=period[1]<limit?period[1]:limit;
+  const limit=motoDay(),period=range(),end=period[1]<limit?period[1]:limit;
   const days=[];
   for(let date=new Date(end+"T12:00:00");days.length<count&&iso(date)>=period[0];date.setDate(date.getDate()-1)){
     const day=iso(date);
@@ -1684,29 +1832,48 @@ function renderIni2(){
     graphic.replaceChildren(...(bars?[bars]:[]));
     if(bars) bindTrendDetail(bars);
   }
-  $("chart-title").textContent=days===1?"Resultado del día":"Resultado diario según ajustes"+(days>1?" · "+days+" días":"");
+  $("chart-title").textContent=days===1?"Resultado del día":"Resultado diario";
   document.querySelector(".ruta-trend-card .finance-basis").textContent=days===1
     ?"Según tus ajustes, después de gastos personales."
-    :"Últimos días del período seleccionado. Incluye gastos personales registrados.";
-  const period=range(),end=[period[1],iso(new Date())].sort()[0];
-  $("chart-days").hidden=(Date.parse(end)-Date.parse(period[0]))/864e5+1<=7;
-  $("chart-days").textContent=chartDays===7?"Ver 14 días":"Ver 7 días";
+    :"Según tus ajustes, después de gastos personales. Toca un día para ver su valor.";
+  const period=range(),end=[period[1],motoDay()].sort()[0];
+  $("chart-days").parentElement.hidden=(Date.parse(end)-Date.parse(period[0]))/864e5+1<=7;
+  $("chart-short").setAttribute("aria-pressed",String(chartDays===7));
+  $("chart-days").setAttribute("aria-pressed",String(chartDays===14));
 }
-$("chart-days").onclick=()=>{chartDays=chartDays===7?14:7;renderIni2()};
+$("chart-short").onclick=()=>{chartDays=7;renderIni2()};
+$("chart-days").onclick=()=>{chartDays=14;renderIni2()};
 $("ievo").closest("details").addEventListener("toggle",()=>renderIni2());
-$("ic1").value=$("ic2").value=$("fc1").value=$("fc2").value=iso(new Date());bindDateRange("i", function(){renderIni();renderIni2()});
+$("ic1").value=$("ic2").value=$("fc1").value=$("fc2").value=motoDay();bindDateRange("i", function(){renderIni();renderIni2()});
 bindDateRange("f",()=>renderRes());
 function bindDateRange(prefix, render) {
   const start = $(prefix + "c1");
   const end = $(prefix + "c2");
-  function update(changed, other) {
-    if (start.value && end.value && start.value > end.value) other.value = changed.value;
-    render();
+  const status=$(prefix+"range-status"), swap=$(prefix+"range-swap");
+  const short=day=>day.split("-").reverse().join("/");
+  function update(commit=true) {
+    const hasBoth=Boolean(start.value && end.value);
+    const inverted=hasBoth && start.value>end.value;
+    const valid=hasBoth&&!inverted, applied=customDateRange(prefix);
+    status.dataset.invalid=String(!valid);
+    start.setAttribute("aria-invalid",String(inverted||!start.value));
+    end.setAttribute("aria-invalid",String(inverted||!end.value));
+    swap.hidden=!inverted;
+    const period=short(applied[0])+(applied[0]===applied[1]?"":" al "+short(applied[1]));
+    status.textContent=valid?"Rango aplicado: "+period:
+      (inverted?"Desde no puede ser posterior a Hasta.":"Elige Desde y Hasta.")+" Se mantiene: "+period+".";
     updateDateWeekday(start);
     updateDateWeekday(end);
+    if(valid && commit)render();
   }
-  start.onchange = () => update(start, end);
-  end.onchange = () => update(end, start);
+  start.addEventListener("change",()=>update());
+  end.addEventListener("change",()=>update());
+  swap.onclick=()=>{
+    if(start.value<=end.value)return;
+    [start.value,end.value]=[end.value,start.value];
+    update();start.focus();
+  };
+  update(false);
 }
 function positivePesos(value) {
   const text=String(value??"").trim();
@@ -1771,15 +1938,19 @@ function maintenanceDueDate(value,months){
   target.setDate(Math.min(day,last));
   return iso(target);
 }
-function nextM(){
-  const latest=new Map(), results=[], km=odometerValue()||0, today=iso(new Date());
+function latestMaintenanceByComponent(cutoff=motoDay()){
+  const latest=new Map();
   const pendingMaintenance=new Set(S.g.filter(expense=>expense.m && expenseAwaitingPayment(expense)).map(expense=>expense.id));
   for(const record of S.m){
-    if(!validISODate(record.f) || record.f>today || pendingMaintenance.has(record.id)) continue;
+    if(!validISODate(record.f)||record.f>cutoff||pendingMaintenance.has(record.id)) continue;
     const previous=latest.get(record.c);
-    if(!previous||Number(record.km)>Number(previous.km)||
-      (Number(record.km)===Number(previous.km)&&record.f>=previous.f)) latest.set(record.c,record);
+    if(!previous||record.f>previous.f||
+      (record.f===previous.f&&Number(record.id)>=Number(previous.id))) latest.set(record.c,record);
   }
+  return latest;
+}
+function nextM(){
+  const latest=latestMaintenanceByComponent(), results=[], km=odometerValue()||0;
   for(const [component,record] of latest){
     const intervals=ivOf(component);
     const distance=Number(record.int)>0?Number(record.int):Number(intervals.km)||0;
@@ -1820,23 +1991,33 @@ $("addM").onclick=function(){
   const v=positivePesos($("mv").value);
   const readOptional=id=>$(id).value.trim()===""?0:parseOdometerReading($(id).value);
   const ik=readOptional("mint"), im=readOptional("mmes");
-  const today=iso(new Date()), f=$("mf").value||today, c=$("mcmp").value, pg=$("mpag").checked;
+  const today=motoDay(), f=$("mf").value||today, c=$("mcmp").value, pg=$("mpag").checked;
   const rules={
     mcmp:comps().includes(c)?"":"Elige el componente que recibió mantenimiento.",
     mf:validISODate(f)&&f<=today?"":"Elige una fecha válida en la que ya se realizó el mantenimiento.",
     mkm:k!==null&&k>0?"":"Escribe el kilometraje entero: 35050 o 35.050.",
-    mv:v!==null&&v>0?"":"Escribe un valor positivo en pesos enteros: 25000 o 25.000.",
+    mv:v!==null&&(!pg||v>0)?"":pg
+      ?"Escribe un valor positivo para registrar el gasto, por ejemplo 25.000."
+      :"Escribe pesos enteros sin signo, o deja el costo vacío si no hubo cobro.",
     mint:ik!==null&&(k===null||Number.isSafeInteger(k+ik))?"":"Escribe el intervalo en kilómetros enteros: 2000 o 2.000.",
     mmes:im!==null&&im<=1200?"":"Escribe un número entero de meses entre 0 y 1200."
   };
   for(const id of maintenanceFields) setSettingFieldError($(id),rules[id]);
   const invalid=maintenanceFields.find(id=>rules[id]);
   if(invalid){$(invalid).focus();return;}
+  const latest=latestMaintenanceByComponent(today).get(c);
+  const before=latest&&latest.f<=f?latest:latestMaintenanceByComponent(f).get(c);
+  const current=odometerValue();
+  const comparison=Math.max(Number(before?.km)||0,f===today?(current??0):0);
+  if(k<comparison&&!confirm(
+    "La lectura de "+cn(k)+" km es menor que la referencia de "+cn(comparison)+
+    " km. ¿Registrar el servicio igualmente? Se conserva el historial y no se reduce el odómetro actual."
+  ))return;
   const id=uid(), previous=S, intervals=ivOf(c);
   const record={id,c,f,km:k,v,int:ik,mes:im,n:$("mn").value,g:pg?1:0};
   S={...previous,m:[...previous.m,record],g:pg?
     [...previous.g,{id,f,c:maintenanceExpenseCategory(),v,km:k,d:c,m:1}]:previous.g,
-    iv:{...previous.iv,[c]:{km:ik||intervals.km,mes:im||intervals.mes}}
+    iv:latest&&f<latest.f?previous.iv:{...previous.iv,[c]:{km:ik||intervals.km,mes:im||intervals.mes}}
   };
   bump(k);
   if(!save({requireLocal:true})){S=previous;setMaintenanceStorageError(true);return;}
@@ -2047,8 +2228,23 @@ function beginAppBonus(kind){
   $("bonus-included").checked=saved?.included??false;
   $("bonus-editor").hidden=false;
   $("bonus-choose").hidden=true;
+  refreshBonusPreview();
   $("bonus-amount").focus();
   refreshJourneySaveState();
+}
+function refreshBonusPreview(){
+  if(!activeBonusApp||!activeBonusKind)return;
+  const income=positivePesos($("i_"+activeBonusApp)?.value??"");
+  const amount=positivePesos($("bonus-amount").value);
+  const included=$("bonus-included").checked;
+  const other=(journeyAppBonuses.get(activeBonusApp)||[]).filter(item=>item.kind!==activeBonusKind);
+  $("bonus-included-text").textContent=income>0?"Ya está en los "+cop(income):"Ya está en el ingreso";
+  const projected=(income??0)+appBonusSum(other,false)+(included?0:(amount??0));
+  const valid=income!==null&&amount!==null&&Number.isSafeInteger(projected)&&
+    appBonusSum(other,true)+(included?amount:0)<=income;
+  $("bonus-preview").textContent=valid
+    ?(included?"No se vuelve a sumar":"Se suma al ingreso")+" · Bruto de "+journeyAppName(activeBonusApp)+": "+cop(projected)
+    :"Revisa el ingreso y el monto para ver el total.";
 }
 function bonusDraftParts(){
   return activeBonusKind?[$("bonus-amount").value,$("bonus-included").checked]:null;
@@ -2115,7 +2311,7 @@ function setJourneyStorageError(failed){
   error.textContent=failed?"No se guardó la jornada. Tus datos siguen aquí y el odómetro no cambió. Reintenta antes de cerrar.":"";
 }
 function updateDayValue() {
-  const date=$("f").value||iso(new Date());
+  const date=$("f").value||motoDay();
   const extra=S.x?.[date];
   const total=(Number(extra?.otr)||0)+journeyBonus(extra)+
     Array.from($("approws").querySelectorAll("input[data-journey-app]")).reduce((sum,input)=>
@@ -2152,7 +2348,7 @@ function updateJourneyAmountErrors(){
   error.hidden=!invalid.length;
   return invalid;
 }
-$("approws").oninput = updateDayValue;
+$("approws").oninput = ()=>{updateDayValue();refreshBonusPreview();};
 for(const event of ["input","change"]) $("journey-register").addEventListener(event,refreshJourneySaveState);
 $("approws").addEventListener("focusin",event=>{
   const app=event.target.dataset.journeyApp;
@@ -2169,8 +2365,8 @@ $("bonus-choose").addEventListener("click",event=>{
   const kind=event.target.closest("[data-bonus-kind]")?.dataset.bonusKind;
   if(kind) beginAppBonus(kind);
 });
-$("bonus-amount").addEventListener("input",()=>bonusError());
-$("bonus-included").addEventListener("input",()=>bonusError());
+$("bonus-amount").addEventListener("input",()=>{bonusError();refreshBonusPreview();});
+$("bonus-included").addEventListener("input",()=>{bonusError();refreshBonusPreview();});
 $("bonus-done").onclick=()=>finishAppBonus();
 $("bonus-cancel").onclick=()=>closeInlineBonus();
 $("bonus-inline").addEventListener("keydown",event=>{
@@ -2213,6 +2409,7 @@ function refreshShifts(){
   const active=$("shift-mode").checked;
   $("shift-fields").hidden=!active;
   $("shift-extra").hidden=!$("shift-second").checked;
+  $("shift-result-title").textContent=$("shift-second").checked?"Tiempo trabajado":"Turno 1";
   $("h").readOnly=active;
   if(!active) return;
   for(const input of $("shift-fields").querySelectorAll('input[type="time"]')){
@@ -2224,9 +2421,10 @@ function refreshShifts(){
   const result=calculateShifts(pairs,shiftStartsNextDay());
   const minutes=result?.minutes;
   $("h").value=minutes==null?"":String(Number((minutes/60).toFixed(2))).replace(".",",");
+  $("shift-total").toggleAttribute("data-complete",Boolean(result));
   $("shift-total").textContent=missing?"Completa la salida y la llegada de cada turno activo.":!result?
     "Revisa la salida y llegada. Los turnos no pueden solaparse ni abarcar más de 24 horas.":
-    "Tiempo trabajado · "+Math.floor(minutes/60)+" h "+minutes%60+" min"+(result.overnight?" · Llega al día siguiente":"");
+    ($("shift-second").checked?"Dos turnos · ":"")+Math.floor(minutes/60)+" h "+minutes%60+" min"+(result.overnight?" · Llega al día siguiente":"");
 }
 function expandShifts(expanded){
   $("shift-options").hidden=!expanded;
@@ -2256,31 +2454,31 @@ $("shift-fields").addEventListener("click",event=>{
   const n=button.dataset.shiftNow==="shift-end-2"?2:1;
   if(n===2 && !$("shift-second").checked) return;
   const message=$("shift-total"), selected=$("f").value, now=new Date();
+  const warn=text=>{message.removeAttribute("data-complete");message.textContent=text;};
   if(!validISODate(selected) || selected!==journeyFormDate) {
-    message.textContent="Selecciona una fecha válida para poder usar Ahora.";
+    warn("Selecciona una fecha válida para poder usar Ahora.");
     return;
   }
   const pairs=shiftPairs(), [start]=pairs[n-1], first=pairs[0];
   if(!start || (n===2 && first.some(time=>!time))) {
-    message.textContent=n===2?"Completa primero el turno 1 y la salida del turno 2.":"Completa la salida antes de usar Ahora.";
+    warn(n===2?"Completa primero el turno 1 y la salida del turno 2.":"Completa la salida antes de usar Ahora.");
     return;
   }
-  const pad=value=>String(value).padStart(2,"0");
-  const time=pad(now.getHours())+":"+pad(now.getMinutes());
+  const time=motoClock(now);
   // Keep the start-day inference consistent with legacy two-turn schedules.
   const startsNext=n===2 && (shiftStartsNextDay() || (first[1]<first[0] && start<first[0]));
   const arrivalDay=new Date(selected+"T12:00:00");
   arrivalDay.setDate(arrivalDay.getDate()+Number(startsNext)+Number(time<start));
-  if(iso(arrivalDay)!==iso(now) || time===start) {
-    message.textContent="La hora actual no coincide con la fecha y la salida de este turno. Puedes escribir la llegada.";
+  if(iso(arrivalDay)!==motoDay(now) || time===start) {
+    warn("La hora actual no coincide con la fecha y la salida de este turno. Puedes escribir la llegada.");
     return;
   }
   const candidate=pairs.slice(0,n).map(([from,to],index)=>[from,index===n-1?time:to]);
   if(!calculateShifts(candidate,shiftStartsNextDay())) {
-    message.textContent="Esa llegada se solapa con el otro turno o excede las 24 horas.";
+    warn("Esa llegada se solapa con el otro turno o excede las 24 horas.");
     return;
   }
-  if(iso(now)!==selected && !confirm("La llegada se registrará el "+fd(iso(now))+", al día siguiente de la jornada. ¿Usar la hora actual?")) return;
+  if(motoDay(now)!==selected && !confirm("La llegada se registrará el "+fd(motoDay(now))+", al día siguiente de la jornada. ¿Usar la hora actual?")) return;
   const arrival=$(button.dataset.shiftNow);
   arrival.value=time;
   arrival.dispatchEvent(new Event("input",{bubbles:true}));
@@ -2323,7 +2521,7 @@ function selectJourneyDate(date,{fromHistory=false}={}){
     updateDateWeekday($("f"));
     return false;
   }
-  journeyFollowsToday=!fromHistory && date===iso(new Date());
+  journeyFollowsToday=!fromHistory && date===motoDay();
   if(date!==journeyFormDate){$("f").value=date;loadDay();}
   return true;
 }
@@ -2378,7 +2576,7 @@ $("addD").onclick=function(){
   if (window.MotoJourneyRefresh && !window.MotoJourneyRefresh.canSave()) return;
   const f=$("f").value;
   if(!validISODate(f) || f!==journeyFormDate) return msg("Elige una fecha válida para la jornada");
-  if(f>iso(new Date())) return msg("No puedes registrar jornadas futuras.");
+  if(f>motoDay()) return msg("No puedes registrar jornadas futuras.");
   if(activeBonusKind&&!finishAppBonus()){$("bonus-amount").focus();return;}
   closeInlineBonus();
   const shifts=$("shift-mode").checked?shiftPairs():null;
@@ -2515,7 +2713,8 @@ function tableDate(f) {return fd(f).replaceAll(" - ", "-")}
 function updateDateWeekday(input) {
   const hint = $(input.id + "-weekday");
   if (!hint) return;
-  hint.textContent = input.value ? (input.id === "f" ? tableDate(input.value) : fd(input.value)) : "Elegir fecha";
+  hint.textContent = input.value ? (input.closest(".moto-date-range") ? input.value.split("-").reverse().join("/") :
+    input.id === "f" ? tableDate(input.value) : fd(input.value)) : "Elegir fecha";
 }
 function renderMonthCaption(id, month) {
   $(id).textContent = new Intl.DateTimeFormat("es-CO", {
@@ -2540,7 +2739,8 @@ function setupDateWeekdays() {
     input.addEventListener("click", () => {
       try { input.showPicker?.(); } catch { /* The native control handles the tap. */ }
     });
-    input.setAttribute("aria-describedby", hint.id);
+    const range=input.closest(".moto-date-range");
+    input.setAttribute("aria-describedby",range?range.querySelector(".range-feedback p").id:hint.id);
     input.addEventListener("input", () => updateDateWeekday(input));
     input.addEventListener("change", () => updateDateWeekday(input));
   });
@@ -2578,7 +2778,7 @@ function dailyGoalColor(income, minimum, maximum) {
   return maximum > minimum && income >= maximum ? "goal-met" : "goal-middle";
 }
 function missingDays(period) {
-  const days=new Map(), today=iso(new Date());
+  const days=new Map(), today=motoDay();
   const inPeriod=date=>date>=period[0]&&date<=period[1]&&date<=today;
   const get=date=>{
     if(!days.has(date))days.set(date,{km:Number(S.k?.[date]?.km)||0,h:Number(S.k?.[date]?.h)||0,rides:0,extra:0,bonus:0});
@@ -2609,7 +2809,7 @@ function editMissingDay(f) {
 function openHomeDetail(expenses,selectedPeriod) {
   const period=selectedPeriod||homeSelectedPeriod(), body=$("detail-body");
   if (expenses) {
-    const items=[], totals=calc(period,undefined,items), today=iso(new Date());
+    const items=[], totals=calc(period,undefined,items), today=motoDay();
     for (const [type,records] of [["Moto",S.g],["Personal",S.b.e]]) {
       for (const e of records) if(expenseWasPaid(e,today) && e.f>=period[0] && e.f<=period[1]) items.push({f:e.f,label:type+" · "+e.c,v:e.v,note:expenseObservation(e)});
     }
@@ -2625,6 +2825,10 @@ function openHomeDetail(expenses,selectedPeriod) {
   $("detail-title").textContent=expenses?"Movimientos de gastos":"Jornadas incompletas";
   $("home-detail").showModal();
 }
+const exactCashFormatter=new Intl.NumberFormat("es-CO",{useGrouping:"always",maximumFractionDigits:8});
+const exactCash=value=>(value<0?"-$":"$")+exactCashFormatter.format(Math.abs(value));
+$("balance-exact-open").onclick=()=>$("balance-exact").showModal();
+$("balance-exact").addEventListener("close",()=>$("balance-exact-open").focus({preventScroll:true}));
 $("detail-body").onclick=e=>{if(e.target.dataset.day) editMissingDay(e.target.dataset.day)};
 function cycleDates(name,month){
   const cycle=S.b.cycles?.[name];
@@ -2722,11 +2926,11 @@ function validMonthlyDueTerm(value,month){
   return Boolean(value && validISODate(value.date) && value.date.slice(0,7)===month &&
     Number.isSafeInteger(value.amount) && value.amount>=0);
 }
-function monthlyDueFloor(state, today=new Date()){
+function monthlyDueFloor(state, today=motoDay()){
   const explicit=state.b?.monthlyDueFrom;
   if(validMonthlyDueMonth(explicit)) return explicit;
   const stamp=Number(state.ts);
-  const reference=Number.isSafeInteger(stamp)&&stamp>=Date.UTC(2000,0,1)&&stamp<=today.getTime()?new Date(stamp):today;
+  const reference=Number.isSafeInteger(stamp)&&stamp>=Date.UTC(2000,0,1)&&motoDay(new Date(stamp))<=today?motoCivilDate(motoDay(new Date(stamp))):motoCivilDate(today);
   return iso(new Date(reference.getFullYear(),reference.getMonth()-1,1)).slice(0,7);
 }
 function initializeMonthlyDueFloor(state){
@@ -2781,7 +2985,7 @@ function monthlyDueMonths(from,through){
 function freezeMonthlyDueHistory(todayKey,month=todayKey.slice(0,7)){
   // A full snapshot records absence as well as presence. A new fixed
   // category must never generate invoices in a period already closed.
-  S.b.monthlyDueFrom=monthlyDueFloor(S,new Date(todayKey+"T23:59:59"));
+  S.b.monthlyDueFrom=monthlyDueFloor(S,todayKey);
   const history=S.b.monthlyDueHistory ||= {};
   for(const key of monthlyDueMonths(S.b.monthlyDueFrom,month)){
     const previous=history[key];
@@ -2828,7 +3032,7 @@ function nextBudgetPayment(today, onlyMonth) {
   }
   for(const expense of markedCycleExpenses)addIndexedExpense(cyclePaid,expense);
   const lastAgendaMonth=iso(new Date(today.getFullYear(),today.getMonth()+4,1)).slice(0,7);
-  const firstFixedMonth=monthlyDueFloor(S,today);
+  const firstFixedMonth=monthlyDueFloor(S,todayKey);
   const months=onlyMonth?[onlyMonth]:monthlyDueMonths(firstFixedMonth,lastAgendaMonth);
   for (const month of months) {
     for(const name of (month>=firstFixedMonth?cycleDueNames(month):[])){
@@ -2930,10 +3134,11 @@ function renderNextPayment(today, available) {
     const total=sumDue(due);
     const key=week?'due-week-'+week.start:'due-overdue';
     const count=due.length+' '+(due.length===1?'pago':'pagos');
-    const period=(week?dateRange(week.start,week.end)+' · ':'')+count;
+    const heading=week?dateRange(week.start,week.end):label;
+    const period=(week?label+' · ':'')+count;
     return '<details class="payment-week-panel '+(week?'agenda-week-card':'agenda-overdue-card')+
       '" data-payment-panel="'+key+'" data-payment-has-items'+(current?' data-payment-current':'')+(open?' open':'')+
-      '><summary><span class="payment-week-title"><strong>'+esc(label)+'</strong><small class="agenda-week-period">'+
+      '><summary><span class="payment-week-title"><strong>'+esc(heading)+'</strong><small class="agenda-week-period">'+
       esc(period)+'</small></span><strong class="agenda-week-total'+(week?'':' neg')+'">'+cop(total)+
       '</strong></summary><div class="payment-week-content">'+(week?renderWeeklyPayments(due):renderPaymentList(due,""))+
       (shortfall>0?row("Falta para cubrir",cop(shortfall),"neg"):'')+'</div></details>';
@@ -2946,12 +3151,17 @@ function renderNextPayment(today, available) {
     weeks.get(week.start).due.push(payment);
   }
   // Keep every payment in its week so a disclosure never shows a partial total.
+  let lastHeadingMonth="";
   const weekCards=[...weeks.values()].map(({week,due},index)=>{
     const total=sumDue(due);
     const shortfall=Math.max(0,total-fundsRemaining);
     fundsRemaining=Math.max(0,fundsRemaining-total);
     const current=week.start===currentWeekData.start;
-    return panel(week,due,"SEMANA "+week.number,index===0||current,shortfall,current);
+    const month=due[0].date.slice(0,7);
+    const tag=month!==lastHeadingMonth||index===4?
+      '<h3 class="agenda-month-heading">'+esc(monthLong.format(dateObject(month+"-01")))+' '+month.slice(0,4)+'</h3>':"";
+    lastHeadingMonth=due.at(-1).date.slice(0,7);
+    return tag+panel(week,due,"SEMANA "+week.number,index===0||current,shortfall,current);
   });
   const upcomingLimit=4;
   const extraWeeks=weekCards.slice(upcomingLimit);
@@ -3083,7 +3293,7 @@ function offerPaidPaymentExpense(name,date,month,amount,expenses){
 }
 function commitPaymentControl(control,marked){
   const {name,month,kind,date,plate,id}=control.dataset;
-  const paidAt=iso(new Date());
+  const paidAt=motoDay();
   const amount=Number(control.dataset.amount);
   const rowError=control.closest(".next-payment-entry");
   rowError?.querySelector(".payment-transaction-error")?.remove();
@@ -3141,7 +3351,7 @@ function commitPaymentControl(control,marked){
   const paidList=$("next-payment").querySelector(".paid-payments");
   if(paidList){
     paidList.open=true;
-    const targetWeek=marked?paidList.querySelector('[data-payment-panel="paid-week-'+currentWeek(new Date()).start+'"]'):null;
+    const targetWeek=marked?paidList.querySelector('[data-payment-panel="paid-week-'+currentWeek().start+'"]'):null;
     if(targetWeek) targetWeek.open=true;
     (targetWeek?.querySelector(":scope > summary")||paidList.querySelector(":scope > summary"))?.focus({preventScroll:true});
   }
@@ -3183,7 +3393,7 @@ budgetCopyDialog.innerHTML='<h2 id="budget-plan-heading">Planear el próximo mes
   '<form method="dialog"><button class="sec">Cerrar</button></form>';
 document.body.append(budgetCopyDialog);
 function nextBudgetProposal(){
-  const from=iso(new Date()).slice(0,7), month=nextPlanMonth(from), existing=S.b.monthlyCat?.[month]||{};
+  const from=motoDay().slice(0,7), month=nextPlanMonth(from), existing=S.b.monthlyCat?.[month]||{};
   const proposals=Object.keys(S.b.cat).filter(name=>!budgetCategoryArchived(name,month)&&!budgetCategoryArchived(name,from))
     .map(name=>({name,value:Number(S.b.monthlyCat?.[from]?.[name]?? S.b.cat[name])||0, kept:Object.hasOwn(existing,name)}));
   return {from,month,proposals};
@@ -3230,7 +3440,7 @@ $("wallet-toggle").onclick=()=>{
   $("wallet-toggle").setAttribute("aria-expanded",String(!panel.hidden));
 };
 function renderHomeExpenseDetails(period,o){
-  const panel=$("home-expense-details"), today=iso(new Date());
+  const panel=$("home-expense-details"), today=motoDay();
   const motorcycle=(S.g||[]).filter(record=>expenseWasPaid(record,today)&&record.f>=period[0]&&record.f<=period[1])
     .sort((a,b)=>b.f.localeCompare(a.f)||Number(b.id||0)-Number(a.id||0))
     .map(record=>({title:record.c||"Moto",note:String(record.d||record.n||"").trim(),date:record.f,value:record.v}));
@@ -3272,7 +3482,7 @@ function renderHomeExpenseDetails(period,o){
   $("home-expense-movements").onclick=()=>openHomeDetail(true,period);
 }
 function recordedKilometersFrom(start){
-  const today=iso(new Date());
+  const today=motoDay();
   let total=0;
   for(const [date,entry] of Object.entries(S.k||{})){
     if(date>=start&&date<=today)total+=Number(entry?.km)||0;
@@ -3283,7 +3493,7 @@ function recordedKilometersFrom(start){
   return total;
 }
 function odometerValue(){
-  const today=iso(new Date());
+  const today=motoDay();
   if(!S.odo&&Number(S.mo?.km)>0)S.odo={value:Number(S.mo.km),date:today,km:recordedKilometersFrom(today)};
   if(!S.odo||!Number.isFinite(Number(S.odo.value)))return null;
   const date=S.odo.date||today;
@@ -3298,13 +3508,13 @@ function parseOdometerReading(value){
 function setOdometer(value){
   const km=parseOdometerReading(value);
   if(km===null)return false;
-  const date=iso(new Date());
+  const date=motoDay();
   S.mo={...S.mo,km};S.odo={value:km,date,km:recordedKilometersFrom(date)};
   return true;
 }
 function commitOdometer(){
   const value=odometerValue();if(value===null)return;
-  const date=S.odo.date||iso(new Date());
+  const date=S.odo.date||motoDay();
   S.mo={...S.mo,km:value};S.odo={value,date,km:recordedKilometersFrom(date)};
 }
 function renderOdometerCard(){
@@ -3329,12 +3539,12 @@ function homePeriodTotals(day,period){
   };
   return {activity:forRange(period),month:forRange(month),today:forRange(now)};
 }
-function homeSelectedPeriod(t=new Date(),week=null){
+function homeSelectedPeriod(t=motoCivilDate(),week=null){
   if(IP!=="semana")return rng(IP,"i");
   const chosen=week||shiftWeek(currentWeek(t).start,weekOffset);
   return selectedWeekDay?[selectedWeekDay,selectedWeekDay,1]:[chosen.start,weekOffset===0?iso(t):chosen.end,7];
 }
-function renderIni(){updateWeekLabels();const t=new Date();
+function renderIni(){updateWeekLabels();const t=motoCivilDate();
 const week=IP==="semana"?shiftWeek(currentWeek(t).start,weekOffset):null;
 const period=homeSelectedPeriod(t,week);
 const todayLabel={hoy:"Actividad de hoy",semana:selectedWeekDay?"Actividad del día":"Actividad de la semana",cal:"Actividad del mes",cus:"Actividad del rango"};
@@ -3366,7 +3576,6 @@ const distance=document.createElement("span"),duration=document.createElement("s
 distance.textContent=cn(o.km)+" Km";
 duration.textContent="| "+journeyHoursLabel+" Hr";
 journeyMetrics.replaceChildren(distance," ",duration);
-journeyMetrics.style.setProperty("--journey-fit",Math.max(8,(distance.textContent.length+duration.textContent.length+3)*.61));
 const c=totals.month;
 window.MotoFixedGoalView?.render(t,c,totals.today);
 const available=openingBalance(iso(t).slice(0,7))+c.cashMovement;
@@ -3380,7 +3589,10 @@ $("ruta-hero-month").dateTime=iso(t).slice(0,7);
 $("balance-today").className="big";
 $("in").textContent=approximateHomeCash(available);
 $("in").title=cop(available);
-$("in").className="big "+(available>=0?"pos":"neg");
+$("in").className="big ruta-available "+(available>=0?"pos":"neg");
+$("balance-exact-lines").innerHTML=[
+  ["Acumulado antes de hoy",exactCash(accumulated)],["Movimiento de hoy",(todayNet>0?"+":"")+exactCash(todayNet)],["Disponible del mes",exactCash(available)]
+].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join("");
 renderWallet(available);
 window.MotoWishlist?.refresh(available);
 renderNextPayment(t,available);renderOdometerCard();
@@ -3417,12 +3629,12 @@ const expenses=$("imini").querySelector(".expense-tile");
 const expenseNumber=expenses.querySelector(".num");
 const expenseToggle=document.createElement("button");
 expenseToggle.type="button";
-expenseToggle.className="num expense-value-toggle";
+expenseToggle.className="sec expense-value-toggle";
 expenseToggle.setAttribute("aria-controls","home-expense-details");
 expenseToggle.setAttribute("aria-expanded",String(homeExpensesOpen));
 expenseToggle.setAttribute("aria-label",(homeExpensesOpen?"Ocultar":"Mostrar")+" desglose de gastos, "+cop(o.totalGastos));
-expenseToggle.innerHTML='<span class="amount-text">'+cop(o.totalGastos)+'</span><span class="expense-chevron" aria-hidden="true">'+(homeExpensesOpen?"⌃":"⌄")+'</span>';
-expenseNumber.replaceWith(expenseToggle);
+expenseToggle.textContent=homeExpensesOpen?"Ocultar gastos":"Ver gastos";
+expenseNumber.after(expenseToggle);
 expenseToggle.onclick=function(){
   homeExpensesOpen=!homeExpensesOpen;
   const panel=$("home-expense-details");
@@ -3430,7 +3642,7 @@ expenseToggle.onclick=function(){
   panel.hidden=!homeExpensesOpen;
   this.setAttribute("aria-expanded",String(homeExpensesOpen));
   this.setAttribute("aria-label",(homeExpensesOpen?"Ocultar":"Mostrar")+" desglose de gastos, "+cop(o.totalGastos));
-  this.querySelector(".expense-chevron").textContent=homeExpensesOpen?"⌃":"⌄";
+  this.textContent=homeExpensesOpen?"Ocultar gastos":"Ver gastos";
 };
 const warning=$("home-journey-warning");
 warning.hidden=!gaps.length;
@@ -3449,23 +3661,36 @@ $("finance-costs").addEventListener("click",function(event){
   if(!event.target.closest("#running-cost-open"))return;
   const period=homeSelectedPeriod(), data=calc(period);
   const estimate=data.eg+data.em, paid=data.gs+data.ms;
-  const pendingFuel=Math.max(0,data.eg-data.gs), pendingWear=Math.max(0,data.em-data.ms);
+  const pending=Math.max(0,data.eg-data.gs)+Math.max(0,data.em-data.ms);
+  const options=[["fuel","Gasolina"],["maintenance","Mantenimiento"]]
+    .map(([group,label])=>[group,label,reservationCategory(group)]).filter(([, ,category])=>category);
+  const compare=(label,estimated,actual)=>'<tr><th scope="row">'+label+'</th><td>'+cop(estimated)+'</td><td>'+cop(actual)+'</td></tr>';
+  const range=period[0]===period[1]?fd(period[0]):'Del '+fd(period[0])+' al '+fd(period[1]);
   $("detail-title").textContent="Reserva de gasolina y mantenimiento";
-  $("detail-body").innerHTML='<p class="mute">Del '+esc(fd(period[0]))+' al '+esc(fd(period[1]))+'</p>'+
-    row("Gasolina estimada",cop(data.eg))+row("Desgaste estimado",cop(data.em))+
-    row("Reserva estimada",cop(estimate))+row("Ya registrado",cop(paid))+
-    '<div class="reserve-pending">'+row("Falta separar",cop(pendingFuel+pendingWear))+
-    '<small class="mute">Gasolina '+cop(pendingFuel)+' · Desgaste '+cop(pendingWear)+'</small></div>'+
-    '<p class="mute">Esta estimación no modifica tus gastos ni tus cuentas.</p><button type="button" class="sec" id="register-actual-running">Registrar un gasto real</button>';
-  $("register-actual-running").onclick=()=>{
-    $("home-detail").close();
-    $("quick-expense").click();
-    window.MotoTabs?.select("gas","register");
-  };
+  $("detail-body").innerHTML='<section class="reserve-comparison"><p class="mute">'+esc(range)+'</p>'+
+    '<table aria-label="Costos de moto estimados y registrados"><thead><tr><th scope="col">Concepto</th><th scope="col">Estimado</th><th scope="col">Registrado</th></tr></thead><tbody>'+
+    compare("Gasolina",data.eg,data.gs)+compare("Mantto. / desgaste",data.em,data.ms)+'</tbody><tfoot>'+
+    compare("Total",estimate,paid)+'</tfoot></table>'+
+    '<div class="reserve-pending">'+row("Falta separar",cop(pending))+'</div>'+
+    '<p class="mute">La estimación no modifica gastos ni cuentas.</p>'+
+    (options.length?'<label for="reserve-expense-kind">Qué vas a registrar</label><div class="reserve-actions"><select id="reserve-expense-kind"><option value="">Elige un concepto</option>'+
+      options.map(([group,label,category])=>'<option value="'+group+'">'+esc(category===label?label:label+" · "+category)+'</option>').join("")+
+      '</select><button type="button" id="register-actual-running" disabled>Registrar gasto real</button></div>':
+      '<p class="mute">No hay una categoría de gasolina ni mantenimiento disponible.</p>')+'</section>';
+  const kind=$("reserve-expense-kind");
+  if(kind){
+    kind.onchange=()=>{$("register-actual-running").disabled=!kind.value;};
+    $("register-actual-running").onclick=()=>{
+      const group=kind.value;
+      if(!reservationCategory(group))return;
+      $("home-detail").close();
+      openReservationExpense(group);
+    };
+  }
   $("home-detail").showModal();
 });
 function renderWeekdayProfit(period) {
-  const hoursByDate = new Map(), today=iso(new Date());
+  const hoursByDate = new Map(), today=motoDay();
   for (const entry of S.d) {
     if (entry.f < period[0] || entry.f > period[1] || entry.f > today) continue;
     const hours = hoursByDate.get(entry.f) || 0;
@@ -3518,7 +3743,7 @@ function financeTiles(metrics, currency = cop) {
 let showCostShares=false;
 function renderRes(){
   updateWeekLabels();
-  $("month-comparison").innerHTML=monthlyComparison(new Date());
+  $("month-comparison").innerHTML=monthlyComparison(motoCivilDate());
   const period=range(), o=calc(period), s=S.s, km=o.km, h=o.h;
   const periodLabels={hoy:"Hoy",semana:"Semana",cal:"Este mes",ant:"Mes anterior",cus:"Rango"};
   const shortDate=value=>value.split("-").reverse().join("/");
@@ -3606,7 +3831,7 @@ function renderJ(){
   $("journey-history-page").textContent=(offset+1)+"–"+Math.min(offset+pageSize,filtered.length)+" de "+filtered.length;
   if(!filtered.length){$("histI").innerHTML='<p class="mute">No hay jornadas registradas. Registra una jornada para verla aquí.</p>';return;}
   const shown=filtered.slice(offset,offset+pageSize);
-  const today=iso(new Date());
+  const today=motoDay();
   const realized=filtered.filter(row=>row.date<=today);
   const totals=realized.reduce((total,row)=>({
     net:total.net+row.net,km:total.km+row.km,hours:total.hours+row.hours
@@ -3643,7 +3868,7 @@ function syncVehicleObligationLegacy(records){
     else{delete S.doc[name];S.p27[key]=0;S.ob[key]=0;}
   }
 }
-function dd(d){return Math.round((Date.parse(d)-Date.parse(iso(new Date())))/864e5)}
+function dd(d){return Math.round((Date.parse(d)-Date.parse(motoDay()))/864e5)}
 function obligationLabel(name){return name==="Tecnomecánica"?"Tecno":name}
 function projectedValue(key) { return S.p27?.[key] ?? S.ob?.[key] ?? 0; }
 function loadOb() {
@@ -3673,7 +3898,7 @@ function renderOb() {
   renderVehicleObligationCards();
   $("obt").innerHTML=vehicleObligationTotal();
   const annual=records.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
-  const days=MotoFixedGoal.calendar(iso(new Date()).slice(0,7)).days;
+  const days=MotoFixedGoal.calendar(motoDay().slice(0,7)).days;
   $("vehicle-provision").innerHTML=annual>0?
     row("Reserva mensual estimada",cop(annual/12))+
     '<p class="mute">'+cop(annual/12/days)+' por jornada, con '+days+' días hábiles este mes. Es una estimación, no un pago registrado.</p>':"";
@@ -3779,7 +4004,7 @@ $("vehicle-prompt").before(vehiclePrivacyLabel);
 function renderVehiclePrompt(focus=false){
   const includeIdentifiers=$("vehicle-include-identifiers").checked;
   const optional=new Set(["Licencia de tránsito","Número de motor","VIN y número de chasis"]);
-  const year=S.vehiclePlanYear || (S.vehiclePlan2027 ? 2027 : new Date().getFullYear()+1);
+  const year=S.vehiclePlanYear || (S.vehiclePlan2027 ? 2027 : motoCivilDate().getFullYear()+1);
   const fields=vehicleFormFields(S.mo).filter(([label])=>includeIdentifiers||!optional.has(label))
     .map(([label,value])=>"* "+label+" — "+(value||"Por confirmar")).join("\n");
   const obligations=vehicleObligationRecords().map(item=>{
@@ -3846,8 +4071,8 @@ $("exp").onclick=function(){var t=JSON.stringify(S);
 $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.readText();if(!t)return msg("No hay datos copiados");$("imp").value=t;msg("Respaldo listo para restaurar")}catch(e){msg("No se pudo leer el portapapeles; pega la copia en el campo")}};
 $("impb").onclick=null;
 </script>
-<script src="/wallet.js?v=20261209-meta-hoy-audit-visual"></script>
-<script src="/expenses.js?v=moto-auditoria-integral-20261209-visual"></script>
+<script src="/wallet.js?v=1.07"></script>
+<script src="/expenses.js?v=1.07"></script>
 <script src="/vehicleform.js?v=1.05"></script>
 <script>
 setupDateWeekdays();
@@ -3855,15 +4080,15 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
-<script src="/sync.js?v=moto-estado-jornada-20261211"></script>
+<script src="/sync.js?v=1.07"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=1.05"></script>
 <script src="/ui-audit.js?v=moto-paneles-20261206"></script>
 <script src="/visual-ruta.js?v=moto-auditoria-integral-20261209"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
-<script src="/wishlist.js?v=moto-auditoria-integral-20261209"></script>
-<script src="/fixed-goal-ui.js?v=20261210-redondeo-inicio"></script>
+<script src="/wishlist.js?v=1.07"></script>
+<script src="/fixed-goal-ui.js?v=1.07"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");
@@ -3938,7 +4163,7 @@ loadPartQuote();
     }
   }
   function renderRestoredState(){
-    fix();buildBud();buildDay();loadDay();all();loadPartQuote();
+    fix();buildBud({discard:true});buildDay();loadDay();all();loadPartQuote();
   }
   button.addEventListener("click", () => {
     button.disabled = true;
@@ -3990,7 +4215,7 @@ loadPartQuote();
   });
 })();
 </script>
-<script src="/jsqr-1.4.0.js"></script>
-<script src="/cobrar-qr.js?v=1.05"></script>
+<!-- portable-qr-decoder -->
+<script src="/cobrar-qr.js?v=1.07"></script>
 </body>
 </html>

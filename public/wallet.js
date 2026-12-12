@@ -11,7 +11,24 @@ let openingDraft = false;
 let failedInlineEdit = null;
 let failedRemoval = null;
 const walletKey = name => name.trim().toLocaleLowerCase("es-CO");
+// Keep walletKey stable: old expenses and preferences are linked to its exact spelling.
 const walletAccounts = () => Array.isArray(S.wallets) ? S.wallets : [];
+const walletComparable = name => walletKey(name.normalize("NFC")).normalize("NFC");
+function walletPeers(name,accounts=walletAccounts()) {
+  const target=walletComparable(name);
+  return accounts.filter(account=>walletComparable(account.name)===target);
+}
+function walletChoiceLabel(account,accounts=walletAccounts()) {
+  const alternatives=walletPeers(account.name,accounts);
+  if(alternatives.length<2)return account.name;
+  const exact=alternatives.indexOf(account);
+  const index=exact>=0?exact:alternatives.findIndex(a=>walletKey(a.name)===walletKey(account.name));
+  return account.name+" · cuenta "+(index+1);
+}
+function singleWalletByKey(key,accounts=walletAccounts()){
+  const matches=accounts.filter(a=>walletKey(a.name)===key);
+  return matches.length===1?matches[0]:null;
+}
 const walletAmountError = "Escribe un saldo en pesos enteros, sin valores negativos. Ejemplo: 25.000.";
 
 function signedWalletPesos(value) {
@@ -64,7 +81,7 @@ function selectWallet() {
   $("wallet-custom").hidden = !custom;
   walletName.required = custom;
   walletName.value = "";
-  const account = walletAccounts().find(a => walletKey(a.name) === walletKey(option?.value || ""));
+  const account = singleWalletByKey(walletKey(option?.value || ""));
   walletAmount.value = account ? cop(account.balance) : "";
   walletAmount.setCustomValidity("");
   walletName.setCustomValidity("");
@@ -101,13 +118,15 @@ function renderWallet(available) {
     $("wallet-name-reveal").hidden = true;
     $("wallet-name-reveal").replaceChildren();
     walletList.innerHTML = accounts.length ? '<ul class="wallet-accounts" role="list">'+accounts.map((a, i) =>
-      '<li class="wallet-account"><button type="button" class="wallet-name-button" aria-controls="wallet-name-reveal" aria-pressed="false">' + esc(a.name) + '</button>' +
+      '<li class="wallet-account"><button type="button" class="wallet-name-button" aria-controls="wallet-name-reveal" aria-pressed="false">' + esc(walletChoiceLabel(a,accounts)) + '</button>' +
       '<input id="wallet-balance-' + i + '" class="wallet-inline-amount" data-wallet-key="' + esc(walletKey(a.name)) +
-      '" inputmode="numeric" enterkeyhint="done" aria-label="Saldo de ' + esc(a.name) + '" aria-describedby="wallet-inline-note" value="' + cop(a.balance) + '">' +
-      '<button type="button" class="sec wallet-remove" data-remove="' + i + '" aria-label="Eliminar saldo de ' + esc(a.name) + '">' +
-      '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></li>').join("")+'</ul>' :
+      '" inputmode="numeric" enterkeyhint="done" aria-label="Saldo de ' + esc(walletChoiceLabel(a,accounts)) + '" aria-describedby="wallet-inline-note" value="' + cop(a.balance) + '">' +
+      '</li>').join("")+'</ul>' :
     '<p class="mute wallet-empty">Aún no hay cuentas con saldo registrado.</p>';
+    $("wallet-manage").hidden=!accounts.length;
+    $("wallet-remove-list").innerHTML=accounts.map((a,i)=>
+      '<li><span>'+esc(walletChoiceLabel(a,accounts))+'</span><button type="button" class="sec wallet-remove" data-remove="'+i+
+      '" aria-label="Eliminar saldo de '+esc(walletChoiceLabel(a,accounts))+'">Retirar</button></li>').join("");
   }
   walletList.querySelectorAll(".wallet-inline-amount").forEach((field,i)=>{
     if (field !== document.activeElement) field.value = cop(accounts[i].balance);
@@ -116,14 +135,10 @@ function renderWallet(available) {
 
   updateExpenseWallets();
   const previous = walletSource.value;
-  const names = [...new Set([...accounts.map(a => a.name), "Efectivo", "Nequi", "BBVA", ...APPS]
-    .map(walletKey))];
-  const labels = [...accounts.map(a => a.name), "Efectivo", "Nequi", "BBVA", ...APPS];
   const initial = !walletSource.options.length;
-  walletSource.replaceChildren(...names.map(key => {
-    const label = labels.find(name => walletKey(name) === key);
-    return new Option(label, label);
-  }), new Option("Otra cuenta o app…", ""));
+  const presets=[...new Set(["Efectivo", "Nequi", "BBVA", ...APPS])].filter(name=>!walletPeers(name,accounts).length);
+  walletSource.replaceChildren(...accounts.map(account=>new Option(walletChoiceLabel(account,accounts),account.name)),
+    ...presets.map(name=>new Option(name,name)),new Option("Otra cuenta o app…", ""));
   if (!initial && [...walletSource.options].some(o => o.value === previous)) walletSource.value = previous;
   if (!walletDraft || initial || walletSource.value !== previous) selectWallet();
   requestAnimationFrame(() => { if (typeof scheduleFit === "function") scheduleFit(); });
@@ -145,7 +160,16 @@ walletForm.onsubmit = event => {
     return walletAmount.reportValidity();
   }
   const accounts = walletAccounts().map(a=>({...a}));
-  const existing = accounts.find(a => walletKey(a.name) === walletKey(name));
+  const equivalents=walletPeers(name,accounts);
+  if(!walletSource.value && equivalents.length){
+    walletName.setCustomValidity(equivalents.length===1
+      ?"Ya existe esta cuenta. Elígela en la lista para editar su saldo."
+      :"Hay cuentas con ese nombre. Elige la cuenta numerada que quieres editar.");
+    walletName.reportValidity();
+    return walletError(walletName.validationMessage);
+  }
+  const existing = singleWalletByKey(walletKey(name),accounts);
+  if(!existing && equivalents.length)return walletError("No se puede distinguir esta cuenta con los datos guardados. No se cambió ningún saldo.");
   if (existing) existing.balance = balance;
   else accounts.push({name, balance});
   if(!saveWalletCandidate({wallets:accounts})){
@@ -159,7 +183,7 @@ walletForm.onsubmit = event => {
   $("wallet-editor").open = false;
 };
 
-const inlineAccount = field => walletAccounts().find(a => walletKey(a.name) === field.dataset.walletKey);
+const inlineAccount = field => singleWalletByKey(field.dataset.walletKey);
 function showWalletAccount(card){
   const name = card?.querySelector(".wallet-name-button");
   if(!name)return;
@@ -211,7 +235,7 @@ walletList.addEventListener("focusout", event => {
   applyInlineWalletEdit({key:field.dataset.walletKey,name:account.name,previous:account.balance,balance});
 });
 function applyInlineWalletEdit(draft){
-  const account=walletAccounts().find(a=>walletKey(a.name)===draft.key);
+  const account=singleWalletByKey(draft.key);
   if(!account || account.balance!==draft.previous){
     failedInlineEdit=null;
     return walletError("La cuenta cambió. Revisa el saldo actual antes de volver a editar.");
@@ -227,7 +251,7 @@ function applyInlineWalletEdit(draft){
   renderWallet(walletAvailable);
 }
 
-walletList.onclick = event => {
+$("wallet-remove-list").onclick = event => {
   const button = event.target.closest("button[data-remove]");
   if (!button) return;
   const index = Number(button.dataset.remove);
@@ -237,7 +261,7 @@ walletList.onclick = event => {
   removeWallet({key,name:account.name,previous:account.balance});
 };
 function removeWallet(draft){
-  const account=walletAccounts().find(a=>walletKey(a.name)===draft.key);
+  const account=singleWalletByKey(draft.key);
   if(!account||account.balance!==draft.previous){
     failedRemoval=null;
     return walletError("La cuenta cambió. Selecciónala de nuevo si quieres quitarla.");
@@ -256,7 +280,7 @@ function removeWallet(draft){
 }
 
 function refreshOpening() {
-  const month = $("opening-month").value || iso(new Date()).slice(0,7);
+  const month = $("opening-month").value || motoDay().slice(0,7);
   $("opening-month").value = month;
   renderMonthCaption("opening-month-text", month);
   const manual = Object.hasOwn(S.openingBalances || {}, month);

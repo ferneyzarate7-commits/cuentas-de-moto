@@ -33,9 +33,10 @@ with sync_playwright() as pw:
     expect(p.locator('#home-journey-warning')).to_be_hidden()
     p.locator('#running-cost-open').click()
     expect(p.locator('#home-detail')).to_be_visible()
-    expect(p.locator('#detail-body')).to_contain_text('Esta estimación no modifica tus gastos')
+    expect(p.locator('#detail-body')).to_contain_text('La estimación no modifica gastos')
     expect(p.locator('#detail-body')).not_to_contain_text('Diferencia por reservar')
     assert p.evaluate('S.g.length')==0
+    p.locator('#reserve-expense-kind').select_option('fuel')
     p.locator('#register-actual-running').click()
     expect(p.locator('#gv')).to_be_visible()
     assert p.locator('#gv').input_value()=='' and p.locator('#expense-wallet').input_value()==''

@@ -251,7 +251,7 @@ function explicitPersonalExpenseMonth(day, previous=getEditedExpense(), next=$("
   return next ? nextExpenseBudgetMonth(day) : undefined;
 }
 function personalExpenseFormMonth() {
-  const day=$("gf").value || iso(new Date());
+  const day=$("gf").value || motoDay();
   return explicitPersonalExpenseMonth(day) || day.slice(0,7);
 }
 
@@ -269,12 +269,12 @@ function nextExpenseBudgetMonth(day) {
 }
 
 function showCategoryBalance() {
-  const output=$("category-balance"), day=$("gf").value || iso(new Date());
+  const output=$("category-balance"), day=$("gf").value || motoDay();
   const month=personalExpenseFormMonth(), category=$("gc").value;
   renderMonthCaption("expense-budget-caption",month);
   output.hidden=$("gt").value!=="personal" || !month || !category;
   if(output.hidden) return;
-  const today=iso(new Date());
+  const today=motoDay();
   const remainingFor=(name,key)=>{
     const plan=categoryPlan(name,key);
     if(!(plan>0)) return null;
@@ -332,8 +332,9 @@ function refreshExpenseFields(preferred = $("gc").value) {
 function updateExpenseWallets(selected = $("expense-wallet").value) {
   const field=$("expense-wallet");
   const unchanged=!expenseFormHasDraft() && field.value===selected;
-  field.replaceChildren(new Option("Sin asignar", ""), ...walletAccounts().map(account=>
-    new Option(account.name+" · "+cop(account.balance),walletKey(account.name))));
+  const accounts=walletAccounts();
+  field.replaceChildren(new Option("Sin asignar", ""), ...accounts.map(account=>
+    new Option(walletChoiceLabel(account,accounts)+" · "+cop(account.balance),walletKey(account.name))));
   if ([...field.options].some(option=>option.value===selected)) field.value=selected;
   if(unchanged && expenseDraftBaseline!==null) markExpenseFormClean();
 }
@@ -552,7 +553,7 @@ function clearExpenseForm(type=$("gt").value) {
   expenseDateFollowsToday = true;
   $("gt").value = type;
   $("gft").value = type;
-  $("gf").value = iso(new Date());
+  $("gf").value = motoDay();
   $("gt").disabled = false;
   $("expense-budget-next").checked = false;
   ["gv", "expense-note"].forEach(id => { $(id).value = ""; });
@@ -609,8 +610,26 @@ function showExpenseRecord(type, record, {reveal=true}={}) {
   }
 }
 
+function reservationCategory(group) {
+  if(group==="fuel")return S.gc.find(name=>name==="Gasolina"&&motoGroup(name)==="fuel") ||
+    S.gc.find(name=>motoGroup(name)==="fuel");
+  if(group==="maintenance")return S.gc.find(name=>name===maintenanceExpenseCategory()&&motoGroup(name)==="maintenance");
+}
+function openReservationExpense(group) {
+  return replaceExpenseDraft(()=>{
+    const category=reservationCategory(group);
+    if(!category)return msg("La categoría elegida ya no está disponible en los gastos de moto.");
+    clearExpenseForm("moto");
+    refreshExpenseFields(category);
+    updateExpenseWallets("");
+    markExpenseFormClean();
+    renderHist();
+    showExpenseForm();
+  });
+}
+
 function openRunningCostExpense(amount) {
-  const date=iso(new Date());
+  const date=motoDay();
   const existing=RunningCosts.findTodayExpense(S.g,date);
   if(existing) {
     return openExpense("moto",existing);
@@ -619,7 +638,7 @@ function openRunningCostExpense(amount) {
 }
 
 function presetRunningCostExpense(amount) {
-  const date=iso(new Date());
+  const date=motoDay();
   clearExpenseForm("moto");
   const preferredCategory=S.gc.includes("Gasolina")?"Gasolina":(S.gc[0]||"");
   refreshExpenseFields(preferredCategory);
@@ -648,7 +667,7 @@ const expenseHistoryMonth = (record,type) =>
 function renderHist() {
   const type = $("gft").value;
   const records = expenseRecords(type);
-  const month = $("gfm").value || iso(new Date()).slice(0,7);
+  const month = $("gfm").value || motoDay().slice(0,7);
   renderMonthCaption("expense-month-text", month);
   const byBudget = expenseHistoryByBudget(type);
   $("expense-budget-filter").hidden = type!=="personal";
@@ -660,7 +679,12 @@ function renderHist() {
   if (categories.includes(category)) $("gfc").value = category;
   const selectedCategory = $("gfc").value;
   const query = normalizeDictation($("expense-search").value.trim());
-  $("expense-clear-filters").disabled = !(byBudget || query || selectedCategory || month !== iso(new Date()).slice(0,7));
+  const monthLabel=$("expense-month-text").textContent;
+  const caption=[type==="moto"?"Moto":"Personal",monthLabel,
+    byBudget?"Presupuesto":"",selectedCategory,query?"Búsqueda activa":""].filter(Boolean);
+  $("expense-filters-caption").textContent=caption.join(" · ");
+
+  $("expense-clear-filters").disabled = !(byBudget || query || selectedCategory || month !== motoDay().slice(0,7));
   const filtered = monthly.filter(record =>
     (!selectedCategory || record.c === selectedCategory) &&
     (!query || normalizeDictation(String(expenseObservation(record))).includes(query)))
@@ -668,7 +692,8 @@ function renderHist() {
   const total = filtered.reduce((sum, record) => expenseWasPaid(record) ? sum + record.v : sum, 0);
   const pending = filtered.reduce((sum,record)=>expenseWasPaid(record)?sum:sum+record.v,0);
   $("gsum").innerHTML = row("Pagado", cop(total))+(pending?row("Por confirmar",cop(pending)):"");
-  const wallets = new Map(walletAccounts().map(account => [walletKey(account.name), account.name]));
+  const accounts=walletAccounts();
+  const wallets = new Map(accounts.map(account => [walletKey(account.name), walletChoiceLabel(account,accounts)]));
   const pageKey=JSON.stringify([type,month,byBudget,selectedCategory,query]);
   if(pageKey!==expenseHistoryPageKey){
     expenseHistoryPageKey=pageKey;
@@ -744,7 +769,7 @@ function getEditedExpense(){
   return editingExpense && expenseRecords(editingExpense.type).find(record=>record.id===editingExpense.id);
 }
 function updateExpensePaymentFields(){
-  const existing=getEditedExpense(), today=iso(new Date());
+  const existing=getEditedExpense(), today=motoDay();
   const future=$("gf").value>today;
   const pending=existing ? expenseAwaitingPayment(existing) : future;
   const legacy=existing?.paymentState==="legacy-debit";
@@ -799,9 +824,9 @@ $("addG").onclick = function() {
     expenseAmountInput.focus();
     return;
   }
-  const day = $("gf").value || iso(new Date());
+  const day = $("gf").value || motoDay();
   if (!validISODate(day)) return msg("Elige una fecha válida para el gasto");
-  const today=iso(new Date());
+  const today=motoDay();
   const id = editingExpense?.id ?? uid();
   const previous = getEditedExpense();
   if (editingExpense && !previous) return msg("El gasto ya no está disponible. Cancela la edición.");
@@ -910,7 +935,7 @@ function openExpensePayment(type, record, opener){
     ? "Este gasto ya se descontó. Confirmar solo registra la fecha real; no vuelve a descontarlo."
     : account ? "Se descontará una sola vez de "+account.name+"." : "Se registrará sin descontar de una cuenta.";
   const date=$("expense-payment-date");
-  date.max=date.value=iso(new Date());
+  date.max=date.value=motoDay();
   paymentError();
   expensePaymentDialog.showModal();
   $("expense-payment-cancel").focus();
@@ -925,7 +950,7 @@ $("expense-payment-confirm").onclick=()=>{
   if(request.source!==S || !record || !expenseAwaitingPayment(record) || JSON.stringify(record)!==signature)
     return paymentError("El gasto cambió. Cancela y vuelve a abrirlo.");
   const day=$("expense-payment-date").value;
-  if(!validISODate(day) || day>iso(new Date())){
+  if(!validISODate(day) || day>motoDay()){
     $("expense-payment-date").focus();
     return paymentError("Escoge la fecha real del pago: no puede ser futura.");
   }
@@ -998,6 +1023,7 @@ $("budget-expense-history").onclick = () => {
   renderHist();
   showTab("gas");
   window.MotoTabs?.select("gas","history");
+  $("expense-filters").open=true;
   $("expense-month-basis").focus({preventScroll:true});
 };
 $("edit-categories").onclick = function() {
@@ -1018,7 +1044,7 @@ $("gt").onchange = function() {
 };
 $("quick-expense").onclick=()=>openExpense("moto");
 
-$("gf").value = iso(new Date());
+$("gf").value = motoDay();
 $("gfm").value = $("gf").value.slice(0,7);
 $("gft").onchange = $("gfm").onchange = renderHist;
 const renderExpenseFilter=()=>renderHist();
@@ -1036,7 +1062,7 @@ $("expense-clear-filters").onclick = () => {
   // Clear the filters within the selected expense type (Moto or Personal).
   $("expense-month-basis").value="date";
   expenseHistoryPage=0;
-  $("gfm").value = iso(new Date()).slice(0,7);
+  $("gfm").value = motoDay().slice(0,7);
   $("gfc").value = "";
   $("expense-search").value = "";
   renderHist();
@@ -1131,7 +1157,7 @@ function completeExpenseDictation(text, status) {
   $("gv").value = amount ? moneyField(amount) : "";
   setExpenseAmountError(amount?"":"No pude confirmar un valor positivo en el dictado. Escríbelo en pesos, por ejemplo 25.000.");
   updateExpenseWallets(accounts.length === 1 ? walletKey(accounts[0].name) : "");
-  const date = new Date();
+  const date = motoCivilDate();
   if (contains("ayer")) date.setDate(date.getDate()-1);
   expenseDateFollowsToday=!contains("ayer");
   $("gf").value = iso(date);

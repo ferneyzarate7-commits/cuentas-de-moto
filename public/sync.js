@@ -91,10 +91,16 @@ function lastSyncInfo() {
     const date=new Date(value);
     if(!Number.isFinite(date.getTime()))return null;
     return {
-      time:new Intl.DateTimeFormat("es-CO",{hour:"numeric",minute:"2-digit"}).format(date),
-      full:new Intl.DateTimeFormat("es-CO",{dateStyle:"medium",timeStyle:"short"}).format(date),
+      time:new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",hour:"numeric",minute:"2-digit"}).format(date),
+      full:new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",dateStyle:"medium",timeStyle:"short"}).format(date),
     };
   } catch { return null; }
+}
+function refreshCloudRetry(){
+  const panel=$("cloud-retry-notice");
+  if(!panel)return;
+  const retryable=Boolean(!portable&&cloudUser&&dirty&&!conflict&&!cacheWriteBlock()&&navigator.onLine&&lastStatusMessage.includes("nube pendiente"));
+  panel.hidden=!retryable;
 }
 function refreshContinuityNotice() {
   const caveat=$("local-copy-notice");
@@ -113,9 +119,30 @@ function refreshContinuityNotice() {
     $("cst").focus({preventScroll:true});
   }
   $("offline-continuity").hidden=portable || navigator.onLine;
+  const controller=navigator.serviceWorker?.controller;
+  $("offline-continuity-text").textContent=controller
+    ?"Puedes seguir usando la copia de esta app en el dispositivo. Los cambios se sincronizan al recuperar conexión."
+    :"Puedes seguir mientras la app esté abierta. Para preparar el acceso sin internet, vuelve a abrir Mi Moto con conexión.";
+  refreshCloudRetry();
 }
 const syncRecovery=document.createElement("aside");
 syncRecovery.id="sync-recovery";
+const cloudRetry=document.createElement("aside");
+cloudRetry.id="cloud-retry-notice";
+cloudRetry.className="continuity-notice";
+cloudRetry.hidden=true;
+cloudRetry.innerHTML='<p class="continuity-title">Sincronización pendiente</p><button type="button" class="sec" id="retry-cloud-save">Reintentar en la nube</button>';
+$("t-ini").insertBefore(cloudRetry,$("offline-continuity"));
+$("retry-cloud-save").onclick=async()=>{
+  if(cloudRetry.hidden||busy||conflict||!navigator.onLine)return;
+  const button=$("retry-cloud-save");
+  button.disabled=true;
+  try{await synchronize();}finally{
+    button.disabled=false;
+    refreshCloudRetry();
+    if(cloudRetry.hidden&&document.activeElement===button){$("cst").tabIndex=-1;$("cst").focus({preventScroll:true});}
+  }
+};
 syncRecovery.className="continuity-notice";
 syncRecovery.hidden=true;
 syncRecovery.innerHTML='<p class="continuity-title" id="sync-recovery-heading" role="status"></p><p id="sync-recovery-detail"></p>'+
@@ -401,7 +428,7 @@ if (portable) {
   dirty = false;
   $("export-full").disabled = false;
 }
-$("today").textContent = fd(iso(new Date()));
+$("today").textContent = fd(motoDay());
 const resolveButton = document.createElement("button");
 resolveButton.className = "sec"; resolveButton.hidden = true;
 resolveButton.textContent = "Revisar versiones";
@@ -520,7 +547,7 @@ function clearIdentityDrafts() {
   window.MotoWalletDrafts?.clear();
   // A draft (including its selected date) belongs only to the account that opened it.
   journeyFollowsToday=true;
-  $("f").value=iso(new Date());
+  $("f").value=motoDay();
   loadDay();
   clearExpenseForm("moto");
   selectWallet();
@@ -824,6 +851,7 @@ async function synchronize() {
       : dirty ? "Guardado en este dispositivo · nube pendiente" : "Sin conexión con la nube");
   } finally {
     busy=false;
+    refreshCloudRetry();
     // A switched account should never receive a response from its predecessor.
     if (!sameOwner() && cloudUser) void synchronize();
   }
@@ -840,14 +868,14 @@ $("offline-open-backup").onclick=()=>{
   else showTab("set");
 };
 // Update calendar-dependent views; only a clean form following Hoy advances.
-let calendarDay=iso(new Date()), rolloverTimer;
+let calendarDay=motoDay(), rolloverTimer;
 function refreshCalendarOnReturn() {
-  const now=new Date(), day=iso(now);
+  const now=new Date(), day=motoDay(now);
   if(day!==calendarDay) {
     if(IP==="semana" && (weekOffset<0 || selectedWeekDay)) {
       // An explicitly selected historical week/day must stay on its calendar dates.
       const before=currentWeek(new Date(calendarDay+"T12:00:00")).start;
-      const after=currentWeek(now).start;
+      const after=currentWeek(motoCivilDate(day)).start;
       weekOffset=Math.min(0,weekOffset-Math.round((Date.parse(after)-Date.parse(before))/604800000));
     }
     calendarDay=day;
@@ -860,7 +888,7 @@ function refreshCalendarOnReturn() {
   window.MotoExpenseRefresh?.refreshDateForToday?.(day);
   clearTimeout(rolloverTimer);
   if(!document.hidden) {
-    const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    const midnight=Date.parse(day+"T00:00:00-05:00")+86400000;
     rolloverTimer=setTimeout(refreshCalendarOnReturn,Math.max(250,midnight-now+200));
   }
 }
@@ -893,6 +921,14 @@ acquireLocalWriteLease();
 setInterval(()=>{if(dirty && !document.hidden) synchronize()},15000);
 setupCloudLogin();
 if (portable) localStatus(true,guestHasWork(S));
+else if(window.isSecureContext && navigator.serviceWorker && typeof navigator.serviceWorker.register==="function"){
+  const version=document.querySelector('meta[name="release"]')?.content;
+  if(version && navigator.onLine) {
+    const prepareOffline=()=>navigator.serviceWorker.register("/moto-offline.js?v="+encodeURIComponent(version),{updateViaCache:"none"}).catch(()=>{});
+    if(document.readyState==="complete")void prepareOffline();
+    else window.addEventListener("load",prepareOffline,{once:true});
+  }
+}
 // Measure the rendered glyphs so the fit also respects the active system font.
 const measureText = document.createElement("canvas").getContext("2d");
 function fitAmounts() {
@@ -909,7 +945,7 @@ function fitAmounts() {
     }
   });
   const elements = [...document.querySelectorAll(
-    ".sec-tab.on .tile .num, .sec-tab.on .big, .sec-tab.on .kv b, .sec-tab.on .expense-amount, .sec-tab.on .vehicle-field strong, .sec-tab.on .close-totals output, #t-ini.on #wallet-summary b, #t-ini.on .home-operation-value:not(#home-journey-metrics)"
+    ".sec-tab.on .tile .num, .sec-tab.on .big, .sec-tab.on .kv b, .sec-tab.on .expense-amount, .sec-tab.on .vehicle-field strong, .sec-tab.on .close-totals output, #t-ini.on #wallet-summary b, #t-ini.on .home-operation-value"
   )].filter(el => el.clientWidth);
   const sizes = elements.map(el => {
     el.removeAttribute("data-fit");
@@ -925,7 +961,9 @@ function fitAmounts() {
     const preferred = parseFloat(style.fontSize);
     const range = document.createRange();
     range.selectNodeContents(target);
-    const widestLine = () => Math.max(0, ...Array.from(range.getClientRects(), rect => rect.width));
+    const widestLine = () => el.id==="home-journey-metrics"
+      ?range.getBoundingClientRect().width
+      :Math.max(0, ...Array.from(range.getClientRects(), rect => rect.width));
     let size = preferred;
     const width = widestLine();
     if (width > space) {
@@ -977,7 +1015,7 @@ $("reset-scope").onchange=()=>{
   $("reset-result").textContent="";
 };
 function activityCashCutover(){
-  const day=iso(new Date());
+  const day=motoDay();
   const month=day.slice(0,7);
   const available=openingBalance(month)+calc([month+"-01",day,1]).cashMovement;
   const legacyDebits=expenseLegacyDebitTotal();
@@ -999,7 +1037,7 @@ function resetSnapshot(scope,current,reading=null,cut=scope==="activity"?activit
       openingBalances:{...current.openingBalances,[cut.month]:cut.available}};
     if(Number.isFinite(reading)) {
       next.mo={...current.mo,km:reading};
-      next.odo={value:reading,date:iso(new Date()),km:0};
+      next.odo={value:reading,date:motoDay(),km:0};
     }
     return next;
   }
@@ -1085,7 +1123,7 @@ function downloadDataFile(body,type,name){
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 function downloadJSON(){
-  try {downloadDataFile(JSON.stringify(S),"application/json;charset=utf-8","Mi-Moto-respaldo-"+iso(new Date())+".json");}
+  try {downloadDataFile(JSON.stringify(S),"application/json;charset=utf-8","Mi-Moto-respaldo-"+motoDay()+".json");}
   catch {msg("No se pudo descargar la copia. También puedes usar «Copiar mis datos».");}
 }
 function downloadRecovery(){
@@ -1102,7 +1140,7 @@ function downloadRecovery(){
       saldos:Object.fromEntries(Array.from(document.querySelectorAll(".wallet-inline-amount"),input=>[input.dataset.walletKey,input.value])),
       saldoInicial:take(["opening-month","opening-amount"])
     };
-    downloadDataFile(JSON.stringify({datosVisibles:S,borradores:drafts},null,2),"text/plain;charset=utf-8","Mi-Moto-recuperacion-"+iso(new Date())+".txt");
+    downloadDataFile(JSON.stringify({datosVisibles:S,borradores:drafts},null,2),"text/plain;charset=utf-8","Mi-Moto-recuperacion-"+motoDay()+".txt");
     msg("Copia de recuperación descargada. Los borradores no se restauran automáticamente.");
   }catch{msg("No se pudo descargar la copia de recuperación. Conserva los datos antes de recargar.");}
 }
@@ -1184,7 +1222,7 @@ async function downloadPortable(includeData,data=S) {
     if(cacheKey!==scope)return;
     const html=template.replace(portableRootMarker,()=>'<html lang="es" data-portable="'+crypto.randomUUID()+'">')
       .replace(portableTemplateMarker,()=>'<script id="portable-data" type="application/json">'+json+'</script>');
-    downloadDataFile(html,"text/html;charset=utf-8","Cuentas-de-moto-"+(includeData?"con-datos-"+iso(new Date()):"sin-datos")+".html");
+    downloadDataFile(html,"text/html;charset=utf-8","Cuentas-de-moto-"+(includeData?"con-datos-"+motoDay():"sin-datos")+".html");
   }catch{msg("No hay una plantilla HTML disponible. Puedes descargar el respaldo JSON sin internet.");}
 }
 $("export-full").onclick = () => downloadPortable(true);

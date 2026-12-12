@@ -39,7 +39,11 @@ with sync_playwright() as w:
         assert len(set(first+second))==30
         expect(badge).to_have_text('Mostrando 16–30 de 600')
         expect(p.locator('#gsum')).to_contain_text('$600.000')
+        expect(p.locator('#expense-search')).to_be_hidden()
+        expect(p.locator('#expense-filters-caption')).to_contain_text('Moto')
+        p.locator('#expense-filters > summary').tap()
         p.locator('#expense-search').fill('destacado')
+        expect(p.locator('#expense-filters-caption')).to_contain_text('Búsqueda activa')
         expect(badge).to_have_text('Mostrando 1–15 de 17')
         expect(p.locator('#gsum')).to_contain_text('$17.000')
         nxt.tap()

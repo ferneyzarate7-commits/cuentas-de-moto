@@ -3487,3 +3487,15 @@ body > .mast #cst { font-size:clamp(10px, 2.75vw, 11px); }
 #t-res #apps { overflow:visible; }
 #t-res #apps table { table-layout:fixed; }
 #t-res #apps :is(td,th) { white-space:normal; overflow-wrap:anywhere; }
+
+/* Phone chrome stays opaque and reserves room for the actual home indicator. */
+@media (max-width:560px) {
+  html body > nav[aria-label] {
+    isolation:isolate;background:var(--ruta-chrome);opacity:1;backdrop-filter:none;-webkit-backdrop-filter:none;
+    grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--ruta-border);box-shadow:none;
+    bottom:max(5px,env(safe-area-inset-bottom,0px));padding:3px 4px;box-sizing:border-box;
+  }
+  html body > nav[aria-label]::before,html body > nav[aria-label]::after {display:none;}
+  html body > nav[aria-label] > button {box-sizing:border-box;width:100%;min-width:0;}
+  html body {padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));}
+}

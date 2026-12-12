@@ -64,6 +64,8 @@ with sync_playwright() as w:
         p.locator("nav [data-t=res]").tap()
         p.locator('#chips [data-p="cal"]').tap()
         p.locator("#chart-days").tap()
+        expect(p.locator("#chart-days")).to_have_attribute("aria-pressed","true")
+        expect(p.locator("#chart-short")).to_have_attribute("aria-pressed","false")
         chart=p.locator("#ruta-trend-graphic")
         expect(chart.locator(".ruta-axis-zero")).to_have_text("$0")
         expect(chart.locator(".ruta-axis-top")).to_be_visible()
@@ -89,6 +91,8 @@ with sync_playwright() as w:
         field.fill("1234567")
         assert field.evaluate("""e=>{const x=e.getBoundingClientRect(), row=e.closest('.bonus-edit-fields').getBoundingClientRect();
         return x.width>row.width*.95 && x.bottom<=document.querySelector('#bonus-done').getBoundingClientRect().top }""")
+        expect(p.locator("#bonus-preview")).to_contain_text("Bruto de DiDi: $1.407.567")
+        expect(p.locator("#bonus-included-text")).to_have_text("Ya está en los $173.000")
         assert p.evaluate("JSON.stringify(S)===window.auditSnapshot")
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         assert not error,error

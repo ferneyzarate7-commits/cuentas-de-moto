@@ -398,3 +398,139 @@ body #hist .expense-movements-table .expense-detail-row > td {
   fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
 }
 #next-payment .agenda-due-entry .payment-transaction-error { grid-column:1/-1; }
+
+/* 1.07 · Shorter paths through Cuadre, Agenda, Jornada, Gastos and Finanzas. */
+#ruta-wallet-sheet #wallet-list .wallet-account { grid-template-rows:1fr auto; }
+@supports (grid-template-rows:subgrid) {
+  #ruta-wallet-sheet #wallet-list .wallet-account { grid-row:span 2; grid-template-rows:subgrid; }
+}
+#wallet-remove-list { display:grid; gap:2px; margin:0; padding:0; list-style:none; }
+#wallet-remove-list li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; min-width:0; border-top:1px solid var(--ruta-border); }
+#wallet-remove-list li span { overflow-wrap:anywhere; }
+#wallet-card #wallet-remove-list .wallet-remove { min-height:44px; width:auto; margin:0; color:var(--ruta-neg); }
+#next-payment .agenda-month-heading {
+  margin:12px 0 5px; padding-inline:2px; font-size:var(--type-label); letter-spacing:.04em; color:var(--ruta-muted);
+  text-transform:uppercase; overflow-wrap:anywhere;
+}
+#next-payment .agenda-week-card > summary > .payment-week-title > strong { color:var(--ruta-ink,var(--ink)); font-variant-numeric:tabular-nums; }
+#journey-register #shift-fields { margin-top:6px; }
+#journey-register #shift-fields .shift-result-heading {
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:8px;
+  border-block-start:1px solid var(--ruta-border); padding-top:8px; margin-bottom:6px;
+}
+#journey-register #shift-fields :is(.shift-result-heading strong, .shift-subheading) { font-size:var(--type-body); }
+#journey-register #shift-fields #shift-total {
+  margin:0; display:block; text-align:right; font-variant-numeric:tabular-nums; color:var(--ruta-muted); overflow-wrap:anywhere;
+}
+#journey-register #shift-fields #shift-total[data-complete] { color:var(--ruta-pos,var(--pos)); font-weight:700; }
+#journey-register #shift-fields .shift-pair { align-items:start; }
+#journey-register #shift-fields .shift-time-column { display:grid; grid-template-columns:minmax(0,1fr); row-gap:2px; min-width:0; }
+#journey-register #shift-fields .shift-time-column > label { margin:0; }
+#journey-register #shift-fields .shift-time-column > .shift-time { display:grid; place-items:center; min-height:44px; margin:0; }
+#journey-register #shift-fields .shift-now { width:auto; justify-self:end; }
+#journey-register #shift-extra:not([hidden]) { border-top:1px solid var(--ruta-border); padding-top:6px; }
+body #bonus-inline #bonus-editor .bonus-preview {
+  grid-column:1/-1; order:3; padding:6px 0 0; color:var(--ruta-muted);
+  border-top:1px solid var(--ruta-border); margin:0; overflow-wrap:anywhere; text-align:center;
+  font-size:var(--type-label); font-variant-numeric:tabular-nums;
+}
+body #bonus-inline #bonus-editor .bonus-included-choice {
+  min-width:0; text-align:start; padding-inline:2px; overflow-wrap:anywhere; line-height:1.25;
+}
+#expense-filters > summary {
+  list-style:none; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px;
+  align-items:center; min-height:44px; padding:6px 9px; border:1px solid var(--ruta-border);
+  border-radius:10px; background:var(--ruta-field); cursor:pointer; margin-block:5px 7px;
+}
+#expense-filters > summary::-webkit-details-marker { display:none; }
+#expense-filters > summary::after { content:none; }
+#expense-filters-caption { overflow-wrap:anywhere; font-size:var(--type-label); font-weight:650; color:var(--ruta-muted); }
+.expense-filters-action { color:var(--acc); font-size:var(--type-label); font-weight:720; white-space:nowrap; }
+.expense-filters-action::after { content:" +"; }
+#expense-filters[open] .expense-filters-action::after { content:" −"; }
+#t-res .ruta-trend-card .trend-heading {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 8px; min-width:0;
+}
+#t-res .ruta-trend-card .trend-heading h2 { margin:0; text-align:start; }
+#t-res .ruta-trend-card .trend-range:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
+#t-res .ruta-trend-card .trend-range button {
+  width:auto; min-height:44px; border-radius:8px; margin:0; padding:4px 7px; white-space:nowrap; font-size:var(--type-label);
+}
+#t-res .ruta-trend-card .trend-range button[aria-pressed="true"] {
+  background:var(--ruta-active); color:var(--ruta-on-active); border-color:var(--ruta-border);
+}
+
+/* Reserve details: estimated and posted values share the same columns. */
+#home-detail .home-detail-header {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:start; margin-bottom:8px;
+}
+#home-detail .home-detail-header h2 { overflow-wrap:anywhere; margin:0; align-self:center; }
+#home-detail .home-detail-header form { margin:0; }
+#home-detail .home-detail-header button { margin:0; min-width:44px; min-height:44px; padding-inline:8px; }
+#home-detail .reserve-comparison { display:grid; min-width:0; gap:8px; }
+#home-detail .reserve-comparison :is(p,label) { margin:0; }
+#home-detail .reserve-comparison table { width:100%; border-collapse:collapse; margin:0; }
+#home-detail .reserve-comparison :is(th,td) { font-size:clamp(11px,3.5vw,13px); padding:8px 3px; text-align:right; vertical-align:middle; }
+#home-detail .reserve-comparison th:first-child { text-align:left; overflow-wrap:anywhere; }
+#home-detail .reserve-comparison :is(td,th:not(:first-child)) { font-variant-numeric:tabular-nums; white-space:nowrap; }
+#home-detail .reserve-comparison tr + tr, #home-detail .reserve-comparison tfoot { border-top:1px solid var(--ruta-border); }
+#home-detail .reserve-comparison tfoot td { font-weight:700; }
+#home-detail .reserve-comparison .reserve-pending { margin:0; }
+#home-detail .reserve-actions { display:grid; grid-template-columns:1fr; gap:8px; }
+#home-detail .reserve-actions :is(select,button) { min-width:0; min-height:44px; margin:0; }
+
+/* Six sibling cards share the same two sets of header, figure and footer guides. */
+#t-ini.on .home-summary .home-card-grid {
+  --home-card-head:minmax(2.5em,auto);
+  --home-card-figure:1.6em;
+  --home-card-foot:minmax(44px,1fr);
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(2,1fr);
+  gap:8px;
+  font-size:var(--home-title-size);
+}
+#t-ini.on .home-summary .home-card-grid > :is(#imini,.home-operations) { display:contents; }
+#t-ini.on .home-summary .home-card-grid :is(#imini > .tile,.home-operations > .home-operation) {
+  grid-row:var(--home-card-row,1); grid-column:var(--home-card-col,1);
+  grid-template-rows:var(--home-card-head) var(--home-card-figure) var(--home-card-foot);
+  padding-block:7px !important; gap:2px;
+}
+#t-ini.on .home-summary .home-card-grid .home-operations > .home-operation { --home-card-row:2; }
+#t-ini.on .home-summary .home-card-grid :is(#imini > .tile,.home-operations > .home-operation):nth-child(2) { --home-card-col:2; }
+#t-ini.on .home-summary .home-card-grid :is(#imini > .tile,.home-operations > .home-operation):nth-child(3) { --home-card-col:3; }
+@supports (grid-template-rows:subgrid) {
+  #t-ini.on .home-summary .home-card-grid {
+    grid-template-rows:repeat(2,2.65em 1.65em minmax(54px,1fr));
+  }
+  #t-ini.on .home-summary .home-card-grid :is(#imini > .tile,.home-operations > .home-operation) {
+    grid-row:var(--home-card-row,1) / span 3; grid-template-rows:subgrid;
+  }
+  #t-ini.on .home-summary .home-card-grid .home-operations > .home-operation { --home-card-row:4; }
+}
+#t-ini.on .home-summary .home-card-grid #imini > .tile .gross-rate {
+  display:flex; justify-content:center; text-align:center; gap:3px;
+}
+#t-ini.on .home-summary .home-card-grid :is(#imini .gross-tile > .sub,.home-operation > .home-operation-secondary) {
+  align-self:stretch; display:flex; flex-direction:column; justify-content:center;
+}
+#t-ini.on .home-summary .home-card-grid :is(
+  #imini > .tile > .net-basis-link,
+  #imini > .tile > .expense-value-toggle,
+  .home-operation > .home-operation-link,
+  .home-operation #home-journey-warning
+) {
+  grid-row:3; display:grid; place-items:center; align-self:center; justify-self:center;
+  min-height:44px !important; width:auto; max-width:100%; height:auto; margin:0; padding:2px 3px;
+  font-size:var(--home-secondary-size) !important; font-weight:680;
+  line-height:1.2; text-align:center; white-space:normal; overflow-wrap:anywhere;
+  border-color:transparent; background:none;
+}
+#t-ini.on .home-summary .home-card-grid #imini > .tile > .expense-value-toggle { color:var(--mute); }
+#t-ini.on .home-summary .home-card-grid #home-journey-metrics {
+  white-space:nowrap !important; word-break:normal !important;
+  overflow-wrap:normal !important;
+  font-size:var(--fit,clamp(12.5px,3.55vw,18px)) !important;
+}
+#t-ini.on .home-summary .home-card-grid #home-journey-metrics > span {
+  display:inline !important; white-space:nowrap !important;
+}

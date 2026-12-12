@@ -11,6 +11,11 @@ export async function buildPortable() {
       !html.includes('<script id="portable-data" type="application/json">null</script>')) {
     throw Error("La versión web no tiene los marcadores necesarios para exportar una copia.");
   }
+  const decoderMarker="<!-- portable-qr-decoder -->";
+  if (!html.includes(decoderMarker)) throw Error("Falta el lector QR de la copia portátil.");
+  const decoder=await read("jsqr-1.4.0.js");
+  // Inert bytes until an import is attempted. Local exports should not depend on a server.
+  html=html.replace(decoderMarker,()=>'<script type="text/plain" id="portable-qr-decoder">'+decoder.toString("base64")+'</script>');
   for (const [tag,name] of [...html.matchAll(styleTag)]) {
     const css=await read(name,"utf8");
     html=html.replace(tag,()=>'<style>'+css+'</style>');

@@ -8,9 +8,13 @@
   const bankNames = new Map([["nequi", "Nequi"], ["bbva", "BBVA"]]);
   const figure = byId("cobrar-figure"), image = byId("cobrar-image");
   const input = byId("cobrar-file"), importer = byId("cobrar-import"), status = byId("cobrar-status");
+  const manage = byId("cobrar-manage"), managePanel = byId("cobrar-manage-panel");
+  const replace = byId("cobrar-replace"), remove = byId("cobrar-remove");
+  const empty = byId("cobrar-empty"), emptyTitle = byId("cobrar-empty-title");
   const MAX_BYTES = 4 * 1024 * 1024;
   const codes = new Map();
-  let selected = "nequi", url = "", busy = false, pickingBank = null, session = 0, connection;
+  let selected = "nequi", url = "", shownBlob, busy = false, loading = false;
+  let pickingBank, session = 0, connection, decoding, dialogOwner;
   // Match the app's current local profile (guest, account, or portable copy).
   // This key is used only in this origin's IndexedDB, never in uploads.
   const ownerKey = () => typeof K === "string" ? K : null;
@@ -46,77 +50,153 @@
   function clearImage() {
     if (url) URL.revokeObjectURL(url);
     url = "";
+    shownBlob = null;
     image.removeAttribute("src");
     figure.hidden = true;
   }
+  function toggleManage(expanded = false) {
+    managePanel.hidden = !expanded;
+    manage.setAttribute("aria-expanded", String(expanded));
+  }
   function render() {
+    const name = bankNames.get(selected), blob = codes.get(selected);
     for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button.dataset.cobrarBank === selected));
       button.disabled = busy;
     }
-    importer.disabled = busy;
-    const name = bankNames.get(selected);
-    importer.textContent = codes.has(selected) ? "Cambiar QR" : "Agregar QR de " + name;
-    importer.setAttribute("aria-label", (codes.has(selected) ? "Cambiar QR de " : "Agregar QR de ") + name);
-    clearImage();
-    const blob = codes.get(selected);
-    if (blob) {
+    for (const control of [importer, manage, replace, remove]) control.disabled = busy;
+    empty.hidden = Boolean(blob) || loading;
+    manage.hidden = !blob || loading;
+    if (manage.hidden) toggleManage();
+    emptyTitle.textContent = "QR de " + name;
+    importer.setAttribute("aria-label", "Agregar QR de " + name);
+    replace.setAttribute("aria-label", "Cambiar QR de " + name);
+    remove.setAttribute("aria-label", "Quitar QR de " + name);
+    if (blob !== shownBlob) clearImage();
+    if (blob && !shownBlob) {
+      shownBlob = blob;
       url = URL.createObjectURL(blob);
       image.src = url;
       image.alt = "Código de cobro de " + name;
       figure.hidden = false;
     }
   }
-  function defaultBank() {
-    return codes.has("nequi") || !codes.has("bbva") ? "nequi" : "bbva";
+  function defaultBank(preference) {
+    return codes.has(preference) ? preference :
+      codes.has("nequi") || !codes.has("bbva") ? "nequi" : "bbva";
   }
+  function rememberBank(owner,key) {
+    // Preference is local, per profile, and never synchronized with the ledger.
+    return transaction("readwrite", store => store.put(key,[owner,"preferred-bank"]));
+  }
+  const isCurrent = (stamp,owner) => dialog.open && stamp === session &&
+    owner === dialogOwner && owner === ownerKey();
   function bankSelected(key) {
-    if (!bankNames.has(key) || selected === key) return;
+    if (!bankNames.has(key) || selected === key || !isCurrent(session,dialogOwner)) return;
     selected = key;
+    toggleManage();
     report();
     render();
+    if (codes.has(key)) void rememberBank(dialogOwner,key).catch(()=>{});
   }
   for (const button of buttons) button.onclick = () => bankSelected(button.dataset.cobrarBank);
   open.onclick = async () => {
     if (dialog.open) return;
     const requestSession = ++session, owner = ownerKey();
+    dialogOwner = owner;
     codes.clear();
-    selected = defaultBank();
+    selected = "nequi";
+    loading = busy = true;
+    toggleManage();
     dialog.showModal();
     report("Cargando QR guardados…");
-    busy = true;
     render();
     try {
       if (!owner) throw new Error("Perfil no disponible.");
-      const loaded = await Promise.all([...bankNames.keys()].map(async key => [key, await transaction("readonly", store => store.get([owner,key]))]));
-      if (requestSession !== session || owner !== ownerKey()) return;
+      const [preference,...loaded] = await Promise.all([
+        transaction("readonly", store => store.get([owner,"preferred-bank"])).catch(()=>null),
+        ...[...bankNames.keys()].map(async key => [key, await transaction("readonly", store => store.get([owner,key]))])
+      ]);
+      if (!isCurrent(requestSession,owner)) return;
       for (const [key, data] of loaded) {
         if (data?.bytes instanceof ArrayBuffer && data.bytes.byteLength > 0 &&
             data.bytes.byteLength <= MAX_BYTES && ["image/png", "image/jpeg"].includes(data.type))
           codes.set(key, new Blob([data.bytes], {type:data.type}));
       }
-      if (selected === "nequi") selected = defaultBank();
+      selected = defaultBank(preference);
       report();
     } catch {
-      if (requestSession === session) report("No se pudieron leer los QR guardados en este dispositivo.", true);
+      if (isCurrent(requestSession,owner)) report("No se pudieron leer los QR guardados en este dispositivo.", true);
     } finally {
-      if (requestSession === session) { busy = false; render(); }
+      if (isCurrent(requestSession,owner)) { loading = busy = false; render(); }
     }
   };
   byId("cobrar-close").onclick = () => dialog.close();
   dialog.addEventListener("close", () => {
+    // A previous close event can still be queued if reopened programmatically.
+    if (dialog.open) return;
     ++session;
-    busy = false;
-    pickingBank = null;
+    loading = busy = false;
+    dialogOwner = pickingBank = null;
     input.value = "";
     codes.clear();
+    toggleManage();
     clearImage();
   });
-  importer.onclick = () => {
-    if (busy) return;
+  function chooseImage() {
+    if (busy || !isCurrent(session,dialogOwner)) return;
     pickingBank = selected;
     input.click();
+  }
+  importer.onclick = replace.onclick = chooseImage;
+  manage.onclick = () => toggleManage(managePanel.hidden);
+  remove.onclick = async () => {
+    const stamp = session, owner = dialogOwner, key = selected, name = bankNames.get(key);
+    if (busy || !isCurrent(stamp,owner) || !codes.has(key)) return;
+    if (!window.confirm("¿Quitar el QR de " + name + " de este dispositivo?") ||
+        !isCurrent(stamp,owner)) return;
+    busy = true;
+    render();
+    try {
+      await transaction("readwrite", store => store.delete([owner,key]));
+      if (!isCurrent(stamp,owner)) return;
+      codes.delete(key);
+      selected = defaultBank();
+      toggleManage();
+      report("QR de " + name + " retirado de este dispositivo.");
+      if (codes.has(selected)) await rememberBank(owner,selected).catch(()=>{});
+    } catch {
+      if (isCurrent(stamp,owner)) report("No se pudo quitar el QR. La imagen anterior se conserva.",true);
+    } finally {
+      if (isCurrent(stamp,owner)) {
+        busy = false;
+        const focus = managePanel.hidden ? (codes.has(selected) ? manage : importer) : remove;
+        render();
+        focus.focus();
+      }
+    }
   };
+  function decoder() {
+    if (typeof window.jsQR === "function") return Promise.resolve(window.jsQR);
+    if (decoding) return decoding;
+    decoding = new Promise((resolve,reject)=>{
+      const script = document.createElement("script"), data = byId("portable-qr-decoder");
+      const fail = () => reject(new Error("No se pudo comprobar el QR. Conéctate e intenta de nuevo."));
+      const finish = () => typeof window.jsQR === "function" ? resolve(window.jsQR) : fail();
+      if (data) {
+        script.textContent = atob(data.textContent);
+        document.head.append(script);
+        script.remove();
+        finish();
+      } else {
+        script.src = "/jsqr-1.4.0.js";
+        script.onload = () => { script.remove(); finish(); };
+        script.onerror = () => { script.remove(); fail(); };
+        document.head.append(script);
+      }
+    }).finally(()=>{ decoding = null; });
+    return decoding;
+  }
   async function validatedImage(file) {
     if (file.size === 0 || file.size > MAX_BYTES) throw new Error("Elige una imagen que pese máximo 4 MB.");
     const data = new Uint8Array(await file.slice(0,8).arrayBuffer());
@@ -133,8 +213,7 @@
       });
       if (probe.naturalWidth < 100 || probe.naturalHeight < 100 || probe.naturalWidth * probe.naturalHeight > 16000000)
         throw new Error("Elige una imagen original entre 100 × 100 píxeles y 16 megapíxeles.");
-      if (typeof window.jsQR !== "function")
-        throw new Error("No se pudo comprobar el QR en este dispositivo. Intenta de nuevo.");
+      const decode = await decoder();
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d", {willReadFrequently:true});
       if (!ctx) throw new Error("No se pudo comprobar el QR en este dispositivo.");
@@ -149,7 +228,7 @@
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(probe, 0, 0, canvas.width, canvas.height);
           const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          readable = Boolean(window.jsQR(pixels.data, canvas.width, canvas.height, {inversionAttempts:"attemptBoth"}));
+          readable = Boolean(decode(pixels.data, canvas.width, canvas.height, {inversionAttempts:"attemptBoth"}));
           if (readable || scale === 1) break;
         }
       } finally {
@@ -163,33 +242,38 @@
   }
   input.addEventListener("change", async () => {
     const file = input.files?.[0], key = pickingBank;
-    const requestSession = session, owner = ownerKey();
+    const requestSession = session, owner = dialogOwner;
     input.value = "";
     pickingBank = null;
-    if (!owner || !bankNames.has(key) || !file || busy) return;
+    if (!isCurrent(requestSession,owner) || !bankNames.has(key) || !file || busy) return;
     busy = true;
-    importer.disabled = true;
-    for (const button of buttons) button.disabled = true;
-    report("Guardando QR en este dispositivo…");
+    render();
+    report("Comprobando QR…");
     let blob;
     try {
       blob = await validatedImage(file);
-      if (owner !== ownerKey() || requestSession !== session) return;
+      if (!isCurrent(requestSession,owner)) return;
       // Storing ArrayBuffer rather than File/Blob avoids WebKit's
       // IndexedDB serialization failures for a selected file.
       const bytes = await blob.arrayBuffer();
-      if (owner !== ownerKey() || requestSession !== session) return;
+      if (!isCurrent(requestSession,owner)) return;
       await transaction("readwrite", store => store.put({bytes,type:blob.type}, [owner,key]));
-      if (requestSession === session && owner === ownerKey()) {
+      if (isCurrent(requestSession,owner)) {
         codes.set(key, blob);
+        toggleManage();
         report("QR guardado.");
+        await rememberBank(owner,key).catch(()=>{});
       }
     } catch (error) {
-      if (requestSession === session) report(blob
+      if (isCurrent(requestSession,owner)) report(blob
         ? "No se guardó el QR. La imagen anterior no cambió. Intenta de nuevo."
         : (error.message || "No se pudo abrir la imagen."), true);
     } finally {
-      if (requestSession === session) { busy = false; render(); }
+      if (isCurrent(requestSession,owner)) {
+        busy = false;
+        render();
+        if (!manage.hidden && managePanel.hidden && !dialog.contains(document.activeElement)) manage.focus();
+      }
     }
   });
 })();

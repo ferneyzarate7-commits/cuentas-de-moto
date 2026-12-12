@@ -34,11 +34,11 @@
       '<button type="button" data-moto-route="maintenance" aria-controls="moto-view-maintenance" aria-pressed="false">Mantenimiento</button>'+
       '<button type="button" data-moto-route="profile" aria-controls="moto-view-profile" aria-pressed="false">Ficha</button></div></div>'+
     '<section id="moto-view-summary" data-moto-view="summary" aria-label="Resumen de la moto">'+
-      '<div class="d-grid"><div class="d-card moto-metric-card"><p class="d-card-label">Odómetro</p><div class="d-metric" id="moto-summary-odometer"></div>'+button("odometer","Editar odómetro ›","moto-inline-link")+'</div>'+
-      '<div class="d-card moto-metric-card"><p class="d-card-label">Reserva / mes</p><div class="d-metric ruta-reserve-metric" id="ruta-moto-reserve"></div><small>Estimada</small></div></div>'+
+      '<div class="d-grid moto-summary-metrics"><div class="d-card moto-metric-card"><p class="d-card-label">Odómetro</p><div class="d-metric" id="moto-summary-odometer"></div>'+button("odometer","Editar odómetro ›","moto-inline-link")+'</div>'+
+      '<div class="d-card moto-metric-card"><p class="d-card-label">Reserva / mes</p><div class="d-metric ruta-reserve-metric" id="ruta-moto-reserve"></div><small class="moto-metric-foot">Estimada</small></div></div>'+
       title("Vencimientos")+'<div class="d-list" id="moto-summary-dates"></div>'+
-      '<details class="d-card moto-money-summary ruta-moto-detail"><summary>Detalle de la reserva</summary><div id="moto-summary-reserve"></div></details>'+
-      '<details class="d-card ruta-moto-detail"><summary>Próximo servicio</summary><div class="d-metric" id="moto-summary-service"></div><small id="moto-summary-component"></small></details>'+
+      '<div class="moto-summary-disclosures"><details class="d-card moto-money-summary ruta-moto-detail"><summary>Detalle de la reserva</summary><div id="moto-summary-reserve"></div></details>'+
+      '<details class="d-card ruta-moto-detail"><summary>Próximo servicio</summary><div class="d-metric" id="moto-summary-service"></div><small id="moto-summary-component"></small></details></div>'+
       '<div class="d-grid moto-cta">'+button("register",icon("plus")+" Registrar servicio","d-primary")+button("obligations",icon("shield")+" Ver obligaciones")+'</div>'+
     '</section>'+
     '<section id="moto-view-maintenance" data-moto-view="maintenance" aria-label="Mantenimiento" hidden>'+

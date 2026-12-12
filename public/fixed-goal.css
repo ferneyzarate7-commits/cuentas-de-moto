@@ -8,10 +8,10 @@ body #t-ini .fixed-progress {
 #home-fixed-progress .fixed-top b {font-size:15px;}
 #home-fixed-progress .fixed-top span {font-size:20px;color:var(--ruta-muted);}
 #home-fixed-progress[open] .fixed-top span {transform:rotate(90deg);}
-body #t-ini .fixed-progress:not([open]) {padding-block:7px;}
+body #t-ini .fixed-progress:not([open]) {padding-block:6px;}
 #home-fixed-progress:not([open]) > summary {
   display:grid;grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"title" "result" "metrics" "month";gap:3px;align-items:baseline;
+  grid-template-areas:"title" "metrics" "result" "month";gap:3px;align-items:start;
 }
 #home-fixed-progress > summary .fixed-top {grid-area:title;}
 #home-fixed-progress .fixed-top b {font-size:14px;}
@@ -19,16 +19,16 @@ body #t-ini .fixed-progress:not([open]) {padding-block:7px;}
 #fixed-status {min-width:0;max-width:100%;font-size:11px;font-weight:750;color:var(--ruta-muted);overflow-wrap:anywhere;}
 #fixed-status[data-pace="ahead"],.fixed-delta[data-pace="ahead"] {color:var(--ruta-pos);}
 #fixed-status[data-pace="behind"],.fixed-delta[data-pace="behind"] {color:var(--ruta-neg);}
-#fixed-status[data-pace="ahead"]::after {content:" adelantado";}
-#fixed-status[data-pace="behind"]::after {content:" frente a la meta";}
+#fixed-status[data-caption]:not([data-caption=""])::after {content:" " attr(data-caption);}
+#fixed-status[data-caption="Cálculo pendiente"]::after {content:" · " attr(data-caption);}
 #fixed-days-mini {font-size:10px;color:var(--ruta-muted);min-width:0;text-align:right;}
-.fixed-metrics {grid-area:metrics;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;gap:6px;
-  font-variant-numeric:tabular-nums;}
-.fixed-metrics .fixed-metric {min-width:0;border:1px solid var(--ruta-border);border-radius:7px;
-  padding:2px 3px;background:var(--ruta-field);text-align:center;display:grid;gap:1px;line-height:1.13;}
+.fixed-metrics {grid-area:metrics;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;gap:0;
+  padding-block:4px;border-block:1px solid var(--ruta-border);font-variant-numeric:tabular-nums;}
+.fixed-metrics .fixed-metric {min-width:0;padding:0 5px;text-align:center;display:grid;gap:2px;
+  grid-template-rows:1fr auto;align-items:end;line-height:1.13;}
+.fixed-metrics .fixed-metric + .fixed-metric {border-inline-start:1px solid var(--ruta-border);}
 .fixed-metrics .fixed-metric > span {color:var(--ruta-muted);font-size:10px;font-weight:650;overflow-wrap:anywhere;}
 .fixed-metrics strong {font-size:clamp(12px,3.5vw,15px);color:var(--ruta-ink);overflow-wrap:anywhere;}
-.fixed-metrics .fixed-slash {display:none;}
 .fixed-result {grid-area:result;display:flex;align-items:baseline;justify-content:space-between;gap:5px;
   min-width:0;font-variant-numeric:tabular-nums;line-height:1.15;}
 .fixed-month-left {grid-area:month;display:flex;justify-content:space-between;gap:6px;align-items:baseline;
@@ -90,3 +90,27 @@ body #t-ini .fixed-progress:not([open]) {padding-block:7px;}
     outline:1px solid var(--ruta-neg); outline-offset:-1px;
   }
 }
+
+/* One calendar toolbar; a separate, compact status rail. */
+#fixed-calendar > summary { margin-bottom:8px; }
+#fixed-calendar-controls {grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:stretch;}
+#fixed-calendar-controls > button {height:44px;min-height:44px;border-radius:10px;}
+#fixed-calendar .fixed-calendar-period {display:grid;grid-template-columns:minmax(0,1fr) minmax(57px,.53fr);width:100%;min-width:0;min-height:44px;border:1px solid var(--ruta-border);border-radius:10px;background:var(--ruta-field);overflow:hidden;}
+#fixed-calendar .fixed-calendar-period select {display:block;min-height:42px;height:42px;border:0;border-radius:0;background:transparent;padding:0 4px;font-size:12px;line-height:normal;text-align:center;text-align-last:center;}
+#fixed-calendar .fixed-calendar-period select + select {border-inline-start:1px solid var(--ruta-border);font-variant-numeric:tabular-nums;}
+#fixed-calendar .fixed-calendar-count {display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px;min-height:44px;margin:8px 0 5px;align-items:center;}
+#fixed-calendar-count {min-width:0;font-size:12px;line-height:1.15;}
+#fixed-calendar #fixed-calendar-today {width:auto;min-width:54px;min-height:44px;margin:0;padding:0 10px;border-radius:10px;font-size:12px;}
+#fixed-calendar .fixed-calendar-note {min-height:0;margin:8px 0 5px;}
+#fixed-calendar .fixed-calendar-source {margin:7px 0 3px;}
+
+/* Shared calendar surface: one grid, not 31 nested cards. */
+#fixed-calendar #fixed-calendar-grid {border:1px solid var(--ruta-border);border-radius:10px;border-spacing:0;background:var(--ruta-field);overflow:hidden;}
+#fixed-calendar #fixed-calendar-grid th {height:29px;border-bottom:1px solid var(--ruta-border);}
+#fixed-calendar #fixed-calendar-grid tbody td {background:transparent;border-radius:0;}
+#fixed-calendar #fixed-calendar-grid :is(th:nth-last-child(-n+2),td.cal-weekend) {background:var(--ruta-card);}
+#fixed-calendar #fixed-calendar-grid .cal-date {border-radius:7px;min-height:44px;}
+#fixed-calendar .fixed-calendar-legend {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3px;margin:8px 0 0;}
+#fixed-calendar .fixed-calendar-legend li {justify-content:center;font-size:clamp(10px,2.7vw,12px);min-width:0;}
+#fixed-calendar .fixed-calendar-note {display:flex;align-items:center;min-height:3em;margin:4px 0 0;padding:4px 0;border-bottom:1px solid var(--ruta-border);}
+#fixed-calendar .fixed-calendar-source {margin:6px 0 3px;font-size:11px;}

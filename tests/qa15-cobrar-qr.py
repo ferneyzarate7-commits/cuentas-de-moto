@@ -31,17 +31,20 @@ def route(r):
     r.fulfill(path=f)
 
 def import_file(p,buffer):
+    if p.locator("#cobrar-manage").is_visible() and p.locator("#cobrar-manage-panel").is_hidden():
+        p.locator("#cobrar-manage").click()
     with p.expect_file_chooser() as chooser:
-        p.locator("#cobrar-import").click()
+        p.locator("#cobrar-replace" if p.locator("#cobrar-manage").is_visible() else "#cobrar-import").click()
     chooser.value.set_files({"name":"fixture.png","mimeType":"image/png","buffer":buffer})
 
 with sync_playwright() as w:
     engine=os.getenv("MOTO_ENGINE","webkit")
     browser=w.webkit.launch() if engine=="webkit" else w.chromium.launch(executable_path=os.environ["CHROMIUM"])
-    for width,theme in ((320,"dark"),(402,"light")):
+    for width,theme in ((320,"dark"),(402,"dark"),(402,"light")):
         p=browser.new_page(viewport={"width":width,"height":740},is_mobile=True,has_touch=True,color_scheme=theme)
         p.route("**/*",route)
         errors=[]; p.on("pageerror",lambda err: errors.append(str(err)))
+        requests=[]; p.on("request",lambda request: requests.append((request.method,request.url)))
         p.goto(f"https://{host}/")
         p.wait_for_function("document.querySelector('#in').textContent.includes('$')")
         open_btn=p.get_by_role("button",name="Cobrar por QR")
@@ -65,7 +68,11 @@ with sync_playwright() as w:
         expect(dialog.get_by_role("img")).to_have_count(0)
         assert dialog.evaluate("e=>e.getBoundingClientRect().width===innerWidth && e.scrollWidth===innerWidth")
         expect(p.locator("#cobrar-import")).to_be_enabled()
-        requests=[]; p.on("request",lambda request: requests.append((request.method,request.url)))
+        expect(p.locator("#cobrar-empty-title")).to_have_text("QR de Nequi")
+        expect(p.locator("#cobrar-empty")).to_be_visible()
+        expect(p.locator("#cobrar-manage")).to_be_hidden()
+        assert not [r for r in requests if "jsqr" in r[1]]
+        requests.clear()
         before=p.evaluate("JSON.stringify(S)")
         import_file(p,b"not-png")
         expect(p.locator("#cobrar-status")).to_contain_text("PNG o JPG")
@@ -86,10 +93,10 @@ with sync_playwright() as w:
           const qr=e.querySelector('#cobrar-image').getBoundingClientRect(),
                 close=e.querySelector('#cobrar-close').getBoundingClientRect(),
                 tabs=e.querySelector('.cobrar-tabs').getBoundingClientRect(),
-                change=e.querySelector('#cobrar-import').getBoundingClientRect(),
+                manage=e.querySelector('#cobrar-manage').getBoundingClientRect(),
                 modal=e.getBoundingClientRect();
-          return close.bottom<qr.top && tabs.top>qr.bottom && change.top>=tabs.bottom &&
-            change.bottom<modal.bottom && modal.bottom-change.bottom<=20;
+          return close.bottom<qr.top && tabs.top>qr.bottom && manage.bottom<qr.top &&
+            tabs.bottom<modal.bottom && modal.bottom-tabs.bottom<=20;
         }"""),width
         assert p.locator("#cobrar-image").evaluate("""e=>{
           const box=e.getBoundingClientRect(), dialog=e.closest('dialog');
@@ -97,6 +104,8 @@ with sync_playwright() as w:
           return Math.abs((box.top+box.bottom)/2-(frame.top+frame.bottom)/2)<18 &&
             getComputedStyle(dialog).backgroundImage.includes("data:image/svg+xml");
         }"""),width
+        expect(p.locator("#cobrar-import")).to_be_hidden()
+        expect(p.locator("#cobrar-manage-panel")).to_be_hidden()
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
         p.get_by_role("button", name="BBVA",exact=True).tap()
         expect(dialog.get_by_role("img")).to_have_count(0)
@@ -116,17 +125,23 @@ with sync_playwright() as w:
         expect(dialog).to_be_hidden()
         expect(p.locator("#cobrar-image")).not_to_have_attribute("src",r".+")
         assert p.evaluate("JSON.stringify(S)")==before
+        assert len([r for r in requests if "jsqr" in r[1]])==1,requests
         assert not [r for r in requests if not (r[1].startswith("blob:") or
-                    (r[0]=="GET" and urlsplit(r[1]).path=="/cuentas-portatil.html"))],requests
-        p.reload()
+                    (r[0]=="GET" and urlsplit(r[1]).path in {"/cuentas-portatil.html","/jsqr-1.4.0.js"}))],requests
         open_btn.tap()
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
         p.get_by_role("button", name="BBVA",exact=True).tap()
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
         p.locator("#cobrar-close").click()
+        requests.clear()
+        p.reload()
+        open_btn.tap()
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
+        assert not [r for r in requests if "jsqr" in r[1]],requests
+        p.locator("#cobrar-close").click()
         p.evaluate("window.originalQrProfile=K; K=K+'_other_synthetic_account';")
         open_btn.tap()
-        expect(p.locator("#cobrar-import")).to_have_text("Agregar QR de Nequi")
+        expect(p.locator("#cobrar-import")).to_have_attribute("aria-label","Agregar QR de Nequi")
         expect(p.locator("#cobrar-import")).to_be_enabled()
         expect(dialog.get_by_role("img")).to_have_count(0)
         import_file(p,png(140))
@@ -134,11 +149,30 @@ with sync_playwright() as w:
         p.locator("#cobrar-close").click()
         p.evaluate("K=window.originalQrProfile")
         open_btn.tap()
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
+        p.locator("#cobrar-manage").click()
+        assert dialog.evaluate("""e=>e.querySelector('#cobrar-manage-panel').getBoundingClientRect().bottom
+                                     <=e.querySelector('#cobrar-image').getBoundingClientRect().top""")
+        p.once("dialog", lambda d:d.dismiss())
+        p.locator("#cobrar-remove").click()
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
+        p.once("dialog", lambda d:d.accept())
+        p.locator("#cobrar-remove").click()
+        expect(p.locator("#cobrar-status")).to_contain_text("QR de BBVA retirado")
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
+        p.locator("#cobrar-close").click()
+        p.reload()
+        open_btn.tap()
+        p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
+        p.get_by_role("button",name="BBVA",exact=True).tap()
+        expect(p.locator("#cobrar-empty-title")).to_have_text("QR de BBVA")
+        expect(p.locator("#cobrar-figure")).to_be_hidden()
+        p.get_by_role("button",name="Nequi",exact=True).tap()
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
         if os.getenv("MOTO_QR_SHOT") and width==402:
             p.screenshot(path=os.environ["MOTO_QR_SHOT"],animations="disabled")
         assert not errors, errors
-        print(f"{engine} {width} {theme}: one local code, bank switch, invalid replacement, privacy, reopen OK.")
+        print(f"{engine} {width} {theme}: one local code, bank switch, lazy decoder, invalid replacement, privacy, remembered bank, confirmed removal OK.")
         p.close()
     p=browser.new_page()
     p.add_init_script("""const real=IDBObjectStore.prototype.put;
@@ -152,4 +186,42 @@ with sync_playwright() as w:
     expect(p.locator("#cobrar-status")).to_contain_text("No se guardó el QR")
     expect(p.locator("#cobrar-figure")).to_be_hidden()
     print(f"{engine}: storage failure surfaced, no image presented as saved.")
+    p.close()
+    p=browser.new_page()
+    p.route("**/*",route)
+    blocked={"decoder":True}
+    p.route("**/jsqr-1.4.0.js", lambda r:r.abort() if blocked["decoder"] else route(r))
+    p.goto(f"https://{host}/")
+    p.get_by_role("button",name="Cobrar por QR").click()
+    import_file(p,png(100))
+    expect(p.locator("#cobrar-status")).to_contain_text("No se pudo comprobar el QR")
+    expect(p.locator("#cobrar-figure")).to_be_hidden()
+    blocked["decoder"]=False
+    import_file(p,png(100))
+    p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
+    p.evaluate("""()=>{
+      const original=IDBObjectStore.prototype.delete;
+      IDBObjectStore.prototype.delete=function(...args) {
+        if(this.name==='codes') throw new DOMException('Mock delete failure','AbortError');
+        return original.apply(this,args);
+      };
+    }""")
+    p.locator("#cobrar-manage").click()
+    p.once("dialog", lambda d:d.accept())
+    p.locator("#cobrar-remove").click()
+    expect(p.locator("#cobrar-status")).to_contain_text("La imagen anterior se conserva")
+    p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
+    print(f"{engine}: unavailable decoder retries, failed removal leaves the original.")
+    p.close()
+    portable=browser.new_page()
+    requests=[]
+    portable.on("request",lambda request: requests.append(request.url))
+    portable.route("**/*",route)
+    portable.goto(f"https://{host}/cuentas-portatil.html")
+    assert portable.evaluate("typeof window.jsQR")== "undefined"
+    portable.get_by_role("button",name="Cobrar por QR").click()
+    import_file(portable,png(100))
+    expect(portable.locator("#cobrar-status")).to_have_text("QR guardado.")
+    assert not [u for u in requests if not (u.startswith("blob:") or u.endswith("/cuentas-portatil.html"))],requests
+    print(f"{engine}: portable decoder stays inactive until needed and imports without network.")
     browser.close()

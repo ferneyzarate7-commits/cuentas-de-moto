@@ -12,3 +12,75 @@
 .monthly-report-preview .kv > * { min-width: 0; overflow-wrap: anywhere; }
 .monthly-report-preview .kv > b { text-align: right; font-variant-numeric: tabular-nums; }
 .monthly-report-preview button { min-height: 44px; margin: 0; }
+
+/* Compare amounts without duplicating the report captions. */
+#monthly-report-preview,
+.budget-scope-context {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  min-width:0;
+}
+#monthly-report-preview .report-basis,
+.budget-scope-context > span {
+  min-width:0;
+  display:grid;
+  align-content:start;
+  text-align:center;
+  gap:2px;
+  padding:7px 4px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--card);
+}
+#monthly-report-preview .report-basis > :is(span,small),
+.budget-scope-context > span {color:var(--mute);font-size:.85em}
+#monthly-report-preview .report-basis > strong,
+.budget-scope-context b {color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#monthly-report-preview .report-basis > strong {font-size:1.1em}
+#bcat .budget-amount-scope,
+#bcat .budget-recurring {
+  border-block-start:1px solid var(--line);
+  margin-block:6px;
+  padding-block-start:7px;
+}
+#bcat .budget-amount-scope .row {
+  align-items:end;
+  margin-block-start:5px;
+  gap:6px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#bcat .budget-amount-scope .row > label {min-width:0}
+#bcat .budget-amount-scope :is(select,input) {width:100%;min-width:0}
+#bcat .budget-reset-amount {margin-top:3px;min-height:44px}
+.budget-value-note {font-size:.85em;margin:4px 0}
+
+/* Custom period editor, budget alert and exact cash breakdown. */
+body #t-res > #fcus.moto-date-range:not([hidden]),
+body #t-ini > #icus.moto-date-range:not([hidden]) {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;
+  gap:8px;width:100%;max-width:560px;min-width:0;padding:8px;
+  border:1px solid var(--ruta-border);border-radius:12px;background:var(--ruta-card);
+}
+body .moto-date-range > div:not(.range-feedback) {min-width:0;display:grid;gap:4px}
+body .moto-date-range .date-box {min-width:0;min-height:44px;text-align:center}
+body .moto-date-range small.date-weekday {min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+body .moto-date-range .range-feedback {
+  grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
+}
+.range-feedback p {margin:0;flex:1 1 10em;font-size:.86em}
+.range-feedback p[data-invalid="true"],.budget-alert-feedback[data-state="error"] {color:var(--ruta-neg,var(--neg))}
+body .moto-date-range .range-swap, #budget-alert-retry {margin:0;min-height:44px;width:auto;padding-inline:10px}
+.budget-alert-feedback {margin:4px 0;font-size:.88em}
+body #balance-exact-open.balance-exact-open {
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;justify-content:space-between;
+  width:100%;min-width:0;min-height:44px;padding:0;margin:0;border:0;background:none;
+  text-align:left;box-shadow:none;color:var(--ruta-muted);font-variant-numeric:tabular-nums;
+}
+body #t-ini.on .home-summary > .hero #balance-exact-open #in.ruta-available {flex:0 1 auto;width:auto}
+#balance-exact-open > span {font-size:var(--type-detail);font-weight:700;color:var(--ruta-accent,var(--acc))}
+#balance-exact #balance-exact-lines {margin:8px 0 0;padding:0}
+#balance-exact-lines > div {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;
+  align-items:baseline;border-bottom:1px solid var(--ruta-border);padding-block:8px}
+#balance-exact-lines > div:last-child {font-weight:750}
+#balance-exact-lines dd {margin:0;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}

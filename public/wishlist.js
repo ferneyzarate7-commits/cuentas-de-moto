@@ -9,7 +9,7 @@
   const signature=accounts=>JSON.stringify(accounts.map(a=>[key(a),a.balance]).sort((a,b)=>a[0].localeCompare(b[0])));
   const matchesMonth=(f,month)=>validISODate(f)&&f.slice(0,7)<=month;
   function finances(list=data(),homeAvailable){
-    const now=new Date(), today=iso(now), month=today.slice(0,7), accounts=eligible().filter(a=>list.liquid.includes(key(a)));
+    const now=motoCivilDate(), today=iso(now), month=today.slice(0,7), accounts=eligible().filter(a=>list.liquid.includes(key(a)));
     const confirmed=accounts.length>0 && accounts.length===list.liquid.length &&
       list.checked?.date===today && list.checked.signature===signature(accounts);
     const available=typeof homeAvailable==="number"?homeAvailable:openingBalance(month)+calc([month+"-01",today,1]).cashMovement;
@@ -64,7 +64,7 @@
       <div id="wishlist-items"></div>
     </div>
     <form id="wishlist-form" class="wishlist-form" hidden novalidate>
-      <p class="mute" id="wishlist-form-note"></p>
+      <p class="mute wishlist-form-context" id="wishlist-form-note"></p>
       <div id="wish-edit-fields">
         <label for="wish-name">Nombre</label><input id="wish-name" maxlength="80" placeholder="Ej. Lavadora" autocomplete="off">
         <div class="wishlist-row"><div><label for="wish-price">Precio estimado (COP)</label><input id="wish-price" inputmode="numeric" placeholder="1.200.000"></div>
@@ -86,10 +86,27 @@
         <p class="mute">Se registra un gasto personal y se descuenta de la cuenta elegida. No se hace ningún pago desde la app.</p>
       </div>
       <p id="wish-error" role="alert" class="audit2-field-error" hidden></p>
-      <div class="wishlist-row"><button type="button" class="sec" id="wish-back">Volver</button><button type="submit" id="wish-save">Guardar</button></div>
+      <footer class="wishlist-form-footer">
+        <p id="wish-draft-status" class="mute" role="status"></p>
+        <button type="button" class="sec" id="wish-back">‹ Volver</button><button type="submit" id="wish-save">Guardar</button>
+      </footer>
     </form>`;
   open.after(dialog);
-  let mode="list", selected=null, original=null, accountBaseline="";
+  let mode="list", selected=null, original=null, accountBaseline="", formBaseline=null;
+  const form=$("wishlist-form");
+  const formFields=()=>{
+    const fieldSet=form.querySelector(':scope > div:not([hidden])');
+    return fieldSet ? JSON.stringify([...fieldSet.querySelectorAll("input,select")].map(el=>
+      [el.id,el.value,el.type==="checkbox"?el.checked:null])) : null;
+  };
+  const hasDraft=()=>mode!=="list" && formBaseline!==null && formBaseline!==formFields();
+  function refreshDraftStatus(){
+    const label=hasDraft()?"Cambios sin guardar":"";
+    if($("wish-draft-status").textContent!==label)$("wish-draft-status").textContent=label;
+  }
+  form.addEventListener("input",refreshDraftStatus);
+  form.addEventListener("change",refreshDraftStatus);
+  const confirmDiscard=()=>!hasDraft()||window.confirm("Tienes cambios sin guardar en Lista secreta. ¿Quieres descartarlos?");
   const priceText=amount=>cop(amount);
   const priorities=["","Alta","Media","Baja"];
   const failure=message=>{const p=$("wish-error");p.textContent=message;p.hidden=!message;};
@@ -142,7 +159,7 @@
     if(container._last!==html){container._last=html;container.innerHTML=html;}
   }
   function showList(focusId){
-    mode="list"; selected=null;original=null;accountBaseline="";
+    mode="list"; selected=null;original=null;accountBaseline="";formBaseline=null;refreshDraftStatus();
     $("wishlist-form").hidden=true;$("wishlist-form").reset();failure("");
     $("wishlist-list-view").hidden=false;$("wishlist-kicker").textContent="Inicio";
     $("wishlist-heading").textContent="Lista secreta";refresh();
@@ -178,16 +195,18 @@
       $("wish-cushion").value=list.cushion?cop(list.cushion):"";
       const accounts=eligible().slice(0,100);
       accountBaseline=signature(accounts);
-      $("wish-accounts").innerHTML=accounts.length?accounts.map((a,j)=>'<label class="wish-account"><input type="checkbox" value="'+esc(key(a))+'" '+(list.liquid.includes(key(a))?"checked":"")+'><span>'+esc(a.name)+'</span><strong>'+cop(a.balance)+'</strong></label>').join(""):
+      $("wish-accounts").innerHTML=accounts.length?accounts.map((a,j)=>'<label class="wish-account"><input type="checkbox" value="'+esc(key(a))+'" '+(list.liquid.includes(key(a))?"checked":"")+'><span>'+esc(walletChoiceLabel(a))+'</span><strong>'+cop(a.balance)+'</strong></label>').join(""):
         '<p class="mute">Todavía no hay saldos. Agrégalos en Cuadre de saldos antes de confirmar.</p>';
     }
     if(mode==="buy"){
       $("wish-actual").value=item.price<=maxPurchase(s,item)?cop(item.price):"";
       const account=$("wish-wallet");
-      account.replaceChildren(new Option("Selecciona una cuenta",""),...s.accounts.filter(a=>a.balance>0).map(a=>new Option(a.name+" · "+cop(a.balance),key(a))));
+      account.replaceChildren(new Option("Selecciona una cuenta",""),...s.accounts.filter(a=>a.balance>0).map(a=>new Option(walletChoiceLabel(a)+" · "+cop(a.balance),key(a))));
       const category=$("wish-category"), names=Object.keys(S.b.cat).filter(name=>!budgetCategoryArchived(name,s.month)&&!categorySchedule(name,s.month).fixed);
       category.replaceChildren(new Option("Compras de lista secreta",""),...names.filter(n=>n!=="Compras de lista secreta").map(n=>new Option(n,n)));
     }
+    formBaseline=formFields();
+    refreshDraftStatus();
     $("wishlist-heading").focus({preventScroll:true});
   }
   function commit(list,message,change=null,focusId){
@@ -251,8 +270,9 @@
     }
   };
   open.onclick=()=>{if(dialog.open)return;dialog.showModal();showList();};
-  $("wishlist-close").onclick=()=>dialog.close();
-  $("wish-back").onclick=()=>showList(selected);
+  $("wishlist-close").onclick=()=>{if(confirmDiscard())dialog.close();};
+  $("wish-back").onclick=()=>{if(confirmDiscard())showList(selected);};
+  dialog.addEventListener("cancel",event=>{if(!confirmDiscard())event.preventDefault();});
   $("wishlist-settings").onclick=()=>showForm("config");
   $("wishlist-add").onclick=()=>showForm("edit");
   $("wishlist-items").onclick=event=>{
