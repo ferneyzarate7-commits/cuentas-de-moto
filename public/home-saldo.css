@@ -72,7 +72,7 @@ html body #t-ini #home-fixed-progress #fixed-status::after {content:none;}
 html body #t-ini #home-fixed-progress[open] > summary :is(#fixed-month-left,.fixed-result),
 html body #t-ini #home-fixed-progress [hidden] {display:none!important;}
 
-html body #t-ini #home-payment-summary {margin-block:0;padding:0;border:0;}
+html body #t-ini #home-payment-summary {margin-block:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;}
 html body #t-ini .home-due-table {
   margin:1px 0 3px;width:100%;table-layout:fixed;border-collapse:collapse;
   text-align:left;font-size:clamp(10px,3vw,13px);font-variant-numeric:tabular-nums;
@@ -87,8 +87,8 @@ html body #t-ini .home-due-table .home-due-date-col {width:23%;}
 html body #t-ini .home-due-table .home-due-amount-col {width:25%;}
 html body #t-ini .home-due-table :is(thead th:first-child,th[scope="rowgroup"]) {text-align:center;}
 html body #t-ini .home-due-table th[scope="rowgroup"] {
-  vertical-align:top;font-weight:800;font-size:clamp(11px,3.2vw,14px);color:var(--ruta-accent);
-  background:color-mix(in srgb,var(--ruta-card) 62%,transparent);
+  vertical-align:middle;font-weight:800;font-size:clamp(11px,3.2vw,14px);color:var(--ruta-accent);
+  background:none;
 }
 html body #t-ini .home-due-table :is(thead th:last-child,.home-due-amount) {text-align:right;}
 html body #t-ini .home-due-table .home-due-amount {font-weight:760;}

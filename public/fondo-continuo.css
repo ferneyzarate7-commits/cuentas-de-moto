@@ -134,3 +134,53 @@ html body #cobrar-qr .cobrar-tabs [aria-pressed="true"] {
   box-shadow:inset 0 -2px var(--ruta-accent);
 }
 html body #cobrar-qr img {box-shadow:none;}
+
+/* Shared passive surfaces. Keep form fields, actions, graphs, focus rings
+   and explicit notices distinct; decorative panels do not get their own fill.
+   These scoped rules are final because older modules style the same shapes. */
+html body :is(#t-ini,#t-reg,#t-gas,#t-res,#t-bud,#moto-panel,#settings-dialog,dialog.ruta-sheet,#home-detail,#budget-plan-dialog,#expense-payment-dialog)
+  :is(.card,.d-card,.d-list,.d-hero,.budget-panel,.settings-group,.ruta-history-hero,
+      .ruta-day-number,.ruta-column-chart,.moto-date-range,.monthly-report-preview,
+      .report-basis,.budget-scope-context > span,.wallet-metric,.wallet-account,
+      .reserve-pending,.wish-item,.wishlist-history,.wishlist-funds,.wishlist-funds > div,.moto-metric-card,
+      #moto-summary-reserve,#moto-feature-service,#vehicle-form-review,.vehicle-notes):not([role="alert"])
+{
+  background:none!important;
+  border-radius:0;
+  box-shadow:none;
+}
+html body :is(#t-ini,#t-reg,#t-gas,#t-res,#t-bud,#moto-panel,#settings-dialog,dialog.ruta-sheet,#home-detail,#budget-plan-dialog,#expense-payment-dialog)
+  :is(.ruta-history-hero,.ruta-day-number,.ruta-column-chart,.moto-date-range,.monthly-report-preview,.report-basis,
+      .budget-scope-context > span,#moto-summary-reserve,#moto-feature-service,.reserve-pending,#vehicle-form-review,.vehicle-notes) {
+  border-color:transparent;
+  border-block-end-color:var(--moto-divider);
+}
+
+/* Agenda is moved into its own dialog; scope by node rather than its old tab. */
+html body #ruta-agenda-sheet #next-payment
+  :is(.payment-week-panel,.paid-payments,.paid-week-group,.payment-week-group,
+      .payment-month-list,.payment-week-list,.payment-more-weeks,.agenda-month-divider) {
+  background:none;border:0;border-block-end:1px solid var(--moto-divider);border-radius:0;box-shadow:none;
+}
+html body #ruta-agenda-sheet #next-payment .agenda-month-divider {
+  padding-inline:0;border-block-end:0;border-block-start:1px solid var(--moto-divider);
+}
+
+/* Opaque same-canvas headers continue to cover scrolling table content. */
+html body :is(#t-ini,#t-reg,#t-gas,#t-res,#t-bud,#moto-panel,dialog.ruta-sheet) table :is(thead,thead th) {
+  background:var(--ruta-bg)!important;
+}
+html body #t-ini #fixed-calendar #fixed-calendar-grid :is(thead,thead th,td),
+html body #t-ini #fixed-calendar .fixed-calendar-period,
+html body #t-ini .wishlist-entry-icon {
+  background:none;
+}
+html body #t-ini #fixed-calendar #fixed-calendar-grid :is(thead,thead th) {background:none!important;}
+html body #t-gas #expense-filters > summary {background:none;border-radius:0;}
+html body #t-ini .wishlist-entry-icon {color:var(--ruta-accent);}
+
+/* This is a navigation row, not a primary form button. */
+html body #settings-dialog [data-settings-route="cuenta"].d-row {
+  background:none;color:var(--ruta-ink);
+}
+html body #settings-dialog [data-settings-route="cuenta"].d-row small {color:var(--ruta-muted);}
