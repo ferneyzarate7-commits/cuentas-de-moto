@@ -1,0 +1,136 @@
+/* One page surface. Keep input boundaries, financial status, focus, and modal separation. */
+html:root {background:var(--ruta-bg);}
+html body {--moto-divider:color-mix(in srgb,var(--ruta-border) 78%,var(--ruta-bg));}
+html body > .mast,
+html body > nav[aria-label] {background:var(--ruta-bg);border-color:var(--moto-divider);box-shadow:none;}
+html body > .mast :is(#moto-trigger,#settings-menu > summary,#cobrar-open) {
+  background:none;border-color:transparent;box-shadow:none;
+}
+html body > nav[aria-label] > button[aria-current="page"] {
+  background:none;color:var(--ruta-accent);box-shadow:none;
+}
+html body :is(#t-ini,#t-reg,#t-gas,#t-res,#t-bud) :is(.chips,.work-toggle) {
+  background:none;border:0;border-block-end:1px solid var(--moto-divider);
+  border-radius:0;box-shadow:none;
+}
+html body :is(#t-ini #ichips,#t-res #chips,#t-reg .work-toggle,#t-gas .work-toggle) > button {
+  background:none;border:0;border-radius:0;box-shadow:none;
+}
+html body :is(#t-ini #ichips,#t-res #chips,#t-reg .work-toggle,#t-gas .work-toggle) > button[aria-pressed="true"] {
+  background:none;color:var(--ruta-accent);box-shadow:inset 0 -2px var(--ruta-accent);
+}
+
+/* Active screens and secondary panels use dividers, not nested framed boxes. */
+html body :is(#t-ini,#t-reg,#t-gas,#t-res,#t-bud,#t-mot,#t-set) :is(.card,.budget-panel):not(dialog *,[role="alert"]),
+html body :is(#moto-panel,#settings-dialog).d-shell :is(.card,.d-card,.d-list,.d-hero,.budget-panel,.settings-group) {
+  background:none;border:0;border-block-end:1px solid var(--moto-divider);border-radius:0;box-shadow:none;
+}
+html body :is(#moto-panel,#settings-dialog).d-shell {
+  --d-bg:var(--ruta-bg);--d-ink:var(--ruta-ink);--d-muted:var(--ruta-muted);--d-accent:var(--ruta-accent);
+  --d-panel:var(--ruta-bg);--d-edge:var(--moto-divider);
+}
+html body :is(#moto-panel,#settings-dialog).d-shell .d-hero :is(.d-title,.d-sub,.d-eyebrow) {color:inherit;}
+html body .d-shell .d-tabs {background:none;border:0;border-block-end:1px solid var(--moto-divider);border-radius:0;}
+html body .d-shell .d-tabs > button.on {background:none;color:var(--ruta-accent);border-radius:0;box-shadow:inset 0 -2px var(--ruta-accent);}
+html body #t-ini.on .home-summary > .hero,
+html body #t-ini #home-fixed-progress {
+  background:none;border:0;border-block-end:1px solid var(--moto-divider);border-radius:0;box-shadow:none;
+}
+html body #t-ini.on .home-summary .balance-equation > div > :is(.big,span) {text-align:center;}
+html body #t-ini.on :is(.home-card-grid #imini > .tile:not(.jornada-tile),.home-card-grid .home-operations > .home-operation) {
+  background:none;border-color:transparent;border-radius:0;box-shadow:none;
+}
+html body #t-ini .home-card-grid {border-block:1px solid var(--moto-divider);}
+html body #t-ini .home-card-grid .home-operations {border-block-start:1px solid var(--moto-divider);}
+html body #t-ini :is(.home-actions > button,#wishlist-open) {background:none;box-shadow:none;}
+html body #t-ini #wishlist-open {border:0;border-block:1px solid var(--moto-divider);border-radius:0;}
+html body #t-ini #fixed-calendar #fixed-calendar-grid,
+html body #t-ini #fixed-calendar #fixed-calendar-grid :is(th:nth-last-child(-n+2),td.cal-weekend) {
+  background:none;
+}
+
+html body :is(#t-res,#t-bud) :is(.finance-summary-tile,.budget-totals > .tile,.budget-progress,.finance-overview,.budget-alerts:not([role="alert"])) {
+  background:none;border-color:transparent;border-radius:0;box-shadow:none;
+}
+html body #t-bud .budget-progress {border-block-end:1px solid var(--moto-divider);}
+html body :is(#t-reg,#t-gas) :is(.audit3-history-pager,.journey-history-pagination,.journey-app-row,.journey-income-row,.journey-save,.journey-app-card,.journey-meta) {
+  background:none;border-radius:0;box-shadow:none;
+}
+html body #moto-panel #moto-redesign :is(.moto-hero,.moto-segments,#vehicle-profile .vehicle-grid,.moto-obligation-layout #obl),
+html body #settings-dialog :is(.d-settings-extra,.d-settings-profile,.d-about) {
+  background:none;border:0;border-block-end:1px solid var(--moto-divider);border-radius:0;box-shadow:none;
+}
+html body #moto-panel #moto-redesign .moto-segments button[aria-pressed="true"] {
+  background:none;border-radius:0;color:var(--ruta-accent);box-shadow:inset 0 -2px var(--ruta-accent);
+}
+html body :is(#ruta-wallet-sheet,#ruta-agenda-sheet,#wishlist-dialog) {
+  background:var(--ruta-bg);
+}
+html body #ruta-wallet-sheet #wallet-summary .wallet-metric,
+html body #ruta-wallet-sheet #wallet-list .wallet-account {
+  background:none;border-color:transparent;border-radius:0;box-shadow:none;
+}
+html body #ruta-wallet-sheet :is(#wallet-summary,#wallet-list) {
+  border-block-end:1px solid var(--moto-divider);
+}
+
+/* Flatten legacy highlights with the same selector strength as the old design. */
+html body #t-ini.sec-tab > #ichips,
+html body #t-res.sec-tab > #chips,
+html body #t-reg.sec-tab > .work-toggle,
+html body #t-gas.sec-tab > .work-toggle {
+  background:none;border:0;border-block-end:1px solid var(--moto-divider);border-radius:0;box-shadow:none;
+}
+html body:has(#t-ini.on) > .mast #cobrar-open {
+  background:none;border-color:transparent;box-shadow:none;
+}
+html body #t-ini.on .home-summary .balance-equation > div {
+  border:0;outline:0;box-shadow:none;background:none;
+}
+html body #t-ini.on .home-summary .balance-equation > div + div {
+  border-inline-start:1px solid var(--moto-divider);
+}
+html body #t-ini.on .home-card-grid > .home-operations {
+  border:0;box-shadow:0 -1px var(--moto-divider);
+}
+html body #t-bud #budget-totals > .tile {
+  background:none;border-color:transparent;border-radius:0;box-shadow:none;
+}
+html body #t-bud #budget-totals > .tile:last-child {
+  border-block-end:1px solid var(--moto-divider);
+}
+html body #t-res .ruta-chart-value {
+  background:none;border-radius:0;border-block-end:1px solid var(--moto-divider);
+}
+html body #t-reg .journey-meta .journey-pair label {
+  background:none;border-color:transparent;border-radius:0;
+}
+
+/* Auxiliary screens share the canvas as well. The opaque dialog/backdrop still
+   distinguishes a foreground task; QR artwork is not part of the QR image. */
+html body dialog:is(.ruta-sheet,#home-detail,#row-action-sheet,#linked-delete-dialog,#expense-payment-dialog,#budget-plan-dialog,#cobrar-qr) {
+  background:var(--ruta-bg);color:var(--ruta-ink);
+}
+html body dialog.ruta-sheet :is(.wish-item,.wishlist-history,.wishlist-funds,.reserve-pending,.payment-week-panel,.payment-week-group) {
+  background:none;border:0;border-block-end:1px solid var(--moto-divider);border-radius:0;box-shadow:none;
+}
+html body #cobrar-qr {
+  color-scheme:normal;
+  --ruta-card:inherit;--ruta-border:inherit;--ruta-muted:inherit;
+  --ruta-active:inherit;--ruta-on-active:inherit;--ruta-neg:inherit;
+}
+html body #cobrar-qr :is(.cobrar-tabs,.cobrar-manage-panel) {
+  background:none;border:0;border-block-start:1px solid var(--moto-divider);border-radius:0;
+}
+html body #cobrar-qr .cobrar-empty h3 {color:var(--ruta-ink);}
+html body #cobrar-qr :is(#cobrar-close,#cobrar-manage,#cobrar-replace,#cobrar-import) {
+  background:none;color:var(--ruta-accent);border-color:var(--ruta-border);
+}
+html body #cobrar-qr #cobrar-remove {
+  background:none;color:var(--ruta-neg);border-color:var(--ruta-border);
+}
+html body #cobrar-qr .cobrar-tabs [aria-pressed="true"] {
+  background:none;color:var(--ruta-accent);border-color:transparent;border-radius:0;
+  box-shadow:inset 0 -2px var(--ruta-accent);
+}
+html body #cobrar-qr img {box-shadow:none;}
