@@ -44,6 +44,7 @@ with sync_playwright() as w:
         const s=getComputedStyle(e);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&
          s.backgroundImage==='none'&&s.borderTopColor==='rgba(0, 0, 0, 0)';
     })""")
+    assert p.locator("#t-ini .balance-equation > div:last-child").evaluate("e=>getComputedStyle(e).borderInlineStartWidth==='0px'")
     p.locator("#balance-exact-open").tap()
     expect(p.locator("#balance-exact-lines dd")).to_have_text(["$325.400","+$74.200","$399.600"])
     expect(p.locator("#home-balance-rounding")).to_be_visible()

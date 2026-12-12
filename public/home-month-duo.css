@@ -102,3 +102,7 @@ html body #t-ini.on .home-summary #home-fixed-progress:not([open]) .fixed-result
 html body #t-ini.on .home-summary #home-fixed-progress:not([open]) .fixed-result > * {
   width:100%;justify-self:stretch;text-align:center;
 }
+/* Remove the old Acumulado/Hoy column divider left beside the Hoy row. */
+html body #t-ini.on .home-summary .balance-equation > div + div {
+  border-inline:0;
+}
