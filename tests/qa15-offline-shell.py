@@ -48,7 +48,7 @@ with sync_playwright() as w:
     p.close()
     p=ctx.new_page()
     p.goto(url)
-    expect(p.locator("meta[name=app-version]")).to_have_attribute("content","1.11")
+    expect(p.locator("meta[name=app-version]")).to_have_attribute("content","1.12")
     assert p.evaluate("S.wallets[0].balance===12345")
     assert p.evaluate("async()=>await fetch('/private-account-test').then(()=>false,()=>true)")
     print(engine,"PASS cold offline from prewarmed shell, financial data only in local store, no API cache, online denial respected")

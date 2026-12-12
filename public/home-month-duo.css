@@ -1,4 +1,4 @@
-/* Inicio: the only two highlighted cards, on the continuous app canvas. */
+/* Inicio: two aligned summaries on the continuous app canvas. */
 html body #t-ini.on > .home-summary {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
   align-items:stretch;
@@ -12,7 +12,7 @@ html body #t-ini.on > .home-summary > :not(.hero,#home-fixed-progress,dialog) {g
 html body #t-ini.on .home-summary > .hero,
 html body #t-ini.on .home-summary > #home-fixed-progress {
   min-width:0;margin:0;padding:10px clamp(6px,2.3vw,12px) 8px!important;
-  border:1px solid var(--ruta-border);border-radius:13px;background:var(--ruta-card);box-shadow:none;
+  border:1px solid transparent;border-radius:0;background:none;box-shadow:none;
 }
 html body #t-ini.on .home-summary > .hero {
   grid-column:1;display:grid;grid-template-rows:var(--duo-rows);gap:var(--duo-gap);
@@ -47,7 +47,7 @@ html body #t-ini.on .home-summary #fixed-month-left > span {grid-row:2;font-size
 html body #t-ini.on .home-summary .balance-equation,
 html body #t-ini.on .home-summary #fixed-metrics:not([hidden]) {
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(22px,1fr));
-  min-width:0;min-height:0;margin:0;padding:0;gap:0;border:0;border-block:1px solid var(--ruta-border);
+  min-width:0;min-height:0;margin:0;padding:0;gap:0;border:0;border-block:1px solid transparent;
 }
 html body #t-ini.on .home-summary .balance-equation > div,
 html body #t-ini.on .home-summary #fixed-metrics .fixed-metric {
@@ -55,7 +55,7 @@ html body #t-ini.on .home-summary #fixed-metrics .fixed-metric {
   gap:3px;align-items:center;min-width:0;margin:0;padding:2px 0;border:0;background:none;box-shadow:none;
 }
 html body #t-ini.on .home-summary .balance-equation > div + div,
-html body #t-ini.on .home-summary #fixed-metrics .fixed-metric + .fixed-metric {border-top:1px solid var(--ruta-border);}
+html body #t-ini.on .home-summary #fixed-metrics .fixed-metric + .fixed-metric {border-top:1px solid transparent;}
 html body #t-ini.on .home-summary :is(.balance-equation > div,#fixed-metrics .fixed-metric) > span {
   grid-area:1/1;min-width:0;text-align:left;color:var(--ruta-muted);font-size:clamp(9px,2.65vw,11px);line-height:1.12;overflow-wrap:normal;
 }
@@ -71,10 +71,8 @@ html body #t-ini.on .home-summary #balance-exact-open > span {font-size:12px;}
 html body #t-ini.on .home-summary .fixed-result {
   display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;text-align:center;
 }
-html body #t-ini.on .home-summary #fixed-pace-text {color:var(--ruta-accent);font-size:clamp(10px,2.65vw,12px);line-height:1.18;}
 html body #t-ini.on .home-summary #fixed-days-mini {font-size:10px;text-align:center;line-height:1.15;}
 html body #t-ini.on .home-summary #fixed-status {font-size:clamp(9px,2.45vw,11px);line-height:1.12;}
-html body #t-ini.on .home-summary #fixed-pace-text:not([hidden]) + #fixed-status::after {content:" vs. meta";}
 html body #t-ini.on .home-summary #home-fixed-progress[open] > summary :is(#fixed-month-left,#fixed-metrics,.fixed-result),
 html body #t-ini.on .home-summary #home-fixed-progress [hidden] {display:none!important;}
 html body #t-ini.on .home-summary .home-activity-heading {margin-top:5px;}

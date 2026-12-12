@@ -50,10 +50,7 @@ with sync_playwright() as w:
        for sel in selectors:
           assert p.locator(sel).evaluate_all(clear),(width,theme,sel,p.locator(sel).evaluate_all('els=>els.map(e=>[getComputedStyle(e).background,getComputedStyle(e).boxShadow])'))
        if tab=="ini":
-          assert p.locator("#t-ini .hero, #home-fixed-progress").evaluate_all("""es=>{
-            const bg=es.map(e=>getComputedStyle(e).backgroundColor);
-            return bg[0]===bg[1]&&bg[0]!==getComputedStyle(document.body).backgroundColor;
-          }""")
+          assert p.locator("#t-ini .hero, #home-fixed-progress").evaluate_all(clear)
        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,tab)
        if shots and width==402:p.screenshot(path=Path(shots)/(tab+".png"),animations="disabled")
     p.locator('nav [data-t="gas"]').tap()

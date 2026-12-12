@@ -1,4 +1,4 @@
-"""Verify the two-panel Home design and text-only pace with synthetic data."""
+"""Verify the two-panel Home design and unframed, percentage-free Home summary with synthetic data."""
 from pathlib import Path
 from urllib.parse import urlsplit
 from datetime import datetime,timezone
@@ -18,7 +18,7 @@ with sync_playwright() as w:
     p.route("**/*",route)
     p.clock.set_fixed_time(datetime(2026,12,12,15,tzinfo=timezone.utc))
     p.goto("https://"+host)
-    expect(p.locator("#fixed-pace-text")).to_be_hidden()
+    expect(p.locator("#fixed-pace-text")).to_have_count(0)
     expect(p.locator("#fixed-status")).to_have_text("Sin presupuesto para este mes")
     p.evaluate("""()=>{
       const d='2026-12-12';S.openingBalances={'2026-12':325400};
@@ -26,7 +26,7 @@ with sync_playwright() as w:
       S.b.cat={Internet:80000,Mercado:250000};S.b.payDays={Internet:20};buildBud();all();loadDay();
       window.baselineDuo=JSON.stringify(S);
     }""")
-    expect(p.locator("#fixed-pace-text")).to_have_text("58 % de la meta de hoy")
+    expect(p.locator("#fixed-status")).to_have_text("−$53.800")
     expect(p.locator("#fixed-days-mini")).to_have_text("8/21 días hábiles")
     expect(p.locator("#in")).to_have_text("$399.000")
     expect(p.locator("#home-fixed-progress > summary :is(progress,.fixed-bar)")).to_have_count(0)
@@ -40,6 +40,10 @@ with sync_playwright() as w:
         Math.abs(r.top-s.top)<1 && Math.abs(a.top-b.top)<1 && document.documentElement.scrollWidth<=innerWidth+1, boxes:[r,s,a,b].map(o=>o.toJSON()), scroll:document.documentElement.scrollWidth};
     }""")
     assert geometry["ok"],(width,theme,geometry)
+    assert p.locator("#t-ini .hero,#home-fixed-progress,.balance-equation,#fixed-metrics").evaluate_all("""es=>es.every(e=>{
+        const s=getComputedStyle(e);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&
+         s.backgroundImage==='none'&&s.borderTopColor==='rgba(0, 0, 0, 0)';
+    })""")
     p.locator("#balance-exact-open").tap()
     expect(p.locator("#balance-exact-lines dd")).to_have_text(["$325.400","+$74.200","$399.600"])
     expect(p.locator("#home-balance-rounding")).to_be_visible()
@@ -51,8 +55,8 @@ with sync_playwright() as w:
     expect(p.locator("#fixed-calendar-year")).to_be_visible()
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
     p.locator("#home-fixed-progress > summary").tap()
-    expect(p.locator("#fixed-pace-text")).to_be_visible()
+    expect(p.locator("#fixed-status")).to_be_visible()
     assert p.evaluate("window.baselineDuo===JSON.stringify(S)")
-    print(f"PASS dos tarjetas y avance textual · {width} {theme}")
+    print(f"PASS resumen sin contornos ni porcentaje · {width} {theme}")
     p.close()
  b.close()
