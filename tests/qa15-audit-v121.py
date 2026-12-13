@@ -100,7 +100,9 @@ with sync_playwright() as p:
         assert month.locator("tfoot").inner_text()==total
         assert month.locator(".agenda-payment-label").filter(has_text="Parqueadero").first.evaluate("""e=>{
           const ink=document.createRange(); ink.selectNodeContents(e);
-          return ink.getClientRects().length===1;
+          const lines=[...ink.getClientRects()].filter(r=>r.width>0);
+          const first=lines[0];
+          return !!first&&lines.every(r=>Math.abs(r.top-first.top)<1);
         }"""), width
         sheet.get_by_role("button",name="enero 2027",exact=True).tap()
         expect(month).to_have_attribute("data-due-month","2027-01")

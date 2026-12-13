@@ -253,6 +253,10 @@ html body #next-payment .agenda-due-table .agenda-due-entry {
   display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;
 }
 @media(max-width:359px) {
+  #next-payment .agenda-month-table .agenda-week-col {width:11%;}
+  #next-payment .agenda-month-table .agenda-date-col {width:15.5%;}
+  #next-payment .agenda-month-table .agenda-amount-col {width:23%;}
+  #next-payment .agenda-month-table td.agenda-payment-name {padding-inline:2px 5px;}
   #next-payment .agenda-month-table .agenda-payment-label {font-size:12px;}
 }
 #next-payment .agenda-month-table thead th {
