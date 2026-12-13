@@ -1,4 +1,9 @@
 /* Saldo protagonista; same canvas, palette, data and navigation. */
+:root {--home-available-positive:#067551;}
+:root[data-theme="dark"] {--home-available-positive:#a6efd3;}
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {--home-available-positive:#a6efd3;}
+}
 html body #t-ini.on > .home-summary {
   display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch;
 }
@@ -20,6 +25,8 @@ html body #t-ini.on .home-summary > .hero #in.ruta-available {
   display:block;min-width:0;width:100%;margin:0;padding:0;text-align:center;overflow-wrap:anywhere;
   font-size:clamp(27px,8.55vw,41.25px)!important;letter-spacing:-.06em;line-height:1.04;
 }
+html body #t-ini.on .home-summary #balance-exact-open #in.ruta-available.pos {color:var(--home-available-positive);}
+html body #t-ini.on .home-summary #balance-exact-open #in.ruta-available.neg {color:var(--ruta-neg);}
 html body #t-ini.on .home-summary .balance-equation {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:0;gap:0;border:0;
 }
@@ -88,6 +95,15 @@ html body #t-ini .home-due-table th[scope="rowgroup"] {
 }
 html body #t-ini .home-due-table :is(thead th:last-child,.home-due-amount) {text-align:right;}
 html body #t-ini .home-due-table .home-due-amount {font-weight:760;}
+html body #t-ini #home-payment-summary td.home-due-concept {
+  white-space:normal;overflow-wrap:anywhere;overflow:visible;padding-inline-end:7px;
+}
+#t-ini #ruta-payments .ruta-section-head {gap:4px;}
+#t-ini .home-payment-actions {display:flex;align-items:center;flex:0 0 auto;gap:2px;}
+#t-ini .home-payment-actions #home-overdue-link {
+  min-height:44px;padding-inline:4px;margin:0;color:var(--ruta-neg);
+  background:none;border-color:transparent;white-space:nowrap;font-size:clamp(10px,2.75vw,12px);
+}
 html body #t-ini .home-due-table tbody + tbody > tr:first-child > :is(th,td) {
   border-top:2px solid var(--ruta-border);
 }
@@ -183,7 +199,15 @@ html body #next-payment .agenda-due-table .agenda-due-entry {
 }
 #next-payment .agenda-month-top {display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 7px;}
 #next-payment #agenda-selected-title {margin:0;font-size:clamp(15px,4.2vw,18px);color:var(--ruta-ink);text-transform:capitalize;}
-#next-payment .agenda-month-top > small {color:var(--ruta-muted);white-space:nowrap;}
+#next-payment .agenda-month-top > small {color:var(--ruta-muted);white-space:nowrap;margin-inline-start:auto;}
+#next-payment .agenda-current-link {
+  flex:0 0 auto;white-space:nowrap;min-height:44px;width:auto;margin:0;padding:0 5px;
+  color:var(--ruta-accent);background:none;border-color:transparent;font-size:var(--type-label);
+}
+#next-payment .agenda-cash-heading {
+  margin:16px 0 3px;padding-block-start:8px;border-block-start:1px solid var(--moto-divider);
+  color:var(--ruta-muted);font-size:var(--type-label);
+}
 #next-payment .agenda-month-table .agenda-week-col {width:12%;}
 #next-payment .agenda-month-table .agenda-date-col {width:17%;}
 #next-payment .agenda-month-table .agenda-amount-col {width:25%;}
@@ -210,6 +234,9 @@ html body #next-payment .agenda-due-table .agenda-due-entry {
   display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:48px;margin:3px 0 0;
   padding:4px 0;border-block-end:1px solid var(--moto-divider);font-size:var(--type-label);
 }
+#next-payment .agenda-preview-copy {display:grid;gap:3px;min-width:0;}
+#next-payment .agenda-preview-copy strong {font-weight:700;}
+#next-payment .agenda-preview-copy small {color:var(--ruta-muted);font-size:inherit;}
 #next-payment #agenda-preview-toggle {
   appearance:none;display:inline-grid;align-items:center;width:40px;min-width:40px;height:24px;min-height:24px;
   border:1px solid var(--ruta-border);border-radius:20px;margin:0;padding:2px;background:var(--ruta-field);cursor:pointer;
@@ -224,6 +251,9 @@ html body #next-payment .agenda-due-table .agenda-due-entry {
 #next-payment .agenda-month-table td.agenda-payment-name {text-align:start;padding-inline-end:7px;}
 #next-payment .agenda-month-table .agenda-payment-label {
   display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;
+}
+@media(max-width:359px) {
+  #next-payment .agenda-month-table .agenda-payment-label {font-size:12px;}
 }
 #next-payment .agenda-month-table thead th {
   font-size:clamp(10px,3vw,13px);white-space:nowrap;

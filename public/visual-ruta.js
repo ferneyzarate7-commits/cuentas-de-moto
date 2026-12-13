@@ -39,19 +39,33 @@
   agendaSheet.append(agenda,links);
   agendaButton.setAttribute("aria-controls",agendaSheet.id);
   agendaButton.setAttribute("aria-expanded","false");
-  agendaButton.onclick=()=>{
+  const overdueButton=$("home-overdue-link");
+  let agendaOpener=agendaButton;
+  const openAgenda=(opener)=>{
+    agendaOpener=opener;
+    agendaSheet.scrollTop=0;
     agendaSheet.showModal();
     revealAgendaMonth();
-    agendaButton.setAttribute("aria-expanded","true");
+    opener.setAttribute("aria-expanded","true");
     agendaSheet.querySelector(".ruta-sheet-close").focus();
+  };
+  agendaButton.onclick=()=>openAgenda(agendaButton);
+  overdueButton.setAttribute("aria-expanded","false");
+  overdueButton.onclick=()=>{
+    const month=overdueButton.dataset.dueMonth;
+    if(!month) return;
+    agendaSelectedMonth=month;
+    renderIni();
+    openAgenda(overdueButton);
   };
   // Close the top layer before an existing action opens another app route.
   links.addEventListener("click",event=>{
     if(agendaSheet.open && event.target.closest("button"))agendaSheet.close();
   },true);
   agendaSheet.addEventListener("close",()=>{
-    agendaButton.setAttribute("aria-expanded","false");
-    if($("t-ini").classList.contains("on")&&!$("moto-panel").open)agendaButton.focus({preventScroll:true});
+    agendaOpener.setAttribute("aria-expanded","false");
+    if($("t-ini").classList.contains("on")&&!$("moto-panel").open)
+      (agendaOpener.hidden?agendaButton:agendaOpener).focus({preventScroll:true});
   });
   const hero=$("home-detail");
   hero.classList.add("ruta-sheet","ruta-detail");

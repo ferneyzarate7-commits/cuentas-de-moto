@@ -976,12 +976,22 @@ function paymentError(message=""){
 }
 function showScheduledExpenseHistory(record){
   $("gft").value="personal";
-  $("gfm").value=expenseHistoryMonth(record,"personal");
+  $("expense-month-basis").value="budget";
+  $("gfm").value=expenseBudgetMonth(record);
   $("expense-search").value="";
+  // Populate categories for the target month before applying the filter.
   $("gfc").value="";
+  renderHist();
+  $("gfc").value=record.c;
+  expenseHistoryPage=0;
   renderHist();
   showTab("gas");
   window.MotoTabs?.select("gas","history");
+  const control=$("hist").querySelector('button[data-a="p"][data-id="'+CSS.escape(String(record.id))+'"]');
+  const target=(control||$("hist").querySelector('button[data-a="p"]'))?.closest("details")?.querySelector("summary")
+    || $("expense-filters").querySelector("summary");
+  target?.focus();
+  return target;
 }
 function openExpensePayment(type, record, opener){
   if(!expenseAwaitingPayment(record) || expensePaymentDialog.open) return;

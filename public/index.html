@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.20-primera-semana-20261213">
-<meta name="app-version" content="1.20">
+<meta name="release" content="moto-v1.21-auditoria-20261213">
+<meta name="app-version" content="1.21">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -78,7 +78,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/audit-visual.css?v=1">
 <link rel="stylesheet" href="/compact-dock.css?v=1.09">
 <link rel="stylesheet" href="/fondo-continuo.css?v=1.16">
-<link rel="stylesheet" href="/home-saldo.css?v=1.19">
+<link rel="stylesheet" href="/home-saldo.css?v=1.21">
 <style id="journey-bonus-style">
   #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
   #bonus-inline{margin-top:6px;min-width:0}
@@ -233,7 +233,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <label for="opening-amount">Saldo al comenzar el mes</label><input id="opening-amount" data-pesos inputmode="numeric" enterkeyhint="done" required placeholder="$0">
 <small class="mute" id="opening-origin"></small><button>Confirmar saldo inicial</button><button type="button" class="sec" id="opening-auto" hidden>Usar cierre anterior</button></form></details>
 
-</section></section><div class="card" id="ruta-payments"><div class="ruta-section-head"><h2 id="ruta-payments-title">Próximos pagos</h2><button type="button" class="sec ruta-inline" id="ruta-open-agenda" aria-haspopup="dialog">Ver agenda <svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div><div id="home-payment-summary" class="home-payment-summary"></div><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><header class="home-detail-header"><h2 id="detail-title"></h2><form method="dialog"><button class="sec">Cerrar</button></form></header><div id="detail-body"></div></dialog><button type="button" class="sec wishlist-entry" id="wishlist-open" aria-haspopup="dialog" aria-controls="wishlist-dialog"><span class="wishlist-entry-icon" aria-hidden="true"><svg class="ruta-mini-icon" width="20" height="20" viewBox="0 0 24 24"><path d="M5 9h14v12H5zM3 5h18v4H3zM12 5v16m0-16C9 5 7 4 7 2c3 0 5 1 5 3Zm0 0c3 0 5-1 5-3-3 0-5 1-5 3Z"/></svg></span><span class="wishlist-entry-text"><strong>Lista secreta</strong><small id="wishlist-caption">Deseos y metas de ahorro</small></span><span class="wishlist-entry-chevron" aria-hidden="true">›</span></button></section><dialog id="moto-panel" aria-label="Mi moto">
+</section></section><div class="card" id="ruta-payments"><div class="ruta-section-head"><h2 id="ruta-payments-title">Próximos pagos</h2><div class="home-payment-actions"><button type="button" class="sec ruta-inline" id="home-overdue-link" aria-haspopup="dialog" aria-controls="ruta-agenda-sheet" hidden></button><button type="button" class="sec ruta-inline" id="ruta-open-agenda" aria-haspopup="dialog">Ver agenda <svg class="ruta-mini-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div></div><div id="home-payment-summary" class="home-payment-summary"></div><div id="next-payment"></div><div class="row payment-links"><button id="plan-payments" class="sec">Editar presupuesto</button><button id="plan-vehicle" class="sec">Editar obligaciones</button></div></div><dialog id="home-detail" aria-labelledby="detail-title"><header class="home-detail-header"><h2 id="detail-title"></h2><form method="dialog"><button class="sec">Cerrar</button></form></header><div id="detail-body"></div></dialog><button type="button" class="sec wishlist-entry" id="wishlist-open" aria-haspopup="dialog" aria-controls="wishlist-dialog"><span class="wishlist-entry-icon" aria-hidden="true"><svg class="ruta-mini-icon" width="20" height="20" viewBox="0 0 24 24"><path d="M5 9h14v12H5zM3 5h18v4H3zM12 5v16m0-16C9 5 7 4 7 2c3 0 5 1 5 3Zm0 0c3 0 5-1 5-3-3 0-5 1-5 3Z"/></svg></span><span class="wishlist-entry-text"><strong>Lista secreta</strong><small id="wishlist-caption">Deseos y metas de ahorro</small></span><span class="wishlist-entry-chevron" aria-hidden="true">›</span></button></section><dialog id="moto-panel" aria-label="Mi moto">
   <div class="moto-panel-bar"><button type="button" class="sec settings-close" id="moto-close" aria-label="Cerrar Mi moto" autofocus>×</button></div>
   <section id="t-mot" class="sec-tab on"><div class="card"><h2><span aria-hidden="true">🔧</span> Próximos mantenimientos</h2><div id="mnext"></div></div><div class="card"><h2 id="vehicle-obligation-heading">Obligaciones vehiculares</h2><div id="obl" class="vehicle-grid"></div><div id="obt"></div><div id="vehicle-provision" class="vehicle-provision"></div><button type="button" class="sec" id="edit-ob" aria-controls="ob-editor" aria-expanded="false">✏️ Editar obligaciones</button><div id="ob-editor" hidden>
   <label for="obn">Selecciona una obligación</label><select id="obn"></select>
@@ -3202,7 +3202,15 @@ function renderNextPayment(today, available) {
   const nextMonth=monthAt(1), nextFirst=nextMonth+"-01", nextEnd=currentWeek(dateObject(nextFirst)).end;
   const shown=byMonth.get(selected)||[];
   const nextWeek=canPreview&&agendaPreview?(byMonth.get(nextMonth)||[]).filter(payment=>payment.date<=nextEnd):[];
-  const previewTitle='Primera semana de '+monthLong.format(dateObject(nextFirst))+' · 1–'+Number(nextEnd.slice(8));
+  const nextName=monthLong.format(dateObject(nextFirst)), lastDay=Number(nextEnd.slice(8));
+  const previewDays=lastDay===1?'1':'1–'+lastDay;
+  const previewTitle='Primera semana de '+nextName+' · '+previewDays;
+  const previewCount=nextWeek.length?nextWeek.length+(nextWeek.length===1?' pago en gris al final':' pagos en gris al final'):'Sin pagos';
+  const previewSummary=previewDays+' '+abreviated(nextMonth)+' · '+previewCount;
+  const previewSetting='<label class="agenda-preview-setting"><span class="agenda-preview-copy"><strong id="agenda-preview-label">Primera semana de '+esc(nextName)+'</strong>'+
+    (agendaPreview?'<small id="agenda-preview-summary">'+esc(previewSummary)+'</small>':'')+
+    '</span><input id="agenda-preview-toggle" type="checkbox" role="switch" aria-labelledby="agenda-preview-label"'+
+    (agendaPreview?' checked aria-describedby="agenda-preview-summary"':'')+'></label>';
   const monthTable='<table class="agenda-due-table agenda-month-table" aria-labelledby="agenda-selected-title"><colgroup><col class="agenda-week-col"><col class="agenda-date-col"><col><col class="agenda-amount-col"><col class="agenda-action-col"></colgroup>'+
     '<thead><tr><th scope="col" aria-label="Semana">Sem</th><th scope="col">Fecha</th><th scope="col">Concepto</th><th scope="col">Monto</th><th scope="col" aria-label="Marcar como pagado">Pago</th></tr></thead>'+
     (shown.length?dueRows(shown):'<tbody><tr><td colspan="5" class="agenda-empty mute">No hay pagos pendientes en este mes.</td></tr></tbody>')+
@@ -3220,8 +3228,9 @@ function renderNextPayment(today, available) {
   }
   const monthView=monthTabs+'<section id="agenda-selected-month" data-due-month="'+selected+'" aria-labelledby="agenda-selected-title">'+
     '<div class="agenda-month-top"><h3 id="agenda-selected-title">'+esc(labelMonth(selected))+'</h3><small>'+shown.length+
-    (shown.length===1?' pago':' pagos')+'</small></div>'+
-    (canPreview?'<label class="agenda-preview-setting"><span>Mostrar primera semana del próximo mes</span><input id="agenda-preview-toggle" type="checkbox" role="switch"'+(agendaPreview?' checked':'')+'></label>':'')+
+    (shown.length===1?' pago':' pagos')+'</small>'+
+    (!canPreview?'<button type="button" class="sec agenda-current-link" id="agenda-current-link">Mes actual</button>':'')+'</div>'+
+    (canPreview?previewSetting:'')+
     monthTable+
     (canPreview&&agendaPreview&&nextWeek.length?'<p class="agenda-preview-note mute">Los pagos en gris no suman en este mes.</p>':'')+
     (weeklyGaps.length?'<details class="agenda-weekly-gaps" data-payment-panel="weekly-gaps-'+selected+'"><summary>Faltantes por semana</summary>'+weeklyGaps.join("")+'</details>':"")+
@@ -3297,11 +3306,16 @@ function renderNextPayment(today, available) {
   }).join("");
   const paidArchive=otherPaidMonths?'<details class="paid-week-group paid-month-archive" data-payment-panel="archive"><summary><span>Ver otros meses</span></summary>'+otherPaidMonths+'</details>':"";
   const historyContent=paidThisMonth.length?renderPaidWeeks(paidThisMonth,"paid"):'<p class="mute">No hay pagos fijos registrados en este mes.</p>';
-  const paidPanel='<details class="paid-payments" data-payment-panel="paid"><summary><span>PAGADOS DEL MES</span><strong class="pos">'+
+  const paidHeading=selected===currentMonth?'PAGADOS DEL MES':'Pagos de '+monthLong.format(dateObject(currentMonth+'-01'));
+  const paidPanel='<details class="paid-payments" data-payment-panel="paid"><summary><span>'+esc(paidHeading)+'</span><strong class="pos">'+
     cop(paidTotal(paidThisMonth))+'</strong></summary><p class="paid-month-intro mute">Pagos fijos y obligaciones. Se muestran por fecha real cuando está registrada.</p>'+
     historyContent+paidArchive+'</details>';
   // Inicio shows four items at most, grouped by ISO week, with no payment actions.
   const homeDue=[...overdue.slice(-1),...upcoming].slice(0,4);
+  const overdueLink=$("home-overdue-link");
+  overdueLink.hidden=overdue.length<2;
+  overdueLink.textContent=overdue.length>=2?overdue.length+' vencidos':'';
+  overdueLink.dataset.dueMonth=overdue[0]?.date.slice(0,7)||'';
   const homeDueWeeks=new Map();
   for(const payment of homeDue){
     const week=currentWeek(dateObject(payment.date));
@@ -3329,7 +3343,8 @@ function renderNextPayment(today, available) {
   const selectedFocus=activeElement?.dataset.agendaMonth;
   const previewFocus=activeElement?.id==="agenda-preview-toggle";
   const prevScroll=$("agenda-month-tabs")?.scrollLeft||0;
-  container.innerHTML=monthView+paidPanel+
+  const cashHeading=selected===currentMonth?'':'<h3 class="agenda-cash-heading">Resumen del mes actual · '+esc(labelMonth(currentMonth))+'</h3>';
+  container.innerHTML=monthView+cashHeading+paidPanel+
     row("Presupuesto del mes actual",cop(monthTotal))+
     row("Falta para el mes actual",cop(monthShortfall),monthShortfall?"neg":"pos");
   $("agenda-month-tabs").scrollLeft=prevScroll;
@@ -3370,8 +3385,11 @@ function commitPaymentControl(control,marked){
       expenseBudgetMonth(expense)===month && (kind!=="cycle"||expense.f===date));
     if(pending.length){
       control.checked=false;
-      showScheduledExpenseHistory(pending[0]);
-      if(pending.length===1) openExpensePayment("personal",pending[0],$("gfm"));
+      // Agenda belongs to Inicio. Close the modal before hiding its parent tab
+      // so its top-layer state cannot leave Movimientos visible but inert.
+      $("ruta-agenda-sheet")?.close();
+      const opener=showScheduledExpenseHistory(pending[0]);
+      if(pending.length===1) openExpensePayment("personal",pending[0],opener);
       else msg("Hay varios gastos programados de esta categoría. Elige el pago en Movimientos.");
       return;
     }
@@ -3425,6 +3443,12 @@ $("next-payment").onchange=event=>{
   if(control?.checked) commitPaymentControl(control,true);
 };
 $("next-payment").onclick=event=>{
+  if(event.target.closest("#agenda-current-link")){
+    agendaSelectedMonth=agendaCurrentMonth;
+    renderIni();
+    $("agenda-preview-toggle")?.focus({preventScroll:true});
+    return;
+  }
   const month=event.target.closest("button[data-agenda-month]");
   if(month){agendaSelectedMonth=month.dataset.agendaMonth;renderIni();return;}
   const control=event.target.closest("button[data-payment-unmark]");
@@ -4136,7 +4160,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=1.07"></script>
-<script src="/expenses.js?v=1.08"></script>
+<script src="/expenses.js?v=1.21"></script>
 <script src="/vehicleform.js?v=1.05"></script>
 <script>
 setupDateWeekdays();
@@ -4149,7 +4173,7 @@ loadPartQuote();
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=1.05"></script>
 <script src="/ui-audit.js?v=moto-paneles-20261206"></script>
-<script src="/visual-ruta.js?v=1.18"></script>
+<script src="/visual-ruta.js?v=1.21"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=1.07"></script>
 <script src="/fixed-goal-ui.js?v=1.17"></script>
