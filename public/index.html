@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.19-agenda-legible-20261213">
-<meta name="app-version" content="1.19">
+<meta name="release" content="moto-v1.20-primera-semana-20261213">
+<meta name="app-version" content="1.20">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -3197,8 +3197,8 @@ function renderNextPayment(today, available) {
     '<button type="button" class="sec" data-agenda-month="'+month+'" aria-label="'+esc(labelMonth(month))+'" aria-pressed="'+(selected===month)+
     '" aria-controls="agenda-selected-month">'+esc(abreviated(month))+
     (month.slice(0,4)!==currentMonth.slice(0,4)?'<small>'+month.slice(2,4)+'</small>':'')+'</button>').join("")+'</div>';
-  const end=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
-  const canPreview=selected===currentMonth&&end-today.getDate()<7;
+  // The preview is opt-in all month, not just during the last seven days.
+  const canPreview=selected===currentMonth;
   const nextMonth=monthAt(1), nextFirst=nextMonth+"-01", nextEnd=currentWeek(dateObject(nextFirst)).end;
   const shown=byMonth.get(selected)||[];
   const nextWeek=canPreview&&agendaPreview?(byMonth.get(nextMonth)||[]).filter(payment=>payment.date<=nextEnd):[];
@@ -3220,8 +3220,9 @@ function renderNextPayment(today, available) {
   }
   const monthView=monthTabs+'<section id="agenda-selected-month" data-due-month="'+selected+'" aria-labelledby="agenda-selected-title">'+
     '<div class="agenda-month-top"><h3 id="agenda-selected-title">'+esc(labelMonth(selected))+'</h3><small>'+shown.length+
-    (shown.length===1?' pago':' pagos')+'</small></div>'+monthTable+
+    (shown.length===1?' pago':' pagos')+'</small></div>'+
     (canPreview?'<label class="agenda-preview-setting"><span>Mostrar primera semana del próximo mes</span><input id="agenda-preview-toggle" type="checkbox" role="switch"'+(agendaPreview?' checked':'')+'></label>':'')+
+    monthTable+
     (canPreview&&agendaPreview&&nextWeek.length?'<p class="agenda-preview-note mute">Los pagos en gris no suman en este mes.</p>':'')+
     (weeklyGaps.length?'<details class="agenda-weekly-gaps" data-payment-panel="weekly-gaps-'+selected+'"><summary>Faltantes por semana</summary>'+weeklyGaps.join("")+'</details>':"")+
     '</section>';

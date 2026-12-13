@@ -63,6 +63,19 @@ with sync_playwright() as w:
         expect(month.locator(".agenda-preview-rows input")).to_have_count(0)
         expect(month.locator("tfoot")).to_contain_text("$38.000")
         expect(month.locator("table")).to_have_count(1)
+        assert toggle.evaluate("(el) => el.closest('label').getBoundingClientRect().bottom <= document.querySelector('#agenda-selected-month table').getBoundingClientRect().top")
+        assert toggle.evaluate("(el) => el.closest('label').getBoundingClientRect().height >= 44")
+        # Reproduce the missing switch at mid-month, then return to month-end.
+        p.clock.set_fixed_time(datetime(2026,12,13,16,tzinfo=timezone.utc))
+        p.evaluate("renderIni()")
+        expect(toggle).to_be_visible()
+        expect(toggle).to_be_checked()
+        toggle.uncheck()
+        expect(month.locator(".agenda-preview-rows time")).to_have_count(0)
+        toggle.check()
+        expect(month.locator(".agenda-preview-rows time")).to_have_count(4)
+        expect(month.locator("tfoot")).to_contain_text("$38.000")
+        p.clock.set_fixed_time(datetime(2026,12,30,16,tzinfo=timezone.utc))
         p.evaluate("renderIni()")
         expect(toggle).to_be_checked()
         toggle.uncheck()
@@ -121,8 +134,19 @@ with sync_playwright() as w:
         expect(home.locator("time")).to_have_count(1)
         expect(home.locator(".home-due-late")).to_contain_text("Vencido")
         p.clock.set_fixed_time(datetime(2027,1,4,16,tzinfo=timezone.utc))
-        p.evaluate("renderIni()")
-        expect(toggle).to_have_count(0)
+        p.evaluate("""() => {
+            S.vehicleObligations.push({id:'feb-mid',name:'Pago fuera de la primera semana',date:'2027-02-15',amount:51000});
+            renderIni();
+        }""")
+        expect(toggle).to_be_visible()
+        expect(toggle).not_to_be_checked()
+        before=p.evaluate("JSON.stringify(S.b)")
+        toggle.check()
+        expect(month.locator(".agenda-preview-title")).to_contain_text("Primera semana de febrero · 1–7 · sin pagos")
+        expect(month.locator(".agenda-preview-rows time")).to_have_count(0)
+        assert p.evaluate("JSON.stringify(S.b)")==before
+        frame.locator('[data-agenda-month="2027-02"]').tap()
+        expect(month.get_by_text("Pago fuera de la primera semana",exact=True)).to_be_visible()
         assert not errors,errors
         p.close()
         print(f"PASS Inicio y Agenda {width} {theme}",flush=True)
