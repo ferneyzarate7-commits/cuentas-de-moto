@@ -20,6 +20,32 @@ with sync_playwright() as w:
     p.goto("https://"+host)
     expect(p.locator("#fixed-pace-text")).to_have_count(0)
     expect(p.locator("#fixed-status")).to_have_text("Sin presupuesto para este mes")
+    expect(p.locator("#today")).to_have_text("SEM 50 SÁB | 12 - 12 - 26")
+    expect(p.locator("#today")).to_have_attribute("datetime","2026-12-12")
+    expect(p.locator("#home-month-title")).to_have_text("Disponible")
+    expect(p.locator("#ruta-hero-month")).to_have_count(0)
+    expected_font=min(41.25,max(27,width*.0855))
+    assert abs(float(p.locator("#in").evaluate("e=>parseFloat(getComputedStyle(e).fontSize)"))-expected_font)<.1
+    assert p.locator("#in").evaluate("""e=>{
+       const r=document.createRange();r.selectNodeContents(e);
+       const text=r.getBoundingClientRect(), btn=e.parentElement.getBoundingClientRect();
+       return Math.abs((text.left+text.right-btn.left-btn.right)/2)<1;
+    }""")
+    p.get_by_role("button",name="Abrir calendario: 8 de 21 días hábiles").tap()
+    expect(p.locator("#fixed-calendar")).to_have_attribute("open","")
+    expect(p.locator("#fixed-calendar-month")).to_be_focused()
+    expect(p.locator("#fixed-calendar-count")).to_have_text("21 días hábiles")
+    p.locator("#home-fixed-progress > summary").tap()
+    expect(p.locator("#home-fixed-progress")).not_to_have_attribute("open","")
+    p.evaluate("""()=>{$("fixed-calendar").open=false;}""")
+    assert p.evaluate("""()=>{
+      const date=$("today"), box=date.getBoundingClientRect(), range=document.createRange();
+      range.selectNodeContents(date);
+      const text=range.getBoundingClientRect();
+      return box.top >= $("cst").getBoundingClientRect().bottom &&
+        text.width<=box.width+1 && parseFloat(getComputedStyle(document.querySelector(".home-card-grid")).rowGap)===3;
+    }"""),(theme,width)
+
     p.evaluate("""()=>{
       const d='2026-12-12';S.openingBalances={'2026-12':325400};
       S.d=[{id:51,f:d,app:'Didi',ing:82200,com:8000,day:1}];S.k={[d]:{km:50,h:5}};

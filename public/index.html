@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.16-fondo-integral-20261212">
-<meta name="app-version" content="1.16">
+<meta name="release" content="moto-v1.17-inicio-agenda-20261212">
+<meta name="app-version" content="1.17">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -78,7 +78,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/audit-visual.css?v=1">
 <link rel="stylesheet" href="/compact-dock.css?v=1.09">
 <link rel="stylesheet" href="/fondo-continuo.css?v=1.16">
-<link rel="stylesheet" href="/home-saldo.css?v=1.16">
+<link rel="stylesheet" href="/home-saldo.css?v=1.17">
 <style id="journey-bonus-style">
   #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
   #bonus-inline{margin-top:6px;min-width:0}
@@ -107,7 +107,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 </style>
 </head>
 <body>
-<header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><small id="today"></small></div><div class="mast-actions"><div class="mast-buttons">
+<header class="mast"><div class="mast-title"><p class="mute" id="cst" role="status"></p><time id="today"></time></div><div class="mast-actions"><div class="mast-buttons">
   
   <button type="button" class="mast-shortcut" id="cobrar-open" aria-haspopup="dialog" aria-controls="cobrar-qr" aria-label="Cobrar por QR" title="Cobrar por QR"><svg class="ruta-mini-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h3v3h3v3M15 21h3m3-6v2"/></svg></button>
   <button type="button" class="mast-shortcut" id="moto-trigger" aria-controls="moto-panel" aria-expanded="false" aria-haspopup="dialog" aria-label="Abrir Mi moto" title="Abrir Mi moto"><span aria-hidden="true">🏍️</span></button>
@@ -169,16 +169,14 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <div id="week-day-picker" class="week-day-picker" hidden><div class="week-day-nav"><button type="button" class="sec" id="week-prev" aria-label="Semana anterior">‹</button><div id="week-days" class="week-days" role="group" aria-label="Días con jornada registrada"></div><button type="button" class="sec" id="week-next" aria-label="Semana siguiente">›</button></div></div><div class="row date-range moto-date-range" id="icus" hidden><div><label for="ic1">Desde</label><input type="date" id="ic1"></div><div><label for="ic2">Hasta</label><input type="date" id="ic2"></div><div class="range-feedback"><p id="irange-status" class="mute" role="status"></p><button class="sec range-swap" id="irange-swap" type="button" hidden>Intercambiar</button></div></div><div class="home-summary">
 <section class="card hero" aria-labelledby="home-month-title">
   <div class="ruta-hero-head">
-    <h2 class="home-month-title" id="home-month-title">Disponible del mes</h2>
-    <time id="ruta-hero-month"></time>
-    <button type="button" id="balance-exact-open" class="balance-exact-open" aria-label="Ver desglose exacto" aria-haspopup="dialog" aria-controls="balance-exact"><span>Exacto <span aria-hidden="true">›</span></span></button>
+    <h2 class="home-month-title" id="home-month-title">Disponible</h2>
   </div>
-  <b class="big ruta-available" id="in">$0</b>
+  <button type="button" id="balance-exact-open" class="sec balance-exact-open" aria-haspopup="dialog" aria-controls="balance-exact"><b class="big ruta-available" id="in">$0</b></button>
   <div class="balance-equation"><div><b class="big" id="balance-before">$0</b><span>Acumulado</span></div><div><b class="big" id="balance-today">$0</b><span>Hoy</span></div></div>
 </section><dialog id="balance-exact" class="ruta-sheet ruta-detail" aria-labelledby="balance-exact-title"><div class="ruta-sheet-head"><i aria-hidden="true"></i><h2 id="balance-exact-title">Disponible exacto</h2><form method="dialog"><button type="submit" class="sec ruta-sheet-close" aria-label="Cerrar desglose">×</button></form></div><dl id="balance-exact-lines"></dl><p class="mute" id="home-balance-rounding">En Inicio el acumulado y el disponible se redondean hacia abajo.</p></dialog><details id="home-fixed-progress" class="fixed-progress">
   <summary><span class="fixed-top"><b>Meta del presupuesto</b><span aria-hidden="true">›</span></span>
   <span class="fixed-month-left" id="fixed-month-left" hidden></span>
-  <span class="fixed-result"><span class="home-goal-cell" id="fixed-delta-tile"><span id="fixed-delta-label" hidden>Vs. meta</span><strong id="fixed-status"></strong></span><span class="home-goal-cell" id="fixed-days-tile" hidden><span>Días hábiles</span><strong id="fixed-days-mini"></strong></span></span>
+  <span class="fixed-result"><span class="home-goal-cell" id="fixed-delta-tile"><span id="fixed-delta-label" hidden>Vs. meta</span><strong id="fixed-status"></strong></span><button type="button" class="sec home-goal-cell" id="fixed-days-tile" aria-controls="fixed-calendar"><span>Días hábiles <svg class="ruta-mini-icon" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg></span><strong id="fixed-days-mini"></strong></button></span>
   </summary><div id="fixed-breakdown"></div>
   <details id="fixed-calendar" class="fixed-calendar">
     <summary>Calendario de días hábiles</summary>
@@ -3114,19 +3112,17 @@ function paymentControlData(payment,month){
 function renderNextPayment(today, available) {
   const scheduled=nextBudgetPayment(today);
   const todayKey=iso(today);
-  const currentWeekData=currentWeek(today);
   const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
-  const agendaMonth=new Intl.DateTimeFormat("es-CO",{month:"short",year:"numeric"});
   const monthShort=new Intl.DateTimeFormat("es-CO",{month:"short"});
   const monthLong=new Intl.DateTimeFormat("es-CO",{month:"long"});
   const dateObject=day=>new Date(day+"T12:00:00");
   const readableDate=day=>Number(day.slice(8))+" "+monthShort.format(dateObject(day)).replace(/\.$/,"");
   const paymentDay=p=>p.paidDate||p.date;
 
-  const renderPaymentList=(entries,empty,withWeek=true)=>entries.length?entries.slice().sort((a,b)=>paymentDay(a).localeCompare(paymentDay(b))||a.name.localeCompare(b.name)).map(payment=>{
+  const renderPaymentList=(entries,empty)=>entries.length?entries.slice().sort((a,b)=>paymentDay(a).localeCompare(paymentDay(b))||a.name.localeCompare(b.name)).map(payment=>{
     const paid=Boolean(payment.paid||isMarked(payment));
     const day=paymentDay(payment);
-    const dateText=weekdaysShort[weekdayIndex(day)]+' '+(withWeek?shortDate(day):readableDate(day));
+    const dateText=weekdaysShort[weekdayIndex(day)]+' '+shortDate(day);
     const attrs=paymentControlData(payment,payment.month||payment.date.slice(0,7));
     const amountRow=row(esc(payment.name),cop(payment.amount));
     if(paid){
@@ -3137,20 +3133,37 @@ function renderNextPayment(today, available) {
         '<span class="payment-paid-status"><span aria-hidden="true">✓</span> Pagado</span>'+
         '<small class="mute"><time datetime="'+esc(day)+'">'+label+'</time></small></div>'+action+'</div>';
     }
-    const overdue=day<todayKey;
-    const checkLabel="Marcar como pagado: "+payment.name;
-    const check='<label class="payment-check agenda-pay-control" title="'+esc(checkLabel)+'"><input type="checkbox" data-payment-check'+attrs+
-      ' aria-label="'+esc(checkLabel)+'"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">'+
-      '<path d="m5 12 4 4L19 6"/></svg></label>';
-    const week=currentWeek(new Date(day+"T12:00:00"));
-    return '<div class="next-payment-entry agenda-due-entry">'+
-      '<strong class="agenda-payment-name">'+esc(payment.name)+'</strong>'+
-      '<small class="agenda-payment-date '+(overdue?"neg":"mute")+'">'+(overdue?'Vencido · ':'')+
-      '<time datetime="'+esc(day)+'">'+dateText+'</time>'+
-      (withWeek?'<span class="agenda-due-week">Semana '+week.number+' · '+esc(agendaMonth.format(dateObject(day)))+'</span>':"")+
-      '</small><strong class="agenda-payment-amount">'+cop(payment.amount)+'</strong>'+check+'</div>';
+    return "";
   }).join(""):'<p class="mute">'+empty+'</p>';
 
+  const dueTable=(entries,label,late=false)=>{
+    const rows=entries.map(payment=>{
+      const day=payment.date;
+      const dateText=weekdaysShort[weekdayIndex(day)]+' '+shortDate(day);
+      const attrs=paymentControlData(payment,payment.month||day.slice(0,7));
+      const checkLabel="Marcar como pagado: "+payment.name;
+      const check='<label class="payment-check agenda-pay-control" title="'+esc(checkLabel)+'"><input type="checkbox" data-payment-check'+attrs+
+        ' aria-label="'+esc(checkLabel)+'"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">'+
+        '<path d="m5 12 4 4L19 6"/></svg></label>';
+      return '<tr class="next-payment-entry agenda-due-entry"><td class="agenda-payment-date'+(late?' neg':'')+'"><time datetime="'+esc(day)+'">'+esc(dateText)+'</time>'+
+        (late?'<small class="agenda-due-week">Vencido · Semana '+currentWeek(dateObject(day)).number+'</small>':'')+
+        '</td><td class="agenda-payment-name">'+esc(payment.name)+'</td><td class="agenda-payment-amount">'+cop(payment.amount)+
+        '</td><td class="agenda-payment-action">'+check+'</td></tr>';
+    }).join("");
+    return '<table class="agenda-due-table" aria-label="'+esc(label)+'"><colgroup><col class="agenda-date-col"><col><col class="agenda-amount-col"><col class="agenda-action-col"></colgroup>'+
+      '<thead><tr><th scope="col">Fecha</th><th scope="col">Concepto</th><th scope="col">Monto</th><th scope="col" aria-label="Marcar como pagado">Pago</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  };
+  const byDueMonth=entries=>{
+    const months=new Map();
+    for(const entry of entries){
+      const month=entry.date.slice(0,7);
+      if(!months.has(month))months.set(month,[]);
+      months.get(month).push(entry);
+    }
+    return months;
+  };
+  const labelMonth=month=>monthLong.format(dateObject(month+"-01"))+" "+month.slice(0,4);
+  const monthHeading=month=>'<h3 class="agenda-month-heading">'+esc(labelMonth(month))+'</h3>';
   const overdue=[],upcoming=[],seen=new Set();
   for(const payment of scheduled){
     const key=[payment.kind||"budget",payment.id||payment.name,payment.date].join("|");
@@ -3159,62 +3172,47 @@ function renderNextPayment(today, available) {
     (payment.date<todayKey?overdue:upcoming).push(payment);
   }
   const sumDue=entries=>entries.reduce((total,payment)=>total+Number(payment.amount||0),0);
-  const dateRange=(from,to)=>from.slice(0,7)===to.slice(0,7)
+  const dateRange=(from,to)=>from===to?readableDate(from):from.slice(0,7)===to.slice(0,7)
     ? Number(from.slice(8))+'–'+readableDate(to) : readableDate(from)+'–'+readableDate(to);
-  const renderWeeklyPayments=due=>{
-    const months=new Map();
-    for(const item of due){
-      const key=paymentDay(item).slice(0,7);
-      if(!months.has(key))months.set(key,[]);
-      months.get(key).push(item);
-    }
-    if(months.size<2)return renderPaymentList(due,"",false);
-    const keys=[...months.keys()].sort();
-    const spansYears=keys[0].slice(0,4)!==keys.at(-1).slice(0,4);
-    return keys.map(key=>{
-      const label=monthLong.format(dateObject(key+"-01"))+(spansYears?' '+key.slice(0,4):'');
-      return '<h3 class="agenda-month-divider">'+esc(label)+'</h3>'+renderPaymentList(months.get(key),"",false);
-    }).join("");
-  };
-  const panel=(week,due,label,open,shortfall=null,current=false)=>{
+  const panel=(week,due,label,open,content,shortfall=0,current=false,keySuffix="")=>{
     const total=sumDue(due);
-    const key=week?'due-week-'+week.start:'due-overdue';
+    const key=week?'due-week-'+week.start+keySuffix:'due-overdue';
     const count=due.length+' '+(due.length===1?'pago':'pagos');
-    const heading=week?dateRange(week.start,week.end):label;
+    const heading=week?dateRange(week.start.slice(0,7)===due[0].date.slice(0,7)?week.start:due[0].date,
+      week.end.slice(0,7)===due[0].date.slice(0,7)?week.end:due.at(-1).date):label;
     const period=(week?label+' · ':'')+count;
     return '<details class="payment-week-panel '+(week?'agenda-week-card':'agenda-overdue-card')+
       '" data-payment-panel="'+key+'" data-payment-has-items'+(current?' data-payment-current':'')+(open?' open':'')+
       '><summary><span class="payment-week-title"><strong>'+esc(heading)+'</strong><small class="agenda-week-period">'+
       esc(period)+'</small></span><strong class="agenda-week-total'+(week?'':' neg')+'">'+cop(total)+
-      '</strong></summary><div class="payment-week-content">'+(week?renderWeeklyPayments(due):renderPaymentList(due,""))+
+      '</strong></summary><div class="payment-week-content">'+content+
       (shortfall>0?row("Falta para cubrir",cop(shortfall),"neg"):'')+'</div></details>';
   };
+  const currentWeekData=currentWeek(today);
   let fundsRemaining=Math.max(0,available-sumDue(overdue));
-  const weeks=new Map();
-  for(const payment of upcoming){
-    const week=currentWeek(new Date(payment.date+"T12:00:00"));
-    if(!weeks.has(week.start))weeks.set(week.start,{week,due:[]});
-    weeks.get(week.start).due.push(payment);
-  }
-  // Keep every payment in its week so a disclosure never shows a partial total.
-  let lastHeadingMonth="";
-  const weekCards=[...weeks.values()].map(({week,due},index)=>{
-    const total=sumDue(due);
-    const shortfall=Math.max(0,total-fundsRemaining);
-    fundsRemaining=Math.max(0,fundsRemaining-total);
-    const current=week.start===currentWeekData.start;
-    const month=due[0].date.slice(0,7);
-    const tag=month!==lastHeadingMonth||index===4?
-      '<h3 class="agenda-month-heading">'+esc(monthLong.format(dateObject(month+"-01")))+' '+month.slice(0,4)+'</h3>':"";
-    lastHeadingMonth=due.at(-1).date.slice(0,7);
-    return tag+panel(week,due,"SEMANA "+week.number,index===0||current,shortfall,current);
-  });
-  const upcomingLimit=4;
-  const extraWeeks=weekCards.slice(upcomingLimit);
-  const later=extraWeeks.length?'<details class="payment-week-panel payment-more-weeks" data-payment-panel="due-more">'+
-    '<summary><span class="payment-week-title"><strong>VER MÁS SEMANAS</strong></span></summary>'+
-    '<div class="payment-week-content">'+extraWeeks.join("")+'</div></details>':"";
-  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",false):"")+weekCards.slice(0,upcomingLimit).join("")+later+
+  let first=true;
+  const dueMonths=[...byDueMonth(upcoming)].map(([month,entries])=>{
+    const weeks=new Map();
+    for(const entry of entries){
+      const week=currentWeek(dateObject(entry.date));
+      if(!weeks.has(week.start))weeks.set(week.start,{week,due:[]});
+      weeks.get(week.start).due.push(entry);
+    }
+    const panels=[...weeks.values()].map(({week,due})=>{
+      const total=sumDue(due), shortfall=Math.max(0,total-fundsRemaining);
+      fundsRemaining=Math.max(0,fundsRemaining-total);
+      const current=week.start===currentWeekData.start;
+      const suffix=week.start.startsWith(month)?"":"-"+month;
+      const label="SEMANA "+week.number;
+      const html=panel(week,due,label,first||current,dueTable(due,label+" · "+labelMonth(month)),shortfall,current,suffix);
+      first=false;
+      return html;
+    }).join("");
+    return '<section class="agenda-due-month" data-due-month="'+month+'">'+monthHeading(month)+panels+'</section>';
+  }).join("");
+  const overdueContent=[...byDueMonth(overdue)].map(([month,entries])=>
+    '<section class="agenda-overdue-month" data-overdue-month="'+month+'">'+monthHeading(month)+dueTable(entries,"Vencidos · "+labelMonth(month),true)+'</section>').join("");
+  const weekPanels=(overdue.length?panel(null,overdue,"VENCIDOS",false,overdueContent):"")+dueMonths+
     (!overdue.length&&!upcoming.length?'<p class="mute agenda-empty">No hay pagos pendientes.</p>':"");
   const currentMonth=todayKey.slice(0,7);
   const monthlySpecial=scheduled.filter(payment=>payment.kind&&payment.date.startsWith(currentMonth));
@@ -3351,7 +3349,8 @@ function commitPaymentControl(control,marked){
   const {name,month,kind,date,plate,id}=control.dataset;
   const paidAt=motoDay();
   const amount=Number(control.dataset.amount);
-  const rowError=control.closest(".next-payment-entry");
+  const entry=control.closest(".next-payment-entry");
+  const rowError=entry?.querySelector("td.agenda-payment-name")||entry;
   rowError?.querySelector(".payment-transaction-error")?.remove();
   if(marked && (!Number.isSafeInteger(amount) || amount<=0)){
     control.checked=false;
@@ -3641,11 +3640,9 @@ $("home-balance-rounding").hidden=[accumulated,available].every(value=>Math.abs(
 $("balance-before").textContent=approximateHomeCash(accumulated);
 $("balance-before").title=cop(accumulated);
 $("balance-today").textContent=(todayNet>0?"+":"")+cop(todayNet);
-$("ruta-hero-month").textContent=new Intl.DateTimeFormat("es-CO",{month:"short",year:"numeric"}).format(t).replace(".","").replace(/ de /i," ").toUpperCase();
-$("ruta-hero-month").dateTime=iso(t).slice(0,7);
 $("balance-today").className="big";
 $("in").textContent=approximateHomeCash(available);
-$("in").title=cop(available);
+$("balance-exact-open").setAttribute("aria-label","Disponible "+approximateHomeCash(available)+". Ver desglose");
 $("in").className="big ruta-available "+(available>=0?"pos":"neg");
 $("balance-exact-lines").innerHTML=[
   ["Acumulado antes de hoy",exactCash(accumulated)],["Movimiento de hoy",(todayNet>0?"+":"")+exactCash(todayNet)],["Disponible del mes",exactCash(available)]
@@ -4137,7 +4134,7 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
-<script src="/sync.js?v=1.08"></script>
+<script src="/sync.js?v=1.17"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=1.05"></script>
@@ -4145,7 +4142,7 @@ loadPartQuote();
 <script src="/visual-ruta.js?v=moto-auditoria-integral-20261209"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
 <script src="/wishlist.js?v=1.07"></script>
-<script src="/fixed-goal-ui.js?v=1.13"></script>
+<script src="/fixed-goal-ui.js?v=1.17"></script>
 <script>
 (() => {
   const input = document.getElementById("imp");

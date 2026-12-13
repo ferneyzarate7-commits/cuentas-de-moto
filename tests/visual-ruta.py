@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-v1.16-fondo-integral-20261212")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-v1.17-inicio-agenda-20261212")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -56,9 +56,11 @@ with sync_playwright() as w:
           buildBud();all();loadDay();
           window.routeBaseline=JSON.stringify(S);
         }""")
-        expect(p.locator("#home-month-title")).to_have_text("Disponible del mes")
+        expect(p.locator("#home-month-title")).to_have_text("Disponible")
         expect(p.locator("#in")).to_have_text("$618.000")
-        expect(p.locator("#in")).to_have_attribute("title","$618.400")
+        p.locator("#balance-exact-open").tap()
+        expect(p.locator("#balance-exact-lines dd").last).to_have_text("$618.400")
+        p.keyboard.press("Escape")
         expect(p.locator("#balance-before")).to_have_text("$526.000")
         expected_gap=p.evaluate("""()=>{
           const d=iso(new Date()),m=d.slice(0,7),net=netForBudget(calc([m+'-01',d,1]));

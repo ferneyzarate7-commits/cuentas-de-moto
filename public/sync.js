@@ -570,7 +570,12 @@ if (portable) {
   dirty = false;
   $("export-full").disabled = false;
 }
-$("today").textContent = fd(motoDay());
+function renderMastDate(day=motoDay()){
+  const heading=$("today");
+  heading.dateTime=day;
+  heading.textContent="SEM "+String(currentWeek(motoCivilDate(day)).number).padStart(2,"0")+"  "+fd(day);
+}
+renderMastDate();
 const resolveButton = document.createElement("button");
 resolveButton.className = "sec"; resolveButton.hidden = true;
 resolveButton.textContent = "Revisar versiones";
@@ -1026,7 +1031,7 @@ function refreshCalendarOnReturn() {
       weekOffset=Math.min(0,weekOffset-Math.round((Date.parse(after)-Date.parse(before))/604800000));
     }
     calendarDay=day;
-    $("today").textContent=fd(day);
+    renderMastDate(day);
     renderIni();
     if($("t-res").classList.contains("on")) renderRes();
     renderIni2();

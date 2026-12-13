@@ -48,7 +48,7 @@ with sync_playwright() as w:
         p.keyboard.press("Escape")
         p.locator("#ruta-open-agenda").tap()
         agenda=p.locator("#ruta-agenda-sheet")
-        expect(agenda.locator("#next-payment > .payment-week-panel:not(.payment-more-weeks) > summary")).to_have_count(5)
+        expect(agenda.locator(".agenda-due-month > h3")).to_have_text(["diciembre 2026","enero 2027","febrero 2027"])
         current=agenda.locator('[data-payment-panel="due-week-2026-12-07"]')
         expect(current).to_have_attribute("open","")
         expect(current.locator(":scope > summary")).to_contain_text("6 pagos")
@@ -74,10 +74,8 @@ with sync_playwright() as w:
         expect(agenda.locator(".agenda-week-card",has_text="Tercer pago").locator(":scope > summary")).to_contain_text("SEMANA 1")
         expect(agenda.get_by_text("Sin pagos",exact=True)).to_have_count(0)
         expect(agenda.get_by_text("Pago adicional",exact=True)).to_be_hidden()
-        agenda.locator(".payment-more-weeks > summary").tap()
-        extra=agenda.locator('.agenda-week-card',has_text="Pago adicional")
+        extra=agenda.locator('[data-due-month="2027-02"] .agenda-week-card',has_text="Pago adicional")
         expect(extra.locator(":scope > summary")).to_contain_text("SEMANA 6")
-        expect(extra.get_by_text("Pago adicional",exact=True)).to_be_hidden()
         extra.locator(":scope > summary").tap()
         expect(extra.get_by_text("Pago adicional",exact=True)).to_be_visible()
         p.keyboard.press("Escape")
@@ -121,7 +119,7 @@ with sync_playwright() as w:
         except Exception as exc:
             raise AssertionError((width,theme,p.evaluate(fit_details,selector))) from exc
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-        # One accordion and one total even across two months or two years.
+        # ISO weeks crossing months or years appear in both months without duplicate payments.
         p.clock.set_fixed_time(datetime(2026,11,30,16,tzinfo=timezone.utc))
         p.evaluate("""()=>{
           S.vehicleObligations=[
@@ -132,20 +130,22 @@ with sync_playwright() as w:
           renderIni();
         }""")
         p.locator("#ruta-open-agenda").tap()
-        boundary=agenda.locator('[data-payment-panel="due-week-2026-11-30"]')
-        expect(boundary).to_have_attribute("open","")
-        expect(boundary.locator(".payment-week-title > strong")).to_have_text("30 nov–6 dic")
-        expect(boundary.locator(".agenda-week-period")).to_have_text("SEMANA 49 · 2 pagos")
-        expect(boundary.locator(".agenda-week-total")).to_have_text("$80.000")
-        expect(boundary.locator(".agenda-month-divider")).to_have_text(["noviembre","diciembre"])
-        assert boundary.locator("time").evaluate_all("times=>times.map(x=>x.dateTime)")==["2026-11-30","2026-12-02"]
-        new_year=agenda.locator('[data-payment-panel="due-week-2026-12-28"]')
-        expect(new_year).not_to_have_attribute("open","")
-        expect(new_year.locator(".payment-week-title > strong")).to_have_text("28 dic–3 ene")
-        expect(new_year.locator(".agenda-week-total")).to_have_text("$50.000")
-        new_year.locator("summary").tap()
-        expect(new_year.locator(".agenda-month-divider")).to_have_text(["diciembre 2026","enero 2027"])
-        assert all("ACTUAL" not in title for title in agenda.locator(".agenda-week-card .payment-week-title").all_text_contents())
+        months=agenda.locator(".agenda-due-month")
+        expect(months.locator("h3")).to_have_text(["noviembre 2026","diciembre 2026","enero 2027"])
+        assert months.locator("time").evaluate_all("nodes=>nodes.map(n=>n.dateTime)")==[
+            "2026-11-30","2026-12-02","2026-12-31","2027-01-02"]
+        before=months.nth(0).locator(".agenda-week-card")
+        after=months.nth(1).locator(".agenda-week-card").first
+        december=months.nth(1).locator(".agenda-week-card").last
+        january=months.nth(2).locator(".agenda-week-card")
+        for panel, label, amount in [(before,"49","45.000"),(after,"49","35.000"),(december,"53","20.000"),(january,"53","30.000")]:
+            expect(panel.locator(".agenda-week-period")).to_contain_text("SEMANA "+label)
+            expect(panel.locator(".agenda-week-total")).to_have_text("$"+amount)
+        expect(before).to_have_attribute("open","")
+        expect(after).to_have_attribute("open","")
+        expect(december).not_to_have_attribute("open","")
+        january.locator("summary").tap()
+        expect(january.get_by_role("checkbox",name="Marcar como pagado: Año nuevo")).to_be_visible()
         assert agenda.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
         assert not errors,errors
         p.close();print(f"QA15 funciones {width} {theme}",flush=True)

@@ -87,6 +87,15 @@
   }
   function chooseMonth(value){if(value!==shown)selectedHoliday="";shown=value;renderCalendar();}
   calendar.addEventListener("toggle",renderCalendar);
+  $("fixed-days-tile").addEventListener("click",event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    $("home-fixed-progress").open=true;
+    calendar.open=true;
+    renderCalendar();
+    monthField.focus({preventScroll:true});
+    calendar.scrollIntoView({block:"nearest",inline:"nearest"});
+  });
   prev.onclick=()=>chooseMonth(shown-1);
   next.onclick=()=>chooseMonth(shown+1);
   const onSelect=()=>chooseMonth(monthIndex(Number(yearField.value),Number(monthField.value)));
@@ -127,11 +136,11 @@
     monthLeft.innerHTML=monthly?'<span>Falta</span><b>'+monthlyGap+'</b>':"";
     const daysText=pace.elapsed+" de "+pace.days+" días hábiles";
     const compactDays=$("fixed-days-mini");
-    $("fixed-days-tile").hidden=!monthly;
+
     $("fixed-delta-label").hidden=!monthly;
     $("fixed-delta-tile").classList.toggle("home-goal-empty",!monthly);
-    compactDays.textContent=monthly?pace.elapsed+"/"+pace.days:"";
-    compactDays.setAttribute("aria-label",daysText);
+    compactDays.textContent=pace.elapsed+"/"+pace.days;
+    $("fixed-days-tile").setAttribute("aria-label","Abrir calendario: "+daysText);
     const days='<small id="fixed-days">'+daysText+"</small>";
     const pct=(value,max)=>Math.min(100,Math.max(0,max>0?100*value/max:0));
     const bar=(fill,style,mark=null)=>'<span class="fixed-bar '+style+'" aria-hidden="true">'+

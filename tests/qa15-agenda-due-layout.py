@@ -50,11 +50,11 @@ with sync_playwright() as w:
         expect(home.locator(".home-due-amount").nth(1)).to_have_text("$1.250.000")
         expect(home.get_by_role("checkbox")).to_have_count(0)
         p.locator("#ruta-open-agenda").tap()
-        week=p.locator('#ruta-agenda-sheet [data-payment-panel="due-week-2026-12-28"]')
+        week=p.locator('#ruta-agenda-sheet [data-payment-panel="due-week-2026-12-28-2027-01"]')
         assert p.locator('#ruta-agenda-sheet #next-payment').evaluate("""el=>{
-            let groups=[...el.querySelectorAll('.payment-week-panel,.paid-payments,.agenda-month-divider')];
+            let groups=[...el.querySelectorAll('.payment-week-panel,.paid-payments,.agenda-due-month')];
             return groups.length>=3&&groups.every(e=>{
-                const s=getComputedStyle(e);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.backgroundImage==='none'&&(s.borderTopWidth==='0px'||e.matches('.agenda-month-divider'));
+                const s=getComputedStyle(e);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.backgroundImage==='none'&&(s.borderTopWidth==='0px'||e.matches('.agenda-due-month'));
             });
         }"""),(width,theme)
         rows=week.locator(".agenda-due-entry")
@@ -68,9 +68,9 @@ with sync_playwright() as w:
                       amount=rect(e.querySelector('.agenda-payment-amount')),
                       input=rect(e.querySelector('.agenda-pay-control input')),
                       control=rect(e.querySelector('.agenda-pay-control'));
-                return name.right<=amount.left+.5 && date.right<=control.left+.5 && amount.right<=control.left+.5 &&
+                return date.right<=name.left+.5 && name.right<=amount.left+.5 && amount.right<=control.left+.5 &&
                        control.width>=43.9 && control.height>=43.9 && input.width>0 && input.height>0 && control.right<=row.right+.5 &&
-                       Math.abs(name.left-date.left)<.5 && [amount.right,control.right].every(Number.isFinite);
+                       [amount.right,control.right].every(Number.isFinite);
             });
             const rightEdges=items.map(e=>rect(e.querySelector('.agenda-payment-amount')).right);
             return {ok:dims.every(Boolean) && Math.max(...rightEdges)-Math.min(...rightEdges)<.5, details:items.map(e=>[...e.querySelectorAll(".agenda-payment-name,time,.agenda-payment-amount,.agenda-pay-control,.agenda-pay-control input")].map(x=>rect(x).toJSON()))};

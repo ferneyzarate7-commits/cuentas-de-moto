@@ -66,7 +66,7 @@ with sync_playwright() as w:
         expect(page.locator("#i_Didi")).to_have_value(draft)
         expect(page.locator("#f")).to_have_value(date)
         assert page.evaluate("JSON.stringify(S.k['2026-12-06'])")=='{"km":50,"h":4.5}'
-        expect(page.locator("#today")).to_have_text("LUN | 07 - 12 - 26")
+        expect(page.locator("#today")).to_have_text("SEM 50 LUN | 07 - 12 - 26")
         page.evaluate("showTab('ini')")
         expect(page.locator("#home-journey-metrics")).to_have_text("0 Km | 0 Hr")
         expect(page.locator("#home-activity-dates")).to_be_hidden()  # La cabecera ya muestra la fecha de hoy.
