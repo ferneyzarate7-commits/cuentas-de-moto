@@ -29,7 +29,7 @@ with sync_playwright() as w:
               {id:'v',name:'Vencido',date:'2026-12-29',amount:38000},
               {id:'b',name:'Pago B',date:'2027-01-02',amount:950000},
               {id:'a',name:'Pago A',date:'2027-01-01',amount:1250000},
-              {id:'c',name:'Pago C',date:'2027-01-02',amount:2900000}];
+              {id:'c',name:'Parqueadero mensual',date:'2027-01-02',amount:2900000}];
             all();
         }""")
         home=p.locator("#home-payment-summary")
@@ -69,7 +69,7 @@ with sync_playwright() as w:
         expect(month.locator(".agenda-preview-rows time")).to_have_count(0)
         frame.locator('[data-agenda-month="2027-01"]').tap()
         expect(month).to_have_attribute("data-due-month","2027-01")
-        expect(month.locator("thead th")).to_have_text(["Semana","Fecha","Concepto","Monto","Pago"])
+        expect(month.locator("thead th")).to_have_text(["Sem","Fecha","Concepto","Monto","Pago"])
         expect(month.locator("tfoot")).to_contain_text("$8.200.000")
         week=month.locator('tbody[data-week-start="2026-12-28"]')
         assert week.evaluate("""el=>{
@@ -79,15 +79,26 @@ with sync_playwright() as w:
         rows=week.locator(".agenda-due-entry")
         expect(rows).to_have_count(4)
         expect(week.get_by_text("Marcar pagado",exact=True)).to_have_count(0)
+        expect(week.get_by_text("Parqueadero",exact=True)).to_be_visible()
+        expect(week.get_by_role("checkbox",name="Marcar como pagado: Parqueadero",exact=True)).to_have_attribute("data-name","Parqueadero mensual")
+        p.add_style_tag(content="#agenda-selected-month .agenda-payment-label {font-size:1.2em; letter-spacing:.025em;}")
         dims=rows.evaluate_all("""items=>{
             const rect=e=>e.getBoundingClientRect();
+            const ink=el=>{
+                const range=document.createRange();range.selectNodeContents(el);
+                return [...range.getClientRects()];
+            };
             const dims=items.map(e=>{
                 const row=rect(e),name=rect(e.querySelector('.agenda-payment-name')),
                       date=rect(e.querySelector('.agenda-payment-date time')),
                       amount=rect(e.querySelector('.agenda-payment-amount')),
                       input=rect(e.querySelector('.agenda-pay-control input')),
                       control=rect(e.querySelector('.agenda-pay-control'));
-                return date.right<=name.left+.5 && name.right<=amount.left+.5 && amount.right<=control.left+.5 &&
+                const nameInk=ink(e.querySelector('.agenda-payment-label'));
+                const moneyInk=ink(e.querySelector('.agenda-payment-amount'));
+                return nameInk.length>0 && moneyInk.length>0 && nameInk.every(x=>x.left>=name.left-.5 && x.right<=name.right-2) &&
+                       moneyInk.every(x=>x.left>=amount.left-.5 && x.right<=amount.right+.5) &&
+                       date.right<=name.left+.5 && name.right<=amount.left+.5 && amount.right<=control.left+.5 &&
                        control.width>=43.9 && control.height>=43.9 && input.width>0 && input.height>0 && control.right<=row.right+.5 &&
                        [amount.right,control.right].every(Number.isFinite);
             });
@@ -95,6 +106,11 @@ with sync_playwright() as w:
             return {ok:dims.every(Boolean) && Math.max(...rightEdges)-Math.min(...rightEdges)<.5, details:items.map(e=>[...e.querySelectorAll(".agenda-payment-name,time,.agenda-payment-amount,.agenda-pay-control,.agenda-pay-control input")].map(x=>rect(x).toJSON()))};
         }""")
         assert dims["ok"],(width,dims["details"])
+        assert month.locator("thead").evaluate("""e=>{
+          const ink=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect()};
+          const headers=[...e.querySelectorAll("th")].map(ink);
+          return headers.slice(1).every((r,i)=>r.left-headers[i].right>=3);
+        }""")
         # The check icon is a real labelled checkbox, not a decorative icon click.
         week.get_by_role("checkbox",name="Marcar como pagado: Pago A").tap()
         expect(home.locator("tbody tr:not(.home-due-late) time").first).to_have_attribute("datetime","2027-01-02")

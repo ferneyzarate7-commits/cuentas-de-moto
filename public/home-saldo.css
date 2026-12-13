@@ -184,7 +184,7 @@ html body #next-payment .agenda-due-table .agenda-due-entry {
 #next-payment .agenda-month-top {display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 7px;}
 #next-payment #agenda-selected-title {margin:0;font-size:clamp(15px,4.2vw,18px);color:var(--ruta-ink);text-transform:capitalize;}
 #next-payment .agenda-month-top > small {color:var(--ruta-muted);white-space:nowrap;}
-#next-payment .agenda-month-table .agenda-week-col {width:16%;}
+#next-payment .agenda-month-table .agenda-week-col {width:12%;}
 #next-payment .agenda-month-table .agenda-date-col {width:17%;}
 #next-payment .agenda-month-table .agenda-amount-col {width:25%;}
 #next-payment .agenda-month-table :is(thead th:first-child,.agenda-week-cell) {text-align:center;}
@@ -203,7 +203,7 @@ html body #next-payment .agenda-due-table .agenda-due-entry {
   position:relative;display:grid;place-items:center;width:44px;height:44px;
   min-height:44px;margin:0;padding:0;border-radius:8px;background:none;border:1px solid var(--ruta-border);
 }
-#next-payment .agenda-month-table .agenda-payment-amount {font-size:var(--type-label);white-space:nowrap;}
+#next-payment .agenda-month-table .agenda-payment-amount {font-size:clamp(10px,2.85vw,13px);white-space:normal;overflow-wrap:anywhere;}
 #next-payment .agenda-month-table :is(tfoot th,tfoot td) {padding-block:8px;border-block-start:1px solid var(--ruta-border);}
 #next-payment .agenda-month-table tfoot th {color:var(--ruta-ink);text-align:start;}
 #next-payment .agenda-preview-setting {
@@ -220,7 +220,14 @@ html body #next-payment .agenda-due-table .agenda-due-entry {
 #next-payment .agenda-preview-note {margin:4px 0;font-size:var(--type-label);}
 #next-payment :is(.agenda-weekly-gaps,.agenda-weekly-gaps > summary) {background:none;}
 #next-payment .agenda-weekly-gaps > summary {min-height:44px;display:flex;align-items:center;padding-inline:3px;}
-#next-payment .agenda-month-table td.agenda-payment-name {text-align:start;}
+#next-payment .agenda-month-table { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+#next-payment .agenda-month-table td.agenda-payment-name {text-align:start;padding-inline-end:7px;}
+#next-payment .agenda-month-table .agenda-payment-label {
+  display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;
+}
+#next-payment .agenda-month-table thead th {
+  font-size:clamp(10px,3vw,13px);white-space:nowrap;
+}
 #next-payment .agenda-month-table .agenda-pay-control {border-color:transparent;color:var(--ruta-accent);}
 #next-payment .agenda-month-table .agenda-pay-control::before {
   content:"";position:absolute;inset:7px;border:1px solid var(--ruta-border);border-radius:8px;pointer-events:none;

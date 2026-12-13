@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.18-agenda-mensual-20261213">
-<meta name="app-version" content="1.18">
+<meta name="release" content="moto-v1.19-agenda-legible-20261213">
+<meta name="app-version" content="1.19">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -78,7 +78,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/audit-visual.css?v=1">
 <link rel="stylesheet" href="/compact-dock.css?v=1.09">
 <link rel="stylesheet" href="/fondo-continuo.css?v=1.16">
-<link rel="stylesheet" href="/home-saldo.css?v=1.18">
+<link rel="stylesheet" href="/home-saldo.css?v=1.19">
 <style id="journey-bonus-style">
   #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
   #bonus-inline{margin-top:6px;min-width:0}
@@ -3158,7 +3158,8 @@ function renderNextPayment(today, available) {
     '<tbody class="'+(preview?'agenda-preview-rows':'agenda-month-week')+'" data-week-start="'+week.start+'">'+entries.map((payment,i)=>{
       const day=payment.date, late=day<todayKey;
       const attrs=paymentControlData(payment,payment.month||day.slice(0,7));
-      const checkLabel="Marcar como pagado: "+payment.name;
+      const displayName=sameRecordLabel(payment.name,"Parqueadero mensual")?"Parqueadero":payment.name;
+      const checkLabel="Marcar como pagado: "+displayName;
       const check=preview?'<span class="agenda-read-only" aria-hidden="true">·</span>':
         '<label class="payment-check agenda-pay-control" title="'+esc(checkLabel)+'"><input type="checkbox" data-payment-check'+attrs+
         ' aria-label="'+esc(checkLabel)+'"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">'+
@@ -3167,7 +3168,7 @@ function renderNextPayment(today, available) {
       return '<tr class="next-payment-entry agenda-due-entry'+(late?' agenda-late-row':'')+'">'+wk+
         '<td class="agenda-payment-date'+(late?' neg':'')+'"><time datetime="'+esc(day)+'">'+esc(readableDate(day))+'</time>'+
         (late?'<small class="agenda-due-week">Vencido</small>':'')+
-        '</td><td class="agenda-payment-name">'+esc(payment.name)+'</td><td class="agenda-payment-amount">'+cop(payment.amount)+
+        '</td><td class="agenda-payment-name"><span class="agenda-payment-label">'+esc(displayName)+'</span></td><td class="agenda-payment-amount">'+cop(payment.amount)+
         '</td><td class="agenda-payment-action">'+check+'</td></tr>';
     }).join("")+'</tbody>').join("");
   const overdue=[],upcoming=[],seen=new Set();
@@ -3203,7 +3204,7 @@ function renderNextPayment(today, available) {
   const nextWeek=canPreview&&agendaPreview?(byMonth.get(nextMonth)||[]).filter(payment=>payment.date<=nextEnd):[];
   const previewTitle='Primera semana de '+monthLong.format(dateObject(nextFirst))+' · 1–'+Number(nextEnd.slice(8));
   const monthTable='<table class="agenda-due-table agenda-month-table" aria-labelledby="agenda-selected-title"><colgroup><col class="agenda-week-col"><col class="agenda-date-col"><col><col class="agenda-amount-col"><col class="agenda-action-col"></colgroup>'+
-    '<thead><tr><th scope="col">Semana</th><th scope="col">Fecha</th><th scope="col">Concepto</th><th scope="col">Monto</th><th scope="col" aria-label="Marcar como pagado">Pago</th></tr></thead>'+
+    '<thead><tr><th scope="col" aria-label="Semana">Sem</th><th scope="col">Fecha</th><th scope="col">Concepto</th><th scope="col">Monto</th><th scope="col" aria-label="Marcar como pagado">Pago</th></tr></thead>'+
     (shown.length?dueRows(shown):'<tbody><tr><td colspan="5" class="agenda-empty mute">No hay pagos pendientes en este mes.</td></tr></tbody>')+
     (canPreview&&agendaPreview?'<tbody class="agenda-preview-title"><tr><th colspan="5" scope="rowgroup">'+esc(previewTitle)+
       (nextWeek.length?'':' · sin pagos')+'</th></tr></tbody>'+dueRows(nextWeek,true):"")+
