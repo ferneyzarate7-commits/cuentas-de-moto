@@ -165,3 +165,63 @@ html body #next-payment .agenda-due-table .agenda-due-entry {
 #next-payment .agenda-due-table .agenda-payment-amount {font-weight:740;}
 #next-payment .agenda-due-table .agenda-pay-control {border:0;background:none;}
 #next-payment .agenda-due-table .payment-transaction-error {overflow-wrap:anywhere;}
+
+/* Pestañas por mes: una tabla, con grupos de filas en vez de tarjetas semanales. */
+#next-payment #agenda-month-tabs {
+  display:flex;min-width:0;overflow-x:auto;scrollbar-width:thin;
+  border-block-end:1px solid var(--moto-divider);margin-block:0 9px;
+}
+#next-payment #agenda-month-tabs > button {
+  flex:1 0 25%;min-width:0;min-height:44px;margin:0;padding:3px;
+  color:var(--ruta-muted);background:none;border:0;border-radius:0;
+  border-block-end:2px solid transparent;box-shadow:none;text-transform:uppercase;
+  font-size:clamp(11px,3.25vw,13px);letter-spacing:.04em;white-space:nowrap;
+}
+#next-payment #agenda-month-tabs > button > small {margin-inline-start:3px;font-size:.78em;}
+#next-payment #agenda-month-tabs > button[aria-pressed="true"] {
+  color:var(--ruta-accent);border-block-end-color:var(--ruta-accent);
+}
+#next-payment .agenda-month-top {display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 7px;}
+#next-payment #agenda-selected-title {margin:0;font-size:clamp(15px,4.2vw,18px);color:var(--ruta-ink);text-transform:capitalize;}
+#next-payment .agenda-month-top > small {color:var(--ruta-muted);white-space:nowrap;}
+#next-payment .agenda-month-table .agenda-week-col {width:16%;}
+#next-payment .agenda-month-table .agenda-date-col {width:17%;}
+#next-payment .agenda-month-table .agenda-amount-col {width:25%;}
+#next-payment .agenda-month-table :is(thead th:first-child,.agenda-week-cell) {text-align:center;}
+#next-payment .agenda-month-table :is(thead th:nth-child(3),tbody tr .agenda-payment-date) {text-align:start;}
+#next-payment .agenda-month-table :is(thead th:nth-child(4),td.agenda-payment-amount) {text-align:end;}
+#next-payment .agenda-month-table .agenda-payment-date time {white-space:nowrap;}
+#next-payment .agenda-month-table .agenda-week-cell {color:var(--ruta-accent);font-size:1em;font-weight:780;vertical-align:middle;}
+#next-payment .agenda-month-table :is(.agenda-month-week + .agenda-month-week,.agenda-preview-title) tr:first-child > :is(th,td) {
+  border-block-start:2px solid var(--ruta-border);
+}
+#next-payment .agenda-month-table .agenda-preview-title th {
+  padding-block:7px;text-align:start;text-transform:none;color:var(--ruta-muted);
+}
+#next-payment .agenda-month-table .agenda-preview-rows :is(td,th), #next-payment .agenda-month-table .agenda-read-only {color:var(--ruta-muted);}
+#next-payment .agenda-month-table .agenda-pay-control {
+  position:relative;display:grid;place-items:center;width:44px;height:44px;
+  min-height:44px;margin:0;padding:0;border-radius:8px;background:none;border:1px solid var(--ruta-border);
+}
+#next-payment .agenda-month-table .agenda-payment-amount {font-size:var(--type-label);white-space:nowrap;}
+#next-payment .agenda-month-table :is(tfoot th,tfoot td) {padding-block:8px;border-block-start:1px solid var(--ruta-border);}
+#next-payment .agenda-month-table tfoot th {color:var(--ruta-ink);text-align:start;}
+#next-payment .agenda-preview-setting {
+  display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:48px;margin:3px 0 0;
+  padding:4px 0;border-block-end:1px solid var(--moto-divider);font-size:var(--type-label);
+}
+#next-payment #agenda-preview-toggle {
+  appearance:none;display:inline-grid;align-items:center;width:40px;min-width:40px;height:24px;min-height:24px;
+  border:1px solid var(--ruta-border);border-radius:20px;margin:0;padding:2px;background:var(--ruta-field);cursor:pointer;
+}
+#next-payment #agenda-preview-toggle::before {content:"";width:17px;height:17px;border-radius:100%;background:var(--ruta-muted);}
+#next-payment #agenda-preview-toggle:checked {background:var(--ruta-active);}
+#next-payment #agenda-preview-toggle:checked::before {justify-self:end;background:var(--ruta-on-active);}
+#next-payment .agenda-preview-note {margin:4px 0;font-size:var(--type-label);}
+#next-payment :is(.agenda-weekly-gaps,.agenda-weekly-gaps > summary) {background:none;}
+#next-payment .agenda-weekly-gaps > summary {min-height:44px;display:flex;align-items:center;padding-inline:3px;}
+#next-payment .agenda-month-table td.agenda-payment-name {text-align:start;}
+#next-payment .agenda-month-table .agenda-pay-control {border-color:transparent;color:var(--ruta-accent);}
+#next-payment .agenda-month-table .agenda-pay-control::before {
+  content:"";position:absolute;inset:7px;border:1px solid var(--ruta-border);border-radius:8px;pointer-events:none;
+}

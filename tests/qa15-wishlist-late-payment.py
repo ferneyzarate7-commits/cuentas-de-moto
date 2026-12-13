@@ -52,7 +52,7 @@ with sync_playwright() as w:
         expect(page.locator("#wishlist-funds-note")).to_contain_text("pendientes o vencidos")
         page.locator("#wishlist-close").tap()
         page.locator("#ruta-open-agenda").tap()
-        page.locator('#next-payment [data-payment-panel="due-overdue"] > summary').tap()
+        page.locator('#next-payment [data-agenda-month="2026-11"]').tap()
         outstanding = page.locator('#next-payment input[data-name="Internet"][data-date="2026-11-15"]')
         expect(outstanding).to_be_visible()
         expect(outstanding).to_have_attribute("data-amount", "45000")

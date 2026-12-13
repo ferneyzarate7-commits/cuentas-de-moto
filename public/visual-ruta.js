@@ -41,6 +41,7 @@
   agendaButton.setAttribute("aria-expanded","false");
   agendaButton.onclick=()=>{
     agendaSheet.showModal();
+    revealAgendaMonth();
     agendaButton.setAttribute("aria-expanded","true");
     agendaSheet.querySelector(".ruta-sheet-close").focus();
   };

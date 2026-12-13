@@ -72,8 +72,7 @@ with sync_playwright() as w:
     pending=p.locator('input[data-name="Internet"][data-month="2026-12"]')
     if not pending.is_visible():
         p.locator("#ruta-open-agenda").tap()
-        overdue=p.locator('.agenda-overdue-card > summary')
-        if not pending.is_visible(): overdue.tap()
+        p.locator('[data-agenda-month="2026-12"]').tap()
     p.once('dialog',lambda d:d.dismiss())
     pending.tap()
     assert p.evaluate("due('2026-12')") is None

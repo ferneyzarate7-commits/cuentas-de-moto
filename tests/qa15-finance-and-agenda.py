@@ -48,36 +48,21 @@ with sync_playwright() as w:
         p.keyboard.press("Escape")
         p.locator("#ruta-open-agenda").tap()
         agenda=p.locator("#ruta-agenda-sheet")
-        expect(agenda.locator(".agenda-due-month > h3")).to_have_text(["diciembre 2026","enero 2027","febrero 2027"])
-        current=agenda.locator('[data-payment-panel="due-week-2026-12-07"]')
-        expect(current).to_have_attribute("open","")
-        expect(current.locator(":scope > summary")).to_contain_text("6 pagos")
-        expect(current.locator(":scope > summary")).to_contain_text("$15.000")
-        expect(current.locator(".next-payment-entry")).to_have_count(6)
+        expect(agenda.locator("#agenda-selected-month")).to_have_attribute("data-due-month","2026-12")
+        expect(agenda.locator(".agenda-month-table")).to_have_count(1)
+        current=agenda.locator('tbody[data-week-start="2026-12-07"]')
+        expect(current.locator("th")).to_have_text("50")
+        expect(current.locator("time")).to_have_count(6)
         assert current.locator("time").evaluate_all("times=>times.map(x=>x.dateTime)")==[
             "2026-12-11","2026-12-12","2026-12-12","2026-12-13","2026-12-13","2026-12-13"]
-        expect(current.get_by_text("Vencido anterior",exact=True)).to_have_count(0)
-        future=agenda.locator('[data-payment-panel="due-week-2026-12-28"]')
-        expect(future).not_to_have_attribute("open","")
-        expect(future.locator(":scope > summary")).to_contain_text("1 pago")
-        expect(future.locator(":scope > summary")).to_contain_text("$20.000")
-        expect(future.get_by_text("Segundo pago",exact=True)).to_be_hidden()
-        future.locator(":scope > summary").tap()
-        expect(future.get_by_text("Segundo pago",exact=True)).to_be_visible()
-        p.evaluate("renderIni()")
-        expect(future).to_have_attribute("open","")
-        future.locator(":scope > summary").press("Enter")
-        expect(future).not_to_have_attribute("open","")
-        expect(agenda.locator(".next-payment-entry",has_text="Vencido anterior")).to_contain_text("Semana 48")
-        expect(agenda.locator(".agenda-week-card",has_text="Primer pago").locator(":scope > summary")).to_contain_text("SEMANA 50")
-        expect(agenda.locator(".agenda-week-card",has_text="Segundo pago").locator(":scope > summary")).to_contain_text("SEMANA 53")
-        expect(agenda.locator(".agenda-week-card",has_text="Tercer pago").locator(":scope > summary")).to_contain_text("SEMANA 1")
-        expect(agenda.get_by_text("Sin pagos",exact=True)).to_have_count(0)
-        expect(agenda.get_by_text("Pago adicional",exact=True)).to_be_hidden()
-        extra=agenda.locator('[data-due-month="2027-02"] .agenda-week-card',has_text="Pago adicional")
-        expect(extra.locator(":scope > summary")).to_contain_text("SEMANA 6")
-        extra.locator(":scope > summary").tap()
-        expect(extra.get_by_text("Pago adicional",exact=True)).to_be_visible()
+        expect(agenda.locator("#agenda-selected-month tbody[data-week-start='2026-12-28'] th")).to_have_text("53")
+        for month, concept in [("2026-11","Vencido anterior"),("2027-01","Tercer pago"),("2027-02","Pago adicional")]:
+            tab=agenda.locator('[data-agenda-month="'+month+'"]')
+            tab.tap()
+            expect(agenda.get_by_text(concept,exact=True)).to_be_visible()
+            expect(agenda.locator(".agenda-month-table")).to_have_count(1)
+            p.evaluate("renderIni()")
+            expect(tab).to_be_focused()
         p.keyboard.press("Escape")
         p.locator('nav [data-t="res"]').tap()
         expect(p.locator(".finance-cost-table")).to_have_count(1)
@@ -130,22 +115,15 @@ with sync_playwright() as w:
           renderIni();
         }""")
         p.locator("#ruta-open-agenda").tap()
-        months=agenda.locator(".agenda-due-month")
-        expect(months.locator("h3")).to_have_text(["noviembre 2026","diciembre 2026","enero 2027"])
-        assert months.locator("time").evaluate_all("nodes=>nodes.map(n=>n.dateTime)")==[
-            "2026-11-30","2026-12-02","2026-12-31","2027-01-02"]
-        before=months.nth(0).locator(".agenda-week-card")
-        after=months.nth(1).locator(".agenda-week-card").first
-        december=months.nth(1).locator(".agenda-week-card").last
-        january=months.nth(2).locator(".agenda-week-card")
-        for panel, label, amount in [(before,"49","45.000"),(after,"49","35.000"),(december,"53","20.000"),(january,"53","30.000")]:
-            expect(panel.locator(".agenda-week-period")).to_contain_text("SEMANA "+label)
-            expect(panel.locator(".agenda-week-total")).to_have_text("$"+amount)
-        expect(before).to_have_attribute("open","")
-        expect(after).to_have_attribute("open","")
-        expect(december).not_to_have_attribute("open","")
-        january.locator("summary").tap()
-        expect(january.get_by_role("checkbox",name="Marcar como pagado: Año nuevo")).to_be_visible()
+        for month, dates, weeks in [
+            ("2026-11",["2026-11-30"],["49"]),
+            ("2026-12",["2026-12-02","2026-12-31"],["49","53"]),
+            ("2027-01",["2027-01-02"],["53"])]:
+            agenda.locator('[data-agenda-month="'+month+'"]').tap()
+            body=agenda.locator("#agenda-selected-month .agenda-month-table")
+            expect(body.locator("tbody th[scope=rowgroup]")).to_have_text(weeks)
+            assert body.locator("time").evaluate_all("nodes=>nodes.map(n=>n.dateTime)")==dates
+        expect(agenda.get_by_role("checkbox",name="Marcar como pagado: Año nuevo")).to_be_visible()
         assert agenda.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
         assert not errors,errors
         p.close();print(f"QA15 funciones {width} {theme}",flush=True)

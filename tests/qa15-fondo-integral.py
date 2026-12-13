@@ -55,7 +55,7 @@ with sync_playwright() as w:
         surface("#fixed-calendar-grid,#fixed-calendar-grid td,.fixed-calendar-period",True)
         tap("#ruta-open-agenda");expect(p.locator("#ruta-agenda-sheet")).to_be_visible()
         surface("#ruta-agenda-sheet,#ruta-agenda-sheet .ruta-sheet-head")
-        surface("#ruta-agenda-sheet :is(.payment-week-panel,.paid-payments,.agenda-month-divider)",True)
+        surface("#ruta-agenda-sheet :is(.agenda-month-table,.paid-payments,.agenda-month-week)",True)
         close("#ruta-agenda-sheet")
         for trigger,sheet,inner in (
             ("#wallet-toggle","#ruta-wallet-sheet","#wallet-summary .wallet-metric,#wallet-list .wallet-account"),

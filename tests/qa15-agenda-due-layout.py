@@ -50,13 +50,32 @@ with sync_playwright() as w:
         expect(home.locator(".home-due-amount").nth(1)).to_have_text("$1.250.000")
         expect(home.get_by_role("checkbox")).to_have_count(0)
         p.locator("#ruta-open-agenda").tap()
-        week=p.locator('#ruta-agenda-sheet [data-payment-panel="due-week-2026-12-28-2027-01"]')
-        assert p.locator('#ruta-agenda-sheet #next-payment').evaluate("""el=>{
-            let groups=[...el.querySelectorAll('.payment-week-panel,.paid-payments,.agenda-due-month')];
-            return groups.length>=3&&groups.every(e=>{
-                const s=getComputedStyle(e);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.backgroundImage==='none'&&(s.borderTopWidth==='0px'||e.matches('.agenda-due-month'));
-            });
-        }"""),(width,theme)
+        frame=p.locator("#ruta-agenda-sheet")
+        month=frame.locator("#agenda-selected-month")
+        toggle=month.get_by_role("switch")
+        expect(month).to_have_attribute("data-due-month","2026-12")
+        expect(toggle).not_to_be_checked()
+        expect(month.locator("table")).to_have_count(1)
+        expect(month.locator("tfoot")).to_contain_text("$38.000")
+        expect(month.locator('.agenda-preview-rows')).to_have_count(0)
+        toggle.check()
+        expect(month.locator(".agenda-preview-rows time")).to_have_count(4)
+        expect(month.locator(".agenda-preview-rows input")).to_have_count(0)
+        expect(month.locator("tfoot")).to_contain_text("$38.000")
+        expect(month.locator("table")).to_have_count(1)
+        p.evaluate("renderIni()")
+        expect(toggle).to_be_checked()
+        toggle.uncheck()
+        expect(month.locator(".agenda-preview-rows time")).to_have_count(0)
+        frame.locator('[data-agenda-month="2027-01"]').tap()
+        expect(month).to_have_attribute("data-due-month","2027-01")
+        expect(month.locator("thead th")).to_have_text(["Semana","Fecha","Concepto","Monto","Pago"])
+        expect(month.locator("tfoot")).to_contain_text("$8.200.000")
+        week=month.locator('tbody[data-week-start="2026-12-28"]')
+        assert week.evaluate("""el=>{
+          const th=el.querySelector('th[scope=rowgroup]'), h=th.getBoundingClientRect(), l=th.firstElementChild.getBoundingClientRect();
+          return th.rowSpan===4 && Math.abs((h.top+h.bottom-l.top-l.bottom)/2)<1.5;
+        }""")
         rows=week.locator(".agenda-due-entry")
         expect(rows).to_have_count(4)
         expect(week.get_by_text("Marcar pagado",exact=True)).to_have_count(0)
@@ -85,6 +104,9 @@ with sync_playwright() as w:
         p.evaluate("S.vehicleObligations=S.vehicleObligations.filter(p=>p.id==='v');all();")
         expect(home.locator("time")).to_have_count(1)
         expect(home.locator(".home-due-late")).to_contain_text("Vencido")
+        p.clock.set_fixed_time(datetime(2027,1,4,16,tzinfo=timezone.utc))
+        p.evaluate("renderIni()")
+        expect(toggle).to_have_count(0)
         assert not errors,errors
         p.close()
         print(f"PASS Inicio y Agenda {width} {theme}",flush=True)

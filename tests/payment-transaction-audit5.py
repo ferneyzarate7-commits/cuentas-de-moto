@@ -38,10 +38,8 @@ with sync_playwright() as pw:
           window.failure();
         }""")
         paid=p.locator(".paid-payments")
-        current=p.locator(".payment-week-panel").filter(has_text="VENCIDOS")
+        current=p.locator("#agenda-selected-month")
         p.locator("#ruta-open-agenda").tap()
-        expect(current).not_to_have_attribute("open","")
-        current.locator(":scope > summary").tap()
         pending=current.locator('input[data-name="Internet"][data-month="2026-12"]')
         overdue=current.locator(".next-payment-entry").filter(has=p.locator('input[data-name="Internet"][data-month="2026-12"]')).locator(".agenda-payment-date.neg")
         expect(overdue).to_contain_text("Vencido")
