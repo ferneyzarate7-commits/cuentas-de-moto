@@ -47,11 +47,48 @@
       tx.onerror = () => reject(tx.error || request.error);
     });
   }
+  // Sample only visual colors from the local image. The PNG/JPG, its white
+  // quiet zone and its stored bytes remain unchanged, and nothing is sent out.
+  function imageTint(img) {
+    const canvas=document.createElement("canvas"), side=36;
+    canvas.width=canvas.height=side;
+    try {
+      const ctx=canvas.getContext("2d",{willReadFrequently:true});
+      if(!ctx)return "";
+      ctx.drawImage(img,0,0,side,side);
+      const pixels=ctx.getImageData(0,0,side,side).data, bins=new Map();
+      for(let index=0;index<side*side;index++){
+        const at=index*4, r=pixels[at], g=pixels[at+1], b=pixels[at+2];
+        const high=Math.max(r,g,b), low=Math.min(r,g,b), chroma=high-low;
+        if(pixels[at+3]<200 || high<62 || chroma<36 || chroma/high<.28)continue;
+        const x=index%side,y=Math.floor(index/side);
+        const rim=Math.min(x,y,side-x-1,side-y-1)<7;
+        // Bucket close hues together rather than promoting JPEG edge noise.
+        let hue=high===r?(g-b)/chroma:high===g?2+(b-r)/chroma:4+(r-g)/chroma;
+        if(hue<0)hue+=6;
+        const key=Math.round(hue*3)%18, weight=(rim?2:1)*chroma/high;
+        const bin=bins.get(key)||[0,0,0,0];
+        bin[0]+=weight;bin[1]+=r*weight;bin[2]+=g*weight;bin[3]+=b*weight;
+        bins.set(key,bin);
+      }
+      const main=[...bins.values()].sort((a,b)=>b[0]-a[0])[0];
+      if(!main || main[0]<4)return "";
+      return "rgb("+main.slice(1).map(value=>Math.round(value/main[0])).join(", ")+")";
+    } catch { return ""; }
+    finally { canvas.width=canvas.height=0; }
+  }
+  image.addEventListener("load",()=>{
+    if(!shownBlob || !url || image.getAttribute("src")!==url || !image.naturalWidth ||
+       !isCurrent(session,dialogOwner))return;
+    const tint=imageTint(image);
+    if(tint)dialog.style.setProperty("--cobrar-image-tint",tint);
+  });
   function clearImage() {
     if (url) URL.revokeObjectURL(url);
     url = "";
     shownBlob = null;
     image.removeAttribute("src");
+    dialog.style.removeProperty("--cobrar-image-tint");
     figure.hidden = true;
   }
   function toggleManage(expanded = false) {
@@ -60,6 +97,7 @@
   }
   function render() {
     const name = bankNames.get(selected), blob = codes.get(selected);
+    dialog.dataset.bank=selected;
     for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button.dataset.cobrarBank === selected));
       button.disabled = busy;

@@ -11,7 +11,7 @@ host="cobrar-qa.test"
 
 QR_MATRIX = ['111111100000101111111', '100000100010101000001', '101110101100101011101', '101110101010001011101', '101110101110101011101', '100000101111001000001', '111111101010101111111', '000000001100000000000', '101111100101001111100', '100100011001101011000', '011011101010110000011', '011000010101100000010', '111111110100101101101', '000000001010101111100', '111111100001000000011', '100000101010001101011', '101110101011010011110', '101110101010101110100', '101110101010110110100', '100000100000110110101', '111111101100110100000']
 
-def png(size, readable=True):
+def png(size, readable=True, accent=None):
     def chunk(name,data):
         return struct.pack(">I",len(data))+name+data+struct.pack(">I",zlib.crc32(name+data))
     def value(x,y):
@@ -19,7 +19,7 @@ def png(size, readable=True):
         row=y*29//size-4
         col=x*29//size-4
         return 0 if 0<=row<21 and 0<=col<21 and QR_MATRIX[row][col]=='1' else 255
-    pixels=b"".join(b"\x00"+bytes(c for x in range(size) for c in (value(x,y),)*3) for y in range(size))
+    pixels=b"".join(b"\x00"+bytes(c for x in range(size) for c in (accent if accent and (x<6 or y<6 or x>=size-6 or y>=size-6) else (value(x,y),)*3)) for y in range(size))
     return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",size,size,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(pixels))+chunk(b"IEND",b"")
 
 def route(r):
@@ -102,7 +102,7 @@ with sync_playwright() as w:
           const box=e.getBoundingClientRect(), dialog=e.closest('dialog');
           const frame=dialog.getBoundingClientRect();
           return Math.abs((box.top+box.bottom)/2-(frame.top+frame.bottom)/2)<18 &&
-            getComputedStyle(dialog).backgroundImage==="none" &&
+            getComputedStyle(dialog).backgroundImage.includes("radial-gradient") &&
             getComputedStyle(dialog).backgroundColor===getComputedStyle(document.body).backgroundColor &&
             getComputedStyle(e).backgroundColor==="rgb(255, 255, 255)";
         }"""),width
@@ -111,10 +111,19 @@ with sync_playwright() as w:
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
         p.get_by_role("button", name="BBVA",exact=True).tap()
         expect(dialog.get_by_role("img")).to_have_count(0)
-        import_file(p,png(120))
+        import_file(p,png(120,accent=(26,140,215)))
         expect(dialog.get_by_role("img",name="Código de cobro de BBVA")).to_be_visible()
         assert dialog.get_by_role("img").count()==1
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
+        assert dialog.evaluate("e=>e.style.getPropertyValue('--cobrar-image-tint')")=="rgb(26, 140, 215)"
+        assert dialog.evaluate("""e=>{
+          const bg=getComputedStyle(e).backgroundImage;
+          const tint=e.style.getPropertyValue('--cobrar-image-tint');
+          e.style.removeProperty('--cobrar-image-tint');
+          const different=getComputedStyle(e).backgroundImage!==bg;
+          e.style.setProperty('--cobrar-image-tint',tint);
+          return different;
+        }""")
         import_file(p,png(120,False))
         expect(p.locator("#cobrar-status")).to_contain_text("No encontramos un QR legible")
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
@@ -123,6 +132,8 @@ with sync_playwright() as w:
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===120")
         p.get_by_role("button", name="Nequi",exact=True).tap()
         p.wait_for_function("document.querySelector('#cobrar-image').naturalWidth===100")
+        assert not dialog.evaluate("e=>e.style.getPropertyValue('--cobrar-image-tint')")
+        assert dialog.evaluate("e=>getComputedStyle(e).getPropertyValue('--cobrar-bank-tint').trim()")=="#c457a6"
         p.keyboard.press("Escape")
         expect(dialog).to_be_hidden()
         expect(p.locator("#cobrar-image")).not_to_have_attribute("src",r".+")

@@ -1,0 +1,78 @@
+/* Mi Moto · auditoría 1.22. Cargar después de las capas visuales anteriores.
+   No altera datos, navegación ni semántica. La paleta se hereda de Ruta. */
+body {
+  --audit122-rule: color-mix(in srgb, var(--ruta-border) 76%, var(--ruta-bg));
+}
+/* 01. Inicio: Disponible / Meta */
+html body .home-summary .home-month-title { letter-spacing:.045em; font-size:14px; }
+html body .home-summary .home-goal-cell > :is(small,span) { font-size:11px; line-height:1.15; }
+/* 02. Inicio: actividad */
+html body #t-ini .home-card-grid .home-operations > .home-operation { padding-block:6px; row-gap:3px; }
+html body #t-ini .home-card-grid .home-operation-secondary { font-size:11px; line-height:1.25; }
+/* 03. Próximos pagos */
+html body #ruta-payments .home-due-table :is(td,th) {
+  border-color:var(--audit122-rule); font-variant-numeric:tabular-nums;
+}
+html body #ruta-payments .home-payment-actions { gap:6px; }
+html body #ruta-payments .home-payment-actions button { min-height:44px; padding-inline:9px; }
+/* 04. Agenda */
+html body #ruta-agenda-sheet .agenda-month-table :is(td,th) {
+  font-variant-numeric:tabular-nums; border-color:var(--audit122-rule);
+}
+html body #ruta-agenda-sheet .agenda-payment-date { white-space:nowrap; font-size:12px !important; }
+html body #ruta-agenda-sheet .agenda-payment-amount { font-size:13px !important; }
+@media (max-width:360px) {
+  html body #ruta-agenda-sheet .agenda-payment-date { font-size:11px !important; }
+  html body #ruta-agenda-sheet .agenda-payment-amount { font-size:12px !important; }
+}
+/* 05. Cuadre */
+html body #ruta-wallet-sheet .wallet-section { background:none; box-shadow:none; border-color:transparent; }
+html body #ruta-wallet-sheet .wallet-caption { font-size:12px !important; line-height:1.4; }
+/* 06. Lista secreta: el título con foco de apertura no es un control. */
+html body #wishlist-dialog :is(h2,h3)[tabindex="-1"]:focus { outline:0; }
+html body #wishlist-dialog :is(.mute,small) { font-size:12px !important; line-height:1.35; }
+/* 07. Disponible exacto */
+html body #balance-exact :is(p,small) { font-size:12px !important; line-height:1.45; text-align:start; }
+html body #balance-exact .kv { border-color:var(--audit122-rule); font-variant-numeric:tabular-nums; }
+/* 08. Calendario: plano, sin perder selección, contraste ni blanco táctil. */
+html body #fixed-calendar #fixed-calendar-grid { background:transparent; border-color:transparent; }
+html body #fixed-calendar #fixed-calendar-grid :is(th,td.cal-weekend) { background:transparent; }
+html body #fixed-calendar #fixed-calendar-grid .cal-date { min-height:44px; font-size:14px; }
+html body #fixed-calendar .fixed-calendar-legend li { font-size:12px !important; }
+/* 09. Jornada */
+html body #t-reg .work-toggle { gap:6px; }
+html body #t-reg .work-toggle button { min-height:44px; }
+html body #journey-register :is(.journey-pair label,.journey-live-total label) { font-size:12px !important; }
+html body #journey-register .journey-pair input { min-height:44px; font-variant-numeric:tabular-nums; }
+html body #journey-register .journey-live-total { padding-block:6px; font-variant-numeric:tabular-nums; }
+/* 10. Gastos: formulario */
+html body #t-gas .work-toggle { gap:6px; }
+html body #t-gas .work-toggle button { min-height:44px; }
+html body #expense-register label { font-size:12px !important; }
+html body #expense-register :is(.field-pair,.expense-value-source) { gap:8px; }
+html body #expense-register :is(.field-pair,.expense-value-source) :is(input,select) {
+  min-height:44px; font-variant-numeric:tabular-nums;
+}
+/* 11. Gastos: movimientos */
+html body #expense-history #expense-filters summary { min-height:44px; border-radius:7px; }
+html body #expense-history .expense-search-tools { gap:8px; }
+html body #expense-history .expense-search-tools :is(button,input) { min-height:46px; }
+html body #expense-history #hist :is(td,th) { border-color:var(--audit122-rule); font-variant-numeric:tabular-nums; }
+/* 12. Finanzas */
+html body #t-res .finance-basis { font-size:13px !important; line-height:1.35; }
+html body #t-res .finance-overview .tile { font-variant-numeric:tabular-nums; gap:5px; }
+/* 13. Mi Moto: resumen */
+html body #moto-panel #moto-redesign .moto-hero {
+  background:transparent; border:0; box-shadow:none; padding-inline:0;
+}
+html body #moto-panel #moto-redesign .moto-hero .d-sub { color:var(--d-muted,var(--ruta-muted)); }
+html body #moto-panel #moto-redesign .moto-hero .moto-eyebrow,
+html body #moto-panel #moto-redesign .moto-hero .moto-line-art { color:var(--d-accent,var(--ruta-accent)); }
+html body #moto-panel #moto-redesign .moto-segments { border-color:transparent; background:none; }
+/* 14. Mi Moto: ficha */
+html body #moto-redesign #vehicle-profile .vehicle-grid { background:none; border-color:transparent; padding-inline:0; }
+/* 15. Ajustes: costos */
+html body #settings-dialog .d-settings-view[data-settings-view=costos] .d-settings-form {
+  background:none; border-color:transparent; padding-inline:0;
+}
+html body #settings-dialog .d-settings-view[data-settings-view=costos] .d-field label { font-size:13px !important; line-height:1.4; }

@@ -54,7 +54,7 @@ with sync_playwright() as p:
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto("https://"+HOST)
-        expect(page.locator("meta[name=app-version]")).to_have_attribute("content","1.21")
+        expect(page.locator("meta[name=app-version]")).to_have_attribute("content","1.22")
         seed(page,2)
         before = page.evaluate("JSON.stringify([S.b, S.wallets])")
         cash = page.locator("#in")
@@ -167,5 +167,5 @@ with sync_playwright() as p:
         expect(month.locator(".agenda-preview-rows time")).to_have_count(0)
         assert not errors,errors
         page.close()
-        print(f"PASS 1.21 {width} {theme}: 7 hallazgos, medios de pago intactos",flush=True)
+        print(f"PASS regresiones 1.21 {width} {theme}: 7 hallazgos, medios de pago intactos",flush=True)
     browser.close()

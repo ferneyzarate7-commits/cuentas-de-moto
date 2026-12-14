@@ -366,10 +366,17 @@ function refreshExpenseFields(preferred = $("gc").value) {
   const categories = [...expenseCategories(type,type==="personal"?personalExpenseFormMonth():null)];
   if (editingExpense?.type === type) {
     const previous = expenseRecords(type).find(record => record.id === editingExpense.id)?.c;
-    if (previous && !categories.includes(previous)) categories.push(previous);
+    if (previous && (type!=="personal" || personalExpenseFormMonth()===expenseBudgetMonth(getEditedExpense())) && !categories.includes(previous)) categories.push(previous);
   }
   $("gc").innerHTML = categories.map(expenseOption).join("");
   if (categories.includes(preferred)) $("gc").value = preferred;
+  else if (preferred) {
+    const unavailable=new Option(preferred+" · no disponible",preferred);
+    unavailable.dataset.unavailable="true";
+    unavailable.disabled=true;
+    $("gc").add(unavailable);
+    $("gc").value=preferred;
+  }
   showCategoryBalance();
   updateExpensePaymentFields();
 }
@@ -837,11 +844,14 @@ function updateExpensePaymentFields(){
   $("expense-budget-next").disabled=Boolean(existing?.scheduledFor && !pending);
   $("gf").max=existing && !pending ? today : "";
   document.querySelector('label[for="gf"]').textContent=pending?"Fecha prevista":"Fecha de pago";
-  expensePaymentHint.hidden=!pending && !existing?.scheduledFor;
+  const service=existing?.m?S.m.find(entry=>entry.id===existing.id):null;
+  expensePaymentHint.hidden=!pending && !existing?.scheduledFor && !service;
   expensePaymentHint.textContent=legacy
     ? "El saldo de la cuenta ya se descontó en una versión anterior. Confirma la fecha real desde Movimientos sin volver a descontar."
     : pending ? "Programado. No se descuenta hasta que lo marques pagado en Movimientos."
     : existing?.scheduledFor ? "Fecha prevista anterior: "+dmy(existing.scheduledFor)+"." : "";
+  if(service) expensePaymentHint.textContent=[expensePaymentHint.textContent,
+    "Fecha del servicio: "+dmy(service.f)+". Se conserva al editar el pago."].filter(Boolean).join(" ");
   $("addG").textContent=!expenseStorageError.hidden?"Reintentar guardado":editingExpense?"Guardar cambios":pending?"Programar gasto":"Guardar gasto";
 }
 function setExpenseStorageError(failed) {
@@ -875,6 +885,8 @@ $("addG").onclick = function() {
   const type = $("gt").value;
   const category = $("gc").value;
   const value = parseExpenseAmount(expenseAmountInput.value);
+  const day = $("gf").value;
+  if (!validISODate(day)) {$("gf").focus();return msg("Elige una fecha válida para el gasto");}
   if (!category) return msg("Agrega o selecciona una categoría");
   if($("gc").selectedOptions[0]?.dataset.unavailable)
     return msg("La categoría ya no está disponible. Elige otra categoría.");
@@ -883,8 +895,6 @@ $("addG").onclick = function() {
     expenseAmountInput.focus();
     return;
   }
-  const day = $("gf").value || motoDay();
-  if (!validISODate(day)) return msg("Elige una fecha válida para el gasto");
   const today=motoDay();
   const id = editingExpense?.id ?? uid();
   const previous = getEditedExpense();
@@ -925,16 +935,24 @@ $("addG").onclick = function() {
   if(duplicate && !window.confirm("Ya existe un gasto igual en esta fecha. ¿Quieres guardar otro de todos modos?")) return;
 
   // Only commit the entire linked change once all validation and confirmation finish.
-  const balances=walletAccounts().map(account=>{
+  const beforeBalances=walletAccounts();
+  const balances=beforeBalances.map(account=>{
     const key=walletKey(account.name);
     return {...account,balance:account.balance+(previous?.wallet===key && expenseWalletDebited(previous) ? previous.v:0)-
       (record.wallet===key && expenseWalletDebited(record) ? record.v:0)};
   });
   if(balances.some(account=>!Number.isSafeInteger(account.balance))) return msg("Revisa el saldo de la cuenta de pago.");
+  const insufficient=balances.find((account,i)=>account.balance<0 && account.balance<beforeBalances[i].balance);
+  if(insufficient){
+    setExpenseAmountError("Saldo insuficiente en "+insufficient.name+". Ajusta el importe o elige otra cuenta.");
+    expenseAmountInput.focus();
+    return;
+  }
+  setExpenseAmountError("");
   const moto=S.g.filter(item=>!previous || editingExpense.type!=="moto" || item!==previous);
   const personal=S.b.e.filter(item=>!previous || editingExpense.type!=="personal" || item!==previous);
   (type==="personal"?personal:moto).push(record);
-  const linked=linkedFlag ? S[linkedFlag].map(entry=>entry.id===id?{...entry,f:day,v:value}:entry) : null;
+  const linked=linkedFlag ? S[linkedFlag].map(entry=>entry.id===id?{...entry,...(linkedFlag==="t"?{f:day}:{}),v:value}:entry) : null;
   const rollback={g:S.g,e:S.b.e,wallets:S.wallets,linked:linkedFlag?S[linkedFlag]:null};
   S.g=moto; S.b.e=personal; S.wallets=balances;
   if(linkedFlag) S[linkedFlag]=linked;
@@ -974,10 +992,10 @@ function paymentError(message=""){
   $("expense-payment-error").textContent=message;
   $("expense-payment-error").hidden=!message;
 }
-function showScheduledExpenseHistory(record){
-  $("gft").value="personal";
-  $("expense-month-basis").value="budget";
-  $("gfm").value=expenseBudgetMonth(record);
+function showScheduledExpenseHistory(record,type="personal"){
+  $("gft").value=type;
+  $("expense-month-basis").value=type==="personal"?"budget":"date";
+  $("gfm").value=type==="personal"?expenseBudgetMonth(record):record.f.slice(0,7);
   $("expense-search").value="";
   // Populate categories for the target month before applying the filter.
   $("gfc").value="";
@@ -1033,9 +1051,12 @@ $("expense-payment-confirm").onclick=()=>{
   const accounts=record.paymentState==="legacy-debit" || !key ? S.wallets : walletAccounts().map(account=>
     walletKey(account.name)===key ? {...account,balance:account.balance-record.v} : account);
   if(accounts?.some(account=>!Number.isSafeInteger(account.balance))) return paymentError("Revisa el saldo de la cuenta.");
+  const insufficient=record.paymentState!=="legacy-debit" && key && accounts?.find(account=>
+    walletKey(account.name)===key && account.balance<0);
+  if(insufficient) return paymentError("Saldo insuficiente en "+insufficient.name+". Cancela y revisa el importe o la cuenta en Movimientos.");
   if(type==="personal") S.b.e=staged; else S.g=staged;
   const flag=type==="moto" && (record.m?"m":record.t?"t":"");
-  if(flag) S[flag]=S[flag].map(entry=>entry.id===id?{...entry,f:day}:entry);
+  if(flag==="t") S.t=S.t.map(entry=>entry.id===id?{...entry,f:day}:entry);
   S.wallets=accounts;
   if(!save({requireLocal:true})){
     S.g=backup.moto; S.b.e=backup.personal; S.wallets=backup.wallets; S.m=backup.m; S.t=backup.t;

@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.21-auditoria-20261213">
-<meta name="app-version" content="1.21">
+<meta name="release" content="moto-v1.22-auditoria-20261214">
+<meta name="app-version" content="1.22">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -74,11 +74,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=1.07">
 <link rel="stylesheet" href="/audit15-layout.css?v=4">
-<link rel="stylesheet" href="/cobrar-qr.css?v=1.07">
+<link rel="stylesheet" href="/cobrar-qr.css?v=1.22">
 <link rel="stylesheet" href="/audit-visual.css?v=1">
 <link rel="stylesheet" href="/compact-dock.css?v=1.09">
 <link rel="stylesheet" href="/fondo-continuo.css?v=1.16">
 <link rel="stylesheet" href="/home-saldo.css?v=1.21">
+<link rel="stylesheet" href="/audit122-visual.css?v=1.22">
 <style id="journey-bonus-style">
   #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
   #bonus-inline{margin-top:6px;min-width:0}
@@ -756,7 +757,7 @@ function calc(rr, dates, movements){var r=rr||range(),s=S.s;
   var d=S.d.filter(function(x){return included(x.f)});
   var g=S.g.filter(function(x){return expenseWasPaid(x,today) && included(x.f)});
   const worked=new Set(), commissions=resolvedCommissions(d,s);
-  var o={ing:0,bonus:0,com:0,km:0,h:0,gas:0,fuelRecorded:false,maintenanceRecorded:false,runningCostRecorded:false,apps:Object.create(null)};
+  var o={ing:0,otherIncome:0,legacyBonus:0,bonus:0,com:0,km:0,h:0,gas:0,fuelRecorded:false,maintenanceRecorded:false,runningCostRecorded:false,apps:Object.create(null)};
   d.forEach(function(x,index){const c=commissions[index].amount, km=Number(x.km)||0,h=Number(x.h)||0,ing=Number(x.ing)||0;
     if(!x.appBonuses||entryRideIncome(x)>0||km>0||h>0) worked.add(x.f);
     if(movements && c) movements.push({f:x.f,label:"Comisión · "+x.app,v:c});o.ing+=ing;o.bonus+=appBonusSum(entryBonuses(x));o.com+=c;o.km+=km;o.h+=h;
@@ -770,7 +771,7 @@ function calc(rr, dates, movements){var r=rr||range(),s=S.s;
   for(const [date,extra] of Object.entries(S.x||{})){
     if(!included(date)) continue;
     const bonus=journeyBonus(extra), other=Number(extra.otr)||0;
-    o.bonus+=bonus;o.ing+=bonus+other;
+    o.bonus+=bonus;o.legacyBonus+=bonus;o.otherIncome+=other;o.ing+=bonus+other;
   }
   o.comb=s.kmgal>0?o.km/s.kmgal*s.galon:0;
   o.mant=o.km*s.mant;
@@ -808,6 +809,7 @@ function openingBalance(month) {
 function row(a,b,c){return'<div class="kv"><span>'+a+'</span><b'+(c?' class="'+c+'"':'')+'>'+b+'</b></div>'}
 function renderSet(){var s=S.s;$("sg").value=moneyField(s.galon);$("sk").value=String(s.kmgal).replace(".",",");$("sm").value=moneyField(s.mant);const ranges=rateRanges(s);["smeta","smeta-max","smeta-hour","smeta-hour-max"].forEach((id,i)=>$(id).value=moneyField(ranges[i]));$("sfm").value=s.fmode||"real";$("sgm").value=s.gmode||"calc";$("smm").value=s.mmode||"calc";
   for(const field of $("t-set").querySelectorAll("input")) setSettingFieldError(field,"");
+  window.MotoCostDraft?.restore();
   $("cpk").textContent="Costo variable actual: "+cop(s.kmgal>0?s.galon/s.kmgal+s.mant:0)+" por km. Su tarifa por km debe quedar por encima de esto."}
 function all(){fix();updateWeekLabels();renderHist();if($("t-res").classList.contains("on")){renderRes();}renderSet();renderBud();renderGC();renderIni();renderMoto();renderMoto2();renderCom();renderJ();renderAx();renderOb();refreshDateWeekdays()}
 $("f").value=$("f").max=motoDay();
@@ -1981,6 +1983,7 @@ function nextM(){
     ((a.dleft??Infinity)-(b.dleft??Infinity))||(a.ord-b.ord)||a.c.localeCompare(b.c,"es"));
 }
 function renderMoto2(){var cs=comps(),o="";cs.forEach(function(c){o+="<option>"+esc(c)+"</option>"});["mcmp","pcc"].forEach(function(id){var v=$(id).value;$(id).innerHTML=o;if(cs.indexOf(v)>-1)$(id).value=v});
+loadMaintenanceIntervals();
 renderParts();
 var nx=nextM(),km=odometerValue()||0,mn=0,mx=0,ok=0;
 $("mnext").innerHTML=nx.length?nx.map(function(x){var p=S.pc[x.c],pr="Sin información de precios";if(p&&(p.rmin||p.rmax||p.lmin||p.lmax)){var a=(p.rmin||0)+(p.lmin||0),b=(p.rmax||0)+(p.lmax||0);pr=cop(a)+" – "+cop(b);mn+=a;mx+=b;ok=1}var w=[];if(x.next!=null)w.push("a los "+x.next+" km"+(km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""));if(x.nd)w.push(dmy(x.nd)+" ("+(x.dleft>=0?"en "+x.dleft+" días":"vencido")+")");return'<div class="kv"><span>'+esc(x.c)+'<div class="mute">Último: '+dmy(x.last)+' · '+x.lastKm+' km<br>Estimado: '+pr+'</div></span><b class="'+(x.urg?"neg":"")+'">'+w.join("<br>")+'</b></div>'}).join("")+(ok?'<p class="mute">Estimado de los listados: '+cop(mn)+' – '+cop(mx)+'. No afecta la ganancia hasta que lo registre como pagado.</p>':""):'<p class="mute">Registre un mantenimiento para ver cuándo toca el siguiente.</p>'}
@@ -2015,6 +2018,8 @@ $("addM").onclick=function(){
   for(const id of maintenanceFields) setSettingFieldError($(id),rules[id]);
   const invalid=maintenanceFields.find(id=>rules[id]);
   if(invalid){$(invalid).focus();return;}
+  if(S.m.some(entry=>entry.c===c && entry.f===f && Number(entry.km)===k && (Number(entry.v)||0)===v) &&
+    !confirm("Ya registraste este mantenimiento con la misma fecha, lectura y valor. ¿Guardar otro servicio de todos modos?")) return;
   const latest=latestMaintenanceByComponent(today).get(c);
   const before=latest&&latest.f<=f?latest:latestMaintenanceByComponent(f).get(c);
   const current=odometerValue();
@@ -2032,14 +2037,22 @@ $("addM").onclick=function(){
   bump(k);
   if(!save({requireLocal:true})){S=previous;setMaintenanceStorageError(true);return;}
   setMaintenanceStorageError(false);
-  ["mv","mkm","mint","mmes","mn"].forEach(id=>{$(id).value="";});
+  maintenanceIntervalDrafts.delete(c);
+  ["mv","mkm","mn"].forEach(id=>{$(id).value="";});
+  loadMaintenanceIntervals();
   all();msg("Mantenimiento guardado");
 };
-$("mcmp").onchange=function(){
-  const interval=ivOf($("mcmp").value);
-  $("mint").value=interval.km||"";$("mmes").value=interval.mes||"";
+const maintenanceIntervalDrafts=new Map();
+function loadMaintenanceIntervals(){
+  const component=$("mcmp").value, stored=ivOf(component);
+  [$("mint").value,$("mmes").value]=maintenanceIntervalDrafts.get(component) || [stored.km||"",stored.mes||""];
   for(const id of ["mint","mmes"]) setSettingFieldError($(id),"");
-};
+}
+window.MotoMaintenanceIntervalDrafts={clear(){maintenanceIntervalDrafts.clear();loadMaintenanceIntervals();}};
+for(const id of ["mint","mmes"]) $(id).addEventListener("input",()=>{
+  maintenanceIntervalDrafts.set($("mcmp").value,[$("mint").value,$("mmes").value]);
+});
+$("mcmp").onchange=loadMaintenanceIntervals;
 $("mhist").onclick=function(e){
   const button=e.target.closest("button[data-id]");
   if(!button) return;
@@ -2739,8 +2752,8 @@ $("journey-delete-retry").onclick=()=>{
   deleteJourney(pending.date);
 };
 function renderAx(){$("apl").innerHTML=(S.ax||[]).map(function(a){var u=S.d.some(function(x){return x.app==a});return'<div class="item"><span>'+esc(a)+'</span>'+(u?'<span class="mute">con registros</span>':'<button class="x" data-a="'+esc(a)+'">Borrar</button>')+'</div>'}).join("")}
-$("apa").onclick=function(){var n=$("apn").value.replace(/["'<>&]/g,"").trim();if(!n||APPS.some(name=>sameRecordLabel(name,n))){msg("Ya existe una app con ese nombre o el nombre está vacío.");return}if(!S.ax)S.ax=[];S.ax.push(n);if(S.s.com)S.s.com[n]=S.s.com[n]||0;$("apn").value="";save();syncApps();buildDay();loadDay();all();msg("Aplicación agregada")};
-$("apl").onclick=function(e){var b=e.target.closest("button");if(!b)return;var n=b.dataset.a;cdel(b,function(){S.ax=S.ax.filter(function(x){return x!=n});save();syncApps();buildDay();loadDay();all();msg("Aplicación borrada")})};
+$("apa").onclick=function(){var n=$("apn").value.replace(/["'<>&]/g,"").trim();if(!n||APPS.some(name=>sameRecordLabel(name,n))){msg("Ya existe una app con ese nombre o el nombre está vacío.");return}if(!S.ax)S.ax=[];S.ax.push(n);if(S.s.com)S.s.com[n]=S.s.com[n]||0;$("apn").value="";save();window.MotoJourneyRefresh.rebuildForApps();all();msg("Aplicación agregada")};
+$("apl").onclick=function(e){var b=e.target.closest("button");if(!b)return;var n=b.dataset.a;cdel(b,function(){if(!window.MotoJourneyRefresh.canRemoveApp(n))return;S.ax=S.ax.filter(function(x){return x!=n});save();window.MotoJourneyRefresh.rebuildForApps();all();msg("Aplicación borrada")})};
 const weekdaysShort=["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"];
 function weekdayIndex(date) {
   const [year, month, day] = date.split("-").map(Number);
@@ -2915,9 +2928,15 @@ function monthPlan(month){
   return Object.keys(S.b.cat).reduce((sum,name)=>sum+categoryPlan(name,month),0);
 }
 function matchesOccurrenceMark(mark,payment){
-  const legacyId=String(payment.id||"").startsWith("legacy-");
-  return mark.kind===payment.kind && mark.name===payment.name && mark.date===payment.date && mark.plate===payment.plate &&
-    (String(mark.id||"")===String(payment.id||"") || (legacyId&&!mark.id));
+  if(mark.kind!==payment.kind || mark.date!==payment.date || mark.plate!==payment.plate) return false;
+  if(payment.kind==="vehicle" && payment.id){
+    // A descriptive label is not an obligation's identity. The plate and
+    // occurrence date still distinguish a different vehicle or renewal.
+    if(mark.id) return String(mark.id)===String(payment.id);
+    return String(payment.id).startsWith("legacy-") &&
+      (mark.name===payment.name || payment.id==="legacy-"+OK[mark.name]);
+  }
+  return mark.name===payment.name && String(mark.id||"")===String(payment.id||"");
 }
 function occurrenceMark(payment){return (S.b.occurrenceMarks||[]).find(mark=>matchesOccurrenceMark(mark,payment))}
 function isMarked(payment){return Boolean(occurrenceMark(payment))}
@@ -3104,9 +3123,39 @@ function nextBudgetPayment(today, onlyMonth) {
   }
   return pending.sort((a,b)=>a.date.localeCompare(b.date));
 }
+// Actual cash commitments in Agenda; a scheduled expense already covered by a
+// budget due is not counted twice. Other consumers keep the budget-only list.
+function scheduledExpenseMatchesDue(expense,due) {
+  return (!due.kind || due.kind==="cycle") &&
+    expense.c===due.name && expenseBudgetMonth(expense)===due.date.slice(0,7) &&
+    paymentWasFixed(expense,expense.c,expenseBudgetMonth(expense)) &&
+    (due.kind!=="cycle" || expense.f===due.date);
+}
+function agendaCashCommitments(base) {
+  const due=base.map(payment=>({...payment}));
+  for(const [expenseType,records] of [["personal",S.b.e],["moto",S.g]]){
+    for(const expense of records){
+      if(!expenseAwaitingPayment(expense) || !validISODate(expense.f) ||
+         !Number.isSafeInteger(expense.v) || expense.v<=0)continue;
+      const linked=expenseType==="personal"?due.find(payment=>
+        !isMarked(payment) && scheduledExpenseMatchesDue(expense,payment)):null;
+      if(linked){
+        linked.originalDue ??= linked.amount;
+        linked.scheduledAmount=(linked.scheduledAmount||0)+expense.v;
+        linked.amount=Math.max(linked.originalDue,linked.scheduledAmount);
+        continue;
+      }
+      const detail=String((expenseType==="personal"?expense.n:expense.d)||"").trim();
+      due.push({kind:"expense-pending",expenseType,id:expense.id,name:detail||expense.c,
+        category:expense.c,date:expense.f,amount:expense.v,budgetMonth:expenseType==="personal"?expenseBudgetMonth(expense):""});
+    }
+  }
+  return due.sort((a,b)=>a.date.localeCompare(b.date));
+}
 function paymentControlData(payment,month){
   return ' data-name="'+esc(payment.name)+'" data-month="'+esc(month)+'" data-amount="'+
-    Number(payment.amount||0)+'" data-date="'+esc(payment.date||"")+'"'+(payment.kind?
+    Number(payment.amount||0)+'" data-date="'+esc(payment.date||"")+'"'+(payment.expenseType?
+      ' data-expense-type="'+esc(payment.expenseType)+'"':"")+(payment.kind?
       ' data-kind="'+esc(payment.kind)+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'"':"");
 }
 let agendaSelectedMonth="", agendaCurrentMonth="", agendaPreview=false;
@@ -3118,7 +3167,7 @@ function revealAgendaMonth(){
   if(active.right>bounds.right)tabs.scrollLeft+=active.right-bounds.right;
 }
 function renderNextPayment(today, available) {
-  const scheduled=nextBudgetPayment(today);
+  const scheduled=agendaCashCommitments(nextBudgetPayment(today));
   const todayKey=iso(today);
   const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
   const monthShort=new Intl.DateTimeFormat("es-CO",{month:"short"});
@@ -3173,7 +3222,7 @@ function renderNextPayment(today, available) {
     }).join("")+'</tbody>').join("");
   const overdue=[],upcoming=[],seen=new Set();
   for(const payment of scheduled){
-    const key=[payment.kind||"budget",payment.id||payment.name,payment.date].join("|");
+    const key=[payment.kind||"budget",payment.expenseType||"",payment.id||payment.name,payment.date].join("|");
     if(seen.has(key)||isMarked(payment))continue;
     seen.add(key);
     (payment.date<todayKey?overdue:upcoming).push(payment);
@@ -3239,7 +3288,24 @@ function renderNextPayment(today, available) {
   const monthTotal=monthPlan(currentMonth)+monthlySpecial.reduce((sum,payment)=>sum+(payment.kind==="vehicle"?payment.amount:0),0);
   const monthPending=Object.keys(S.b.cat||{}).reduce((sum,name)=>
     sum+((S.b.cycles?.[name]||cycleDueTerms(name,currentMonth).length)&&!monthlyDueTerm(name,currentMonth)?0:budgetPaymentRemaining(name,currentMonth,todayKey)),0)+
-    monthlySpecial.reduce((sum,payment)=>sum+(isMarked(payment)?0:payment.amount),0);
+    monthlySpecial.filter(payment=>payment.kind!=="expense-pending")
+      .reduce((sum,payment)=>sum+(isMarked(payment)?0:payment.amount),0)+
+    scheduled.filter(payment=>!payment.kind && payment.date.startsWith(currentMonth))
+      .reduce((sum,payment)=>sum+Math.max(0,payment.amount-(payment.originalDue??payment.amount)),0)+
+    // A personal expense assigned to this month may already be covered in
+    // the remaining category plan. Only add what exceeds that coverage.
+    [...monthlySpecial.filter(payment=>payment.kind==="expense-pending")
+      .reduce((groups,payment)=>{
+        const key=payment.expenseType==="personal" && payment.budgetMonth===currentMonth
+          ? payment.category : null;
+        groups.set(key,(groups.get(key)||0)+payment.amount);
+        return groups;
+      },new Map())]
+      .reduce((sum,[category,amount])=>{
+        const covered=category!==null && !categorySchedule(category,currentMonth).fixed
+          ? budgetPaymentRemaining(category,currentMonth,todayKey) : 0;
+        return sum+Math.max(0,amount-covered);
+      },0);
   const funds=Math.max(0,available);
   const monthShortfall=Math.max(0,monthPending-funds);
 
@@ -3259,9 +3325,8 @@ function renderNextPayment(today, available) {
     const key=[mark.kind||"budget",mark.kind==="vehicle"?mark.plate||"":"",mark.kind==="vehicle"?mark.id||mark.name:mark.name,mark.kind?date:month].join("|");
     if(usedMarks.has(key)) continue;
     usedMarks.add(key);
-    const obligation=mark.kind==="vehicle"?vehicleObligationRecords().find(item=>{
-      return item.id===mark.id || (!mark.id&&item.id==="legacy-"+OK[mark.name]&&item.name===mark.name);
-    }):null;
+    const obligation=mark.kind==="vehicle"?vehicleObligationRecords().find(item=>
+      matchesOccurrenceMark(mark,vehiclePaymentOccurrence(item))):null;
     const linked=mark.kind==="vehicle"?null:recordedPaymentExpense({...mark,date,month},cashExpenses,usedExpenses);
     const paidDate=linked?.f||(validISODate(mark.paidAt)?mark.paidAt:null);
     if(paidDate && paidDate>todayKey) continue;
@@ -3272,7 +3337,7 @@ function renderNextPayment(today, available) {
     const applied=!mark.kind?expenses.reduce((sum,e)=>e.c===mark.name&&expenseBudgetMonth(e)===month?sum+Number(e.v):sum,0):0;
     const amount=linked?Number(linked.v):Number.isFinite(mark.amount)?mark.amount:Math.max(0,planned-applied);
     if(!amount) continue;
-    const item={...mark,id:obligation?.id||mark.id,month,date,paidDate,amount,paid:true};
+    const item={...mark,id:obligation?.id||mark.id,name:obligation?.name||mark.name,month,date,paidDate,amount,paid:true};
     if(linked){usedExpenses.add(linked);expenseEntries.set(linked,item);}
     else marks.push(item);
   }
@@ -3378,11 +3443,23 @@ function commitPaymentControl(control,marked){
     control.checked=false;
     return;
   }
+  if(marked && kind==="expense-pending"){
+    control.checked=false;
+    const type=control.dataset.expenseType;
+    if(type!=="personal" && type!=="moto")return;
+    const record=expenseRecords(type).find(expense=>String(expense.id)===id && expense.f===date &&
+      expense.v===amount && expenseAwaitingPayment(expense));
+    if(!record)return msg("Este gasto cambió. Vuelve a abrir Agenda.");
+    $("ruta-agenda-sheet")?.close();
+    const opener=showScheduledExpenseHistory(record,type);
+    openExpensePayment(type,record,opener);
+    return;
+  }
   // A scheduled cash expense already represents this payment. Confirm it
   // from Movimientos instead of creating another record or account debit.
   if(marked && kind!=="vehicle"){
-    const pending=S.b.e.filter(expense=>expenseAwaitingPayment(expense) && expense.c===name &&
-      expenseBudgetMonth(expense)===month && (kind!=="cycle"||expense.f===date));
+    const pending=S.b.e.filter(expense=>expenseAwaitingPayment(expense) &&
+      scheduledExpenseMatchesDue(expense,{name,kind,date}));
     if(pending.length){
       control.checked=false;
       // Agenda belongs to Inicio. Close the modal before hiding its parent tab
@@ -3865,7 +3942,10 @@ function renderRes(){
   };
   renderIni2();
 var ks=Object.keys(o.apps).sort(function(a,b){return(o.apps[b].ing-o.apps[b].com)-(o.apps[a].ing-o.apps[a].com)});
-$("apps").innerHTML=ks.length?'<table class="finance-app-table"><thead><tr><th scope="col">App</th><th scope="col">Bruto</th><th scope="col">Comisión</th><th scope="col">Tras comisión</th></tr></thead><tbody>'+ks.map(function(n){var a=o.apps[n];return'<tr><th scope="row">'+esc(n)+'</th><td>'+cop(a.ing)+'</td><td>'+cop(a.com)+'</td><td>'+cop(a.ing-a.com)+'</td></tr>'}).join("")+'</tbody></table>':'<p class="mute">Sin ingresos en este período.</p>'}
+$("apps").innerHTML=ks.length?'<table class="finance-app-table"><thead><tr><th scope="col">App</th><th scope="col">Bruto</th><th scope="col">Comisión</th><th scope="col">Tras comisión</th></tr></thead><tbody>'+ks.map(function(n){var a=o.apps[n];return'<tr><th scope="row">'+esc(n)+'</th><td>'+cop(a.ing)+'</td><td>'+cop(a.com)+'</td><td>'+cop(a.ing-a.com)+'</td></tr>'}).join("")+'</tbody></table>':'<p class="mute">Sin ingresos por app en este período.</p>';
+if(o.otherIncome || o.legacyBonus) $("apps").insertAdjacentHTML("beforeend",
+  (o.otherIncome?row("Otros ingresos",cop(o.otherIncome)):"")+(o.legacyBonus?row("Bonos sin app",cop(o.legacyBonus)):""));
+}
 function journeyHours(value){
   const minutes=Math.round((Number(value)||0)*60);
   return minutes%60?Math.floor(minutes/60)+":"+String(minutes%60).padStart(2,"0"):String(minutes/60);
@@ -4160,7 +4240,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=1.07"></script>
-<script src="/expenses.js?v=1.21"></script>
+<script src="/expenses.js?v=1.22"></script>
 <script src="/vehicleform.js?v=1.05"></script>
 <script>
 setupDateWeekdays();
@@ -4168,10 +4248,10 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
-<script src="/sync.js?v=1.17"></script>
+<script src="/sync.js?v=1.22"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
-<script src="/redesign-settings.js?v=1.05"></script>
+<script src="/redesign-settings.js?v=1.22"></script>
 <script src="/ui-audit.js?v=moto-paneles-20261206"></script>
 <script src="/visual-ruta.js?v=1.21"></script>
 <script src="/wishlist-model.js?v=20261208-v1"></script>
@@ -4304,6 +4384,6 @@ loadPartQuote();
 })();
 </script>
 <!-- portable-qr-decoder -->
-<script src="/cobrar-qr.js?v=1.07"></script>
+<script src="/cobrar-qr.js?v=1.22"></script>
 </body>
 </html>

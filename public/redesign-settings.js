@@ -179,8 +179,21 @@
     notice.textContent=message;
     notice.hidden=!message;
   };
+  const costDraft=new Map();
+  const costFields=["sg","sk","sm","sgm","smm","sfm"];
+  const discardCosts=button("d-btn d-full","Descartar borrador de costos");
+  discardCosts.hidden=true;
+  window.MotoCostDraft={
+    restore(){for(const [id,value] of costDraft) $(id).value=value;},
+    clear(){costDraft.clear();discardCosts.hidden=true;}
+  };
+  discardCosts.onclick=()=>{window.MotoCostDraft.clear();renderSet();};
+  for(const id of costFields) for(const event of ["input","change"]) $(id).addEventListener(event,()=>{
+    costDraft.set(id,$(id).value);
+    discardCosts.hidden=false;
+  });
   costs.append(caption("Referencias de operación"),card(...["sg","sk","sm"].map(field)),
-    caption("Método aplicado"),card(...["sgm","smm","sfm"].map(field)),saveCosts,$("cpk"));
+    caption("Método aplicado"),card(...["sgm","smm","sfm"].map(field)),saveCosts,discardCosts,$("cpk"));
   metas.append(caption("Ingreso bruto por km"),card($("smeta").closest("fieldset")),
     caption("Ingreso bruto por hora"),card($("smeta-hour").closest("fieldset")),
     saveGoals,$node("p","d-footer","La meta diaria del mes se consulta en Presupuesto."));
@@ -347,7 +360,7 @@
   function stagedSave(key,changes,{freeze=false}={}){
     // "Guardar" only commits the current view. Preserve edits in other views
     // while the existing global renderer refreshes derived values.
-    const draft=[...views].filter(([name])=>["costos","metas","apps"].includes(name)&&name!==key)
+    const draft=[...views].filter(([name])=>["metas","apps"].includes(name)&&name!==key)
       .flatMap(([,node])=>settingsFields(node).map(field=>[field.id,field.value]));
     const openApps=[...commissionList.querySelectorAll("details[open]")].map(item=>item.dataset.app);
     const oldSettings=S.s, oldEntries=S.d;
@@ -363,6 +376,7 @@
       return;
     }
     showSettingsSaveError(key);
+    if(key==="costos") window.MotoCostDraft.clear();
     all();
     decorateApps();
     for(const [id,value] of draft){

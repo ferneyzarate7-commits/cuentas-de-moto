@@ -279,6 +279,27 @@ function clearJourneyConflict() {
 }
 window.MotoJourneyRefresh={
   onLoad:clearJourneyConflict,
+  canRemoveApp(app){
+    if(journeyConflict || $("i_"+app)?.value.trim() || journeyAppBonuses.has(app) || activeBonusApp===app && activeBonusKind){
+      msg("Guarda o resuelve el borrador de Jornada antes de quitar esta app.");return false;
+    }
+    return true;
+  },
+  rebuildForApps(){
+    const draft=captureJourneyForm(), pending=journeyConflict;
+    syncApps();
+    buildDay();
+    $("f").value=draft.date;
+    loadDay();
+    if(draft.edited || pending) restoreJourneyForm({...draft,values:new Map([...draft.values,...(pending?.removed||[])])});
+    if(pending){
+      const after=compareJourneyDate(S,draft.date), removed=pending.removed.filter(([id])=>!APPS.includes(id.slice(2)));
+      if(after!==pending.originalSignature || removed.length)
+        showJourneyDraftConflict(draft.date,journeyFormBaseline,pending.originalSignature,after,removed);
+    }
+    refreshJourneySaveState();
+    if(draft.edited || pending) restoreJourneyPlatformState(draft);
+  },
   hasConflict:()=>Boolean(journeyConflict),
   canSave() {
     if (!journeyConflict) return true;
@@ -505,6 +526,10 @@ document.addEventListener("visibilitychange",()=>{
   if(document.hidden)captureFormDraftsBeforePause();
 });
 function displayData(data,{preserveJourney=false,preserveExpense=preserveJourney}={}) {
+  if (!preserveJourney){
+    window.MotoCostDraft?.clear();
+    window.MotoMaintenanceIntervalDrafts?.clear();
+  }
   if (data.clearedAt) clearLegacyCopies();
   const draft=preserveJourney?captureJourneyForm():null;
   const expenseDraft=preserveExpense?window.MotoExpenseRefresh?.capture():null;
