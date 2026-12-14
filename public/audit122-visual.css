@@ -5,7 +5,7 @@ body {
 }
 /* 01. Inicio: Disponible / Meta */
 html body .home-summary .home-month-title { letter-spacing:.045em; font-size:14px; }
-html body .home-summary .home-goal-cell > :is(small,span) { font-size:11px; line-height:1.15; }
+html body .home-summary :is(.home-goal-cell,#fixed-month-left) > :is(small,span) { font-size:11px; line-height:1.15; }
 /* 02. Inicio: actividad */
 html body #t-ini .home-card-grid .home-operations > .home-operation { padding-block:6px; row-gap:3px; }
 html body #t-ini .home-card-grid .home-operation-secondary { font-size:11px; line-height:1.25; }
