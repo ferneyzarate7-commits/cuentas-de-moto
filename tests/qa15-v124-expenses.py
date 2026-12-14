@@ -23,6 +23,12 @@ with sync_playwright() as w:
   p.route("**/*",route)
   p.goto("https://"+host,timeout=60000)
   L=p.locator
+  def tap_save_expense():
+   # Bring the target to mid-screen, as a user would scroll past the global
+   # Undo button. Actionability and the real WebKit touch remain mandatory.
+   save_button=L("#addG")
+   save_button.evaluate("(button) => button.scrollIntoView({block:'center',behavior:'instant'})")
+   save_button.tap()
   p.evaluate("""()=>{S.wallets=[{name:'Nequi',balance:100000},{name:'Efectivo',balance:100000}];
    S.b.cat={Comida:100000};S.b.e=[{id:5,f:'2026-12-13',c:'Comida',v:500,wallet:'efectivo',paymentState:'paid'}];
    S.gc=['Gasolina'];all();}""")
@@ -33,7 +39,7 @@ with sync_playwright() as w:
   L("#expense-wallet").select_option("nequi")
   L("#gt").select_option("personal")
   expect(L("#expense-wallet")).to_have_value("nequi")
-  L("#addG").tap()
+  tap_save_expense()
   assert p.evaluate("S.wallets.map(a=>a.balance)")==[78000,100000]
   p.evaluate("showTab('ini')")
   L("#quick-expense").tap()
@@ -43,10 +49,10 @@ with sync_playwright() as w:
   expect(L("#gf")).to_have_value("")
   expect(L("#dictation-result")).to_contain_text("elige la fecha")
   assert p.evaluate("parseExpenseAmount($('gv').value)")==20000
-  L("#addG").tap()
+  tap_save_expense()
   assert p.evaluate("S.g.length")==0
   L("#gf").fill("2026-12-11")
-  L("#addG").tap()
+  tap_save_expense()
   assert p.evaluate("S.g[0].f")=="2026-12-11"
   p.evaluate("showTab('ini')")
   L("#quick-expense").tap()
@@ -56,7 +62,7 @@ with sync_playwright() as w:
   }""")
   L("#gv").fill("32000")
   L("#expense-note").fill("Nuevo gasto")
-  L("#addG").tap()
+  tap_save_expense()
   expect(L("#expense-search")).to_have_value("")
   expect(L("#hist")).to_contain_text("Nuevo gasto")
   assert p.evaluate("""[expenseDictationDate('pague 20.000 ayer').value,expenseDictationDate('pague 20.000 hoy').value,expenseDictationDate('pague 20.000 el 11/12/2026').value,expenseDictationDate('pagué 20.000 el miércoles').value]""")==["2026-12-13","2026-12-14","",""]
