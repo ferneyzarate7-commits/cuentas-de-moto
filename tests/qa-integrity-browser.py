@@ -20,11 +20,16 @@ with sync_playwright() as w:
             r.fulfill(path=f)
         p.route("**/*",route)
         p.goto("https://"+host)
+        # WebKit grants the app's real local-write lease asynchronously.
+        # A seeded baseline is required before injecting failures.
+        p.wait_for_function("!canLockLocalWrites || Boolean(localWriteLease?.release)")
         p.evaluate("""()=>{
           S.vehicleObligations=[{id:'one',name:'SOAT',date:'2027-01-26',amount:370000}];
           S.wallets=[{name:'Nequi',balance:180000}];
           S.d=[{id:1,f:'2026-12-09',app:'Didi',ing:100000,com:0,day:1}];
-          all();save({requireLocal:true});resetUndoBaseline();
+          all();
+          if(!save({requireLocal:true}))throw Error("No se pudo guardar la base sintética de la prueba");
+          resetUndoBaseline();
           window.baseline=localStorage.getItem(cacheKey);
           window.good=()=>{const candidate=JSON.parse(baseline).data; candidate.d[0].ing=125000; return candidate;};
           window.rejectWrite=()=>{
@@ -79,6 +84,7 @@ with sync_playwright() as w:
     context.route("**/*",route)
     first=context.new_page()
     first.goto("https://"+host)
+    first.wait_for_function("!canLockLocalWrites || Boolean(localWriteLease?.release)")
     assert first.evaluate("()=>{S.g=[];return save({requireLocal:true});}")
     second=context.new_page()
     second.goto("https://"+host)
