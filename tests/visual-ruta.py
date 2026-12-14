@@ -39,7 +39,7 @@ with sync_playwright() as w:
         p.route("**/*",route)
         errors=[];p.on("pageerror",lambda error:errors.append(str(error)))
         p.goto("https://"+host)
-        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-v1.24-funcional-20261214")
+        expect(p.locator("meta[name=release]")).to_have_attribute("content","moto-v1.25-reserva-neto-20261214")
         p.evaluate("""()=>{
           const td='2026-12-07';
           S.mo={marca:'Suzuki',linea:'Gixxer FI ABS',placa:'AAA00B',anio:'2024',color:'Azul',cilindraje:155,combustible:'Gasolina'};
@@ -120,8 +120,8 @@ with sync_playwright() as w:
         p.locator("#budget-daily-details > summary").tap()
         combined=p.locator("#budget-daily-goal").get_by_text("Gasolina y mtto por jornada",exact=True)
         expect(combined).to_be_visible()
-        costs=p.evaluate("()=>{const g=dailyBudgetGoal(S.s,selectedBudgetMonth());return [g.fixed,g.operating,g.commissionCost,g.gross]}")
-        labels=["Presupuesto personal por jornada","Gasolina y mtto por jornada","Comisión estimada"]
+        costs=p.evaluate("()=>{const g=dailyBudgetGoal(S.s,selectedBudgetMonth(),selectedBudgetMonth()===motoDay().slice(0,7)?goalCommissionForDay(motoDay()):null);return [g.fixed,g.operating,g.commissionCost,g.gross,g.fromJourney]}")
+        labels=["Presupuesto personal por jornada","Gasolina y mtto por jornada","Comisiones de hoy" if costs[4] else "Comisión estimada"]
         for label, cost in zip(labels,costs):
             expected="$"+f"{cost:,}".replace(",",".")
             expect(p.locator("#budget-daily-goal .kv").filter(has_text=label).locator("b")).to_have_text(expected)

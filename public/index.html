@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.24-funcional-20261214">
-<meta name="app-version" content="1.24">
+<meta name="release" content="moto-v1.25-reserva-neto-20261214">
+<meta name="app-version" content="1.25">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -449,7 +449,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <form id="budget-goal-form">
         <div class="row">
           <p class="mute">La meta usa los días hábiles del mes en Colombia.</p>
-          <label>Comisión estimada (%)<input id="goal-commission" type="number" min="0" max="99" step="0.1" required></label>
+          <label>Comisión estimada sin viajes (%)<input id="goal-commission" type="number" min="0" max="99" step="0.1" required></label>
         </div>
         <label>Meta diaria máxima (COP)<input data-pesos id="goal-maximum" inputmode="numeric" placeholder="Opcional"></label>
         <p class="mute">Estos ajustes se aplican a todos los meses. La meta mínima cambia con el presupuesto de cada mes.</p>
@@ -943,19 +943,19 @@ function roundJourneyCost(amount) {
   const units=Math.max(0,amount)/1000;
   return Math.ceil(units-Number.EPSILON*Math.max(1,units))*1000;
 }
-function plannedJourneyTarget(fixed, rate, operatingPerKm, commissionRate) {
+function plannedJourneyTarget(fixed, rate, operatingPerKm, commissionRate, commissionPaid=0) {
   const unavailable={km:null,gross:null,operating:null,commissionCost:null};
   if(fixed===0) return {km:0,gross:0,operating:0,commissionCost:0};
   const margin=1-commissionRate-operatingPerKm/rate;
   if(!(rate>0 && margin>0) || !Number.isFinite(fixed)) return unavailable;
   const parts=(gross,km=Math.ceil(gross/rate))=>{
     const operating=roundJourneyCost(km*operatingPerKm);
-    const commissionCost=roundJourneyCost(gross*commissionRate);
+    const commissionCost=commissionPaid+roundJourneyCost(gross*commissionRate);
     return {km,gross:fixed+operating+commissionCost,operating,commissionCost};
   };
   // Recheck the mileage and commission against the higher target itself.
   // The unrounded solution is a lower bound; each step adds only what is missing.
-  let gross=roundJourneyCost(fixed/margin);
+  let gross=roundJourneyCost((fixed+commissionPaid)/margin);
   if(!Number.isSafeInteger(gross)) return unavailable;
   for(let n=0;n<512;n++){
     const total=parts(gross);
@@ -965,14 +965,19 @@ function plannedJourneyTarget(fixed, rate, operatingPerKm, commissionRate) {
   }
   // Near break-even, budget from a conservative distance that covers both
   // per-item roundups and the final partial kilometer without a long search.
-  const upper=roundJourneyCost((fixed+operatingPerKm+2000)/margin);
+  const upper=roundJourneyCost((fixed+commissionPaid+operatingPerKm+2000)/margin);
   if(!Number.isSafeInteger(upper)) return unavailable;
   const km=Math.ceil(upper/rate), operating=roundJourneyCost(km*operatingPerKm);
-  gross=roundJourneyCost((fixed+operating)/(1-commissionRate));
+  gross=commissionPaid+roundJourneyCost((fixed+operating+commissionPaid)/(1-commissionRate)-commissionPaid);
   const total=parts(gross,km);
   return total.gross===gross?total:unavailable;
 }
-function dailyBudgetGoal(settings=S.s,month=motoDay().slice(0,7)) {
+function goalCommissionForDay(day,settings=S.s) {
+  const rows=S.d.filter(entry=>entry.f===day);
+  if(!rows.some(entry=>entryRideIncome(entry)>0))return null;
+  return Math.max(0,Math.round(resolvedCommissions(rows,settings).reduce((sum,item)=>sum+item.amount,0)));
+}
+function dailyBudgetGoal(settings=S.s,month=motoDay().slice(0,7),commissionForDay=null) {
   const budget=monthPlan(month);
   const days=MotoFixedGoal.calendar(month).days;
   const minimumRate=Number(rateRanges(settings)[0]);
@@ -980,8 +985,9 @@ function dailyBudgetGoal(settings=S.s,month=motoDay().slice(0,7)) {
   const fixed=roundJourneyCost(budget/days);
   const fuelPerKm=settings.kmgal>0?Math.max(0,Number(settings.galon)||0)/settings.kmgal:0;
   const maintenancePerKm=Math.max(0,Number(settings.mant)||0);
-  const plan=plannedJourneyTarget(fixed,minimumRate,fuelPerKm+maintenancePerKm,commission/100);
-  return {...plan,days,minimumRate,commission,budget,fixed};
+  const fromJourney=commissionForDay!==null;
+  const plan=plannedJourneyTarget(fixed,minimumRate,fuelPerKm+maintenancePerKm,fromJourney?0:commission/100,commissionForDay??0);
+  return {...plan,days,minimumRate,commission,budget,fixed,fromJourney};
 }
 function estimatedDailyCost(amount) {
   return cop(amount);
@@ -995,7 +1001,8 @@ function approximateHomeCost(amount) {
   return cop(rounded);
 }
 function renderBudgetGoal(month=selectedBudgetMonth()) {
-  const goal=dailyBudgetGoal(S.s,month);
+  const today=motoDay();
+  const goal=dailyBudgetGoal(S.s,month,month===today.slice(0,7)?goalCommissionForDay(today):null);
   $("budget-goal-month").textContent="· "+new Intl.DateTimeFormat("es-CO",{month:"long"}).format(new Date(month+"-01T12:00:00"));
   const feasible=goal.km!==null;
   $("budget-daily-summary").textContent=feasible?cop(goal.gross)+" · "+cn(goal.km)+" km":"Sin datos";
@@ -1009,7 +1016,7 @@ function renderBudgetGoal(month=selectedBudgetMonth()) {
     row("Presupuesto personal del mes",cop(goal.budget))+
     row("Presupuesto personal por jornada",estimatedDailyCost(goal.fixed))+
     (feasible?row("Gasolina y mtto por jornada",estimatedDailyCost(goal.operating))+
-      row("Comisión estimada · "+goal.commission+" %",estimatedDailyCost(goal.commissionCost))
+      row(goal.fromJourney?"Comisiones de hoy":"Comisión estimada · "+goal.commission+" %",estimatedDailyCost(goal.commissionCost))
       :'<p class="mute">La tarifa mínima no cubre el costo por km después de comisiones.</p>');
   const inputs={"goal-commission":goal.commission,"goal-maximum":moneyField(S.s.goalMaximum||"")};
   for(const [id,value] of Object.entries(inputs)) {
@@ -2911,7 +2918,8 @@ function periodBudgetGoal(range,today){
   const end=range[1]<cutoff?range[1]:cutoff;
   let days=0,net=0,gross=0,feasible=true;
   for(const part of MotoFixedGoal.rangeMonths(range[0],end)){
-    const daily=dailyBudgetGoal(S.s,part.month);
+    const soloHoy=range[0]===cutoff&&range[1]===cutoff;
+    const daily=dailyBudgetGoal(S.s,part.month,soloHoy?goalCommissionForDay(cutoff):null);
     days+=part.days;
     net+=Math.min(daily.budget,part.days*daily.fixed);
     if(daily.gross===null)feasible=false;
@@ -3851,16 +3859,14 @@ const dayKey=iso(t), netIsToday=period[0]===dayKey&&period[1]===dayKey;
 // This threshold only colors today's displayed net; it never rewrites a
 // payment, the ledger's net, or the monthly budget target.
 const netPersonalTarget=netIsToday?dailyBudgetGoal(S.s,dayKey.slice(0,7)).fixed:0;
-const netFuelReserve=Math.max(0,Math.round(o.eg||0));
-const netOperatingPaid=o.gs+o.ms;
-const netComparable=operatingNet+netOperatingPaid;
-const netThreshold=netPersonalTarget+netFuelReserve;
-const netGoalExceeded=netIsToday&&netPersonalTarget>0&&netComparable>netThreshold;
+const operatingSpent=o.gs+o.ms;
+const operatingReserve=o.eg+o.em;
+const netOperatingReserve=roundJourneyCost(operatingReserve);
+const netComparable=o.ing-o.com-netOperatingReserve;
+const netGoalExceeded=netIsToday&&netPersonalTarget>0&&netComparable>netPersonalTarget;
 const netTone=netIsToday?(netGoalExceeded?"pos":operatingNet<0?"neg":""):
   (operatingNet>0?"pos":operatingNet<0?"neg":"");
 
-const operatingSpent=o.gs+o.ms;
-const operatingReserve=o.eg+o.em;
 $("finance-costs").innerHTML='<h2 id="home-running-title">GASOLINA / MTTO</h2>'+
   '<div class="home-operation-value" title="'+cop(operatingSpent)+'">'+approximateHomeCost(operatingSpent)+'</div>'+
   '<button type="button" class="sec home-operation-link" id="running-cost-open" aria-haspopup="dialog" aria-label="Ver reserva de gasolina y mantenimiento, '+approximateHomeCost(operatingReserve)+'">Reserva '+approximateHomeCost(operatingReserve)+'</button>';
@@ -3933,16 +3939,13 @@ netExplain.onclick=()=>{
     if(!netPersonalTarget){
       lines+='<p class="mute">Configura el presupuesto personal por jornada para evaluar la meta.</p>';
     }else{
-      const ruleLine='<p class="mute">Meta: '+exactCash(netPersonalTarget)+' de presupuesto personal + '+exactCash(netFuelReserve)+' de reserva de gasolina.</p>';
-      if(netComparable===netThreshold){
-        lines+=row("Igual a la meta",exactCash(netThreshold))+
-          '<p class="mute">Debe superarla para ponerse verde.</p>'+ruleLine;
-      }else{
-        if(netOperatingPaid>0)lines+=row("Neto + gasolina y mtto. pagados",exactCash(netComparable));
-        lines+=row("Meta para el verde",exactCash(netThreshold))+
-          (netGoalExceeded?'<p class="mute">Superaste la meta.</p>':'<p class="mute">Aún no superaste la meta.</p>')+
-          ruleLine;
-      }
+      const comparable=exactCash(netComparable);
+      const personal=exactCash(netPersonalTarget);
+      if(comparable!==main && comparable!==personal)lines+=row("Después de comisión y reserva",comparable);
+      lines+=row(netComparable===netPersonalTarget?"Igual al presupuesto por jornada":"Presupuesto personal por jornada",personal);
+      const note=netComparable===netPersonalTarget?"Debe superarlo para ponerse verde.":
+        netGoalExceeded?"Superaste el presupuesto de la jornada.":"Aún no superaste el presupuesto de la jornada.";
+      lines+='<p class="mute">Ingreso bruto menos comisiones y '+exactCash(netOperatingReserve)+' de reserva de gasolina y mtto. '+note+'</p>';
     }
   }else if(tone==="pos")lines+='<p class="mute">En este período, verde indica un neto positivo.</p>';
   if(matches.length){
