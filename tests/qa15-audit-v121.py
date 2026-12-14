@@ -54,14 +54,14 @@ with sync_playwright() as p:
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto("https://"+HOST)
-        expect(page.locator("meta[name=app-version]")).to_have_attribute("content","1.23")
+        expect(page.locator("meta[name=app-version]")).to_have_attribute("content","1.24")
         seed(page,2)
         before = page.evaluate("JSON.stringify([S.b, S.wallets])")
         cash = page.locator("#in")
         expect(cash).to_have_text("$453.000")
-        expect(cash).to_have_css("color", "rgb(6, 117, 81)" if theme=="light" else "rgb(166, 239, 211)")
+        expect(cash).to_have_css("color", "rgb(0, 111, 61)" if theme=="light" else "rgb(41, 189, 112)")
         page.evaluate("document.documentElement.dataset.theme='"+("dark" if theme=="light" else "light")+"'")
-        expect(cash).to_have_css("color", "rgb(166, 239, 211)" if theme=="light" else "rgb(6, 117, 81)")
+        expect(cash).to_have_css("color", "rgb(41, 189, 112)" if theme=="light" else "rgb(0, 111, 61)")
         page.evaluate("delete document.documentElement.dataset.theme")
         home = page.locator("#home-payment-summary")
         expect(home.locator("tbody tr")).to_have_count(4)
@@ -118,17 +118,25 @@ with sync_playwright() as p:
         expect(sheet.locator(".agenda-cash-heading")).to_have_count(0)
         assert page.evaluate("JSON.stringify([S.b, S.wallets])")==before
 
-        control=month.get_by_role("checkbox",name="Marcar como pagado: Internet",exact=True)
+        # 1.24 now shows each programmed movement with its own date/amount
+        # plus the recurring residual; clicking resolves that exact record.
+        movements=month.locator('input[data-kind="expense-pending"][data-name="Internet"]')
+        expect(movements).to_have_count(2)
+        assert movements.evaluate_all("items=>items.map(e=>[e.dataset.date,e.dataset.amount])")==[
+          ["2026-12-27","25000"],["2026-12-28","25000"]]
+        residual=month.locator('input[data-partial="true"][data-name="Internet"]')
+        expect(residual).to_have_attribute("data-amount","10000")
+        control=month.locator('input[data-kind="expense-pending"][data-id="201"]')
         control.tap()
         expect(sheet).to_be_hidden()
         expect(page.locator('nav [data-t="gas"]')).to_have_attribute("aria-current","page")
-        expect(page.locator("#expense-payment-dialog")).to_be_hidden()
+        expect(page.locator("#expense-payment-dialog")).to_be_visible()
+        expect(page.locator("#expense-payment-detail")).to_contain_text("27 - 12 - 26")
+        expect(page.locator("#expense-payment-detail")).to_contain_text("$25.000")
+        page.locator("#expense-payment-cancel").tap()
         expect(page.locator("#gfc")).to_have_value("Internet")
         menu=page.locator("#hist .expense-row-menu summary")
         expect(menu).to_have_count(2)
-        menu.first.tap(timeout=3000)
-        expect(page.get_by_role("button",name="Marcar pagado",exact=True)).to_be_visible()
-        page.keyboard.press("Escape")
         assert page.evaluate("JSON.stringify([S.b, S.wallets])")==before
 
         page.locator('nav [data-t="ini"]').tap()

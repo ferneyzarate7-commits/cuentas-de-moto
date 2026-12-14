@@ -6,7 +6,7 @@
   --line: #d5e1f0;
   --acc: #2355ae;
   --accink: #fff;
-  --pos: #184896;
+  --pos: var(--ruta-pos,#006f3d);
   --neg: #ac352d;
 }
 
@@ -85,7 +85,7 @@ h2 { font-size: 16.15px; letter-spacing: -.025em; }
   flex-direction: column;
   justify-content: center;
 }
-.hero .mute, .hero .pos { color: #a6efd3; }
+.hero .mute, .hero .pos { color: var(--ruta-pos); }
 .hero .neg { color: #ffd2cb; }
 .hero > .map + .mute, .tile > .mute:first-child {
   text-transform: uppercase;
@@ -217,7 +217,7 @@ nav button.on { background: var(--bg); color: var(--acc); }
     --line: #344968;
     --acc: #9dc6ff;
     --accink: #122745;
-    --pos: #a9d3ff;
+    --pos: var(--ruta-pos,#29bd70);
   }
 }
 :root[data-theme="dark"] {
@@ -228,7 +228,7 @@ nav button.on { background: var(--bg); color: var(--acc); }
   --line: #344968;
   --acc: #9dc6ff;
   --accink: #122745;
-  --pos: #a9d3ff;
+  --pos: var(--ruta-pos,#29bd70);
 }
 
 .date-range,
@@ -413,12 +413,12 @@ nav button { justify-content: center; }
   #t-ini.on > #wallet-card { grid-column: 1 / -1; }
 }
 .wallet-short { color: #b42d33; }
-.wallet-over { color: #137140; }
+.wallet-over { color: var(--ruta-pos); }
 :root[data-theme="dark"] .wallet-short { color: #ffabb0; }
-:root[data-theme="dark"] .wallet-over { color: #7be0a2; }
+:root[data-theme="dark"] .wallet-over { color: var(--ruta-pos); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .wallet-short { color: #ffabb0; }
-  :root:not([data-theme="light"]) .wallet-over { color: #7be0a2; }
+  :root:not([data-theme="light"]) .wallet-over { color: var(--ruta-pos); }
 }
 .gross-share { display: inline-block; min-width: 5ch; text-align: right; font-weight: 600; color: var(--mute); }
 
@@ -485,10 +485,10 @@ label { margin: 7px 0 3px; }
 #imini .expense-tile .sub span {display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 .25em; margin-block:2px}
 #imini .expense-tile .sub b {white-space:nowrap; margin-inline-start:auto}
 @media(max-width:420px){#t-ini .home-summary {gap:4px} .home-summary .tile {padding-inline:3px}}
-#imini .goal-met {color:#167044}
+#imini .goal-met {color:var(--ruta-pos)}
 #imini .goal-missed {color:#b52c35}
 @media (prefers-color-scheme:dark) {
-  #imini .goal-met {color:#77e5aa}
+  #imini .goal-met {color:var(--ruta-pos)}
   #imini .goal-missed {color:#ff9b9e}
 }
 
@@ -529,7 +529,7 @@ nav .nav-label, .sec-tab .chips button, #chips button[data-p="semana"] {
 #imini .expense-tile {position:relative}
 .expense-tile .tile-trigger::after {content:"";position:absolute;inset:0}
 
-.balance-equation {display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); gap:clamp(2px,1vw,8px);align-items:start;color:#a6efd3;text-align:center}
+.balance-equation {display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); gap:clamp(2px,1vw,8px);align-items:start;color:var(--ruta-pos);text-align:center}
 .balance-equation > div {min-width:0}
 .balance-equation span {font-weight:700;font-size:clamp(0.646rem,2.72vw,0.85rem)}
 .balance-equation > div > span {font-size:clamp(0.7752rem,3.264vw,1.02rem)}
@@ -1073,7 +1073,7 @@ nav button, .mast-shortcut, .settings-trigger {
   --line: rgba(60, 60, 67, .14);
   --acc: #007aff;
   --accink: #ffffff;
-  --pos: #248a3d;
+  --pos: var(--ruta-pos,#006f3d);
   --neg: #ff3b30;
   --control-height: 46px;
   color-scheme: light;
@@ -1087,7 +1087,7 @@ nav button, .mast-shortcut, .settings-trigger {
     --line: rgba(235, 235, 245, .16);
     --acc: #0a84ff;
     --accink: #ffffff;
-    --pos: #30d158;
+    --pos: var(--ruta-pos,#29bd70);
     --neg: #ff453a;
     color-scheme: dark;
   }
@@ -1100,7 +1100,7 @@ nav button, .mast-shortcut, .settings-trigger {
   --line: rgba(235, 235, 245, .16);
   --acc: #0a84ff;
   --accink: #ffffff;
-  --pos: #30d158;
+  --pos: var(--ruta-pos,#29bd70);
   --neg: #ff453a;
   color-scheme: dark;
 }
@@ -2517,7 +2517,7 @@ h1, h2, h3, h4,
   line-height:1.2;
   white-space:nowrap;
 }
-#t-ini.on #imini .net-tile .num.pos { color:#29bd70; }
+#t-ini.on #imini .net-tile .num.pos { color:var(--ruta-pos); }
 #t-ini.on #imini .expense-tile .tile-trigger {
   display:block;
   width:auto;

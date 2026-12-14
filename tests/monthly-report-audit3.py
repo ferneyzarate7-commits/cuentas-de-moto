@@ -61,7 +61,8 @@ with sync_playwright() as w:
         assert cash['Gastos personales pagados en el mes'] == '10000'
         assert cash['Movimiento neto registrado'] == cash['Saldo a partir de movimientos registrados'] == '90000'
         assert budget['Gastos personales aplicados al presupuesto'] == '40000'
-        assert budget['Presupuesto personal pendiente'] == '40000'
+        assert budget['Saldo de presupuesto sin gasto registrado'] == '40000'
+        assert budget['Vencimientos por pagar del presupuesto'] == '0'
         cash_personal = [(r[0], r[1], r[4]) for r in rows[:split] if len(r) == 11 and r[2] == 'Gasto personal']
         budget_personal = [(r[0], r[1], r[4]) for r in rows[split:] if len(r) == 11 and r[2] == 'Gasto personal']
         assert cash_personal == [('2026-12-03','Registrado','Pagado en diciembre'),('2026-12-20','Programado','Diciembre futuro')]

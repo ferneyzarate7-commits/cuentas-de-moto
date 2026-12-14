@@ -529,6 +529,7 @@ function displayData(data,{preserveJourney=false,preserveExpense=preserveJourney
   if (!preserveJourney){
     window.MotoCostDraft?.clear();
     window.MotoMaintenanceIntervalDrafts?.clear();
+    window.MotoPartQuoteDrafts?.clear();
   }
   if (data.clearedAt) clearLegacyCopies();
   const draft=preserveJourney?captureJourneyForm():null;

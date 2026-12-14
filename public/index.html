@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.23-qr-plantilla-20261214">
-<meta name="app-version" content="1.23">
+<meta name="release" content="moto-v1.24-funcional-20261214">
+<meta name="app-version" content="1.24">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -51,7 +51,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 .vehicle-obligation .vehicle-paid-badge{justify-self:start;border-radius:999px;padding:3px 8px;background:#e4f4e9;background:color-mix(in srgb,var(--card) 89%,var(--pos));color:var(--pos);font-weight:700;line-height:1.3}
 .profile-management{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.profile-management summary{font-weight:650;cursor:pointer}.profile-management button{margin-top:10px}
 </style>
-<link rel="stylesheet" href="/ruta.css?v=mi-moto-registro-compacto-20261205">
+<link rel="stylesheet" href="/ruta.css?v=1.24">
 <link rel="stylesheet" href="/tipografia.css?v=mejoras-auditoria-20261206">
 <link rel="stylesheet" href="/audit-budget-improvements.css?v=1">
 <link rel="stylesheet" href="/journey-audit.css?v=turno-ahora-20261209">
@@ -65,11 +65,11 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/audit4-safari.css?v=1">
 <link rel="stylesheet" href="/audit4-expense.css?v=moto-audit-20261206-ronda-4">
 <link rel="stylesheet" href="/audit5-design.css?v=1">
-<link rel="stylesheet" href="/audit5-payments.css?v=moto-auditoria07-20261207">
-<link rel="stylesheet" href="/redesign-shell.css?v=moto-paneles-20261206">
+<link rel="stylesheet" href="/audit5-payments.css?v=1.24">
+<link rel="stylesheet" href="/redesign-shell.css?v=1.24">
 <link rel="stylesheet" href="/redesign-moto.css?v=moto-paneles-20261206">
 <link rel="stylesheet" href="/redesign-settings.css?v=moto-perfil-en-ajustes-20261206">
-<link rel="stylesheet" href="/visual-ruta.css?v=1.06">
+<link rel="stylesheet" href="/visual-ruta.css?v=1.24">
 <link rel="stylesheet" href="/wallet-qa.css?v=20261209">
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=1.07">
@@ -78,7 +78,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/audit-visual.css?v=1">
 <link rel="stylesheet" href="/compact-dock.css?v=1.09">
 <link rel="stylesheet" href="/fondo-continuo.css?v=1.16">
-<link rel="stylesheet" href="/home-saldo.css?v=1.21">
+<link rel="stylesheet" href="/home-saldo.css?v=1.24">
 <link rel="stylesheet" href="/audit122-visual.css?v=1.22">
 <style id="journey-bonus-style">
   #bonus-inline[hidden], #bonus-inline [hidden], .app-bonus-badge[hidden], #journey-legacy-bonus[hidden]{display:none!important}
@@ -1208,14 +1208,12 @@ function buildMovementRows(month,personalByBudget=false){
   if(!personalByBudget){
   d.forEach((item,index)=>{
     if(!include(item.f))return;
-    const bonuses=entryBonuses(item).map(bonus=>"Bono "+(bonus.kind==="weekly"?"semanal":"diario")+" "+cop(bonus.amount));
-    rows.push([item.f,status(item.f),"Ingreso",item.app,["Ingreso bruto",...bonuses].join(" · "),"",item.ing,commissions[index].amount,item.day?"":(item.km??""),item.day?"":(item.h??""),""]);
+    rows.push([item.f,status(item.f),"Ingreso",item.app,"Ingreso bruto","",item.ing,commissions[index].amount,item.day?"":(item.km??""),item.day?"":(item.h??""),""]);
   });
   for(const [date,extra] of Object.entries(S.x||{})){
     if(!include(date))continue;
-    for(const [label,amount] of [["Bono",journeyBonus(extra)],["Otro ingreso",Number(extra.otr)||0]]){
-      if(amount)rows.push([date,status(date),"Ingreso adicional",label,"","",amount,0,"","",""]);
-    }
+    const amount=journeyBonus(extra)+(Number(extra.otr)||0);
+    if(amount)rows.push([date,status(date),"Ingreso adicional","","","",amount,0,"","",""]);
   }
   for(const [date,journey] of Object.entries(S.k||{})){
     if(!include(date))continue;
@@ -1261,7 +1259,9 @@ function buildMonthlyReport(month){
     ["Indicador","Valor COP"],
     ["Presupuesto personal",plan],
     ["Gastos personales aplicados al presupuesto",personalSpent],
-    ["Presupuesto personal pendiente",Math.max(0,plan-personalSpent)],
+    ["Saldo de presupuesto sin gasto registrado",Math.max(0,plan-personalSpent)],
+    ["Vencimientos por pagar del presupuesto",budgetOpenDuesForReport(month)],
+    ["Una obligación pagada por fuera reduce vencimientos, no crea un gasto ni modifica caja."],
     [],exportMovementColumns,...buildMovementRows(month,true)
   ];
 }
@@ -2005,8 +2005,18 @@ function nextM(){
 function renderMoto2(){var cs=comps(),o="";cs.forEach(function(c){o+="<option>"+esc(c)+"</option>"});["mcmp","pcc"].forEach(function(id){var v=$(id).value;$(id).innerHTML=o;if(cs.indexOf(v)>-1)$(id).value=v});
 loadMaintenanceIntervals();
 renderParts();
-var nx=nextM(),km=odometerValue()||0,mn=0,mx=0,ok=0;
-$("mnext").innerHTML=nx.length?nx.map(function(x){var p=S.pc[x.c],pr="Sin información de precios";if(p&&(p.rmin||p.rmax||p.lmin||p.lmax)){var a=(p.rmin||0)+(p.lmin||0),b=(p.rmax||0)+(p.lmax||0);pr=cop(a)+" – "+cop(b);mn+=a;mx+=b;ok=1}var w=[];if(x.next!=null)w.push("a los "+x.next+" km"+(km?(x.left>=0?" (faltan "+x.left+")":" (pasado "+(-x.left)+")"):""));if(x.nd)w.push(dmy(x.nd)+" ("+(x.dleft>=0?"en "+x.dleft+" días":"vencido")+")");return'<div class="kv"><span>'+esc(x.c)+'<div class="mute">Último: '+dmy(x.last)+' · '+x.lastKm+' km<br>Estimado: '+pr+'</div></span><b class="'+(x.urg?"neg":"")+'">'+w.join("<br>")+'</b></div>'}).join("")+(ok?'<p class="mute">Estimado de los listados: '+cop(mn)+' – '+cop(mx)+'. No afecta la ganancia hasta que lo registre como pagado.</p>':""):'<p class="mute">Registre un mantenimiento para ver cuándo toca el siguiente.</p>'}
+loadPartQuote();
+const next=nextM(), km=odometerValue()||0;
+const estimates=[];
+$("mnext").innerHTML=next.length?next.map(item=>{
+  const estimate=partEstimate(S.pc[item.c]);
+  if(estimate) estimates.push(estimate);
+  const price=estimate?estimateLabel(estimate):"Sin información de precios", when=[];
+  if(item.next!=null)when.push("a los "+item.next+" km"+(km?(item.left>=0?" (faltan "+item.left+")":" (pasado "+(-item.left)+")"):""));
+  if(item.nd)when.push(dmy(item.nd)+" ("+(item.dleft>=0?"en "+item.dleft+" días":"vencido")+")");
+  return '<div class="kv"><span>'+esc(item.c)+'<div class="mute">Último: '+dmy(item.last)+' · '+item.lastKm+' km<br>Estimado: '+price+'</div></span><b class="'+(item.urg?"neg":"")+'">'+when.join("<br>")+'</b></div>';
+}).join("")+(estimates.length?'<p class="mute">Estimado de los listados con cotización: '+estimateLabel(combineEstimates(estimates))+'. No afecta la ganancia hasta que lo registre como pagado.</p>':""):'<p class="mute">Registre un mantenimiento para ver cuándo toca el siguiente.</p>';
+}
 const maintenanceFields=["mcmp","mf","mkm","mv","mint","mmes"];
 function setMaintenanceStorageError(failed){
   const panel=$("maintenance-storage-error"), button=$("addM");
@@ -2095,6 +2105,39 @@ function quoteRange(min, max) {
   return "Sin cotización";
 }
 
+// A missing bound is unknown, not a quoted amount of zero.
+function combineEstimates(estimates) {
+  const total=key=>estimates.every(estimate=>estimate[key]>0)
+    ? estimates.reduce((sum,estimate)=>sum+estimate[key],0) : null;
+  return {min:total("min"),max:total("max")};
+}
+function partEstimate(quote) {
+  if(!quote) return null;
+  const bounds=[[quote.rmin,quote.rmax],[quote.lmin,quote.lmax]].map(pair=>{
+    const [min,max]=pair.map(value=>Number(value)>0?Number(value):null);
+    return {min,max};
+  }).filter(({min,max})=>min||max);
+  return bounds.length?combineEstimates(bounds):null;
+}
+function estimateLabel({min,max}) {
+  return min||max?quoteRange(min,max):"Sin rango total confirmado";
+}
+const partQuoteDrafts=new Map();
+const partQuoteFields=["pdesc","pr1","pr2","pl1","pl2"];
+let partQuoteDraftOwner;
+function currentPartQuoteDrafts() {
+  if(partQuoteDraftOwner!==K){
+    partQuoteDraftOwner=K;
+    partQuoteDrafts.clear();
+  }
+  return partQuoteDrafts;
+}
+window.MotoPartQuoteDrafts={clear(){partQuoteDrafts.clear();}};
+for(const id of partQuoteFields)$(id).addEventListener("input",()=>{
+  const component=$("pcc").value;
+  if(component)currentPartQuoteDrafts().set(component,partQuoteFields.map(key=>$(key).value));
+});
+
 function renderParts() {
   const names = Object.keys(S.pc);
   $("parts-list").innerHTML = names.length ? names.map(name => {
@@ -2113,11 +2156,13 @@ function renderParts() {
 function loadPartQuote() {
   const name = $("pcc").value;
   const quote = S.pc[name] || {};
-  $("pdesc").value = partDescription(name, quote);
-  $("pr1").value = moneyField(quote.rmin || "");
-  $("pr2").value = moneyField(quote.rmax || "");
-  $("pl1").value = moneyField(quote.lmin || "");
-  $("pl2").value = moneyField(quote.lmax || "");
+  const values=currentPartQuoteDrafts().get(name) || [
+    partDescription(name,quote),...["rmin","rmax","lmin","lmax"].map(key=>moneyField(quote[key]||""))
+  ];
+  partQuoteFields.forEach((id,index)=>{
+    $(id).value=values[index];
+    if(id!=="pdesc")setSettingFieldError($(id),"");
+  });
 }
 
 $("parts-list").onclick = function(event) {
@@ -2144,13 +2189,38 @@ $("addP").onclick = function() {
   }
   const name = $("pcc").value;
   if (!name) return;
-  S.pc = {...S.pc, [name]:quote};
-  save();
+  const previous=S;
+  S={...previous,pc:{...previous.pc,[name]:quote}};
+  if(!save({requireLocal:true})){
+    S=previous;
+    msg("No se pudo guardar la cotización. Tus cambios siguen aquí; vuelve a intentar.");
+    return;
+  }
+  currentPartQuoteDrafts().delete(name);
   all();
   document.querySelector(".part-editor").open = false;
   msg("Cotización guardada");
 };
-$("mca").onclick=function(){var n=$("mcn").value.trim();if(!n||comps().indexOf(n)>-1){msg("Escriba un nombre nuevo");return}S.cx.push(n);$("mcn").value="";save();all();$("pcc").value=n;loadPartQuote();msg("Componente agregado")};
+$("mca").onclick=function(){
+  const field=$("mcn"), name=field.value.trim(), key=normalizedRecordLabel(name);
+  if(!key||comps().some(component=>normalizedRecordLabel(component)===key)){
+    msg(key?"Ya existe un componente con ese nombre":"Escriba un nombre nuevo");
+    field.focus();
+    return;
+  }
+  const previous=S;
+  S={...previous,cx:[...(previous.cx||[]),name]};
+  if(!save({requireLocal:true})){
+    S=previous;
+    msg("No se pudo agregar el componente. Vuelve a intentar.");
+    return;
+  }
+  field.value="";
+  all();
+  $("pcc").value=name;
+  loadPartQuote();
+  msg("Componente agregado");
+};
 $("bk").onclick=function(){var t="";try{t=localStorage.getItem(K+"_bak")||""}catch(e){}if(!t){msg("No hay respaldo inicial");return}copyT(t)};
 var TT={ini:"Inicio",reg:"Ingresos",gas:"Gastos",res:"Finanzas",mot:"Mi moto",bud:"Presupuesto",set:"Ajustes"};
 function setTtl(t){
@@ -2959,17 +3029,20 @@ function matchesOccurrenceMark(mark,payment){
   return mark.name===payment.name && String(mark.id||"")===String(payment.id||"");
 }
 function occurrenceMark(payment){return (S.b.occurrenceMarks||[]).find(mark=>matchesOccurrenceMark(mark,payment))}
-function isMarked(payment){return Boolean(occurrenceMark(payment))}
+function isMarked(payment){return (S.b.occurrenceMarks||[]).some(mark=>!mark.partial&&matchesOccurrenceMark(mark,payment))}
 function budgetPaymentRemaining(name, month, todayKey, terms=monthlyDueTerm(name,month), indexed=null) {
   if (!terms && budgetCategoryArchived(name,month)) return 0;
-  if (indexed?indexed.marks.get(month)?.has(name):(S.b.paidOutside||[]).some(payment=>payment.name===name&&payment.month===month)) return 0;
+  const marks=(S.b.paidOutside||[]).filter(payment=>payment.name===name&&payment.month===month);
+  if (indexed?indexed.marks.get(month)?.has(name):marks.some(payment=>!payment.partial)) return 0;
+  const outside=marks.filter(mark=>mark.partial&&!(mark.expenseId!=null&&recordedPaymentExpense(mark,S.b.e)))
+    .reduce((sum,mark)=>sum+Number(mark.amount||0),0);
   const paid=indexed?(indexed.paid.get(month)?.get(name)||0):S.b.e.reduce((sum,expense)=>
     expense.c===name && expenseBudgetMonth(expense)===month && expenseWasPaid(expense,todayKey) ? sum+expense.v : sum,0);
   const planned=terms?.amount??categoryPlan(name,month);
-  return Math.max(0,planned-paid);
+  return Math.max(0,planned-paid-outside);
 }
 function recordedPaymentExpense(mark, expenses, claimed=new Set()) {
-  if(mark.expenseDetached===true) return;
+  if(mark.expenseDetached===true || (mark.partial && mark.expenseId==null)) return;
   const month=mark.month||mark.date?.slice(0,7);
   const matches=expenses.filter(e=>expenseWasPaid(e) && !claimed.has(e) && e.c===mark.name && expenseBudgetMonth(e)===month);
   if(mark.expenseId!=null){
@@ -3103,15 +3176,26 @@ function nextBudgetPayment(today, onlyMonth) {
   };
   for(const expense of S.b.e)addIndexedExpense(paid,expense);
   for(const mark of S.b.paidOutside||[]){
+    if(mark.partial)continue;
     if(!marks.has(mark.month))marks.set(mark.month,new Set());
     marks.get(mark.month).add(mark.name);
   }
   const indexed={paid,marks};
-  const markedCycleExpenses=new Set();
+  const markedCycleExpenses=new Set(), cycleApplied=new Map();
+  const cycleKey=(name,date)=>JSON.stringify([name,date]);
+  const applyCycle=(name,date,value)=>{const key=cycleKey(name,date);cycleApplied.set(key,(cycleApplied.get(key)||0)+value);};
   for(const mark of S.b.occurrenceMarks||[]){
     if(mark.kind!=="cycle")continue;
-    const expense=recordedPaymentExpense(mark,S.b.e,markedCycleExpenses);
+    const expense=mark.partial&&mark.expenseId==null?null:recordedPaymentExpense(mark,S.b.e,markedCycleExpenses);
     if(expense)markedCycleExpenses.add(expense);
+    if(mark.partial)applyCycle(mark.name,mark.date,Number(expense?.v??mark.amount)||0);
+  }
+  for(const expense of S.b.e){
+    if(markedCycleExpenses.has(expense)||!validISODate(expense.scheduledFor)||!expenseWasPaid(expense,todayKey))continue;
+    const month=expenseBudgetMonth(expense);
+    const term=cycleDueTerms(expense.c,month).find(term=>
+      scheduledExpenseMatchesDue(expense,{kind:"cycle",name:expense.c,date:term.date}));
+    if(term){markedCycleExpenses.add(expense);applyCycle(expense.c,term.date,Number(expense.v)||0);}
   }
   for(const expense of markedCycleExpenses)addIndexedExpense(cyclePaid,expense);
   const lastAgendaMonth=iso(new Date(today.getFullYear(),today.getMonth()+4,1)).slice(0,7);
@@ -3123,6 +3207,10 @@ function nextBudgetPayment(today, onlyMonth) {
       for(const term of cycleDueTerms(name,month)){
         const payment={kind:"cycle",name,date:term.date,amount:Math.max(0,term.amount)};
         if(!isMarked(payment)){
+          const appliedToCycle=cycleApplied.get(cycleKey(name,term.date))||0;
+          payment.amount=Math.max(0,payment.amount-appliedToCycle);
+          // Excess real cash keeps its category credit for subsequent occurrences.
+          paid+=Math.max(0,appliedToCycle-term.amount);
           const applied=Math.min(paid,payment.amount);
           payment.amount-=applied;
           paid-=applied;
@@ -3143,38 +3231,50 @@ function nextBudgetPayment(today, onlyMonth) {
   }
   return pending.sort((a,b)=>a.date.localeCompare(b.date));
 }
-// Actual cash commitments in Agenda; a scheduled expense already covered by a
-// budget due is not counted twice. Other consumers keep the budget-only list.
+// Keep each scheduled movement on its own cash date. Only replace the part
+// of its matching budget due still open; larger movements remain whole.
 function scheduledExpenseMatchesDue(expense,due) {
-  return (!due.kind || due.kind==="cycle") &&
-    expense.c===due.name && expenseBudgetMonth(expense)===due.date.slice(0,7) &&
-    paymentWasFixed(expense,expense.c,expenseBudgetMonth(expense)) &&
-    (due.kind!=="cycle" || expense.f===due.date);
+  const month=expenseBudgetMonth(expense);
+  if((due.kind && due.kind!=="cycle") || expense.c!==due.name || month!==due.date.slice(0,7) ||
+      !paymentWasFixed(expense,expense.c,month)) return false;
+  if(due.kind!=="cycle")return true;
+  const terms=cycleDueTerms(expense.c,month).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const date=expense.scheduledFor||expense.f;
+  const occurrence=terms.filter(term=>term.date<=date).at(-1)||terms[0];
+  return occurrence?.date===due.date;
 }
 function agendaCashCommitments(base) {
-  const due=base.map(payment=>({...payment}));
+  const due=base.filter(payment=>!isMarked(payment)).map(payment=>({...payment}));
+  const pending=[];
   for(const [expenseType,records] of [["personal",S.b.e],["moto",S.g]]){
     for(const expense of records){
       if(!expenseAwaitingPayment(expense) || !validISODate(expense.f) ||
          !Number.isSafeInteger(expense.v) || expense.v<=0)continue;
-      const linked=expenseType==="personal"?due.find(payment=>
-        !isMarked(payment) && scheduledExpenseMatchesDue(expense,payment)):null;
+      const linked=expenseType==="personal"?due.find(payment=>scheduledExpenseMatchesDue(expense,payment)):null;
+      const covered=linked?Math.min(linked.amount,expense.v):0;
       if(linked){
-        linked.originalDue ??= linked.amount;
-        linked.scheduledAmount=(linked.scheduledAmount||0)+expense.v;
-        linked.amount=Math.max(linked.originalDue,linked.scheduledAmount);
-        continue;
+        linked.amount-=covered;
+        linked.scheduledShare=(linked.scheduledShare||0)+covered;
       }
       const detail=String((expenseType==="personal"?expense.n:expense.d)||"").trim();
-      due.push({kind:"expense-pending",expenseType,id:expense.id,name:detail||expense.c,
-        category:expense.c,date:expense.f,amount:expense.v,budgetMonth:expenseType==="personal"?expenseBudgetMonth(expense):""});
+      const budgetMonth=expenseType==="personal"?expenseBudgetMonth(expense):"";
+      pending.push({kind:"expense-pending",expenseType,id:expense.id,name:detail||expense.c,
+        category:expense.c,date:expense.f,amount:expense.v,budgetMonth,covered,
+        budgetFixed:expenseType==="personal"&&paymentWasFixed(expense,expense.c,budgetMonth)});
     }
   }
-  return due.sort((a,b)=>a.date.localeCompare(b.date));
+  return [...due.filter(payment=>payment.amount>0),...pending].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function budgetOpenDuesForReport(month){
+  return agendaCashCommitments(nextBudgetPayment(motoCivilDate(),month)).reduce((sum,payment)=>{
+    const inBudget=payment.kind==="expense-pending"?payment.budgetFixed&&payment.budgetMonth===month:payment.date.slice(0,7)===month;
+    return sum+(inBudget?payment.amount:0);
+  },0);
 }
 function paymentControlData(payment,month){
   return ' data-name="'+esc(payment.name)+'" data-month="'+esc(month)+'" data-amount="'+
-    Number(payment.amount||0)+'" data-date="'+esc(payment.date||"")+'"'+(payment.expenseType?
+    Number(payment.amount||0)+'" data-date="'+esc(payment.date||"")+'"'+
+    (payment.markToken?' data-mark-token="'+esc(payment.markToken)+'"':"")+(payment.scheduledShare?' data-partial="true"':"")+(payment.expenseType?
       ' data-expense-type="'+esc(payment.expenseType)+'"':"")+(payment.kind?
       ' data-kind="'+esc(payment.kind)+'" data-plate="'+esc(payment.plate||'')+'" data-id="'+esc(payment.id||'')+'"':"");
 }
@@ -3187,7 +3287,8 @@ function revealAgendaMonth(){
   if(active.right>bounds.right)tabs.scrollLeft+=active.right-bounds.right;
 }
 function renderNextPayment(today, available) {
-  const scheduled=agendaCashCommitments(nextBudgetPayment(today));
+  const baseDue=nextBudgetPayment(today);
+  const scheduled=agendaCashCommitments(baseDue);
   const todayKey=iso(today);
   const shortDate=date=>date.slice(8)+"/"+date.slice(5,7);
   const monthShort=new Intl.DateTimeFormat("es-CO",{month:"short"});
@@ -3308,17 +3409,15 @@ function renderNextPayment(today, available) {
   const monthTotal=monthPlan(currentMonth)+monthlySpecial.reduce((sum,payment)=>sum+(payment.kind==="vehicle"?payment.amount:0),0);
   const monthPending=Object.keys(S.b.cat||{}).reduce((sum,name)=>
     sum+((S.b.cycles?.[name]||cycleDueTerms(name,currentMonth).length)&&!monthlyDueTerm(name,currentMonth)?0:budgetPaymentRemaining(name,currentMonth,todayKey)),0)+
-    monthlySpecial.filter(payment=>payment.kind!=="expense-pending")
+    baseDue.filter(payment=>payment.kind&&payment.date.startsWith(currentMonth))
       .reduce((sum,payment)=>sum+(isMarked(payment)?0:payment.amount),0)+
-    scheduled.filter(payment=>!payment.kind && payment.date.startsWith(currentMonth))
-      .reduce((sum,payment)=>sum+Math.max(0,payment.amount-(payment.originalDue??payment.amount)),0)+
     // A personal expense assigned to this month may already be covered in
     // the remaining category plan. Only add what exceeds that coverage.
     [...monthlySpecial.filter(payment=>payment.kind==="expense-pending")
       .reduce((groups,payment)=>{
         const key=payment.expenseType==="personal" && payment.budgetMonth===currentMonth
           ? payment.category : null;
-        groups.set(key,(groups.get(key)||0)+payment.amount);
+        groups.set(key,(groups.get(key)||0)+payment.amount-(key!==null?payment.covered:0));
         return groups;
       },new Map())]
       .reduce((sum,[category,amount])=>{
@@ -3342,7 +3441,7 @@ function renderNextPayment(today, available) {
     if(!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month||"")) continue;
     if(mark.kind!=="vehicle" && !paymentWasFixed(mark,mark.name,month)) continue;
     const date=validISODate(mark.date)?mark.date:budgetDueDate(mark.name,month);
-    const key=[mark.kind||"budget",mark.kind==="vehicle"?mark.plate||"":"",mark.kind==="vehicle"?mark.id||mark.name:mark.name,mark.kind?date:month].join("|");
+    const key=[mark.kind||"budget",mark.kind==="vehicle"?mark.plate||"":"",mark.kind==="vehicle"?mark.id||mark.name:mark.name,mark.kind?date:month,mark.markToken||""].join("|");
     if(usedMarks.has(key)) continue;
     usedMarks.add(key);
     const obligation=mark.kind==="vehicle"?vehicleObligationRecords().find(item=>
@@ -3453,7 +3552,7 @@ function offerPaidPaymentExpense(name,date,month,amount,expenses){
   return {id,expenses:[...expenses,{id,c:name,f:date,v:amount,budgetMonth:month,budgetFixed:true,d:"Pago programado",paymentState:"paid"}]};
 }
 function commitPaymentControl(control,marked){
-  const {name,month,kind,date,plate,id}=control.dataset;
+  const {name,month,kind,date,plate,id,markToken}=control.dataset;
   const paidAt=motoDay();
   const amount=Number(control.dataset.amount);
   const entry=control.closest(".next-payment-entry");
@@ -3475,20 +3574,12 @@ function commitPaymentControl(control,marked){
     openExpensePayment(type,record,opener);
     return;
   }
-  // A scheduled cash expense already represents this payment. Confirm it
-  // from Movimientos instead of creating another record or account debit.
-  if(marked && kind!=="vehicle"){
-    const pending=S.b.e.filter(expense=>expenseAwaitingPayment(expense) &&
-      scheduledExpenseMatchesDue(expense,{name,kind,date}));
-    if(pending.length){
+  if(marked && control.dataset.partial==="true"){
+    const current=agendaCashCommitments(nextBudgetPayment(motoCivilDate(),month)).find(payment=>
+      (payment.kind||"")===(kind||"") && payment.name===name && payment.date===date);
+    if(!current || !current.scheduledShare || current.amount!==amount){
       control.checked=false;
-      // Agenda belongs to Inicio. Close the modal before hiding its parent tab
-      // so its top-layer state cannot leave Movimientos visible but inert.
-      $("ruta-agenda-sheet")?.close();
-      const opener=showScheduledExpenseHistory(pending[0]);
-      if(pending.length===1) openExpensePayment("personal",pending[0],opener);
-      else msg("Hay varios gastos programados de esta categoría. Elige el pago en Movimientos.");
-      return;
+      return msg("El vencimiento cambió. Vuelve a abrir Agenda.");
     }
   }
 
@@ -3497,8 +3588,8 @@ function commitPaymentControl(control,marked){
   const marks=kind?(before.occurrenceMarks||[]):(before.paidOutside||[]);
   const same=kind?mark=>matchesOccurrenceMark(mark,occurrence):mark=>mark.name===name&&mark.month===month;
   // An already-paid control being delivered twice must not create a second debit.
-  if(marked===marks.some(same)) return;
-  const nextMarks=marks.filter(mark=>!same(mark));
+  if(marked && marks.some(mark=>same(mark)&&!mark.partial) || !marked && !marks.some(same))return;
+  const nextMarks=marked?marks.slice():marks.filter(mark=>!(same(mark)&&String(mark.markToken||"")===String(markToken||"")));
   let expenses=before.e;
   if(marked){
     const record=kind?{...occurrence,paidAt,amount,...(kind==="cycle"?{budgetFixed:true}:{})}:
@@ -3506,6 +3597,12 @@ function commitPaymentControl(control,marked){
     if(kind!=="vehicle"){
       const expense=offerPaidPaymentExpense(name,paidAt,month,amount,expenses);
       if(expense){record.expenseId=expense.id;expenses=expense.expenses;}
+    }
+    if(control.dataset.partial==="true") record.partial=true;
+    if(record.partial || marks.some(mark=>same(mark)&&mark.partial)){
+      let token=uid();
+      while(marks.some(mark=>mark.markToken===token))token++;
+      record.markToken=token;
     }
     nextMarks.push(record);
   }
@@ -3750,6 +3847,17 @@ renderWeekDayPicker(week||currentWeek(t),t);
 const totals=homePeriodTotals(iso(t),period),o=totals.activity;
 const operatingNet=o.ing-o.com-o.motoRegistrado;
 const periodGoal=periodBudgetGoal(period,t);
+const dayKey=iso(t), netIsToday=period[0]===dayKey&&period[1]===dayKey;
+// This threshold only colors today's displayed net; it never rewrites a
+// payment, the ledger's net, or the monthly budget target.
+const netPersonalTarget=netIsToday?dailyBudgetGoal(S.s,dayKey.slice(0,7)).fixed:0;
+const netFuelReserve=Math.max(0,Math.round(o.eg||0));
+const netOperatingPaid=o.gs+o.ms;
+const netComparable=operatingNet+netOperatingPaid;
+const netThreshold=netPersonalTarget+netFuelReserve;
+const netGoalExceeded=netIsToday&&netPersonalTarget>0&&netComparable>netThreshold;
+const netTone=netIsToday?(netGoalExceeded?"pos":operatingNet<0?"neg":""):
+  (operatingNet>0?"pos":operatingNet<0?"neg":"");
 
 const operatingSpent=o.gs+o.ms;
 const operatingReserve=o.eg+o.em;
@@ -3789,7 +3897,7 @@ const grossValue=$("imini").querySelector(".tile:first-child .num");
 if(incomeColor) grossValue.classList.add(incomeColor);
 if(incomeColor==="goal-missed") grossValue.nextElementSibling.insertAdjacentHTML("beforeend",shortfallNote(periodGoal.gross-o.ing));
 const netOperatingValue=$("imini").querySelector(".net-tile .num");
-if(operatingNet!==0)netOperatingValue.classList.add(operatingNet>0?"pos":"neg");
+if(netTone)netOperatingValue.classList.add(netTone);
 const netExplain=document.createElement("button");
 netExplain.className="sec net-basis-link";
 netExplain.type="button";
@@ -3797,15 +3905,59 @@ netExplain.textContent="Ver cálculo";
 netExplain.setAttribute("aria-haspopup","dialog");
 netOperatingValue.after(netExplain);
 netExplain.onclick=()=>{
-  const netBudget=netForBudget(o);
-  $("detail-title").textContent="Tres cifras, distintos usos";
-  $("detail-body").innerHTML=
-    row("Neto registrado",cop(operatingNet))+
-    '<p class="mute">Resta las comisiones y todos los gastos de moto registrados. No resta gastos personales.</p>'+
-    row("Neto para el presupuesto",cop(netBudget))+
-    '<p class="mute">Resta comisiones, gasolina y mantenimiento según Ajustes. La tarjeta de meta toma el acumulado del mes.</p>'+
-    row("Utilidad según ajustes",cop(o.neta))+
-    '<p class="mute">También descuenta otros gastos de moto y sus fijos según Ajustes. No es el saldo disponible.</p><p class="mute">Las tarifas por hora y km de Ingreso bruto excluyen bonos.</p>';
+  const tone=netTone;
+  const deductions=o.com!==0 || o.motoRegistrado!==0;
+  const signAmount=value=>(value>0?"−":value<0?"+":"")+exactCash(Math.abs(value));
+  const main=exactCash(operatingNet);
+  $("detail-title").textContent="Cálculo del neto";
+  const alternatives=[
+    {name:"Neto para presupuesto",value:exactCash(netForBudget(o)),note:"Usa la gasolina y el mantenimiento según Ajustes."},
+    {name:"Utilidad según ajustes",value:exactCash(o.neta),note:"También incluye los otros gastos de moto y sus costos fijos."}
+  ];
+  const matches=alternatives.filter(item=>item.value===main);
+  const different=new Map();
+  for(const item of alternatives){
+    if(item.value===main)continue;
+    if(!different.has(item.value))different.set(item.value,[]);
+    different.get(item.value).push(item);
+  }
+  let lines=deductions?
+    row("Ingresos brutos",exactCash(o.ing))+
+    (o.com?row("Comisiones",signAmount(o.com)):"")+
+    (o.motoRegistrado?row("Gastos de moto registrados",signAmount(o.motoRegistrado)):""):"";
+  lines+=row("Neto registrado",main,tone);
+  lines+='<p class="mute">'+(deductions?"No incluye gastos personales.":
+    "Igual a tus ingresos: no hay comisiones ni gastos de moto registrados. No incluye gastos personales.")+'</p>';
+  if(netIsToday){
+    lines+='<h3 class="net-alternatives-title">Qué activa el verde hoy</h3>';
+    if(!netPersonalTarget){
+      lines+='<p class="mute">Configura el presupuesto personal por jornada para evaluar la meta.</p>';
+    }else{
+      const ruleLine='<p class="mute">Meta: '+exactCash(netPersonalTarget)+' de presupuesto personal + '+exactCash(netFuelReserve)+' de reserva de gasolina.</p>';
+      if(netComparable===netThreshold){
+        lines+=row("Igual a la meta",exactCash(netThreshold))+
+          '<p class="mute">Debe superarla para ponerse verde.</p>'+ruleLine;
+      }else{
+        if(netOperatingPaid>0)lines+=row("Neto + gasolina y mtto. pagados",exactCash(netComparable));
+        lines+=row("Meta para el verde",exactCash(netThreshold))+
+          (netGoalExceeded?'<p class="mute">Superaste la meta.</p>':'<p class="mute">Aún no superaste la meta.</p>')+
+          ruleLine;
+      }
+    }
+  }else if(tone==="pos")lines+='<p class="mute">En este período, verde indica un neto positivo.</p>';
+  if(matches.length){
+    const same=matches.length===2?"el neto para presupuesto y la utilidad según ajustes":
+      matches[0].name.toLocaleLowerCase("es-CO");
+    lines+='<p class="mute">En este período coincide con '+same+'.</p>';
+  }
+  if(different.size){
+    lines+='<h3 class="net-alternatives-title">Con los valores de Ajustes</h3>';
+    for(const [value,items] of different){
+      const label=items.length===2?"Presupuesto y utilidad":items[0].name;
+      lines+=row(label,value)+'<p class="mute">'+items.map(item=>item.note).join(" ")+'</p>';
+    }
+  }
+  $("detail-body").innerHTML=lines;
   $("home-detail").showModal();
 };
 const gaps=missingDays(period);
@@ -4260,7 +4412,7 @@ $("imp-paste").onclick=async function(){try{const t=await navigator.clipboard.re
 $("impb").onclick=null;
 </script>
 <script src="/wallet.js?v=1.07"></script>
-<script src="/expenses.js?v=1.22"></script>
+<script src="/expenses.js?v=1.24"></script>
 <script src="/vehicleform.js?v=1.05"></script>
 <script>
 setupDateWeekdays();
@@ -4268,7 +4420,7 @@ all();
 loadPartQuote();
 </script>
 <script src="/supabase.js?v=moto-qa-integridad-20261209"></script>
-<script src="/sync.js?v=1.22"></script>
+<script src="/sync.js?v=1.24"></script>
 <script src="/redesign-shell.js?v=moto-paneles-20261206"></script>
 <script src="/redesign-moto.js?v=moto-ruta-redisenio-20261207"></script>
 <script src="/redesign-settings.js?v=1.22"></script>
@@ -4404,6 +4556,6 @@ loadPartQuote();
 })();
 </script>
 <!-- portable-qr-decoder -->
-<script src="/cobrar-qr.js?v=1.23"></script>
+<script src="/cobrar-qr.js?v=1.24"></script>
 </body>
 </html>

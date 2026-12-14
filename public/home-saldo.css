@@ -1,9 +1,5 @@
 /* Saldo protagonista; same canvas, palette, data and navigation. */
-:root {--home-available-positive:#067551;}
-:root[data-theme="dark"] {--home-available-positive:#a6efd3;}
-@media(prefers-color-scheme:dark) {
-  :root:not([data-theme="light"]) {--home-available-positive:#a6efd3;}
-}
+
 html body #t-ini.on > .home-summary {
   display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch;
 }
@@ -25,7 +21,7 @@ html body #t-ini.on .home-summary > .hero #in.ruta-available {
   display:block;min-width:0;width:100%;margin:0;padding:0;text-align:center;overflow-wrap:anywhere;
   font-size:clamp(27px,8.55vw,41.25px)!important;letter-spacing:-.06em;line-height:1.04;
 }
-html body #t-ini.on .home-summary #balance-exact-open #in.ruta-available.pos {color:var(--home-available-positive);}
+html body #t-ini.on .home-summary #balance-exact-open #in.ruta-available.pos {color:var(--ruta-pos);}
 html body #t-ini.on .home-summary #balance-exact-open #in.ruta-available.neg {color:var(--ruta-neg);}
 html body #t-ini.on .home-summary .balance-equation {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:0;gap:0;border:0;

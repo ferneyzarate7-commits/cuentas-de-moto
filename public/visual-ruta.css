@@ -4,7 +4,7 @@
   --ruta-on-active:#142e4f;--ruta-card:#ffffff;--ruta-bg:#edf3fa;
   --ruta-border:#c9daef;--ruta-muted:#475e7b;--ruta-ink:#142640;
   --ruta-accent:#194e84;--ruta-primary:#245a9d;--ruta-on-primary:#fff;
-  --ruta-pos:#096044;--ruta-neg:#a02a3b;
+  --ruta-pos:#006f3d;--ruta-neg:#a02a3b;
   --ruta-hero:linear-gradient(136deg,#e8f3fd,#dceaf9);--ruta-chrome:#e8f0fb;
   --ruta-radius:15px;--ruta-space:10px;--ruta-gutter:14px;
 }
@@ -13,7 +13,7 @@
   --ruta-on-active:#e0f1ff;--ruta-card:#141e2d;--ruta-bg:#0b111b;
   --ruta-border:#324762;--ruta-muted:#a9bad2;--ruta-ink:#f1f7ff;
   --ruta-accent:#a6d9ff;--ruta-primary:#a4d8ff;--ruta-on-primary:#102138;
-  --ruta-pos:#91e4bf;--ruta-neg:#ffafb0;
+  --ruta-pos:#29bd70;--ruta-neg:#ffafb0;
   --ruta-hero:radial-gradient(90% 120% at 96% 5%,#263c58,#1c2c44 50%,#162338);
   --ruta-chrome:#0f1a2a;
 }
@@ -23,7 +23,7 @@
     --ruta-on-active:#e0f1ff;--ruta-card:#141e2d;--ruta-bg:#0b111b;
     --ruta-border:#324762;--ruta-muted:#a9bad2;--ruta-ink:#f1f7ff;
     --ruta-accent:#a6d9ff;--ruta-primary:#a4d8ff;--ruta-on-primary:#102138;
-    --ruta-pos:#91e4bf;--ruta-neg:#ffafb0;
+    --ruta-pos:#29bd70;--ruta-neg:#ffafb0;
     --ruta-hero:radial-gradient(90% 120% at 96% 5%,#263c58,#1c2c44 50%,#162338);
     --ruta-chrome:#0f1a2a;
   }
@@ -268,7 +268,7 @@ body #home-detail.ruta-detail{padding-top:13px;}
 .ruta-column{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:3px;min-width:0;text-align:center;color:var(--ruta-muted);font-size:9px;}
 .ruta-column>div{display:grid;justify-items:center;align-items:end;position:relative;min-height:0;}
 .ruta-column b{position:absolute;display:block;width:68%;max-width:23px;height:var(--ruta-column);border-radius:5px 5px 2px 2px;}
-.ruta-column .ruta-gain{background:linear-gradient(var(--ruta-accent),var(--ruta-active));bottom:0;}
+.ruta-column .ruta-gain{background:linear-gradient(var(--ruta-pos),color-mix(in srgb,var(--ruta-pos) 52%,var(--ruta-bg)));bottom:0;}
 .ruta-column .ruta-loss{background:var(--ruta-neg);top:0;border-radius:2px 2px 5px 5px;}
 .ruta-column-chart.losses .ruta-column>div{border-top:1px solid var(--ruta-border);}
 .ruta-column-chart.mixed .ruta-column>div::before{content:"";height:1px;position:absolute;inset:50% 0 auto;background:var(--ruta-border);}
@@ -534,3 +534,5 @@ body #bonus-inline #bonus-editor .bonus-included-choice {
 #t-ini.on .home-summary .home-card-grid #home-journey-metrics > span {
   display:inline !important; white-space:nowrap !important;
 }
+
+#home-detail .net-alternatives-title {font-size:var(--type-label,13px);margin:13px 0 4px;}

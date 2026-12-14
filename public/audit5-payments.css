@@ -73,11 +73,11 @@
   :root:not([data-theme="dark"]) #t-ini #next-payment .neg { color:#b42318; }
 }
 :root[data-theme="light"] #next-payment .payment-paid-status {
-  color:#166450; background:#e8f3ee;
+  color:var(--ruta-pos); background:color-mix(in srgb,var(--ruta-pos) 9%,var(--ruta-bg));
 }
 @media (prefers-color-scheme:light) {
   :root:not([data-theme="dark"]) #next-payment .payment-paid-status {
-    color:#166450; background:#e8f3ee;
+    color:var(--ruta-pos); background:color-mix(in srgb,var(--ruta-pos) 9%,var(--ruta-bg));
   }
 }
 

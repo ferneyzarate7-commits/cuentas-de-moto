@@ -78,7 +78,7 @@ body :is(#moto-panel,#settings-dialog).d-shell .d-caption {font-size:11px!import
 .d-shell .d-list .d-row:last-child {border-bottom:0}
 .d-shell .d-badge {height:33px;width:33px;border-radius:10px;display:grid;place-items:center;background:#203651;color:#8fc6ff;flex:none}
 .d-shell .d-badge .d-icon {width:17px;height:17px}
-.d-shell .d-badge.green {background:#1c3b35;color:#a0e8c9}
+.d-shell .d-badge.green {background:color-mix(in srgb,var(--ruta-pos) 12%,var(--ruta-bg));color:var(--ruta-pos)}
 .d-shell .d-badge.violet {background:#322f50;color:#c9b8ff}
 .d-shell .d-badge.red {background:#452c38;color:#ffb4bb}
 .d-shell .d-row-text {flex:1;min-width:0;display:block}

@@ -725,7 +725,7 @@ function expenseObservation(record) {
 
 const expenseBudgetMonthFormat = new Intl.DateTimeFormat("es-CO", {month:"short", year:"numeric"});
 const expenseHistoryPageSize=15;
-let expenseHistoryPage=0, expenseHistoryPageKey="";
+let expenseHistoryPage=0, expenseHistoryPageKey="", expenseHistoryReveal=null;
 const expenseHistoryByBudget = (type=$("gft").value) =>
   type==="personal" && $("expense-month-basis").value==="budget";
 const expenseHistoryMonth = (record,type) =>
@@ -764,6 +764,11 @@ function renderHist() {
   if(pageKey!==expenseHistoryPageKey){
     expenseHistoryPageKey=pageKey;
     expenseHistoryPage=0;
+  }
+  if(expenseHistoryReveal!==null){
+    const row=filtered.findIndex(record=>record.id===expenseHistoryReveal);
+    if(row>=0) expenseHistoryPage=Math.floor(row/expenseHistoryPageSize);
+    expenseHistoryReveal=null;
   }
   const lastPage=Math.max(0,Math.ceil(filtered.length/expenseHistoryPageSize)-1);
   expenseHistoryPage=Math.max(0,Math.min(lastPage,expenseHistoryPage));
@@ -966,10 +971,12 @@ $("addG").onclick = function() {
   $("gft").value = type;
   $("gfm").value = expenseHistoryMonth(record,type);
   $("gfc").value = "";
+  $("expense-search").value = "";
   expenseHistoryPage=0;
   clearExpenseForm(type);
   window.MotoFormDrafts?.clear("expense");
   setExpenseStorageError(false);
+  expenseHistoryReveal=record.id;
   all();
   msg(previous ? "Gasto actualizado" : pending ? "Gasto programado" : "Gasto guardado");
 };
@@ -1127,9 +1134,10 @@ $("cancel-expense").onclick = () => replaceExpenseDraft(
   () => {clearExpenseForm();window.MotoFormDrafts?.clear("expense");}, "Si cancelas la edición, perderás los cambios sin guardar."
 );
 $("gt").onchange = function() {
-  const recent=latestExpenseFor($("gt").value);
+  const recent=latestExpenseFor($("gt").value), selected=$("expense-wallet").value;
   refreshExpenseFields(recent?.c||"");
-  updateExpenseWallets(recent?.wallet||"");
+  updateExpenseWallets(selected);
+  if(selected && !$("expense-wallet").value) msg("La cuenta elegida ya no está disponible. Revisa el origen del gasto.");
   $("gft").value = $("gt").value;
   renderHist();
 };
@@ -1224,6 +1232,16 @@ $("parse-expense").onclick = () => {
     "Completar el formulario con el dictado reemplazará lo que escribiste.",{keepDictation:true});
 };
 
+function expenseDictationDate(text){
+  text=normalizeDictation(text);
+  const unresolved=/\b(?:(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|anteayer|antier|manana|anoche|(?:hace|pasado|proximo|anterior)\s+\w+|la\s+semana\s+(?:pasada|anterior|proxima)|(?:el\s+)?\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)|(?:el\s+)?dia\s+\d{1,2})\b|\b\d{1,4}[-/.]\d{1,2}(?:[-/.]\d{1,4})?(?!\d)/i;
+  // Do not confuse Colombian money grouping (20.000) with a numeric date.
+  if(unresolved.test(text) || /\b(?:ayer.*?)\bhoy\b|\bhoy.*?\bayer\b/.test(text))
+    return {value:"",followsToday:false};
+  const date=motoCivilDate(), yesterday=/\bayer\b/.test(text);
+  if(yesterday) date.setDate(date.getDate()-1);
+  return {value:iso(date),followsToday:!yesterday};
+}
 function completeExpenseDictation(text, status) {
   const words = value => normalizeDictation(value).replace(/[^a-z0-9]+/g, " ").trim();
   const sentence = " " + words(text) + " ";
@@ -1248,14 +1266,15 @@ function completeExpenseDictation(text, status) {
   $("gv").value = amount ? moneyField(amount) : "";
   setExpenseAmountError(amount?"":"No pude confirmar un valor positivo en el dictado. Escríbelo en pesos, por ejemplo 25.000.");
   updateExpenseWallets(accounts.length === 1 ? walletKey(accounts[0].name) : "");
-  const date = motoCivilDate();
-  if (contains("ayer")) date.setDate(date.getDate()-1);
-  expenseDateFollowsToday=!contains("ayer");
-  $("gf").value = iso(date);
-  $("expense-budget-next").checked = false;
+  const spokenDate=expenseDictationDate(text);
+  expenseDateFollowsToday=spokenDate.followsToday;
+  $("gf").value=spokenDate.value;
+  $("expense-budget-next").checked=false;
+  if(category) refreshExpenseFields(category.name);
+  updateDateWeekday($("gf"));
   showCategoryBalance();
   updateExpensePaymentFields();
-  const missing = [!category && "categoría", !amount && "valor", accounts.length!==1 && "cuenta"].filter(Boolean);
+  const missing = [!spokenDate.value && "elige la fecha", !category && "categoría", !amount && "valor", accounts.length!==1 && "cuenta"].filter(Boolean);
   status.textContent = missing.length ? "Revisa el formulario. Por completar · " + missing.join(", ") + "." : "Revisa el formulario y toca Guardar gasto.";
   window.MotoFormDrafts?.capture("expense");
 }

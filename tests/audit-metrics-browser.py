@@ -89,10 +89,10 @@ with sync_playwright() as w:
       fix();renderJ();const worked=calc();
       const rows=buildMovementRows(f.slice(0,7));
       S.k={};const incentive=calc();
-      return {worked:[worked.ing,worked.dias,Math.round(worked.fijos)],incentive:[incentive.dias,incentive.fijos],labels:rows.map(r=>r[3]),fields:rows.at(0).length};
+      return {worked:[worked.ing,worked.dias,Math.round(worked.fijos)],incentive:[incentive.dias,incentive.fijos],labels:rows.map(r=>r[3]),extras:rows.filter(r=>r[2]==="Ingreso adicional").map(r=>r[6]),fields:rows.at(0).length};
     }""")
-    assert result == {"worked":[37000,1,57143],"incentive":[0,0],"labels":["Bono","Otro ingreso",""],"fields":11},result
-    print("PASS solo incentive does not count as work; bonus with work does; CSV distinguishes extras")
+    assert result == {"worked":[37000,1,57143],"incentive":[0,0],"labels":["",""],"extras":[37000],"fields":11},result
+    print("PASS solo incentive does not count as work; bonus with work does; CSV preserves extra income without itemizing bonuses")
 
     result = page.evaluate("""() => {
       const f=iso(new Date()); S.d=[{id:5,f,app:'Didi',ing:100000,com:20000,day:1}];S.k={[f]:{km:100,h:4.5}};

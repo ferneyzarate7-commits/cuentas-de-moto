@@ -12,7 +12,14 @@
   const replace = byId("cobrar-replace"), remove = byId("cobrar-remove");
   const empty = byId("cobrar-empty"), emptyTitle = byId("cobrar-empty-title");
   const MAX_BYTES = 4 * 1024 * 1024;
-  const codes = new Map(), templates = new Set(), labels = new Map();
+  const codes = new Map(), templates = new Set(), labels = new Map(), textDrafts=new Map();
+  let draftOwner;
+  const currentDraft=()=>({holder:holderInput.value,key:keyInput.value});
+  async function sameImageBytes(blob,bytes){
+    if(!blob||blob.size!==bytes.byteLength)return false;
+    const old=new Uint8Array(await blob.arrayBuffer()), next=new Uint8Array(bytes);
+    return old.every((value,i)=>value===next[i]);
+  }
   const textEditor=byId("cobrar-text-editor"), textForm=byId("cobrar-text-form");
   const holderInput=byId("cobrar-holder-input"), keyInput=byId("cobrar-key-input");
   const artHeading=byId("cobrar-art-heading"), artCaption=byId("cobrar-art-caption");
@@ -196,6 +203,7 @@
     if (dialog.open) return;
     const requestSession = ++session, owner = ownerKey();
     dialogOwner = owner;
+    if(draftOwner!==owner){textDrafts.clear();draftOwner=owner;}
     codes.clear();templates.clear();labels.clear();
     selected = "nequi";
     loading = busy = true;
@@ -248,9 +256,13 @@
   manage.onclick = () => toggleManage(managePanel.hidden);
   textEditor.addEventListener("toggle",()=>{
     if(!textEditor.open)return;
-    const label=labels.get(selected)||{};
+    const label=textDrafts.get(selected)||labels.get(selected)||{};
     holderInput.value=label.holder||"";
     keyInput.value=label.key||"";
+  });
+  textForm.addEventListener("input",()=>{
+    if(!isCurrent(session,dialogOwner)||!templates.has(selected)||!textEditor.open)return;
+    textDrafts.set(selected,currentDraft());
   });
   textForm.onsubmit=async event=>{
     event.preventDefault();
@@ -262,6 +274,7 @@
       await transaction("readwrite",store=>store.put(label,[owner,key,"labels"]));
       if(!isCurrent(stamp,owner))return;
       labels.set(key,label);
+      textDrafts.delete(key);
       toggleManage();
       report("Texto guardado en este dispositivo.");
     } catch {
@@ -283,7 +296,7 @@
         return store.delete([owner,key]);
       });
       if (!isCurrent(stamp,owner)) return;
-      codes.delete(key);templates.delete(key);labels.delete(key);
+      codes.delete(key);templates.delete(key);labels.delete(key);textDrafts.delete(key);
       selected = defaultBank();
       toggleManage();
       report("QR de " + name + " retirado de este dispositivo.");
@@ -379,12 +392,22 @@
       // Storing ArrayBuffer rather than File/Blob avoids WebKit's
       // IndexedDB serialization failures for a selected file.
       const bytes = await blob.arrayBuffer();
+      const former=codes.get(key);
+      const replaced=Boolean(former)&&!await sameImageBytes(former,bytes);
       if (!isCurrent(requestSession,owner)) return;
-      await transaction("readwrite", store => store.put({bytes,type:blob.type,template:true}, [owner,key]));
+      const oldLabel=labels.get(key), oldDraft=textDrafts.get(key);
+      const hadText=Boolean(oldLabel?.holder||oldLabel?.key||oldDraft?.holder||oldDraft?.key);
+      // The QR and the metadata are committed together. A different
+      // image must never inherit an unverified name or key.
+      await transaction("readwrite", store => {
+        if(replaced)store.delete([owner,key,"labels"]);
+        return store.put({bytes,type:blob.type,template:true}, [owner,key]);
+      });
       if (isCurrent(requestSession,owner)) {
         codes.set(key, blob);templates.add(key);
+        if(replaced){labels.delete(key);textDrafts.delete(key);}
         toggleManage();
-        report("QR guardado.");
+        report(replaced&&hadText?"QR cambiado. Revisa el nombre y la llave antes de volver a mostrarlos.":"QR guardado.");
         await rememberBank(owner,key).catch(()=>{});
       }
     } catch (error) {
