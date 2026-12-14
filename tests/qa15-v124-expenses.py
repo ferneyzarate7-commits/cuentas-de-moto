@@ -24,11 +24,11 @@ with sync_playwright() as w:
   p.goto("https://"+host,timeout=60000)
   L=p.locator
   def tap_save_expense():
-   # Bring the target to mid-screen, as a user would scroll past the global
-   # Undo button. Actionability and the real WebKit touch remain mandatory.
-   save_button=L("#addG")
-   save_button.evaluate("(button) => button.scrollIntoView({block:'center',behavior:'instant'})")
-   save_button.tap()
+   # These are separate saves. Let the live 10-second Undo affordance from
+   # the preceding operation expire before testing the next touch. Do not
+   # hide UI, force a click, or bypass WebKit hit testing.
+   expect(L("#undo-last-change")).to_be_hidden(timeout=16000)
+   L("#addG").tap()
   p.evaluate("""()=>{S.wallets=[{name:'Nequi',balance:100000},{name:'Efectivo',balance:100000}];
    S.b.cat={Comida:100000};S.b.e=[{id:5,f:'2026-12-13',c:'Comida',v:500,wallet:'efectivo',paymentState:'paid'}];
    S.gc=['Gasolina'];all();}""")
