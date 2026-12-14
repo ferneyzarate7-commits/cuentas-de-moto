@@ -54,7 +54,7 @@ with sync_playwright() as p:
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto("https://"+HOST)
-        expect(page.locator("meta[name=app-version]")).to_have_attribute("content","1.22")
+        expect(page.locator("meta[name=app-version]")).to_have_attribute("content","1.23")
         seed(page,2)
         before = page.evaluate("JSON.stringify([S.b, S.wallets])")
         cash = page.locator("#in")

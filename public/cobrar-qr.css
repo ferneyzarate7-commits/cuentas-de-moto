@@ -25,6 +25,68 @@ html body #cobrar-qr:has(#cobrar-figure:not([hidden])) {
     radial-gradient(ellipse 100% 66% at 100% 107%,color-mix(in srgb,var(--cobrar-tint) 29%,transparent),transparent 79%);
 }
 
+/* White artwork keeps its paper-like canvas in either app theme.
+   The sampled ink remains an accent, not the background itself. */
+html body #cobrar-qr[data-paper="light"]:has(#cobrar-figure:not([hidden])) {
+  color-scheme:light;
+  --ruta-ink:#142236;
+  --ruta-muted:#41536b;
+  --ruta-accent:#154778;
+  --ruta-border:#9cacc0;
+  --ruta-neg:#8e283a;
+  --moto-divider:#bfc9d5;
+  background-color:var(--cobrar-paper,#f4f4f1);
+  background-image:
+    radial-gradient(ellipse 58% 22% at 0 5%,color-mix(in srgb,var(--cobrar-tint) 12%,transparent),transparent 78%),
+    radial-gradient(ellipse 60% 22% at 100% 97%,color-mix(in srgb,var(--cobrar-tint) 13%,transparent),transparent 78%);
+}
+html body #cobrar-qr[data-paper="dark"]:has(#cobrar-figure:not([hidden])) {
+  color-scheme:dark;
+  --ruta-ink:#f1f7ff;
+  --ruta-muted:#bbc9db;
+  --ruta-accent:#a6d9ff;
+  --ruta-border:#627a96;
+  --ruta-neg:#ffc2c8;
+  --moto-divider:#637892;
+  background-color:var(--cobrar-paper,#0b111b);
+  background-image:
+    radial-gradient(ellipse 58% 22% at 0 5%,color-mix(in srgb,var(--cobrar-tint) 17%,transparent),transparent 78%),
+    radial-gradient(ellipse 60% 22% at 100% 97%,color-mix(in srgb,var(--cobrar-tint) 18%,transparent),transparent 78%);
+}
+html body #cobrar-qr[data-paper]::backdrop { background:var(--cobrar-paper); }
+html body #cobrar-qr[data-paper="light"] :focus-visible { outline-color:#154778; }
+/* Keep the imported bitmap and its quiet zone intact. Match the two-pixel
+   extension, the image frame, and the surrounding canvas to the same paper
+   so that the decorative edge doesn't look like a separate white card. */
+html body #cobrar-qr[data-paper] :is(.cobrar-image-frame,#cobrar-image) {
+  background-color:var(--cobrar-paper);border:0;box-shadow:none;
+}
+
+/* Carry the blue/charcoal brush language beyond the artwork, behind all
+   controls and the intact opaque image. This is independent vector decor. */
+html body #cobrar-qr[data-paper] .cobrar-shell {
+  position:relative;isolation:isolate;overflow:clip;
+  --cobrar-charcoal:#233145;
+  --cobrar-brush:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20380%20155%22%3E%3Cg%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M-20%2090%2046%2072l-16%208L349%2017l-31%2013%2045-5-23%2010%2018-1-89%2022%2024%201-184%2044%2036-4-169%2041%2052-21-34%205%2021-12-45%207%2021-12-17%201Z%22%2F%3E%3Cpath%20d%3D%22M-2%2058%20140%2027l-21%2010%20120-23-26%2011%2051-8-34%2013L2%2084l37-14-50%207Z%22%2F%3E%3Cpath%20d%3D%22M105%20130%20222%20101l-19%202%20124-28-17%209%2052-10-20%2011-151%2040%2017-8-102%2025%2016-10Z%22%2F%3E%3Cpath%20d%3D%22M8%20147%20102%20121l-8%207%2032-6-17%208-88%2023Z%22%2F%3E%3Ccircle%20cx%3D%22308%22%20cy%3D%2210%22%20r%3D%222.7%22%2F%3E%3Ccircle%20cx%3D%22347%22%20cy%3D%228%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22366%22%20cy%3D%2248%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%22377%22%20cy%3D%2259%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22341%22%20cy%3D%22104%22%20r%3D%221.9%22%2F%3E%3Ccircle%20cx%3D%22273%22%20cy%3D%22126%22%20r%3D%222.3%22%2F%3E%3Ccircle%20cx%3D%22261%22%20cy%3D%22134%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22black%22%20fill%3D%22none%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M-8%2049%20186%209M81%20143%20277%2094M-14%20122%20146%2082M81%20112%20213%2077M247%2066l127-27M106%20147l109-22m102-63%2047-9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+html body #cobrar-qr[data-paper="dark"] .cobrar-shell { --cobrar-charcoal:#8291a6; }
+html body #cobrar-qr[data-paper] .cobrar-shell::before,
+html body #cobrar-qr[data-paper] .cobrar-shell::after {
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:min(71%,380px);height:clamp(64px,15svh,128px);
+  background:linear-gradient(159deg,
+    var(--cobrar-charcoal) 0 22%,var(--cobrar-tint) 31% 68%,
+    var(--cobrar-charcoal) 77% 86%,var(--cobrar-tint) 96%);
+  mask:var(--cobrar-brush) center/100% 100% no-repeat;
+  opacity:.68;
+}
+html body #cobrar-qr[data-paper] .cobrar-shell::before { top:clamp(42px,10svh,88px);left:-7%; }
+html body #cobrar-qr[data-paper] .cobrar-shell::after { bottom:clamp(54px,10svh,88px);right:-7%;transform:rotate(180deg); }
+@media (max-height:480px) {
+  html body #cobrar-qr[data-paper] .cobrar-shell::before,
+  html body #cobrar-qr[data-paper] .cobrar-shell::after { opacity:.32; }
+}
+
 #cobrar-qr[data-bank="bbva"] { --cobrar-bank-tint:#2775d6; }
 #cobrar-qr:not([open]), #cobrar-qr [hidden] { display:none!important; }
 #cobrar-qr::backdrop { background:var(--ruta-bg,#0b111b); }
@@ -76,3 +138,129 @@ html body #cobrar-qr:has(#cobrar-figure:not([hidden])) {
 #cobrar-qr #cobrar-status[data-error="true"] { color:var(--ruta-neg); }
 /* Opaque full-screen layer, plus hide private UI from accessibility trees. */
 body:has(#cobrar-qr[open]) > :is(.mast,.sec-tab,nav,#msg,#undo-last-change) { visibility:hidden; }
+
+/* New imports are only QR bitmaps; this locally drawn composition supplies
+   the paper, the artwork, the typography, and an independent scan margin. */
+html body #cobrar-qr[data-template="true"] .cobrar-shell::before,
+html body #cobrar-qr[data-template="true"] .cobrar-shell::after { content:none; }
+html body #cobrar-qr[data-template="true"] #cobrar-figure {
+  position:relative;isolation:isolate;display:grid;justify-items:center;
+  row-gap:clamp(12px,2.25svh,22px);width:100%;margin:auto;padding:9px 0;
+}
+html body #cobrar-qr[data-template="true"] #cobrar-figure::before,
+html body #cobrar-qr[data-template="true"] #cobrar-figure::after {
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:11% -14% 9% -14%;
+  background:linear-gradient(152deg,#172536 9%,#145ebf 31%,#0a52b3 58%,#1a2636 75%,#1974d1 87%);
+  mask:var(--cobrar-brush) center/100% 100% no-repeat;opacity:.93;
+  transform:rotate(-18deg);
+}
+html body #cobrar-qr[data-template="true"] #cobrar-figure::after {
+  inset:23% -7% 4%;transform:rotate(160deg);opacity:.67;
+}
+#cobrar-qr .cobrar-art-heading {width:100%;display:grid;grid-template-columns:14% minmax(0,1fr) 14%;align-items:center;}
+#cobrar-qr .cobrar-art-heading svg {width:82%;max-width:53px;margin:auto;}
+#cobrar-qr .cobrar-crown { color:#1558ad; }
+#cobrar-qr .cobrar-stars {color:#142236;}
+#cobrar-qr .cobrar-brands {display:flex;justify-content:center;align-items:center;gap:clamp(5px,2vw,12px);white-space:nowrap;
+  font:850 clamp(21px,7.4vw,46px)/1 system-ui,sans-serif;color:#122641;letter-spacing:-.055em;}
+#cobrar-qr .cobrar-brands i {width:1.5px;background:#203044;height:.93em;}
+#cobrar-qr .cobrar-breb {color:#0956b8;}
+#cobrar-qr .cobrar-breb span {color:#0087ab;}
+#cobrar-qr[data-bank="bbva"] #cobrar-art-bank {color:#104c85;font-weight:750;}
+html body #cobrar-qr[data-template="true"] #cobrar-figure .cobrar-image-frame {
+  width:min(87%,422px,max(152px,calc(100svh - 258px)));
+  position:relative;background:#fff;border:2px solid #13284a;border-radius:clamp(12px,3vw,18px);
+  box-shadow:0 0 0 2px #1b64c4,0 0 0 4px color-mix(in srgb,#1454a0 31%,transparent);
+  padding:clamp(12px,4.5vw,23px);box-sizing:border-box;
+}
+html body #cobrar-qr[data-template="true"] #cobrar-image {
+  background:#fff;box-shadow:none;border:0;padding:0;height:auto;max-height:none;width:100%;object-fit:contain;
+}
+#cobrar-qr .cobrar-art-caption {position:relative;text-align:center;line-height:1.1;max-width:84%;
+  color:#101d33;background:color-mix(in srgb,var(--cobrar-paper) 92%,transparent);padding:3px 12px 10px;
+  overflow-wrap:anywhere;}
+#cobrar-qr .cobrar-art-caption::after {content:"";position:absolute;bottom:0;left:7%;right:7%;height:4px;background:#155bb8;
+  clip-path:polygon(0 76%,100% 0,89% 60%,5% 100%);}
+#cobrar-qr #cobrar-art-holder {display:block;font:800 clamp(19px,5.9vw,34px)/1.12 system-ui,sans-serif;letter-spacing:-.035em;}
+#cobrar-qr #cobrar-art-key {display:block;margin-top:4px;font-size:clamp(13px,4vw,21px);font-weight:600;}
+#cobrar-qr #cobrar-text-editor {grid-column:1/-1;color:var(--ruta-ink);margin:0;}
+#cobrar-qr #cobrar-text-editor summary {min-height:44px;display:flex;align-items:center;padding:0 6px;color:var(--ruta-accent);}
+#cobrar-qr #cobrar-text-form {display:grid;gap:4px;font-size:14px;}
+#cobrar-qr #cobrar-text-form input {min-height:44px;margin:0;background:#fff;color:#142236;}
+#cobrar-qr #cobrar-text-form p {margin:2px 0;color:var(--ruta-muted);}
+#cobrar-qr[data-bank="nequi"][data-template="true"] #cobrar-art-bank {
+  position:relative;display:inline-grid;place-items:center;width:1.17em;
+  font-size:clamp(22px,8.2vw,48px);line-height:.92;color:transparent;
+}
+#cobrar-qr[data-bank="nequi"][data-template="true"] #cobrar-art-bank::before {
+  content:"N";position:absolute;color:#111d31;font-weight:920;letter-spacing:-.13em;
+}
+#cobrar-qr[data-bank="nequi"][data-template="true"] #cobrar-art-bank::after {
+  content:"";position:absolute;top:.01em;left:-.03em;width:.16em;height:.16em;
+  border-radius:.025em;background:#d21c66;
+}
+
+/* Only the readable QR panel stays white. Match the surrounding template
+   to Mi Moto's effective theme, including a manual theme override. */
+:root {
+  --cobrar-template-paper:#f6f5f1;
+  --cobrar-template-ink:#122641;--cobrar-template-muted:#41536b;
+  --cobrar-template-accent:#154778;--cobrar-template-border:#9cacc0;
+  --cobrar-template-divider:#bfc9d5;--cobrar-template-warning:#8e283a;
+  --cobrar-template-blue:#0956b8;--cobrar-template-cyan:#0087ab;
+  --cobrar-template-mark:#111d31;--cobrar-template-bank:#104c85;
+  --cobrar-template-shadow:#172536;--cobrar-template-light:#1974d1;
+  --cobrar-template-scheme:light;
+}
+:root[data-theme="dark"] {
+  --cobrar-template-paper:var(--ruta-bg);--cobrar-template-ink:var(--ruta-ink);
+  --cobrar-template-muted:var(--ruta-muted);--cobrar-template-accent:var(--ruta-accent);
+  --cobrar-template-border:#526a88;--cobrar-template-divider:#38506e;
+  --cobrar-template-warning:#ffc2c8;--cobrar-template-blue:#89beff;--cobrar-template-cyan:#5fcbe9;
+  --cobrar-template-mark:#f0f7ff;--cobrar-template-bank:#b5dcff;
+  --cobrar-template-shadow:#29496a;--cobrar-template-light:#419dec;--cobrar-template-scheme:dark;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --cobrar-template-paper:var(--ruta-bg);--cobrar-template-ink:var(--ruta-ink);
+    --cobrar-template-muted:var(--ruta-muted);--cobrar-template-accent:var(--ruta-accent);
+    --cobrar-template-border:#526a88;--cobrar-template-divider:#38506e;
+    --cobrar-template-warning:#ffc2c8;--cobrar-template-blue:#89beff;--cobrar-template-cyan:#5fcbe9;
+    --cobrar-template-mark:#f0f7ff;--cobrar-template-bank:#b5dcff;
+    --cobrar-template-shadow:#29496a;--cobrar-template-light:#419dec;--cobrar-template-scheme:dark;
+  }
+}
+html body #cobrar-qr[data-template="true"][data-paper]:has(#cobrar-figure:not([hidden])) {
+  color-scheme:var(--cobrar-template-scheme);
+  --ruta-ink:var(--cobrar-template-ink);--ruta-muted:var(--cobrar-template-muted);
+  --ruta-accent:var(--cobrar-template-accent);--ruta-border:var(--cobrar-template-border);
+  --ruta-neg:var(--cobrar-template-warning);--moto-divider:var(--cobrar-template-divider);
+}
+html body #cobrar-qr[data-template="true"] :focus-visible {outline-color:var(--cobrar-template-accent);}
+html body #cobrar-qr[data-template="true"] .cobrar-shell::before,
+html body #cobrar-qr[data-template="true"] .cobrar-shell::after {
+  content:"";width:min(67%,350px);height:clamp(36px,10svh,82px);
+  opacity:.58;
+  background:linear-gradient(154deg,var(--cobrar-template-shadow) 10%,
+    var(--cobrar-tint) 38%,var(--cobrar-template-light) 62%,
+    var(--cobrar-template-cyan) 75%,var(--cobrar-template-shadow) 93%);
+}
+html body #cobrar-qr[data-template="true"] .cobrar-shell::before {
+  inset:auto;top:clamp(24px,6svh,62px);left:-6%;transform:rotate(-4deg);
+}
+html body #cobrar-qr[data-template="true"] .cobrar-shell::after {
+  inset:auto;bottom:clamp(49px,8svh,75px);right:-6%;transform:rotate(176deg);
+}
+html body #cobrar-qr[data-template="true"] #cobrar-figure::before,
+html body #cobrar-qr[data-template="true"] #cobrar-figure::after {
+  background:linear-gradient(152deg,var(--cobrar-template-shadow) 9%,var(--cobrar-tint) 31%,
+    var(--cobrar-template-light) 58%,var(--cobrar-template-shadow) 75%,var(--cobrar-template-cyan) 87%);
+}
+#cobrar-qr[data-template="true"] :is(.cobrar-brands,.cobrar-stars,.cobrar-art-caption) {color:var(--cobrar-template-ink);}
+#cobrar-qr[data-template="true"] .cobrar-brands i {background:var(--cobrar-template-muted);}
+#cobrar-qr[data-template="true"] :is(.cobrar-crown,.cobrar-breb) {color:var(--cobrar-template-blue);}
+#cobrar-qr[data-template="true"] .cobrar-breb span {color:var(--cobrar-template-cyan);}
+#cobrar-qr[data-bank="bbva"][data-template="true"] #cobrar-art-bank {color:var(--cobrar-template-bank);}
+#cobrar-qr[data-bank="nequi"][data-template="true"] #cobrar-art-bank::before {color:var(--cobrar-template-mark);}
+#cobrar-qr[data-template="true"] .cobrar-art-caption::after {background:var(--cobrar-template-light);}

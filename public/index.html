@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="release" content="moto-v1.22-auditoria-20261214">
-<meta name="app-version" content="1.22">
+<meta name="release" content="moto-v1.23-qr-plantilla-20261214">
+<meta name="app-version" content="1.23">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -74,7 +74,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 <link rel="stylesheet" href="/wishlist.css?v=20261208-v1">
 <link rel="stylesheet" href="/fixed-goal.css?v=1.07">
 <link rel="stylesheet" href="/audit15-layout.css?v=4">
-<link rel="stylesheet" href="/cobrar-qr.css?v=1.22">
+<link rel="stylesheet" href="/cobrar-qr.css?v=1.23">
 <link rel="stylesheet" href="/audit-visual.css?v=1">
 <link rel="stylesheet" href="/compact-dock.css?v=1.09">
 <link rel="stylesheet" href="/fondo-continuo.css?v=1.16">
@@ -489,13 +489,33 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
       <div class="cobrar-manage-panel" id="cobrar-manage-panel" role="group" aria-label="Gestionar QR" hidden>
         <button type="button" class="sec" id="cobrar-replace">Cambiar QR</button>
         <button type="button" class="sec" id="cobrar-remove">Quitar QR</button>
+        <details id="cobrar-text-editor" hidden><summary>Nombre y llave (opcional)</summary>
+          <form id="cobrar-text-form">
+            <label for="cobrar-holder-input">Nombre que se muestra</label>
+            <input id="cobrar-holder-input" type="text" maxlength="45" autocomplete="off">
+            <label for="cobrar-key-input">Llave para mostrar (opcional)</label>
+            <input id="cobrar-key-input" type="text" maxlength="50" autocomplete="off" autocapitalize="off">
+            <p>Solo en este dispositivo. No cambia el destino del QR.</p>
+            <button type="submit" class="sec" id="cobrar-save-text">Guardar texto</button>
+          </form>
+        </details>
       </div>
     </header>
     <div class="cobrar-main">
-      <figure id="cobrar-figure" hidden><div class="cobrar-image-frame"><img id="cobrar-image" alt=""></div></figure>
+      <figure id="cobrar-figure" hidden>
+        <div class="cobrar-art-heading" id="cobrar-art-heading" hidden>
+          <svg viewBox="0 0 52 48" class="cobrar-crown" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 30 5 12l11 9 4-16 8 15 8-13 1 18M9 37q12-11 33-14M12 41q12-9 31-14"/></svg>
+          <div class="cobrar-brands"><span class="cobrar-breb">Bre-<span>B</span></span><i aria-hidden="true"></i><span id="cobrar-art-bank"></span></div>
+          <svg viewBox="0 0 52 48" class="cobrar-stars" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 4-4 25L4 15l27-2-16 17Zm20 20-4 19-9-11 22-2-15 15Z"/></svg>
+        </div>
+        <div class="cobrar-image-frame"><img id="cobrar-image" alt=""></div>
+        <figcaption class="cobrar-art-caption" id="cobrar-art-caption" hidden>
+          <strong id="cobrar-art-holder"></strong><span id="cobrar-art-key"></span>
+        </figcaption>
+      </figure>
       <section class="cobrar-empty" id="cobrar-empty" hidden>
         <h3 id="cobrar-empty-title">QR de Nequi</h3>
-        <p>Elige la imagen original de tu banco.</p>
+        <p>Sube solo el código de tu banco. Mi Moto agrega el diseño.</p>
         <button type="button" class="sec" id="cobrar-import">Agregar QR</button>
       </section>
     </div>
@@ -4384,6 +4404,6 @@ loadPartQuote();
 })();
 </script>
 <!-- portable-qr-decoder -->
-<script src="/cobrar-qr.js?v=1.22"></script>
+<script src="/cobrar-qr.js?v=1.23"></script>
 </body>
 </html>
